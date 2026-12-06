@@ -8934,8 +8934,9 @@ function updateDashboard(data, marketStatus) {
                     'Defend': '#ff4757'
                 };
                 const color = colorMap[data.regime] || 'var(--text-secondary)';
+                const label = data.signal_label || data.regime;
                 teaser.innerHTML = `
-                    <span style="color:${color};font-weight:700;">${data.regime}</span>
+                    <span style="color:${color};font-weight:700;">${label}</span>
                     &middot; Fear &amp; Greed ${rai.toFixed(1)}
                     <span style="color:var(--text-muted);margin-left:0.4rem;">${conf} confidence</span>
                 `;

@@ -61,12 +61,12 @@ SECTOR_ETFS = {
 }
 
 # Risk appetite weights (must sum to 1.0)
-WEIGHT_BREADTH = 0.25
+WEIGHT_BREADTH = 0.30
 WEIGHT_SECTOR_TREND = 0.20
 WEIGHT_VOLATILITY = 0.20
-WEIGHT_CREDIT = 0.10
-WEIGHT_BOT_UNIVERSE = 0.15
-WEIGHT_BOT_POSITIONING = 0.10
+WEIGHT_CREDIT = 0.15
+WEIGHT_BOT_UNIVERSE = 0.10
+WEIGHT_BOT_POSITIONING = 0.05
 # NOTE: bot_positioning is kept for diagnostics but excluded from the Fear & Greed index
 # per 2026-12-06 request: remove live Bot positioning from the market gauge.
 
@@ -124,11 +124,12 @@ def atomic_write_json(path: Path, data: Dict) -> None:
 def fetch_daily_bars(
     symbols: List[str],
     cfg: Dict,
-    days: int = 130,
+    days: int = 260,
     max_retries: int = 2,
 ) -> Dict[str, List[Dict]]:
     """
     Fetch historical daily bars for a list of symbols.
+    Always fetches SPY, QQQ, VIXY and credit pair regardless of input list.
     Returns {symbol: [bar, ...]} sorted ascending by timestamp.
     Retries missing core symbols individually to handle Alpaca batch flakiness.
     """
@@ -140,6 +141,10 @@ def fetch_daily_bars(
 
     end = datetime.now(timezone.utc) - timedelta(hours=1)
     start = end - timedelta(days=days + 10)
+
+    # Anchor symbols must always be present
+    anchor_symbols = {"SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]}
+    symbols = list(set(symbols) | anchor_symbols)
 
     def fetch_batch(batch: List[str]) -> Dict[str, List[Dict]]:
         params = {
@@ -226,16 +231,25 @@ def compute_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -
     breadth = {}
     for name, c in counts.items():
         pct = (c["above"] / c["total"] * 100) if c["total"] else 0.0
+        # Linear scoring: 0% = 0, 50% = 50, 100% = 100
         breadth[name] = {
             "above": c["above"],
             "total": c["total"],
             "pct": round(pct, 2),
-            "score": round(min(100.0, pct * 1.5), 2),  # 66.7% = 100
+            "score": round(pct, 2),
         }
 
-    # Overall breadth score: average of 20/50/200 scores
-    scores = [v["score"] for v in breadth.values() if v["total"] > 0]
-    breadth["overall_score"] = round(sum(scores) / len(scores), 2) if scores else 50.0
+    # Overall breadth score: intermediate trend dominates
+    # 50-day and 200-day together = 70%, 20-day = 30%
+    scores = []
+    weights_map = {"sma20": 0.30, "sma50": 0.40, "sma200": 0.30}
+    overall = 0.0
+    total_w = 0.0
+    for k, w in weights_map.items():
+        if breadth[k]["total"] > 0:
+            overall += breadth[k]["score"] * w
+            total_w += w
+    breadth["overall_score"] = round(overall / total_w, 2) if total_w else 50.0
     return breadth
 
 
@@ -289,6 +303,8 @@ def compute_volatility(bars: Dict[str, List[Dict]]) -> Dict:
     """
     Compute volatility regime from VIXY proxy and realized SPY vol.
     Lower volatility = higher score (more appetite for risk).
+    VIXY is a poor VIX proxy below ~25, so we compress the low end and expand the high end.
+    Realized vol >20% annualized is elevated and should read fear-ish.
     """
     score = 50.0
     vixy_price = None
@@ -297,23 +313,24 @@ def compute_volatility(bars: Dict[str, List[Dict]]) -> Dict:
     if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 20:
         vcloses = [b["c"] for b in bars[VIX_PROXY_SYMBOL]]
         vixy_price = vcloses[-1]
-        # Rough heuristic: VIXY < 40 => low vol, > 80 => high vol
-        if vixy_price < 40:
-            score = 80.0
-        elif vixy_price < 60:
+        if vixy_price < 22:
             score = 60.0
-        elif vixy_price < 90:
+        elif vixy_price < 30:
+            score = 50.0
+        elif vixy_price < 45:
             score = 35.0
+        elif vixy_price < 70:
+            score = 20.0
         else:
-            score = 15.0
+            score = 8.0
 
     if "SPY" in bars and len(bars["SPY"]) >= 21:
         scloses = [b["c"] for b in bars["SPY"]]
         returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
         last20 = returns[-20:]
         spy_realized_20d = (sum(r * r for r in last20) / len(last20)) ** 0.5 * math.sqrt(252) * 100
-        # Normalize: 10% vol = 80, 30% vol = 30
-        vol_score = max(0, min(100, 105 - spy_realized_20d * 1.5))
+        # 15% realized vol = neutral 50; 30% = 35; 40% = 20
+        vol_score = max(0, min(100, 72.5 - spy_realized_20d * 1.25))
         score = (score + vol_score) / 2
 
     return {
@@ -398,10 +415,16 @@ def compute_sector_conviction(bars: Dict[str, List[Dict]]) -> List[Dict]:
     return sectors
 
 
-def load_bot_universe_health() -> Dict:
+def load_bot_universe_health(market_trend: Dict) -> Dict:
     """
     Read watchlist readiness scores from existing pipeline output.
+    Cap the contribution when SPY/QQQ are below 50-day SMA so it does not override macro fear.
     """
+    score = 50.0
+    strong = 0
+    avg = None
+    total = 0
+
     watchlist_paths = [
         OPT_STONK_AI / "dm_paper" / "sleeve_watchlist.json",
         WORKSPACE / "dm_paper" / "sleeve_watchlist.json",
@@ -431,16 +454,24 @@ def load_bot_universe_health() -> Dict:
             if readiness_scores:
                 avg = sum(readiness_scores) / len(readiness_scores)
                 strong = sum(1 for r in readiness_scores if r >= 72)
-                return {
-                    "avg_readiness": round(avg, 2),
-                    "strong_now_count": strong,
-                    "total": len(readiness_scores),
-                    "score": round(min(100, avg * 1.1), 2),  # 91 avg readiness = 100
-                }
+                total = len(readiness_scores)
+                score = round(min(100, avg * 1.1), 2)
+                break
         except Exception as e:
             logger.warning("Could not parse %s: %s", p, e)
 
-    return {"avg_readiness": None, "strong_now_count": 0, "total": 0, "score": 50.0}
+    # Cap: if SPY or QQQ below 50-day SMA, do not let Bot universe read above neutral 50.
+    spy_below_50 = market_trend.get("SPY", {}).get("sma50") and market_trend["SPY"]["price"] < market_trend["SPY"]["sma50"]
+    qqq_below_50 = market_trend.get("QQQ", {}).get("sma50") and market_trend["QQQ"]["price"] < market_trend["QQQ"]["sma50"]
+    if spy_below_50 or qqq_below_50:
+        score = min(score, 50.0)
+
+    return {
+        "avg_readiness": round(avg, 2) if avg is not None else None,
+        "strong_now_count": strong,
+        "total": total,
+        "score": round(score, 2),
+    }
 
 
 def load_bot_positioning() -> Dict:
@@ -506,6 +537,22 @@ def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
     return label, conf_label
 
 
+def derive_signal(fgi: float, confidence: float) -> Tuple[str, str, str]:
+    """
+    Translate Fear & Greed index into an actionable market signal.
+    Contrarian: low FGI -> buy, high FGI -> sell.
+    """
+    if fgi <= 20:
+        return "buy", "Strong Buy", "high"
+    if fgi <= 35:
+        return "buy", "Buy", "medium"
+    if fgi <= 50:
+        return "hold", "Hold", "medium"
+    if fgi <= 70:
+        return "trim", "Trim", "medium"
+    return "sell", "Sell", "high"
+
+
 def fear_greed_label(fgi: float) -> str:
     """Human-readable Fear & Greed intensity label."""
     if fgi >= 85:
@@ -551,7 +598,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     volatility = compute_volatility(bars)
     credit = compute_credit(bars)
     sector_conviction = compute_sector_conviction(bars)
-    bot_universe = load_bot_universe_health()
+    bot_universe = load_bot_universe_health(market_trend)
     bot_positioning = load_bot_positioning()
 
     # Risk Appetite Index
@@ -592,15 +639,17 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     regime, regime_confidence = determine_regime(fgi, confidence)
     fg_label = fear_greed_label(fgi)
 
-    # Narrative line (contrarian stance: accumulate fear, defend greed) (contrarian stance: accumulate fear, defend greed)
+    signal, signal_label, signal_strength = derive_signal(fgi, confidence)
+
+    # Narrative line (contrarian stance: accumulate fear, defend greed)
     if regime == "Accumulate":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. The Bot accumulates while others panic."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. Signal: {signal_label} ({signal})."
     elif regime == "Hold":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. The Bot holds dry powder and waits for clearer entry."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. Signal: {signal_label} ({signal})."
     elif regime == "Reduce":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. The Bot is trimming risk and tightening stops."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
     else:
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. The Bot defends capital and avoids new entries."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. Signal: {signal_label} ({signal})."
 
     timestamp = datetime.now(timezone.utc).isoformat()
 
@@ -613,6 +662,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "risk_appetite_index": fgi,
         "confidence": regime_confidence,
         "confidence_value": confidence,
+        "signal": signal,
+        "signal_label": signal_label,
+        "signal_strength": signal_strength,
         "narrative": narrative,
         "weights": {
             "breadth": WEIGHT_BREADTH,

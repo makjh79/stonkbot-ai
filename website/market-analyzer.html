@@ -290,6 +290,20 @@
             letter-spacing: 0.05em;
         }
 
+        .signal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 12px;
+            border: 1px solid;
+        }
+
         .regime-label {
             font-size: 28px;
             font-weight: 800;
@@ -513,6 +527,10 @@
         <!-- T-bar: the market in one strip -->
         <section class="tbar" id="tbar">
             <div class="tbar-cell">
+                <div class="tbar-label">Signal</div>
+                <div class="tbar-value" id="tbar-signal">—</div>
+            </div>
+            <div class="tbar-cell">
                 <div class="tbar-label">Regime</div>
                 <div class="tbar-value" id="tbar-regime">—</div>
             </div>
@@ -527,10 +545,6 @@
             <div class="tbar-cell">
                 <div class="tbar-label">SPY 20D</div>
                 <div class="tbar-value" id="tbar-spy">—</div>
-            </div>
-            <div class="tbar-cell">
-                <div class="tbar-label">QQQ 20D</div>
-                <div class="tbar-value" id="tbar-qqq">—</div>
             </div>
         </section>
 
@@ -559,6 +573,7 @@
                     </div>
                     <div class="regime-label" id="regime-label">—</div>
                     <div class="regime-confidence" id="regime-confidence">—</div>
+                    <div class="signal-pill" id="signal-pill" style="display:none;">Signal: —</div>
                     <div class="regime-narrative" id="regime-narrative">Loading StonkBOT Fear & Greed reading…</div>
                 </div>
 
@@ -617,6 +632,16 @@
                 month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
                 timeZoneName: 'short'
             });
+        }
+
+        function signalColor(signal) {
+            switch (signal) {
+                case 'buy': return '#00d084';
+                case 'hold': return '#00d9ff';
+                case 'trim': return '#ffc107';
+                case 'sell': return '#ff4757';
+                default: return '#6b7280';
+            }
         }
 
         function regimeColor(regime) {
@@ -679,6 +704,10 @@
             const c = data.components || {};
             const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
 
+            const tSignal = document.getElementById('tbar-signal');
+            tSignal.textContent = data.signal_label ?? '—';
+            tSignal.style.color = signalColor(data.signal);
+
             const tRegime = document.getElementById('tbar-regime');
             tRegime.textContent = data.regime;
             tRegime.style.color = regimeColor(data.regime);
@@ -721,6 +750,17 @@
 
             document.getElementById('regime-confidence').textContent = `${data.confidence} confidence`;
             document.getElementById('regime-narrative').textContent = data.narrative;
+
+            const signalPill = document.getElementById('signal-pill');
+            if (data.signal_label) {
+                signalPill.textContent = `Signal: ${data.signal_label}`;
+                signalPill.style.display = 'inline-flex';
+                signalPill.style.borderColor = signalColor(data.signal);
+                signalPill.style.background = signalColor(data.signal) + '20';
+                signalPill.style.color = signalColor(data.signal);
+            } else {
+                signalPill.style.display = 'none';
+            }
         }
 
         function renderComponents(data) {
