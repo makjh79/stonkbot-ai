@@ -551,6 +551,15 @@
             return s;
         }
 
+        function safeGet(obj, ...keys) {
+            let o = obj;
+            for (const k of keys) {
+                if (o == null || typeof o !== 'object') return undefined;
+                o = o[k];
+            }
+            return o;
+        }
+
         function fmtDate(iso) {
             if (!iso) return '—';
             const d = new Date(iso);
@@ -603,8 +612,8 @@
                 renderBot(regime);
                 document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
             } catch (err) {
-                console.error(err);
-                document.getElementById('regime-narrative').textContent = 'Unable to load market data. Refresh to retry.';
+                console.error('[Market Radar] loadData failed:', err);
+                document.getElementById('regime-narrative').textContent = 'Unable to load market data. Refresh to retry. (' + err.message + ')';
                 document.getElementById('regime-narrative').classList.add('error');
             }
         }
@@ -669,7 +678,8 @@
                 { label: 'QQQ 20D Change', value: fmtPct(t.QQQ?.price_change_20d_pct), raw: t.QQQ?.price_change_20d_pct },
             ];
 
-            document.getElementById('macro-tiles').innerHTML = tiles.map(t => {
+            const container = document.getElementById('macro-tiles');
+            container.innerHTML = tiles.map(t => {
                 const colorClass = t.raw == null ? 'neutral' : t.raw > 0 ? 'positive' : t.raw < 0 ? 'negative' : 'neutral';
                 return `
                     <div class="tile">
@@ -692,10 +702,11 @@
             grid.innerHTML = sectors.map(s => {
                 const color = convictionColor(s.conviction);
                 const rs20 = s.rs_20d_pct != null ? (s.rs_20d_pct >= 0 ? '+' : '') + fmtNumber(s.rs_20d_pct, 1) + '% vs SPY' : '—';
+                const price = s.price != null ? `$${fmtNumber(s.price, 2)}` : '';
                 return `
                     <div class="sector-cell">
                         <div class="sector-name">${s.sector}</div>
-                        <div class="sector-ticker">${s.symbol}</div>
+                        <div class="sector-ticker">${s.symbol} ${price}</div>
                         <div class="sector-conviction" style="color:${color};">${s.conviction > 0 ? '+' : ''}${fmtNumber(s.conviction, 1)}</div>
                         <div class="sector-rs">${rs20}</div>
                     </div>
@@ -745,9 +756,11 @@
             container.appendChild(script);
         }
 
-        // Init
-        loadData();
-        loadTradingView();
+        // Init after DOM ready
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            loadTradingView();
+        });
     </script>
 </body>
 </html>
