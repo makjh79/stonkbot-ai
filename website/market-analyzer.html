@@ -6,11 +6,11 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v7">
-    <script>(function(){try{var v='20261206-radar-v7',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v8">
+    <script>(function(){try{var v='20261206-radar-v8',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
-    <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, SPY trend breadth, sector strength, volatility, credit stress, and market stress.">
+    <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -67,22 +67,15 @@
             border:1px solid rgba(0,217,255,.3);
             display:grid;place-items:center;font-weight:900;font-size:18px;
         }
-        .logo-text{
-            font-size:14px;font-weight:800;letter-spacing:-.02em;
-        }
-        .logo-text span{
-            display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px;
-        }
+        .logo-text{font-size:14px;font-weight:800;letter-spacing:-.02em;}
+        .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px;}
         .live-dot{
             display:inline-flex;align-items:center;gap:7px;
             padding:6px 12px;border-radius:999px;
             background:rgba(34,212,124,.10);border:1px solid rgba(34,212,124,.25);
             color:var(--green);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
         }
-        .live-dot::before{
-            content:'';width:6px;height:6px;border-radius:50%;background:var(--green);
-            animation:pulse 2s infinite;
-        }
+        .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
         .hero{text-align:center;margin-bottom:34px;}
@@ -106,9 +99,8 @@
             content:'';position:absolute;inset:0;pointer-events:none;
             background:radial-gradient(600px 280px at 50% -20%, rgba(0,217,255,.10), transparent 70%);
         }
-        .last-updated{
-            position:absolute;top:18px;right:18px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;
-        }
+        .last-updated{position:absolute;top:18px;right:18px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
         .signal-pill{
             position:relative;z-index:1;
             display:inline-flex;align-items:center;gap:8px;
@@ -119,9 +111,7 @@
         }
         .signal-pill .dot{width:8px;height:8px;border-radius:50%;}
 
-        .gauge-wrap{
-            position:relative;z-index:1;max-width:460px;margin:0 auto;
-        }
+        .gauge-wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;}
         .gauge-bg{
             position:relative;height:46px;border-radius:23px;
             background:linear-gradient(90deg,var(--green) 0%,var(--green) 18%,var(--cyan) 38%,var(--amber) 62%,var(--red) 85%,var(--red) 100%);
@@ -140,51 +130,32 @@
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
         }
-        .gauge-needle .tip{
-            width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:38px solid #fff;
-            filter:drop-shadow(0 0 12px rgba(255,255,255,.5));
-        }
-        .gauge-needle .pivot{
-            width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-8px;
-            box-shadow:0 0 18px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.5);
-        }
+        .gauge-needle .tip{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:38px solid #fff;filter:drop-shadow(0 0 12px rgba(255,255,255,.5));}
+        .gauge-needle .pivot{width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 0 18px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.5);}
         .gauge-labels{
             display:flex;justify-content:space-between;margin-top:14px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
         }
         .gauge-labels .fear{color:var(--green);}
         .gauge-labels .greed{color:var(--red);}
 
-        .fgi-reading{
-            margin-top:22px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
-        }
-        .fgi-number{
-            font-size:84px;font-weight:900;letter-spacing:-.04em;line-height:1;
-        }
+        .fgi-reading{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+        .fgi-number{font-size:84px;font-weight:900;letter-spacing:-.04em;line-height:1;}
         .fgi-meta{text-align:left;}
-        .fgi-label{
-            font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
-        }
-        .fgi-feeling{
-            font-size:28px;font-weight:800;letter-spacing:-.02em;
-        }
+        .fgi-label{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+        .fgi-feeling{font-size:28px;font-weight:800;letter-spacing:-.02em;}
 
-        .narrative{
-            position:relative;z-index:1;
-            max-width:680px;margin:24px auto 0;text-align:center;color:var(--muted);font-size:15px;line-height:1.7;
-        }
+        .narrative{position:relative;z-index:1;max-width:680px;margin:24px auto 0;text-align:center;color:var(--muted);font-size:15px;line-height:1.7;}
 
         .tbar{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:28px;
+            display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;
         }
-        @media(min-width:640px){.tbar{grid-template-columns:repeat(3,1fr);}}
-        @media(min-width:900px){.tbar{grid-template-columns:repeat(5,1fr);}}
         .tbar-cell{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:16px;
+            background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:16px;text-align:center;
             transition:transform .15s ease,border-color .15s ease;
         }
         .tbar-cell:hover{transform:translateY(-2px);border-color:var(--border-strong);}
         .tbar-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px;}
-        .tbar-value{font-size:22px;font-weight:800;letter-spacing:-.02em;min-height:28px;}
+        .tbar-value{font-size:24px;font-weight:800;letter-spacing:-.02em;min-height:30px;}
         .tbar-sub{font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;min-height:16px;}
 
         .section-title{
@@ -193,32 +164,36 @@
         }
         .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
 
-        .drivers{
-            display:grid;grid-template-columns:repeat(1,1fr);gap:12px;
+        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;}
+        @media(min-width:720px){.lenses{grid-template-columns:repeat(2,1fr);}}
+        .lens{
+            background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:20px;
+            display:flex;flex-direction:column;gap:12px;transition:transform .15s ease,border-color .15s ease;
         }
-        @media(min-width:640px){.drivers{grid-template-columns:repeat(2,1fr);}}
-        .driver{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:18px;
-            display:flex;flex-direction:column;gap:12px;
+        .lens:hover{transform:translateY(-2px);border-color:var(--border-strong);}
+        .lens-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+        .lens-name{font-size:15px;font-weight:700;}
+        .lens-status{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            white-space:nowrap;
         }
-        .driver-top{
-            display:flex;align-items:center;justify-content:space-between;
-        }
-        .driver-name{font-size:14px;font-weight:700;color:var(--muted);}
-        .driver-score{font-size:22px;font-weight:800;}
-        .driver-source{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:-2px;}
-        .driver-bar{
-            width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;
-        }
-        .driver-bar-fill{height:100%;border-radius:4px;transition:width .8s ease;}
-        .driver-desc{font-size:12px;color:var(--muted);line-height:1.5;}
-        .driver-extra{
-            font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:-4px;
-        }
+        .lens-status::before{content:'';width:7px;height:7px;border-radius:50%;}
+        .lens-score{font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1;}
+        .lens-bar{width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;}
+        .lens-bar-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+        .lens-summary{font-size:13px;color:var(--muted);line-height:1.55;}
+        .lens-detail{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.5;}
 
-        .sectors{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+        .legend{
+            background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;
+            display:grid;grid-template-columns:repeat(2,1fr);gap:12px 24px;
         }
+        @media(min-width:720px){.legend{grid-template-columns:repeat(4,1fr);}}
+        .legend-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);}
+        .legend-dot{width:10px;height:10px;border-radius:50%;}
+
+        .sectors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
         @media(min-width:640px){.sectors{grid-template-columns:repeat(3,1fr);}}
         @media(min-width:900px){.sectors{grid-template-columns:repeat(4,1fr);}}
         .sector{
@@ -231,13 +206,8 @@
         .sector-conv{font-size:24px;font-weight:800;margin-top:8px;}
         .sector-rs{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
 
-        .chart-card{
-            background:var(--panel);border:1px solid var(--border);border-radius:24px;overflow:hidden;
-        }
-        .chart-header{
-            display:flex;align-items:center;justify-content:space-between;
-            padding:16px 20px;border-bottom:1px solid var(--border);
-        }
+        .chart-card{background:var(--panel);border:1px solid var(--border);border-radius:24px;overflow:hidden;}
+        .chart-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
         .chart-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
         .chart-sub{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
         .chart-box{height:360px;}
@@ -276,7 +246,7 @@
 
         <div class="hero fade">
             <h1>Fear &amp; <span class="accent">Greed</span></h1>
-            <p>A contrarian read on market sentiment. We get more cautious when others are greedy, and more opportunistic when others are fearful.</p>
+            <p>A contrarian read on market sentiment. Lower numbers mean more fear — that’s usually when opportunity shows up. Higher numbers mean more greed — that’s when we get careful.</p>
         </div>
 
         <div id="status-banner"></div>
@@ -297,8 +267,8 @@
                     </div>
                 </div>
                 <div class="gauge-labels">
-                    <span class="fear">Fear → Accumulate</span>
-                    <span class="greed">Defend ← Greed</span>
+                    <span class="fear">Fear → Buy</span>
+                    <span class="greed">Sell ← Greed</span>
                 </div>
             </div>
 
@@ -314,34 +284,33 @@
 
             <div class="tbar" id="tbar">
                 <div class="tbar-cell">
-                    <div class="tbar-label">Signal</div>
-                    <div class="tbar-value" id="tbar-signal">—</div>
-                </div>
-                <div class="tbar-cell">
                     <div class="tbar-label">VIX</div>
                     <div class="tbar-value" id="tbar-vix">—</div>
                     <div class="tbar-sub" id="tbar-vix-sub">—</div>
                 </div>
                 <div class="tbar-cell">
-                    <div class="tbar-label">SPY P/C</div>
+                    <div class="tbar-label">S&amp;P 500 Breadth</div>
+                    <div class="tbar-value" id="tbar-breadth">—</div>
+                    <div class="tbar-sub" id="tbar-breadth-sub">—</div>
+                </div>
+                <div class="tbar-cell">
+                    <div class="tbar-label">Options P/C Ratio</div>
                     <div class="tbar-value" id="tbar-pcr">—</div>
                     <div class="tbar-sub" id="tbar-pcr-sub">—</div>
-                </div>
-                <div class="tbar-cell">
-                    <div class="tbar-label">HY OAS</div>
-                    <div class="tbar-value" id="tbar-hy">—</div>
-                    <div class="tbar-sub" id="tbar-hy-sub">—</div>
-                </div>
-                <div class="tbar-cell">
-                    <div class="tbar-label">SPY Drawdown</div>
-                    <div class="tbar-value" id="tbar-stress">—</div>
-                    <div class="tbar-sub" id="tbar-stress-sub">—</div>
                 </div>
             </div>
         </section>
 
-        <div class="section-title fade-3">What the Radar Sees</div>
-        <section class="drivers" id="drivers"></section>
+        <div class="section-title fade-3">The 4 Lenses</div>
+        <section class="lenses" id="lenses"></section>
+
+        <div class="section-title">How to Read This Radar</div>
+        <div class="legend fade-3">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30: Fear zone → Accumulate / Buy</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45: Caution → Hold / Wait</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70: Optimism → Trim / Tighten</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100: Greed zone → Defend / Sell</div>
+        </div>
 
         <div class="section-title">Sector Conviction</div>
         <section class="sectors" id="sectors"></section>
@@ -372,17 +341,25 @@
         function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
         function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '—' : (n>=0?'+':'')+fmt(n,2)+'%'; }
         function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}) : '—'; }
+        function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
-        function fgiColor(fgi){
-            if(fgi <= 30) return '#22d47c';
-            if(fgi <= 45) return '#00d9ff';
-            if(fgi <= 70) return '#ffbe46';
-            return '#ff4d5e';
-        }
         function scoreColor(s){
             if(s <= 30) return '#22d47c';
             if(s <= 45) return '#00d9ff';
             if(s <= 70) return '#ffbe46';
+            return '#ff4d5e';
+        }
+        function scoreBg(s){ return hexToRgba(scoreColor(s), 0.15); }
+        function scoreLabel(s){
+            if(s <= 30) return 'Fear';
+            if(s <= 45) return 'Caution';
+            if(s <= 70) return 'Optimism';
+            return 'Greed';
+        }
+        function fgiColor(fgi){
+            if(fgi <= 30) return '#22d47c';
+            if(fgi <= 45) return '#00d9ff';
+            if(fgi <= 70) return '#ffbe46';
             return '#ff4d5e';
         }
         function convictionColor(c){
@@ -420,6 +397,7 @@
             const signal = regime.signal || 'hold';
             const sigColor = SIGNAL_COLORS[signal] || '#8b95a7';
             const c = regime.components || {};
+            const lenses = regime.lenses || {};
 
             const pill = document.getElementById('signal-pill');
             const sigText = document.getElementById('signal-text');
@@ -439,259 +417,121 @@
             document.getElementById('narrative').textContent = regime.narrative || '';
             document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
 
-            const tSignal = document.getElementById('tbar-signal');
-            tSignal.textContent = regime.signal_label || signal;
-            tSignal.style.color = sigColor;
-
             const vixVal = c.volatility?.vix_value ?? null;
-            const vixSrc = c.volatility?.vix_source || '';
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
-            document.getElementById('tbar-vix-sub').textContent = vixSrc ? `Source: ${vixSrc}` : '—';
+            document.getElementById('tbar-vix-sub').textContent = vixVal != null ? 'Real FRED VIX' : '—';
+
+            const br = c.breadth || {};
+            const s50 = br.sma50 || {};
+            document.getElementById('tbar-breadth').textContent = s50.total ? fmt(s50.pct,1)+'%' : '—';
+            document.getElementById('tbar-breadth-sub').textContent = br.universe_size ? `${br.universe_size} stocks tracked` : '—';
 
             const pcr = c.options_fear?.ratio ?? null;
             document.getElementById('tbar-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
-            document.getElementById('tbar-pcr-sub').textContent = c.options_fear?.source ? `Broad equity options` : '—';
+            document.getElementById('tbar-pcr-sub').textContent = pcr != null ? 'SPY+QQQ+IWM' : '—';
 
-            const hy = c.credit?.spread_bp ?? null;
-            document.getElementById('tbar-hy').textContent = hy != null ? fmt(hy,0)+'bp' : '—';
-            document.getElementById('tbar-hy-sub').textContent = c.credit?.source ? `Source: ${c.credit.source}` : (c.credit?.hyg_change_20d_pct != null ? `HYG vs LQD` : '—');
-
-            const drawdown = c.market_stress?.spy_drawdown_20d_pct ?? null;
-            document.getElementById('tbar-stress').textContent = drawdown != null ? fmtPct(drawdown) : '—';
-            document.getElementById('tbar-stress-sub').textContent = c.market_stress?.vixy_price ? `VIXY ${fmt(c.market_stress.vixy_price,2)}` : '—';
-
-            const breadth = c.breadth || {};
-            const marketTrend = c.market_trend || {};
-            const volatility = c.volatility || {};
-            const credit = c.credit || {};
-            const marketStress = c.market_stress || {};
-            const vixTerm = c.vix_term || {};
-            const safeHaven = c.safe_haven || {};
-            const optionsFear = c.options_fear || {};
-
-            function safeHavenExtra(){
-                if(safeHaven.tlt_20d_return_pct != null && safeHaven.spy_20d_return_pct != null){
-                    return `TLT ${fmtPct(safeHaven.tlt_20d_return_pct)} vs SPY ${fmtPct(safeHaven.spy_20d_return_pct)} · T10Y-2Y ${fmt(safeHaven.t10y2y_pct,2)}%`;
-                }
-                if(safeHaven.t10y2y_pct != null){
-                    return `T10Y-2Y yield curve ${fmt(safeHaven.t10y2y_pct,2)}%`;
-                }
-                return 'Safe-haven data unavailable';
-            }
-
-            function breadthExtra(){
-                const br = c.breadth || {};
-                const s20 = br.sma20;
-                const s50 = br.sma50;
-                const s200 = br.sma200;
-                const ew = br.equal_weight_spread_pct;
-                const uni = br.universe_size;
-                const parts = [];
-                if(uni != null){
-                    parts.push(`${uni} S&P 500 names tracked`);
-                }
-                if(s20?.total > 0) parts.push(`${fmt(s20.pct)}% > 20 SMA`);
-                if(s50?.total > 0) parts.push(`${fmt(s50.pct)}% > 50 SMA`);
-                if(s200?.total > 0) parts.push(`${fmt(s200.pct)}% > 200 SMA`);
-                if(ew != null) parts.push(`RSP vs SPY ${ew >= 0 ? '+' : ''}${fmt(ew)}%`);
-                if(parts.length) return parts.join(' · ');
-                return 'Breadth data unavailable';
-            }
-
-            function optionsExtra(){
-                if(optionsFear.ratio != null){
-                    return `SPY+QQQ+IWM P/C ratio ${fmt(optionsFear.ratio,3)} · P:${fmt(optionsFear.put_volume,0)} C:${fmt(optionsFear.call_volume,0)}`;
-                }
-                return 'Options data unavailable';
-            }
-
-            function vixTermExtra(){
-                if(vixTerm.vix != null && vixTerm.vxv != null){
-                    return `VIX ${fmt(vixTerm.vix,2)} / VXV ${fmt(vixTerm.vxv,2)} · spread ${fmtPct(vixTerm.spread_pct)}`;
-                }
-                return 'VIX term structure unavailable';
-            }
-
-            function creditExtra(){
-                if(credit.spread_bp != null){
-                    return `${fmt(credit.spread_bp,0)}bp HY OAS · ${fmt(credit.spread_pct,2)}%`;
-                }
-                if(credit.ratio != null){
-                    return `HYG/LQD ratio ${fmt(credit.ratio,4)} · spread ${fmtPct(credit.spread_pct)}`;
-                }
-                return 'Credit data unavailable';
-            }
-
-            function volExtra(){
-                if(volatility.vix_value != null){
-                    return `VIX ${fmt(volatility.vix_value,2)} (${volatility.vix_source || 'fred'})`;
-                }
-                if(volatility.spy_realized_annual_pct != null){
-                    return `SPY realized vol ${fmt(volatility.spy_realized_annual_pct)}%`;
-                }
-                return 'Volatility data unavailable';
-            }
-
-            function stressExtra(){
-                if(marketStress.spy_drawdown_20d_pct != null && marketStress.vixy_price != null){
-                    return `SPY ${fmtPct(marketStress.spy_drawdown_20d_pct)} off 20D high · VIXY ${fmt(marketStress.vixy_price,2)}`;
-                }
-                if(marketStress.spy_drawdown_20d_pct != null){
-                    return `SPY ${fmtPct(marketStress.spy_drawdown_20d_pct)} off 20D high`;
-                }
-                return 'Stress data unavailable';
-            }
-
-            const drivers = [
-                {
-                    name:'Market Breadth',
-                    score:breadth.overall_score,
-                    weight:regime.weights?.breadth,
-                    source:'Alpaca SIP',
-                    extra:breadthExtra(),
-                    desc:'Percentage of a curated S&P 500 universe above key moving averages, plus equal-weight (RSP) vs cap-weight (SPY) 20-day spread.'
-                },
-                {
-                    name:'Market Stress',
-                    score:marketStress.score,
-                    weight:regime.weights?.market_stress,
-                    source:'Alpaca SIP',
-                    extra:stressExtra(),
-                    desc:'SPY drawdown from 20-day highs, backed by short-term VIX futures behavior.'
-                },
-                {
-                    name:'Volatility Regime',
-                    score:volatility.score,
-                    weight:regime.weights?.volatility,
-                    source:volatility.vix_source || 'Alpaca SIP',
-                    extra:volExtra(),
-                    desc:'Real VIX from FRED when available. Lower score = higher implied fear.'
-                },
-                {
-                    name:'Options Fear',
-                    score:optionsFear.score,
-                    weight:regime.weights?.options_fear,
-                    source:optionsFear.source || 'Alpaca SIP',
-                    extra:optionsExtra(),
-                    desc:'Broad equity options put/call ratio (SPY + QQQ + IWM). Heavy put volume = fear; call chasing = greed.'
-                },
-                {
-                    name:'Safe Haven Demand',
-                    score:safeHaven.score,
-                    weight:regime.weights?.safe_haven,
-                    source:safeHaven.source || 'FRED + Alpaca',
-                    extra:safeHavenExtra(),
-                    desc:'Bonds outperforming stocks and a flat/inverted yield curve both signal flight-to-quality fear.'
-                },
-                {
-                    name:'Credit Stress',
-                    score:credit.score,
-                    weight:regime.weights?.credit,
-                    source:credit.source || 'Alpaca SIP',
-                    extra:creditExtra(),
-                    desc:'ICE BofA US High Yield OAS from FRED (fallback: HYG/LQD ratio). Widening = fear.'
-                },
-                {
-                    name:'Sector Trend',
-                    score:c.sector_trend_score,
-                    weight:regime.weights?.sector_trend,
-                    source:'Alpaca SIP',
-                    extra:sectors.leading?.length ? `Leading: ${sectors.leading.slice(0,3).join(', ')}` : '',
-                    desc:'Relative strength of leading sectors versus SPY.'
-                },
-                {
-                    name:'Bot Universe Health',
-                    score:c.bot_universe?.score,
-                    weight:regime.weights?.bot_universe,
-                    source:'Alpaca SIP',
-                    extra:c.bot_universe?.strong_now_count != null ? `${c.bot_universe.strong_now_count}/${c.bot_universe.total} names strong now` : '',
-                    desc:'Readiness of our watchlist. Capped at neutral when SPY/QQQ are below 50 SMA.'
-                },
-                {
-                    name:'Bot Positioning',
-                    score:c.bot_positioning?.score,
-                    weight:regime.weights?.bot_positioning,
-                    source:'Live Bot',
-                    extra:c.bot_positioning?.cash_pct != null ? `${fmt(c.bot_positioning.cash_pct,1)}% cash · ${c.bot_positioning.position_count} positions` : '',
-                    desc:'Excluded from the Fear & Greed composite. Shown as proof of live conviction.'
-                }
-            ];
-
-            const driverContainer = document.getElementById('drivers');
-            driverContainer.innerHTML = drivers.map(d=>{
-                const s = d.score ?? 50;
-                const col = scoreColor(s);
-                return `
-                    <div class="driver">
-                        <div class="driver-top">
-                            <div>
-                                <div class="driver-name">${d.name} <span style="color:var(--muted);font-weight:500;">(${(d.weight*100).toFixed(0)}%)</span></div>
-                                ${d.source ? `<div class="driver-source">${d.source}</div>` : ''}
-                            </div>
-                            <div class="driver-score" style="color:${col};">${Math.round(s)}</div>
-                        </div>
-                        <div class="driver-bar"><div class="driver-bar-fill" style="width:${s}%;background:${col};"></div></div>
-                        ${d.extra ? `<div class="driver-extra">${d.extra}</div>` : ''}
-                        <div class="driver-desc">${d.desc}</div>
+            const container = document.getElementById('lenses');
+            container.innerHTML = '';
+            const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
+            order.forEach(key => {
+                const l = lenses[key];
+                if(!l) return;
+                const col = scoreColor(l.score);
+                const div = document.createElement('div');
+                div.className = 'lens';
+                div.innerHTML = `
+                    <div class="lens-top">
+                        <div class="lens-name">${l.name}</div>
+                        <div class="lens-status" style="background:${hexToRgba(col,0.15)};color:${col};border:1px solid ${hexToRgba(col,0.35)}"><span style="background:${col}"></span>${l.label}</div>
                     </div>
+                    <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>
+                    <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
+                    <div class="lens-summary">${l.summary}</div>
+                    <div class="lens-detail">${lensDetail(key, c)}</div>
                 `;
-            }).join('');
+                container.appendChild(div);
+            });
 
             const secContainer = document.getElementById('sectors');
-            const list = (sectors.sectors || []).slice(0,8);
-            if(!list.length){
-                secContainer.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;">Sector data unavailable.</div>';
-            }else{
-                secContainer.innerHTML = list.map(s=>{
-                    const col = convictionColor(s.conviction);
-                    const rs = s.rs_20d_pct != null ? (s.rs_20d_pct>=0?'+':'')+fmt(s.rs_20d_pct,1)+'% vs SPY' : '—';
-                    return `
-                        <div class="sector">
-                            <div class="sector-name">${s.sector}</div>
-                            <div class="sector-tkr">${s.symbol}</div>
-                            <div class="sector-conv" style="color:${col};">${s.conviction > 0 ? '+' : ''}${fmt(s.conviction,1)}</div>
-                            <div class="sector-rs">${rs}</div>
-                        </div>
-                    `;
-                }).join('');
-            }
+            secContainer.innerHTML = '';
+            (sectors.sectors || []).forEach(s => {
+                const conv = s.conviction || 0;
+                const color = convictionColor(conv);
+                const div = document.createElement('div');
+                div.className = 'sector';
+                div.innerHTML = `
+                    <div class="sector-name">${s.sector}</div>
+                    <div class="sector-tkr">${s.ticker}</div>
+                    <div class="sector-conv" style="color:${color}">${conv > 0 ? '+' : ''}${fmt(conv,1)}%</div>
+                    <div class="sector-rs">vs SPY 20d</div>
+                `;
+                secContainer.appendChild(div);
+            });
 
-            loadTradingView();
+            renderTVChart();
         }
 
-        function loadTradingView(){
+        function lensDetail(key, c){
+            const br = c.breadth || {};
+            const ms = c.market_stress || {};
+            const mt = c.market_trend || {};
+            const vol = c.volatility || {};
+            const cr = c.credit || {};
+            const sh = c.safe_haven || {};
+            const opt = c.options_fear || {};
+            switch(key){
+                case 'trend_stress':
+                    const dd = ms.spy_drawdown_20d_pct;
+                    const spy20 = mt.SPY?.price_change_20d_pct;
+                    const qqq20 = mt.QQQ?.price_change_20d_pct;
+                    return `SPY drawdown: ${dd != null ? fmtPct(dd) : '—'} · VIX: ${vol.vix_value != null ? fmt(vol.vix_value,2) : '—'} · SPY/QQQ 20d: ${spy20 != null ? fmtPct(spy20) : '—'} / ${qqq20 != null ? fmtPct(qqq20) : '—'}`;
+                case 'breadth':
+                    const s20 = br.sma20, s50 = br.sma50, s200 = br.sma200;
+                    const parts = [];
+                    if(s50?.total) parts.push(`${fmt(s50.pct)}% >50 SMA`);
+                    if(s200?.total) parts.push(`${fmt(s200.pct)}% >200 SMA`);
+                    if(br.equal_weight_spread_pct != null) parts.push(`RSP vs SPY ${br.equal_weight_spread_pct >= 0 ? '+' : ''}${fmt(br.equal_weight_spread_pct)}%`);
+                    return parts.length ? parts.join(' · ') : 'Market breadth data unavailable';
+                case 'credit_rates':
+                    const src = cr.source || '—';
+                    const spread = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? `ratio ${fmt(cr.ratio,4)}` : '—');
+                    const t10y2y = sh.t10y2y_pct != null ? `T10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '—';
+                    return `HY OAS: ${spread} (${src}) · ${t10y2y}`;
+                case 'options_sentiment':
+                    return opt.ratio != null ? `Broad equity P/C: ${fmt(opt.ratio,3)} · P vol ${fmt(opt.put_volume,0)} · C vol ${fmt(opt.call_volume,0)}` : 'Options flow data unavailable';
+            }
+            return '';
+        }
+
+        function renderTVChart(){
             const box = document.getElementById('tv-chart');
             box.innerHTML = '';
-            const s = document.createElement('script');
-            s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-            s.async = true;
-            s.innerHTML = JSON.stringify({
-                "autosize":true,
-                "symbol":"AMEX:SPY",
-                "interval":"D",
-                "timezone":"America/New_York",
-                "theme":"dark",
-                "style":"1",
-                "locale":"en",
-                "enable_publishing":false,
-                "hide_legend":true,
-                "allow_symbol_change":false,
-                "save_image":false,
-                "calendar":false,
-                "hide_top_toolbar":true,
-                "support_host":"https://www.tradingview.com"
-            });
-            box.appendChild(s);
+            const script = document.createElement('script');
+            script.src = 'https://s3.tradingview.com/tv.js';
+            script.onload = function(){
+                new TradingView.widget({
+                    container_id: 'tv-chart',
+                    symbol: 'AMEX:SPY',
+                    interval: 'D',
+                    timezone: 'America/New_York',
+                    theme: 'dark',
+                    style: '1',
+                    locale: 'en',
+                    toolbar_bg: '#0d1117',
+                    enable_publishing: false,
+                    allow_symbol_change: false,
+                    hide_top_toolbar: false,
+                    withdateranges: true,
+                    studies: ['Volume@tv-basicstudies'],
+                    width: '100%',
+                    height: '100%',
+                });
+            };
+            box.appendChild(script);
         }
 
-        function hexToRgba(hex, a){
-            const r = parseInt(hex.slice(1,3),16);
-            const g = parseInt(hex.slice(3,5),16);
-            const b = parseInt(hex.slice(5,7),16);
-            return `rgba(${r},${g},${b},${a})`;
-        }
-
-        document.addEventListener('DOMContentLoaded', loadData);
+        loadData();
+        setInterval(loadData, 60000);
     </script>
 </body>
 </html>

@@ -1164,13 +1164,61 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         sector_trend_score = 50.0 + (sector_conviction[0]["conviction"] * 0.4)
         sector_trend_score = max(0, min(100, sector_trend_score))
 
+    # Build consolidated 4-lens view
+    trend_stress_score = round(
+        (market_stress.get("score", 50) * 0.55) + (trend_score * 0.45), 2
+    )
+    breadth_score = round(breadth.get("overall_score", 50), 2)
+    credit_rates_score = round(
+        (credit.get("score", 50) * 0.60) + (safe_haven.get("score", 50) * 0.40), 2
+    )
+    options_sentiment_score = round(options_fear.get("score", 50), 2)
+
+    def lens_label(score: float) -> str:
+        if score >= 75:
+            return "Greedy"
+        if score >= 55:
+            return "Optimistic"
+        if score >= 45:
+            return "Neutral"
+        if score >= 25:
+            return "Fearful"
+        return "Extreme Fear"
+
+    lenses = {
+        "trend_stress": {
+            "score": trend_stress_score,
+            "label": lens_label(trend_stress_score),
+            "name": "Trend & Stress",
+            "summary": "SPY drawdown, price trend, and short-term volatility pressure.",
+        },
+        "breadth": {
+            "score": breadth_score,
+            "label": lens_label(breadth_score),
+            "name": "Market Breadth",
+            "summary": "How many S&P 500 stocks are participating vs just the mega-caps.",
+        },
+        "credit_rates": {
+            "score": credit_rates_score,
+            "label": lens_label(credit_rates_score),
+            "name": "Credit & Rates",
+            "summary": "Corporate credit spreads and Treasury yield-curve risk-off signals.",
+        },
+        "options_sentiment": {
+            "score": options_sentiment_score,
+            "label": lens_label(options_sentiment_score),
+            "name": "Options Sentiment",
+            "summary": "SPY+QQQ+IWM options put/call flow — hedging vs speculation.",
+        },
+    }
+
     risk_appetite = (
-        WEIGHT_BREADTH * breadth.get("overall_score", 50)
+        WEIGHT_BREADTH * breadth_score
         + WEIGHT_SECTOR_TREND * sector_trend_score
         + WEIGHT_VOLATILITY * volatility.get("score", 50)
         + WEIGHT_CREDIT * credit.get("score", 50)
         + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
-        + WEIGHT_OPTIONS_FEAR * options_fear.get("score", 50)
+        + WEIGHT_OPTIONS_FEAR * options_sentiment_score
         + WEIGHT_SAFE_HAVEN * safe_haven.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
     )
@@ -1179,12 +1227,12 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
 
     # Confidence: how aligned are the active components?
     component_scores = [
-        breadth.get("overall_score", 50),
+        breadth_score,
         sector_trend_score,
         volatility.get("score", 50),
         credit.get("score", 50),
         market_stress.get("score", 50),
-        options_fear.get("score", 50),
+        options_sentiment_score,
         safe_haven.get("score", 50),
         bot_universe.get("score", 50),
     ]
@@ -1227,6 +1275,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "signal_label": signal_label,
         "signal_strength": signal_strength,
         "narrative": narrative,
+        "lenses": lenses,
         "weights": {
             "breadth": WEIGHT_BREADTH,
             "sector_trend": WEIGHT_SECTOR_TREND,
