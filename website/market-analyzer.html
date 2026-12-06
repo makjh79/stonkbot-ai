@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v58';
+            window.__RADAR_VERSION='20261206-radar-v59';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v58">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v59">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -1028,18 +1028,47 @@
             }
             const weights = lastRegime.weights;
             const lenses = lastRegime.lenses || {};
-            const formulas = {
-                trend_stress: 'SPY drawdown + VIX + price trend vs 20/50/150-day MAs',
-                breadth: '% S&P 500 stocks above 20/50/200-day MAs + RSP vs SPY spread',
-                credit_rates: 'HY OAS level (FRED) or HYG/LQD proxy + 10Y-2Y yield curve',
-                options_sentiment: '5-day SMA of SPY+QQQ+IWM options put/call volume ratio'
+            const c = lastRegime.components || {};
+
+            const formula = (key) => {
+                switch(key){
+                    case 'trend_stress':{
+                        const volSrc = c.volatility?.vix_source || 'cboe_live';
+                        return `SPY 20-day drawdown + ${volSrc === 'cboe_live' ? 'live CBOE VIX' : 'FRED VIXCLS'} + price trend vs 20/50/${c.market_trend?.SPY?.long_term_ma_window || '150'}-day MAs`;
+                    }
+                    case 'breadth':{
+                        const has20 = (c.breadth?.sma20?.total || 0) > 0;
+                        const has50 = (c.breadth?.sma50?.total || 0) > 0;
+                        const has200 = (c.breadth?.sma200?.total || 0) > 0;
+                        const mals = [has20 && '20', has50 && '50', has200 && '200'].filter(Boolean).join('/') || '50';
+                        return `% S&P 500 stocks above ${mals}-day MAs + RSP vs SPY 20-day return spread`;
+                    }
+                    case 'credit_rates':{
+                        const cr = c.credit || {};
+                        const src = cr.source === 'fred_hy_oas' ? 'FRED HY OAS' : 'HYG/LQD proxy';
+                        return `${src} + 10Y-2Y yield curve (FRED)`;
+                    }
+                    case 'options_sentiment':{
+                        const days = c.options_fear?.smoothed_days ?? 1;
+                        return `${days}-day SMA of SPY+QQQ+IWM options put/call volume ratio`;
+                    }
+                }
+                return '';
             };
-            const freshness = {
-                trend_stress: 'Daily close · Alpaca SIP',
-                breadth: 'Daily close · Alpaca SIP',
-                credit_rates: 'EOD T+1 · FRED / Alpaca SIP proxy',
-                options_sentiment: 'Daily close · Alpaca SIP'
+
+            const freshness = (key) => {
+                switch(key){
+                    case 'trend_stress': return c.volatility?.freshness === 'intraday' ? 'Live · CBOE + Alpaca SIP' : 'Daily close · Alpaca SIP';
+                    case 'breadth': return 'Daily close · Alpaca SIP';
+                    case 'credit_rates':{
+                        const cr = c.credit || {};
+                        return cr.source === 'fred_hy_oas' ? 'EOD T+1 · FRED HY OAS + T10Y2Y' : 'Daily close · Alpaca SIP proxy + FRED T10Y2Y';
+                    }
+                    case 'options_sentiment': return 'Daily close · Alpaca SIP';
+                }
+                return 'Daily close';
             };
+
             const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
             container.innerHTML = order.map(key => {
                 const l = lenses[key] || {};
@@ -1050,8 +1079,8 @@
                         <div class="zone-dot" style="color:${col};background:${col}"></div>
                         <div class="zone-info">
                             <div class="zone-title">${l.name || key} · ${Math.round(w*100)}%</div>
-                            <div class="zone-desc">${formulas[key]}</div>
-                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">Score: ${Math.round(l.score || 0)}/100 · ${freshness[key]}</div>
+                            <div class="zone-desc">${formula(key)}</div>
+                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">Score: ${Math.round(l.score || 0)}/100 · ${freshness(key)}</div>
                         </div>
                     </div>
                 `;
