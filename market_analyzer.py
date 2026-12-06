@@ -570,12 +570,14 @@ def fetch_live_vix(api_key: Optional[str] = None) -> Optional[Dict]:
 
 
 def _vix_to_score(vix: float) -> float:
-    """Convert VIX value to 0-100 fear/greed score."""
-    if vix >= 35:
+    """Convert VIX value to 0-100 fear/greed score.
+    VIX ~21-22 is a warning zone, not complacency, so score stays near neutral/fear.
+    """
+    if vix >= 32:
         return 20.0
-    elif vix >= 28:
+    elif vix >= 26:
         return 35.0
-    elif vix >= 22:
+    elif vix >= 21:
         return 50.0
     elif vix >= 16:
         return 65.0
@@ -776,22 +778,33 @@ def compute_credit(bars: Dict[str, List[Dict]], fred_credit: Optional[Dict] = No
     }
 
 
-def compute_market_stress(bars: Dict[str, List[Dict]], market_trend: Dict) -> Dict:
+def compute_market_stress(
+    bars: Dict[str, List[Dict]], market_trend: Dict, vix_value: Optional[float] = None
+) -> Dict:
     """
-    Market stress from price drawdown and VIXY spike.
+    Market stress from price drawdown. Optionally uses the real VIX value
+    (already captured in the volatility component) instead of the VIXY proxy
+    to avoid double-counting or contradictory signals.
     Returns LOW score when market is in drawdown / VIX is spiking (fear).
     """
     if "SPY" not in bars or len(bars["SPY"]) < 21:
-        return {"score": 50.0, "spy_drawdown_20d_pct": None, "vixy_price": None}
+        return {"score": 50.0, "spy_drawdown_20d_pct": None, "vixy_price": None, "vix_stress_score": None}
 
     spy_closes = [b["c"] for b in bars["SPY"]]
     high20 = max(spy_closes[-20:])
     price = spy_closes[-1]
     drawdown = (price / high20 - 1) * 100
 
+    # Drawdown score: 0% drawdown = 80; -8% drawdown = 20
+    drawdown_score = max(0, min(100, 80 + drawdown * 7.5))
+
     vixy_price = None
-    vixy_score = 50.0
-    if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 1:
+    vix_stress_score = None
+    if vix_value is not None:
+        # Mirror the VIX score curve for stress (lower score = more fear)
+        vix_stress_score = _vix_to_score(vix_value)
+        score = (drawdown_score + vix_stress_score) / 2
+    elif VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 1:
         vixy_price = [b["c"] for b in bars[VIX_PROXY_SYMBOL]][-1]
         if vixy_price < 22:
             vixy_score = 70.0
@@ -803,15 +816,15 @@ def compute_market_stress(bars: Dict[str, List[Dict]], market_trend: Dict) -> Di
             vixy_score = 18.0
         else:
             vixy_score = 5.0
+        score = (drawdown_score + vixy_score) / 2
+    else:
+        score = drawdown_score
 
-    # Drawdown score: 0% drawdown = 80; -8% drawdown = 20
-    drawdown_score = max(0, min(100, 80 + drawdown * 7.5))
-
-    score = (drawdown_score + vixy_score) / 2
     return {
         "score": round(score, 2),
         "spy_drawdown_20d_pct": round(drawdown, 2),
         "vixy_price": vixy_price,
+        "vix_stress_score": round(vix_stress_score, 2) if vix_stress_score is not None else None,
     }
 
 
@@ -1290,6 +1303,7 @@ def compose_market_brief(
     lenses: Dict,
     components: Dict,
     sector_conviction: List[Dict],
+    trend_regime: str = "unknown",
 ) -> str:
     """
     Compose a punchy, reader-friendly market brief.
@@ -1307,14 +1321,22 @@ def compose_market_brief(
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
 
     if fgi <= 30:
-        headline = "Fear is running hot — the market is washing out weak hands."
-        hook = "That's usually when the best entry prices appear before the crowd feels safe again."
+        if trend_regime == "bear":
+            headline = "Fear is running hot, but the trend is still damaged."
+            hook = "Wait for the trend to stabilize before treating the washout as a buy."
+        else:
+            headline = "Fear is running hot — the market is washing out weak hands."
+            hook = "That's usually when the best entry prices appear before the crowd feels safe again."
     elif fgi <= 45:
         headline = "The tape is shaky, but it isn't broken."
         hook = "This is the wait-and-see zone: keep cash ready and don't force trades."
     elif fgi <= 70:
-        headline = "The market is calm and the media agrees — classic complacency."
-        hook = "Rallies here tend to be fragile, so hold but don't chase."
+        if trend_regime == "bear":
+            headline = "Sentiment looks neutral, but the bigger trend is under pressure."
+            hook = "Don't confuse a quiet tape with safety — rallies are still suspect."
+        else:
+            headline = "The market is calm and the media agrees — classic complacency."
+            hook = "Rallies here tend to be fragile, so hold but don't chase."
     else:
         headline = "Greed is in charge and euphoria rarely ends cleanly."
         hook = "This is the time to raise cash and protect gains, not swing for more."
@@ -1448,7 +1470,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     fred_t10y2y = fetch_fred_yield_curve()
     volatility = compute_volatility(bars, market_trend, fred_vix)
     credit = compute_credit(bars, fred_credit)
-    market_stress = compute_market_stress(bars, market_trend)
+    market_stress = compute_market_stress(bars, market_trend, vix_value=volatility.get("vix_value"))
     options_fear_raw = fetch_alpaca_options_put_call_ratio(BROAD_OPTIONS_SYMBOLS, cfg)
     if options_fear_raw is None:
         options_fear_raw = {"ratio": None, "put_volume": None, "call_volume": None, "symbols": {}, "score": 50.0, "source": "fallback"}
@@ -1564,7 +1586,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     elif regime == "Defend":
         narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. Signal: {signal_label} ({signal})."
     else:
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
+        if trend_regime == "bear":
+            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot, but the longer-term trend is still damaged. Signal: {signal_label} ({signal})."
+        else:
+            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
 
     components_dict = {
         "breadth": breadth,
@@ -1589,6 +1614,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         lenses=lenses,
         components=components_dict,
         sector_conviction=sector_conviction,
+        trend_regime=trend_regime,
     )
 
     # Try LLM narrative if configured; fall back to rule-based brief.
