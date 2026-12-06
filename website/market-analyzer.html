@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>Market Radar | StonkBOT.AI</title>
-    <meta name="description" content="StonkBOT Fear &amp; Greed indicator: proprietary live market intelligence with regime radar, sector conviction, and live Bot positioning.">
+    <meta name="description" content="StonkBOT Fear & Greed indicator: proprietary live market intelligence with regime radar, sector conviction, and macro breadth.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -44,7 +44,7 @@
         .app {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 24px 16px 48px;
+            padding: 20px 16px 48px;
         }
 
         /* Header */
@@ -52,7 +52,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 28px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 16px;
         }
@@ -88,7 +88,7 @@
         }
 
         .last-updated {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
             text-align: right;
@@ -123,6 +123,37 @@
             50% { opacity: 0.4; }
         }
 
+        /* T-bar summary strip */
+        .tbar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        @media (min-width: 700px) {
+            .tbar { grid-template-columns: repeat(5, 1fr); }
+        }
+        .tbar-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+        .tbar-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .tbar-value {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
         /* Section titles */
         .section-title {
             font-size: 13px;
@@ -130,22 +161,10 @@
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--text-secondary);
-            margin: 32px 0 14px;
+            margin: 28px 0 12px;
         }
 
-        /* Radar hero */
-        .radar-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-
-        @media (min-width: 900px) {
-            .radar-grid {
-                grid-template-columns: minmax(320px, 420px) 1fr;
-            }
-        }
-
+        /* Cards */
         .card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -154,15 +173,22 @@
             position: relative;
             overflow: hidden;
         }
-
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 1px;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+        }
+
+        /* Radar hero */
+        .radar-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        @media (min-width: 900px) {
+            .radar-grid { grid-template-columns: minmax(320px, 400px) 1fr; }
         }
 
         .regime-card {
@@ -179,26 +205,21 @@
             position: relative;
             margin: 10px 0 18px;
         }
-
         .regime-gauge svg {
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             transform: rotate(-90deg);
         }
-
         .regime-gauge .track {
             fill: none;
             stroke: rgba(255,255,255,0.06);
             stroke-width: 18;
         }
-
         .regime-gauge .fill {
             fill: none;
             stroke-width: 18;
             stroke-linecap: round;
             transition: stroke-dashoffset 1s ease-out, stroke 0.6s ease;
         }
-
         .gauge-center {
             position: absolute;
             inset: 0;
@@ -207,20 +228,29 @@
             align-items: center;
             justify-content: center;
         }
-
         .gauge-value {
             font-size: 48px;
             font-weight: 900;
             letter-spacing: -0.04em;
             line-height: 1;
         }
-
         .gauge-label {
             font-size: 12px;
             color: var(--text-muted);
             margin-top: 6px;
             text-transform: uppercase;
             letter-spacing: 0.08em;
+        }
+        .gauge-extremes {
+            display: flex;
+            justify-content: space-between;
+            width: 220px;
+            margin-top: -10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .regime-label {
@@ -229,12 +259,10 @@
             letter-spacing: -0.02em;
             margin-bottom: 6px;
         }
-
         .regime-confidence {
             font-size: 13px;
             color: var(--text-secondary);
         }
-
         .regime-narrative {
             font-size: 14px;
             color: var(--text-secondary);
@@ -243,11 +271,7 @@
             margin-top: 18px;
         }
 
-        .component-list {
-            display: grid;
-            gap: 10px;
-        }
-
+        .component-list { display: grid; gap: 10px; }
         .component-row {
             display: flex;
             align-items: center;
@@ -257,19 +281,16 @@
             border-radius: 12px;
             border: 1px solid var(--border);
         }
-
         .component-name {
             font-size: 13px;
             font-weight: 600;
             color: var(--text-secondary);
         }
-
         .component-meta {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-
         .component-score {
             font-family: 'JetBrains Mono', monospace;
             font-size: 14px;
@@ -278,7 +299,6 @@
             min-width: 44px;
             text-align: right;
         }
-
         .component-bar {
             width: 80px;
             height: 6px;
@@ -286,7 +306,6 @@
             border-radius: 3px;
             overflow: hidden;
         }
-
         .component-bar-fill {
             height: 100%;
             border-radius: 3px;
@@ -299,20 +318,15 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
         }
-
         @media (min-width: 700px) {
-            .tile-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
+            .tile-grid { grid-template-columns: repeat(4, 1fr); }
         }
-
         .tile {
             background: var(--bg-surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 16px;
         }
-
         .tile-label {
             font-size: 11px;
             font-weight: 700;
@@ -321,19 +335,16 @@
             color: var(--text-muted);
             margin-bottom: 8px;
         }
-
         .tile-value {
             font-size: 22px;
             font-weight: 800;
             letter-spacing: -0.02em;
         }
-
         .tile-sub {
             font-size: 12px;
             color: var(--text-secondary);
             margin-top: 4px;
         }
-
         .tile-value.positive { color: var(--accent-green); }
         .tile-value.negative { color: var(--accent-red); }
         .tile-value.neutral { color: var(--text-primary); }
@@ -345,19 +356,12 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
-
         @media (min-width: 700px) {
-            .sector-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
+            .sector-grid { grid-template-columns: repeat(3, 1fr); }
         }
-
         @media (min-width: 1000px) {
-            .sector-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
+            .sector-grid { grid-template-columns: repeat(4, 1fr); }
         }
-
         .sector-cell {
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -368,53 +372,32 @@
             gap: 6px;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
-
         .sector-cell:hover {
             transform: translateY(-2px);
             border-color: var(--border-strong);
         }
-
         .sector-name {
             font-size: 13px;
             font-weight: 700;
         }
-
         .sector-ticker {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             color: var(--text-muted);
         }
-
         .sector-conviction {
             font-size: 20px;
             font-weight: 800;
             margin-top: 2px;
         }
-
         .sector-rs {
             font-size: 11px;
             color: var(--text-secondary);
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Bot positioning */
-        .bot-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-
-        @media (min-width: 700px) {
-            .bot-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
         /* Chart */
-        .chart-card {
-            min-height: 420px;
-        }
-
+        .chart-card { min-height: 420px; }
         .tradingview-widget-container {
             width: 100%;
             height: 380px;
@@ -432,30 +415,22 @@
             color: var(--text-muted);
             text-align: center;
         }
-
         .footer a {
             color: var(--accent-cyan);
             text-decoration: none;
         }
 
-        /* Loading / error */
-        .loading, .error {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-secondary);
+        /* Error banner */
+        #status-banner {
+            display: none;
+            margin: 0 0 1rem 0;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            background: rgba(255,71,87,0.12);
+            border: 1px solid rgba(255,71,87,0.35);
+            color: #ff8a95;
+            font-size: 0.8rem;
         }
-
-        .spinner {
-            width: 32px;
-            height: 32px;
-            border: 3px solid rgba(255,255,255,0.1);
-            border-top-color: var(--accent-cyan);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto 16px;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Utility colors */
         .color-positive { color: var(--accent-green); }
@@ -470,7 +445,7 @@
                 <div class="brand-mark">S</div>
                 <div class="brand-text">
                     <h1>Market Radar</h1>
-                    <p>StonkBOT Fear &amp; Greed — proprietary live market reading</p>
+                    <p>StonkBOT Fear & Greed — live market reading</p>
                 </div>
             </div>
             <div class="last-updated">
@@ -479,7 +454,31 @@
             </div>
         </header>
 
-        <div id="status-banner" style="display:none;margin:0 0 1rem 0;padding:0.75rem 1rem;border-radius:12px;background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff8a95;font-size:0.8rem;"></div>
+        <div id="status-banner"></div>
+
+        <!-- T-bar: the market in one strip -->
+        <section class="tbar" id="tbar">
+            <div class="tbar-cell">
+                <div class="tbar-label">Regime</div>
+                <div class="tbar-value" id="tbar-regime">—</div>
+            </div>
+            <div class="tbar-cell">
+                <div class="tbar-label">Fear & Greed</div>
+                <div class="tbar-value" id="tbar-fgi">—</div>
+            </div>
+            <div class="tbar-cell">
+                <div class="tbar-label">Breadth</div>
+                <div class="tbar-value" id="tbar-breadth">—</div>
+            </div>
+            <div class="tbar-cell">
+                <div class="tbar-label">SPY 20D</div>
+                <div class="tbar-value" id="tbar-spy">—</div>
+            </div>
+            <div class="tbar-cell">
+                <div class="tbar-label">QQQ 20D</div>
+                <div class="tbar-value" id="tbar-qqq">—</div>
+            </div>
+        </section>
 
         <section>
             <div class="radar-grid">
@@ -491,35 +490,35 @@
                                 stroke-dasharray="628" stroke-dashoffset="628"></circle>
                         </svg>
                         <div class="gauge-center">
-                            <div class="gauge-value" id="rai-value">—</div>
-                            <div class="gauge-label">Fear &amp; Greed</div>
+                            <div class="gauge-value" id="fgi-value">—</div>
+                            <div class="gauge-label">Fear & Greed</div>
                         </div>
+                    </div>
+                    <div class="gauge-extremes">
+                        <span style="color:var(--accent-red);">Fear</span>
+                        <span style="color:var(--accent-green);">Greed</span>
                     </div>
                     <div class="regime-label" id="regime-label">—</div>
                     <div class="regime-confidence" id="regime-confidence">—</div>
-                    <div class="regime-narrative" id="regime-narrative">Loading StonkBOT Fear &amp; Greed reading…</div>
+                    <div class="regime-narrative" id="regime-narrative">Loading StonkBOT Fear & Greed reading…</div>
                 </div>
 
                 <div class="card">
-                    <div class="component-list" id="component-list">
-                        <!-- Filled by JS -->
-                    </div>
+                    <div class="component-list" id="component-list"></div>
                 </div>
             </div>
         </section>
 
         <div class="section-title">Breadth & Macro</div>
         <section class="tile-grid" id="macro-tiles">
-            <div class="tile"><div class="tile-label">Universe &gt; 20 SMA</div><div class="tile-value">—</div></div>
-            <div class="tile"><div class="tile-label">Universe &gt; 50 SMA</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">Universe > 20 SMA</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">Universe > 50 SMA</div><div class="tile-value">—</div></div>
             <div class="tile"><div class="tile-label">SPY 20D Change</div><div class="tile-value">—</div></div>
             <div class="tile"><div class="tile-label">QQQ 20D Change</div><div class="tile-value">—</div></div>
         </section>
 
         <div class="section-title">Sector Conviction Surface</div>
-        <section class="sector-grid" id="sector-grid">
-            <!-- Filled by JS -->
-        </section>
+        <section class="sector-grid" id="sector-grid"></section>
 
         <div class="section-title">Market Chart</div>
         <section class="card chart-card">
@@ -545,17 +544,7 @@
 
         function fmtPct(n) {
             if (n === null || n === undefined || isNaN(n)) return '—';
-            const s = (n >= 0 ? '+' : '') + fmtNumber(n, 2) + '%';
-            return s;
-        }
-
-        function safeGet(obj, ...keys) {
-            let o = obj;
-            for (const k of keys) {
-                if (o == null || typeof o !== 'object') return undefined;
-                o = o[k];
-            }
-            return o;
+            return (n >= 0 ? '+' : '') + fmtNumber(n, 2) + '%';
         }
 
         function fmtDate(iso) {
@@ -607,6 +596,7 @@
                 const regime = await regimeRes.json();
                 const sectors = sectorRes.ok ? await sectorRes.json() : { sectors: [] };
 
+                renderTBar(regime);
                 renderRegime(regime);
                 renderComponents(regime);
                 renderMacroTiles(regime);
@@ -621,24 +611,53 @@
             }
         }
 
+        function renderTBar(data) {
+            const c = data.components || {};
+            const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
+
+            const tRegime = document.getElementById('tbar-regime');
+            tRegime.textContent = data.regime;
+            tRegime.style.color = regimeColor(data.regime);
+
+            const tFgi = document.getElementById('tbar-fgi');
+            tFgi.textContent = Math.round(fgi);
+            tFgi.style.color = scoreColor(fgi);
+
+            const b = c.breadth || {};
+            const tBreadth = document.getElementById('tbar-breadth');
+            const breadthPct = b.sma50?.pct ?? b.sma20?.pct ?? null;
+            tBreadth.textContent = breadthPct != null ? fmtNumber(breadthPct, 1) + '%' : '—';
+            tBreadth.style.color = breadthPct != null ? scoreColor(breadthPct) : 'inherit';
+
+            const t = c.market_trend || {};
+            const tSpy = document.getElementById('tbar-spy');
+            const spy20 = t.SPY?.price_change_20d_pct;
+            tSpy.textContent = fmtPct(spy20);
+            tSpy.className = 'tbar-value ' + (spy20 == null ? 'neutral' : spy20 > 0 ? 'positive' : spy20 < 0 ? 'negative' : 'neutral');
+
+            const tQqq = document.getElementById('tbar-qqq');
+            const qqq20 = t.QQQ?.price_change_20d_pct;
+            tQqq.textContent = fmtPct(qqq20);
+            tQqq.className = 'tbar-value ' + (qqq20 == null ? 'neutral' : qqq20 > 0 ? 'positive' : qqq20 < 0 ? 'negative' : 'neutral');
+        }
+
         function renderRegime(data) {
-            const rai = data.risk_appetite_index;
+            const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
             const color = regimeColor(data.regime);
 
-            document.getElementById('rai-value').textContent = Math.round(rai);
-            document.getElementById('rai-value').style.color = color;
+            document.getElementById('fgi-value').textContent = Math.round(fgi);
+            document.getElementById('fgi-value').style.color = color;
 
             document.getElementById('regime-label').textContent = data.regime;
             document.getElementById('regime-label').style.color = color;
 
             document.getElementById('regime-confidence').textContent = `${data.confidence} confidence`;
-            // Bot positioning tile removed per request
             document.getElementById('regime-narrative').textContent = data.narrative;
 
-            // Gauge fill (0 = max fear empty, 100 = max greed full)
+            // Gauge fill (0 = empty/max fear, 100 = full/max greed)
             const circle = document.getElementById('gauge-fill');
-            const circumference = 2 * Math.PI * 100; // ~628
-            const offset = circumference * (1 - rai / 100);
+            const circumference = 2 * Math.PI * 100;
+            const offset = circumference * (1 - fgi / 100);
             circle.style.strokeDashoffset = offset;
             circle.style.stroke = color;
         }
@@ -652,7 +671,6 @@
                 { name: 'Volatility Regime', score: c.volatility?.score, weight: weights.volatility, direction: 'fear' },
                 { name: 'Credit Stress', score: c.credit?.score, weight: weights.credit, direction: 'fear' },
                 { name: 'Bot Universe Health', score: c.bot_universe?.score, weight: weights.bot_universe, direction: 'greed' },
-                { name: 'Bot Positioning', score: c.bot_positioning?.score, weight: weights.bot_positioning, direction: 'greed' },
             ];
 
             const list = document.getElementById('component-list');
@@ -660,12 +678,13 @@
                 const score = item.score ?? 50;
                 const color = scoreColor(score);
                 const pct = Math.max(0, Math.min(100, score));
+                const tag = item.direction === 'fear' ? 'fear' : 'greed';
                 return `
                     <div class="component-row">
                         <div class="component-name">${item.name} <span style="color:var(--text-muted);font-weight:500;">(${Math.round(item.weight * 100)}%)</span></div>
                         <div class="component-meta">
                             <div class="component-bar"><div class="component-bar-fill" style="width:${pct}%;background:${color};"></div></div>
-                            <div class="component-score" style="color:${color};">${Math.round(score)}<span style="font-size:10px;color:var(--text-muted);margin-left:3px;">${item.direction === 'fear' ? 'fear' : 'greed'}</span></div>
+                            <div class="component-score" style="color:${color};">${Math.round(score)}<span style="font-size:10px;color:var(--text-muted);margin-left:3px;">${tag}</span></div>
                         </div>
                     </div>
                 `;
@@ -743,7 +762,6 @@
             container.appendChild(script);
         }
 
-        // Init after DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
             loadTradingView();
