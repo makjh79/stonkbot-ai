@@ -22,7 +22,92 @@ BASE = Path("/opt/stonk-ai")
 WEB = Path("/var/www/hedge-fund-website")
 DM = BASE / "dm_paper"
 EXEC_LOG = DM / "rebalance_executions.json"
+MARKET_REGIME_FILE = DM / "market_regime.json"
 SIGNAL_FILE = BASE / "dm_paper" / "sleeve_rebalance_signal.json"
+
+# Radar-aware cash reserve table (rule-based, transparent)
+# Maps FGI regime + trend regime + trend-stress lens score to a cash reserve %.
+RADAR_RESERVE_TABLE = {
+    ("accumulate", "bull", "default"): 0.05,
+    ("accumulate", "bear", "default"): 0.25,
+    ("hold", "bull", "low_stress"): 0.10,
+    ("hold", "bull", "high_stress"): 0.15,
+    ("hold", "bear", "low_stress"): 0.15,
+    ("hold", "bear", "high_stress"): 0.25,
+    ("defend", "bull", "default"): 0.25,
+    ("defend", "bear", "default"): 0.35,
+    ("reduce", "bull", "default"): 0.20,
+    ("reduce", "bear", "default"): 0.30,
+}
+
+# Hard minimum cash reserve in USD (always keep some powder dry)
+RADAR_RESERVE_MIN_USD = 500.0
+
+
+def load_market_regime() -> dict:
+    """Load the latest Market Radar regime and lenses."""
+    try:
+        return json.loads(MARKET_REGIME_FILE.read_text())
+    except Exception as exc:
+        print(f"[WARN] Could not load market regime: {exc}", file=sys.stderr)
+        return {}
+
+
+def compute_radar_reserve_pct(regime: dict) -> tuple[float, str]:
+    """
+    Compute the Bot cash reserve percentage from the Market Radar.
+
+    Returns (reserve_pct, reason_string).
+    """
+    if not regime:
+        return 0.05, "No radar data available; using minimum 5% reserve."
+
+    signal = (regime.get("signal") or "hold").lower()
+    trend_regime = (regime.get("trend_regime") or "neutral").lower()
+    fgi = regime.get("fear_greed_index", 50.0)
+    trend_stress_score = regime.get("lenses", {}).get("trend_stress", {}).get("score", 50.0)
+
+    # Validate regime values
+    if signal not in {"accumulate", "hold", "defend", "reduce", "buy", "sell"}:
+        signal = "hold"
+    if trend_regime not in {"bull", "bear", "neutral"}:
+        trend_regime = "neutral"
+
+    # Normalize old signal names to regime labels
+    if signal == "buy":
+        signal = "accumulate"
+    elif signal == "sell":
+        # map sell into either defend (>70) or reduce (36-70) based on FGI
+        signal = "defend" if fgi > 70 else "reduce"
+
+    # Trend-stress bucket for hold states
+    stress_bucket = "high_stress" if trend_stress_score < 45 else "low_stress"
+
+    # Build lookup key; fall back to sensible defaults for missing combos
+    key = (signal, trend_regime, stress_bucket if signal == "hold" else "default")
+    reserve_pct = RADAR_RESERVE_TABLE.get(key)
+
+    if reserve_pct is None:
+        # Fallback by broad signal class
+        fallback_keys = [
+            (signal, trend_regime, "default"),
+            (signal, "neutral", "default"),
+            ("hold", "neutral", "low_stress"),
+        ]
+        for fk in fallback_keys:
+            reserve_pct = RADAR_RESERVE_TABLE.get(fk)
+            if reserve_pct is not None:
+                break
+        if reserve_pct is None:
+            reserve_pct = 0.10
+
+    reason_parts = [
+        f"Radar signal: {regime.get('signal_label', signal.title())} (FGI {fgi:.1f})",
+        f"Trend regime: {trend_regime}",
+        f"Trend & Stress score: {trend_stress_score:.1f}",
+        f"→ Cash reserve set to {reserve_pct*100:.0f}%",
+    ]
+    return reserve_pct, " | ".join(reason_parts)
 ALPACA_CFG_PATHS = [
     BASE / "alpaca_config.json",
     WEB / "alpaca_config.json",
@@ -239,9 +324,11 @@ def main():
     total, cash, current_holdings, current_quantities = get_account_summary(client)
     market_open = client.is_market_open()
 
-    # Use the generated monthly signal file as the authoritative target basket,
-    # not sleeve_state.json (which is overwritten from Alpaca and only shows
-    # current holdings).
+    # Radar-aware cash reserve
+    regime = load_market_regime()
+    reserve_pct, radar_reason = compute_radar_reserve_pct(regime)
+    reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
+
     signal = json.loads(SIGNAL_FILE.read_text())
     signal_date = signal.get("date")
     target_symbols = sorted(signal.get("target", []))
@@ -257,6 +344,7 @@ def main():
     print(f"Market open: {market_open}")
     print(f"Total equity: ${total:,.2f}")
     print(f"Available cash: ${cash:,.2f}")
+    print(f"Radar reserve: {reserve_pct*100:.0f}% (${reserve_cash:,.2f}) — {radar_reason}")
     print(f"Current positions ({len(current_holdings)}):")
     for sym, mv in sorted(current_holdings.items(), key=lambda x: -x[1]):
         print(f"  {sym:6} ${mv:>10,.2f}")
@@ -264,7 +352,7 @@ def main():
     for sym, w in sorted(target_basket.items(), key=lambda x: -x[1]):
         print(f"  {sym:6} {w*100:>6.1f}%")
 
-    orders = compute_rebalance_orders(total, cash, current_holdings, current_quantities, target_basket, reserve_cash=args.reserve)
+    orders = compute_rebalance_orders(total, cash, current_holdings, current_quantities, target_basket, reserve_cash=reserve_cash)
 
     if not orders:
         print("\nNo rebalance needed. Account already matches Bot basket within tolerance.")
@@ -294,7 +382,7 @@ def main():
             orders=orders,
             order_results=[],
             dry_run=True,
-            reason=signal.get("reason", "dry-run plan"),
+            reason=signal.get("reason", "dry-run plan") + f" | Radar: {radar_reason}",
         )
 
     if not args.execute:
@@ -329,7 +417,7 @@ def main():
             orders=orders,
             order_results=order_results,
             dry_run=False,
-            reason=signal.get("reason", "executed rebalance"),
+            reason=signal.get("reason", "executed rebalance") + f" | Radar: {radar_reason}",
         )
 
     print("\nDone. Allow a few minutes for fills and sync before refreshing the site.")
