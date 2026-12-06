@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v8">
-    <script>(function(){try{var v='20261206-radar-v8',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v9">
+    <script>(function(){try{var v='20261206-radar-v9',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -193,24 +193,25 @@
         .legend-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);}
         .legend-dot{width:10px;height:10px;border-radius:50%;}
 
-        .sectors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-        @media(min-width:640px){.sectors{grid-template-columns:repeat(3,1fr);}}
-        @media(min-width:900px){.sectors{grid-template-columns:repeat(4,1fr);}}
-        .sector{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:16px;
-            transition:transform .15s ease,border-color .15s ease;
+        .sector-chart{
+            background:var(--panel-2);border:1px solid var(--border);border-radius:22px;padding:22px 24px;
         }
-        .sector:hover{transform:translateY(-3px);border-color:var(--border-strong);}
-        .sector-name{font-size:13px;font-weight:700;}
-        .sector-tkr{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
-        .sector-conv{font-size:24px;font-weight:800;margin-top:8px;}
-        .sector-rs{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
-
-        .chart-card{background:var(--panel);border:1px solid var(--border);border-radius:24px;overflow:hidden;}
-        .chart-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
-        .chart-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
-        .chart-sub{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
-        .chart-box{height:360px;}
+        .sector-row{
+            display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:14px;
+            padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);
+        }
+        .sector-row:last-child{border-bottom:none;}
+        .sector-row-name{font-size:13px;font-weight:700;}
+        .sector-row-tkr{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+        .sector-bar-wrap{position:relative;height:22px;background:rgba(255,255,255,.06);border-radius:11px;overflow:hidden;}
+        .sector-bar-zero{
+            position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.2);z-index:1;
+        }
+        .sector-bar{
+            position:absolute;top:0;bottom:0;border-radius:11px;
+            transition:left .6s ease, right .6s ease, width .6s ease;
+        }
+        .sector-row-pct{text-align:right;font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;}
 
         .footer{margin-top:54px;text-align:center;color:var(--muted);font-size:12px;}
         .footer a{color:var(--cyan);text-decoration:none;}
@@ -312,17 +313,8 @@
             <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100: Greed zone → Defend / Sell</div>
         </div>
 
-        <div class="section-title">Sector Conviction</div>
-        <section class="sectors" id="sectors"></section>
-
-        <div class="section-title">SPY Chart</div>
-        <section class="chart-card">
-            <div class="chart-header">
-                <div class="chart-title">SPY Daily</div>
-                <div class="chart-sub">TradingView</div>
-            </div>
-            <div class="chart-box" id="tv-chart"></div>
-        </section>
+        <div class="section-title">Sector Rotation</div>
+        <section class="sector-chart" id="sectors"></section>
 
         <footer class="footer">
             <p>StonkBOT reads the market. Then it trades it. <a href="/">Back to live experiment</a>.</p>
@@ -336,7 +328,6 @@
         const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
 
         const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',trim:'#ffbe46',sell:'#ff4d5e'};
-        const REGIME_COLORS = {Accumulate:'#22d47c',Hold:'#00d9ff',Reduce:'#ffbe46',Defend:'#ff4d5e'};
 
         function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
         function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '—' : (n>=0?'+':'')+fmt(n,2)+'%'; }
@@ -349,24 +340,10 @@
             if(s <= 70) return '#ffbe46';
             return '#ff4d5e';
         }
-        function scoreBg(s){ return hexToRgba(scoreColor(s), 0.15); }
-        function scoreLabel(s){
-            if(s <= 30) return 'Fear';
-            if(s <= 45) return 'Caution';
-            if(s <= 70) return 'Optimism';
-            return 'Greed';
-        }
         function fgiColor(fgi){
             if(fgi <= 30) return '#22d47c';
             if(fgi <= 45) return '#00d9ff';
             if(fgi <= 70) return '#ffbe46';
-            return '#ff4d5e';
-        }
-        function convictionColor(c){
-            if(c >= 15) return '#22d47c';
-            if(c >= 5) return '#78e08f';
-            if(c >= -5) return '#8b95a7';
-            if(c >= -15) return '#ffbe46';
             return '#ff4d5e';
         }
 
@@ -454,21 +431,34 @@
 
             const secContainer = document.getElementById('sectors');
             secContainer.innerHTML = '';
-            (sectors.sectors || []).forEach(s => {
-                const conv = s.conviction || 0;
-                const color = convictionColor(conv);
-                const div = document.createElement('div');
-                div.className = 'sector';
-                div.innerHTML = `
-                    <div class="sector-name">${s.sector}</div>
-                    <div class="sector-tkr">${s.ticker}</div>
-                    <div class="sector-conv" style="color:${color}">${conv > 0 ? '+' : ''}${fmt(conv,1)}%</div>
-                    <div class="sector-rs">vs SPY 20d</div>
-                `;
-                secContainer.appendChild(div);
-            });
-
-            renderTVChart();
+            const allSectors = (sectors.sectors || []);
+            if(allSectors.length){
+                const maxC = Math.max(...allSectors.map(s => Math.abs(s.conviction || 0)));
+                const scale = maxC > 0 ? maxC : 1;
+                allSectors.forEach(s => {
+                    const conv = s.conviction || 0;
+                    const isPos = conv >= 0;
+                    const pct = Math.abs(conv);
+                    const width = (pct / scale) * 50;
+                    const color = isPos ? '#22d47c' : '#ff4d5e';
+                    const row = document.createElement('div');
+                    row.className = 'sector-row';
+                    row.innerHTML = `
+                        <div>
+                            <div class="sector-row-name">${s.sector}</div>
+                            <div class="sector-row-tkr">${s.ticker}</div>
+                        </div>
+                        <div class="sector-bar-wrap">
+                            <div class="sector-bar-zero"></div>
+                            <div class="sector-bar" style="${isPos ? `left:50%;width:${width}%;background:${color};box-shadow:0 0 12px ${hexToRgba(color,0.25)}` : `right:50%;width:${width}%;background:${color};box-shadow:0 0 12px ${hexToRgba(color,0.25)}`}"></div>
+                        </div>
+                        <div class="sector-row-pct" style="color:${color}">${conv > 0 ? '+' : ''}${fmt(conv,1)}%</div>
+                    `;
+                    secContainer.appendChild(row);
+                });
+            } else {
+                secContainer.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Sector rotation data unavailable</div>';
+            }
         }
 
         function lensDetail(key, c){
@@ -501,33 +491,6 @@
                     return opt.ratio != null ? `Broad equity P/C: ${fmt(opt.ratio,3)} · P vol ${fmt(opt.put_volume,0)} · C vol ${fmt(opt.call_volume,0)}` : 'Options flow data unavailable';
             }
             return '';
-        }
-
-        function renderTVChart(){
-            const box = document.getElementById('tv-chart');
-            box.innerHTML = '';
-            const script = document.createElement('script');
-            script.src = 'https://s3.tradingview.com/tv.js';
-            script.onload = function(){
-                new TradingView.widget({
-                    container_id: 'tv-chart',
-                    symbol: 'AMEX:SPY',
-                    interval: 'D',
-                    timezone: 'America/New_York',
-                    theme: 'dark',
-                    style: '1',
-                    locale: 'en',
-                    toolbar_bg: '#0d1117',
-                    enable_publishing: false,
-                    allow_symbol_change: false,
-                    hide_top_toolbar: false,
-                    withdateranges: true,
-                    studies: ['Volume@tv-basicstudies'],
-                    width: '100%',
-                    height: '100%',
-                });
-            };
-            box.appendChild(script);
         }
 
         loadData();
