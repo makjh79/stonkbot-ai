@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v59';
+            window.__RADAR_VERSION='20261206-radar-v60';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v59">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v60">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -1026,15 +1026,23 @@
                 container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
                 return;
             }
-            const weights = lastRegime.weights;
+            const rawWeights = lastRegime.weights || {};
             const lenses = lastRegime.lenses || {};
             const c = lastRegime.components || {};
+
+            const lensWeights = {
+                trend_stress: (rawWeights.volatility || 0) + (rawWeights.market_stress || 0),
+                breadth: rawWeights.breadth || 0,
+                credit_rates: (rawWeights.credit || 0) + (rawWeights.safe_haven || 0),
+                options_sentiment: rawWeights.options_fear || 0
+            };
 
             const formula = (key) => {
                 switch(key){
                     case 'trend_stress':{
                         const volSrc = c.volatility?.vix_source || 'cboe_live';
-                        return `SPY 20-day drawdown + ${volSrc === 'cboe_live' ? 'live CBOE VIX' : 'FRED VIXCLS'} + price trend vs 20/50/${c.market_trend?.SPY?.long_term_ma_window || '150'}-day MAs`;
+                        const vixLabel = volSrc === 'cboe_live' ? 'live CBOE VIX' : (volSrc === 'fred_vixcls' ? 'FRED VIXCLS' : 'realized vol');
+                        return `SPY 20-day drawdown + ${vixLabel} + price trend vs 20/50/${c.market_trend?.SPY?.long_term_ma_window || '150'}-day MAs`;
                     }
                     case 'breadth':{
                         const has20 = (c.breadth?.sma20?.total || 0) > 0;
@@ -1045,8 +1053,10 @@
                     }
                     case 'credit_rates':{
                         const cr = c.credit || {};
-                        const src = cr.source === 'fred_hy_oas' ? 'FRED HY OAS' : 'HYG/LQD proxy';
-                        return `${src} + 10Y-2Y yield curve (FRED)`;
+                        const sh = c.safe_haven || {};
+                        const hy = cr.source === 'fred_hy_oas' ? `FRED HY OAS (${cr.spread_bp}bp)` : 'HYG/LQD proxy';
+                        const curve = sh.t10y2y_pct != null ? `10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '10Y-2Y yield curve (FRED)';
+                        return `${hy} + ${curve}`;
                     }
                     case 'options_sentiment':{
                         const days = c.options_fear?.smoothed_days ?? 1;
@@ -1062,7 +1072,12 @@
                     case 'breadth': return 'Daily close · Alpaca SIP';
                     case 'credit_rates':{
                         const cr = c.credit || {};
-                        return cr.source === 'fred_hy_oas' ? 'EOD T+1 · FRED HY OAS + T10Y2Y' : 'Daily close · Alpaca SIP proxy + FRED T10Y2Y';
+                        const sh = c.safe_haven || {};
+                        const parts = [];
+                        if(cr.source === 'fred_hy_oas') parts.push('EOD T+1 · FRED HY OAS');
+                        else parts.push('Daily close · Alpaca SIP proxy');
+                        if(sh.freshness || sh.t10y2y_pct != null) parts.push('EOD T+1 · FRED T10Y2Y');
+                        return parts.join(' + ');
                     }
                     case 'options_sentiment': return 'Daily close · Alpaca SIP';
                 }
@@ -1072,7 +1087,7 @@
             const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
             container.innerHTML = order.map(key => {
                 const l = lenses[key] || {};
-                const w = weights[key] || 0;
+                const w = lensWeights[key] || 0;
                 const col = scoreColor(l.score || 50);
                 return `
                     <div class="zone-row">
