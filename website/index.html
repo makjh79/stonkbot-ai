@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261004-Bot-v95">
-    <script>(function(){var v='20261003-Bot-v99';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261003-Bot-v100';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3634,10 +3634,6 @@
                 <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
                 <span class="label">Home</span>
             </a>
-            <a class="mobile-nav-item" href="market-analyzer.html" data-section="radar">
-                <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></span>
-                <span class="label">Radar</span>
-            </a>
             <a class="mobile-nav-item" href="#bot-performance" onclick="switchTab('about'); window.location.hash='bot-performance'; return false;" data-section="performance">
                 <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></span>
                 <span class="label">Performance</span>
@@ -3725,22 +3721,18 @@
             <div class="site-header-logo" onclick="switchTab('overview')">
                 <span class="site-header-logo-stonk">Stonk</span><span class="site-header-logo-bot">BOT.AI</span>
             </div>
-            <div class="site-header-actions" style="display: flex; align-items: center; gap: 0.5rem;">
+            <div class="site-header-actions" style="display:flex;align-items:center;gap:0.5rem;">
                 <div class="live-indicator closed" id="liveIndicator" title="Market closed · Data from last session"><span class="live-dot" id="liveDot"></span><span id="liveText">MKT CLOSED</span></div>
 
                 <button class="site-header-action" onclick="toggleMobileMenu();" title="More">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
-                <a href="market-analyzer.html" class="site-header-action" title="Market Radar" style="text-decoration:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:var(--text-secondary);transition:all .2s ease;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-                </a>
             </div>
         </div>
             <!-- STICKY SECTION TABS -->
         <nav class="section-tabs">
             <div class="section-tabs-inner">
-                <button class="section-tab active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
-                <button class="section-tab" data-tab="radar" onclick="window.location.href='market-analyzer.html'">Radar</button>
+                <button class="section-tab" data-tab="overview" onclick="switchTab('overview')">Overview</button>
                 <button class="section-tab" data-tab="holdings" onclick="switchTab('holdings')">Holdings</button>
                 <button class="section-tab" data-tab="watchlist" onclick="switchTab('watchlist')">Watchlist</button>
                 <!-- Orders tab hidden: Bot trades on rank-trigger signals; no staged orders -->
