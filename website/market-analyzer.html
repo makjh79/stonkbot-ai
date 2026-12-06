@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v11">
-    <script>(function(){try{var v='20261206-radar-v11',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v12">
+    <script>(function(){try{var v='20261206-radar-v12',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -186,16 +186,51 @@
         .lens-detail{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.5;}
 
         .legend{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;
-            margin-top:18px;
+            display:none;
         }
-        .legend-item{
-            display:flex;align-items:center;gap:10px;
-            padding:8px 12px;border-radius:10px;
-            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);
-            font-size:12px;color:var(--muted);
+        .help-btn{
+            position:absolute;top:18px;left:18px;
+            width:32px;height:32px;border-radius:50%;
+            background:rgba(255,255,255,.08);border:1px solid var(--border);
+            color:var(--muted);font-size:15px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
+            transition:background .15s ease,color .15s ease;
+            z-index:2;
         }
-        .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+        .help-btn:hover{background:rgba(255,255,255,.14);color:var(--text);}
+        .modal-overlay{
+            position:fixed;inset:0;background:rgba(0,0,0,.7);
+            display:none;align-items:center;justify-content:center;
+            z-index:100;padding:18px;backdrop-filter:blur(8px);
+        }
+        .modal-overlay.active{display:flex;}
+        .modal{
+            background:var(--panel-2);border:1px solid var(--border);border-radius:24px;
+            max-width:420px;width:100%;padding:24px;
+            box-shadow:0 24px 80px rgba(0,0,0,.45);
+            animation:scaleIn .25s ease;
+        }
+        @keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+        .modal-head{
+            display:flex;align-items:center;justify-content:space-between;
+            margin-bottom:18px;
+        }
+        .modal-title{font-size:16px;font-weight:800;}
+        .modal-close{
+            width:28px;height:28px;border-radius:50%;
+            background:rgba(255,255,255,.08);border:none;color:var(--muted);
+            font-size:18px;display:grid;place-items:center;cursor:pointer;
+        }
+        .modal-close:hover{color:var(--text);background:rgba(255,255,255,.14);}
+        .modal-row{
+            display:flex;align-items:center;gap:12px;padding:12px 0;
+            border-bottom:1px solid rgba(255,255,255,.06);
+            font-size:13px;
+        }
+        .modal-row:last-child{border-bottom:none;}
+        .modal-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+        .modal-label{font-weight:700;color:var(--text);}
+        .modal-note{color:var(--muted);margin-left:auto;white-space:nowrap;}
 
         .sector-chart{
             background:var(--panel-2);border:1px solid var(--border);border-radius:22px;padding:22px 24px;
@@ -261,6 +296,7 @@
 
         <section class="signal-card fade-2">
             <div class="last-updated" id="last-updated">—</div>
+            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
 
             <div class="signal-pill" id="signal-pill" style="display:none;">
                 <span class="dot"></span>
@@ -327,6 +363,19 @@
             <p>StonkBOT reads the market. Then it trades it. <a href="/">Back to live experiment</a>.</p>
             <p>Not investment advice. Data from Alpaca SIP + FRED (St. Louis Fed).</p>
         </footer>
+    </div>
+
+    <div class="modal-overlay" id="help-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">How to read this radar</div>
+                <button class="modal-close" id="modal-close">×</button>
+            </div>
+            <div class="modal-row"><div class="modal-dot" style="background:var(--green)"></div><div><div class="modal-label">0–30 Fear</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Panic selling. Contrarian buy zone.</div></div><div class="modal-note">Buy</div></div>
+            <div class="modal-row"><div class="modal-dot" style="background:var(--cyan)"></div><div><div class="modal-label">30–45 Caution</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Nervous but not panicked. Hold / wait.</div></div><div class="modal-note">Hold</div></div>
+            <div class="modal-row"><div class="modal-dot" style="background:var(--amber)"></div><div><div class="modal-label">45–70 Optimism</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Complacency building. Trim / tighten stops.</div></div><div class="modal-note">Trim</div></div>
+            <div class="modal-row"><div class="modal-dot" style="background:var(--red)"></div><div><div class="modal-label">70–100 Greed</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Euphoria / FOMO. Raise cash, defend.</div></div><div class="modal-note">Sell</div></div>
+        </div>
     </div>
 
     <script>
@@ -502,6 +551,18 @@
 
         loadData();
         setInterval(loadData, 60000);
+
+        (function(){
+            const modal = document.getElementById('help-modal');
+            const btn = document.getElementById('help-btn');
+            const close = document.getElementById('modal-close');
+            function open(){ modal.classList.add('active'); }
+            function hide(){ modal.classList.remove('active'); }
+            btn.addEventListener('click', open);
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
     </script>
 </body>
 </html>
