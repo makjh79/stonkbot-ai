@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v33';
+            window.__RADAR_VERSION='20261206-radar-v34';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v33">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v34">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -122,8 +122,8 @@
 
         .signal-card{
             background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
-            border:1px solid var(--border);border-radius:20px;
-            padding:16px 16px 18px;backdrop-filter:blur(12px);
+            border:1px solid var(--border);border-radius:24px;
+            padding:22px 18px 18px;backdrop-filter:blur(12px);
             box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
             position:relative;overflow:hidden;
             text-align:center;
@@ -132,22 +132,23 @@
             content:'';position:absolute;inset:0;pointer-events:none;
             background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.10), transparent 70%);
         }
-        .last-updated{position:absolute;top:14px;right:14px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
-
-        .signal-pill{
-            position:relative;z-index:1;
-            display:inline-flex;align-items:center;justify-content:center;gap:8px;
-            padding:10px 22px;border-radius:999px;
-            border:1px solid var(--border);
-            color:var(--text);font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
-            margin:0 auto 14px;
-            box-shadow:0 4px 24px rgba(0,0,0,.25);
+        .signal-head{
+            position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+            margin-bottom:20px;
         }
-        .signal-pill .dot{width:8px;height:8px;border-radius:50%;}
+        .signal-head-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);}
+        .signal-head-help{
+            width:26px;height:26px;border-radius:50%;
+            background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+            color:var(--muted);font-size:13px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
+            transition:background .15s ease,color .15s ease,border-color .15s ease;
+        }
+        .signal-head-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
         .gauge-wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 6px;}
         .gauge-bg{
-            position:relative;height:32px;border-radius:16px;
+            position:relative;height:34px;border-radius:17px;
             background:
                 linear-gradient(90deg,
                     var(--green) 0%, var(--green) 15%,
@@ -155,38 +156,38 @@
                     var(--amber) 30%, var(--amber) 70%,
                     var(--red) 70%, var(--red) 100%);
             box-shadow:
-                inset 0 3px 8px rgba(0,0,0,.45),
+                inset 0 4px 10px rgba(0,0,0,.45),
                 0 0 0 1px rgba(255,255,255,.10),
-                0 10px 30px rgba(0,0,0,.35);
+                0 12px 36px rgba(0,0,0,.35);
             overflow:visible;
         }
         .gauge-bg::after{
-            content:'';position:absolute;inset:0;border-radius:16px;
-            background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 55%);
+            content:'';position:absolute;inset:0;border-radius:17px;
+            background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 55%);
             pointer-events:none;
         }
         .gauge-zones{
             position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 10px;
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
-            color:rgba(0,0,0,.62);pointer-events:none;
+            font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            color:rgba(0,0,0,.65);pointer-events:none;
             text-shadow:0 1px 0 rgba(255,255,255,.12);
         }
         .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
         .gauge-marker{
-            position:absolute;top:50%;left:50%;width:14px;height:42px;margin-top:-21px;margin-left:-7px;
+            position:absolute;top:50%;left:50%;width:16px;height:48px;margin-top:-24px;margin-left:-8px;
             background:#0b0f14;border:2px solid #fff;border-radius:50%;
             box-shadow:
                 0 0 0 4px rgba(0,0,0,.45),
-                0 0 20px rgba(255,255,255,.85),
-                0 6px 16px rgba(0,0,0,.5);
+                0 0 22px rgba(255,255,255,.9),
+                0 6px 18px rgba(0,0,0,.5);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
             z-index:2;
         }
         .gauge-marker::before{
-            content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+            content:'';position:absolute;top:-18px;left:50%;transform:translateX(-50%);
             width:0;height:0;
-            border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:14px solid #fff;
+            border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid #fff;
             filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
         }
         .gauge-marker::after{
@@ -194,60 +195,41 @@
             width:6px;height:6px;border-radius:50%;background:#fff;
         }
         .gauge-ticks{
-            position:absolute;left:0;right:0;top:36px;height:8px;
+            position:absolute;left:0;right:0;top:40px;height:8px;
             display:flex;justify-content:space-between;
             padding:0 3px;font-size:9px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace;
         }
 
+        .fgi-reading{
+            position:relative;z-index:1;
+            margin-top:28px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+        }
+        .fgi-number{font-size:clamp(52px,12vw,80px);font-weight:900;letter-spacing:-.04em;line-height:1;}
+        .fgi-meta{text-align:left;}
+        .fgi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+        .fgi-feeling{font-size:clamp(20px,5vw,26px);font-weight:800;letter-spacing:-.02em;}
+
         .gauge-legend{
-            display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;
+            position:relative;z-index:1;
+            display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap;
         }
         .gauge-legend-item{
-            display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;
+            display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;
             background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
-            font-size:12px;font-weight:700;
+            font-size:11px;font-weight:700;
             transition:background .15s ease,border-color .15s ease,transform .15s ease;
         }
-        .gauge-legend-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor;}
+        .gauge-legend-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 5px currentColor;}
         .gauge-legend-item.active{
             background:rgba(255,255,255,.10);
             border-color:rgba(255,255,255,.22);
             transform:translateY(-2px);
         }
 
-        .fgi-reading{
-            margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
-        }
-        .fgi-number{font-size:clamp(48px,11vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1;}
-        .fgi-signal-badge{
-            display:inline-flex;align-items:center;gap:6px;
-            padding:5px 12px;border-radius:999px;
-            border:1px solid var(--border);
-            font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
-        }
-        .fgi-signal-badge .dot{width:7px;height:7px;border-radius:50%;}
-        .fgi-meta{text-align:left;}
-        .fgi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
-        .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;}
-
-        .narrative{position:relative;z-index:1;max-width:680px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.55;}
-
-
-        .help-btn{
-            position:absolute;bottom:12px;right:12px;
-            width:24px;height:24px;border-radius:50%;
-            background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-            color:var(--muted);font-size:12px;font-weight:700;
-            display:grid;place-items:center;cursor:pointer;
-            transition:background .15s ease,color .15s ease,border-color .15s ease;
-            z-index:2;
-        }
-        .help-btn:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
-
         .tbar{
-            display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+            position:relative;z-index:1;
+            display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;
         }
-        @media(max-width:560px){.tbar{grid-template-columns:repeat(3,1fr);}}
         .tbar-cell{
             background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 8px;text-align:center;
         }
@@ -384,11 +366,9 @@
 
         <div class="page-title">Fear &amp; Greed Gauge</div>
         <section class="signal-card fade-2">
-            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
-
-            <div class="signal-pill" id="signal-pill" style="display:none;">
-                <span class="dot"></span>
-                <span id="signal-text">—</span>
+            <div class="signal-head">
+                <div class="signal-head-title">Fear &amp; Greed Gauge</div>
+                <div class="signal-head-help" id="help-btn" title="How to read this radar">?</div>
             </div>
 
             <div class="gauge-wrap">
@@ -418,23 +398,9 @@
 
             <div class="fgi-reading">
                 <div class="fgi-number" id="fgi-value">—</div>
-                <div class="fgi-signal-badge" id="fgi-signal-badge">
-                    <span class="dot" id="fgi-signal-dot"></span>
-                    <span id="fgi-signal-text">—</span>
-                </div>
                 <div class="fgi-meta">
-                    <div class="fgi-label">Fear &amp; Greed Index</div>
                     <div class="fgi-feeling" id="fgi-feeling">—</div>
                 </div>
-            </div>
-
-            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
-
-            <div class="legend">
-                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30 Fear → Buy</div>
-                <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45 Caution</div>
-                <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70 Optimism</div>
-                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100 Greed → Sell</div>
             </div>
 
             <div class="tbar" id="tbar">
@@ -550,17 +516,11 @@
 
             const pill = document.getElementById('signal-pill');
             const sigText = document.getElementById('signal-text');
-            pill.style.display = 'none';
+            if (pill) pill.style.display = 'none';
+            if (sigText) sigText.textContent = (regime.signal_label || signal).toUpperCase();
 
             const badge = document.getElementById('fgi-signal-badge');
-            const badgeDot = document.getElementById('fgi-signal-dot');
-            const badgeText = document.getElementById('fgi-signal-text');
-            badge.style.display = 'inline-flex';
-            badge.style.borderColor = sigColor;
-            badge.style.background = hexToRgba(sigColor, 0.12);
-            badge.style.color = sigColor;
-            badgeDot.style.background = sigColor;
-            badgeText.textContent = (regime.signal_label || signal).toUpperCase();
+            if (badge) badge.style.display = 'none';
 
             document.getElementById('fgi-value').textContent = Math.round(fgi);
             document.getElementById('fgi-value').style.color = color;
