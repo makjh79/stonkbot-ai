@@ -61,10 +61,24 @@ SECTOR_ETFS = {
     "Consumer Staples": "XLP",
 }
 
+# Market-wide breadth tickers (liquid S&P 500 names + RSP equal-weight proxy)
+# Using a curated list avoids fragile web scraping. Coverage is reported in output.
+SP500_BREADTH_SYMBOLS = [
+    "AAPL", "MSFT", "AMZN", "NVDA", "GOOGL", "META", "TSLA", "BRK.B", "UNH", "JPM",
+    "V", "JNJ", "XOM", "WMT", "MA", "PG", "CVX", "HD", "LLY", "ABBV",
+    "MRK", "PEP", "KO", "BAC", "AVGO", "PFE", "CSCO", "TMO", "ABT", "DHR",
+    "ACN", "NFLX", "ADBE", "WFC", "CRM", "TXN", "QCOM", "NEE", "PM", "RTX",
+    "HON", "AMGN", "LOW", "UNP", "IBM", "LMT", "UPS", "SBUX", "MDT", "CAT",
+    "GS", "BLK", "MS", "GE", "SPGI", "ISRG", "BKNG", "VRTX", "GILD", "ADP",
+    "TJX", "C", "SYK", "ELV", "CB", "AXP", "INTC", "MU", "AMAT", "LRCX",
+    "KLAC", "MRVL", "SNPS", "CDNS", "FTNT", "PANW", "CRWD", "ZS", "OKTA", "DDOG",
+    "PLTR", "COF", "SCHW", "USB", "PNC", "TFC", "MET", "PRU", "AIG", "CI",
+]
+
 # Risk appetite weights (must sum to 1.0)
 # Calibrated to align with professional sentiment gauges (CNN Fear & Greed, etc.)
 # Components:
-#   breadth          - price structure across tracked universe
+#   breadth          - price structure across market-wide S&P 500 universe
 #   market_stress    - drawdown + short-term VIX futures
 #   volatility       - real FRED VIX
 #   credit           - real FRED HY OAS
@@ -202,7 +216,7 @@ def fetch_daily_bars(
         result.update(fetched)
 
     # Retry missing core symbols individually
-    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]] + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS
+    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1], "RSP"] + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
     for _ in range(max_retries):
         missing = [s for s in core_symbols if s in symbols and s not in result]
         if not missing:
@@ -281,6 +295,122 @@ def compute_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -
             overall += breadth[k]["score"] * w
             total_w += w
     breadth["overall_score"] = round(overall / total_w, 2) if total_w else 50.0
+    return breadth
+
+
+def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
+    """
+    Compute market-wide breadth from a curated S&P 500 ticker list plus RSP equal-weight proxy.
+    Combines:
+      - % of available S&P 500 names above 20/50/200-day SMAs
+      - Equal-weight vs cap-weight S&P 500 proxy (RSP vs SPY 20-day return spread)
+    Higher score = broader participation = greed; lower = narrowing breadth = fear.
+    """
+    ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
+    counts = {k: {"above": 0, "total": 0} for k in ma_windows}
+
+    universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
+    for sym in universe:
+        closes = [b["c"] for b in bars[sym] if b.get("c")]
+        if len(closes) < 20:
+            continue
+        for name, window in ma_windows.items():
+            if name == "sma200" and len(closes) < 120:
+                continue
+            if len(closes) >= window:
+                counts[name]["total"] += 1
+                if closes[-1] > sma(closes, window):
+                    counts[name]["above"] += 1
+
+    breadth = {}
+    for name, c in counts.items():
+        pct = (c["above"] / c["total"] * 100) if c["total"] else 0.0
+        breadth[name] = {
+            "above": c["above"],
+            "total": c["total"],
+            "pct": round(pct, 2),
+            "score": round(pct, 2),
+        }
+
+    rsp_return = None
+    spy_return = None
+    if "RSP" in bars and len(bars["RSP"]) >= 21 and "SPY" in bars and len(bars["SPY"]) >= 21:
+        rsp_return = (bars["RSP"][-1]["c"] / bars["RSP"][-21]["c"] - 1) * 100
+        spy_return = (bars["SPY"][-1]["c"] / bars["SPY"][-21]["c"] - 1) * 100
+
+    if rsp_return is not None and spy_return is not None:
+        spread = rsp_return - spy_return
+        if spread >= 2:
+            equal_weight_score = 80.0
+        elif spread >= 0.5:
+            equal_weight_score = 65.0
+        elif spread >= -0.5:
+            equal_weight_score = 50.0
+        elif spread >= -2:
+            equal_weight_score = 35.0
+        else:
+            equal_weight_score = 20.0
+    else:
+        spread = None
+        equal_weight_score = 50.0
+
+    total_w = 0.0
+    overall = 0.0
+    weights_map = {"sma20": 0.25, "sma50": 0.45, "sma200": 0.30}
+    for k, w in weights_map.items():
+        if breadth[k]["total"] > 0:
+            overall += breadth[k]["score"] * w
+            total_w += w
+    sma_part = overall / total_w if total_w else 50.0
+    overall_score = (sma_part * 0.70) + (equal_weight_score * 0.30)
+
+    breadth["overall_score"] = round(max(0, min(100, overall_score)), 2)
+    breadth["equal_weight_spread_pct"] = round(spread, 2) if spread is not None else None
+    breadth["equal_weight_score"] = equal_weight_score
+    breadth["universe_size"] = len(universe)
+    breadth["universe_source"] = "sp500_curated_plus_rsp"
+    breadth["watchlist"] = compute_watchlist_breadth(bars, watchlist_symbols)
+    return breadth
+
+
+def compute_watchlist_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
+    """Legacy Bot-watchlist-only breadth (kept for diagnostics and Bot positioning context)."""
+    ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
+    counts = {k: {"above": 0, "total": 0} for k in ma_windows}
+
+    universe = list(set(watchlist_symbols) & set(bars.keys()))
+    for sym in universe:
+        closes = [b["c"] for b in bars[sym] if b.get("c")]
+        if len(closes) < 20:
+            continue
+        for name, window in ma_windows.items():
+            if name == "sma200" and len(closes) < 120:
+                continue
+            if len(closes) >= window:
+                counts[name]["total"] += 1
+                if closes[-1] > sma(closes, window):
+                    counts[name]["above"] += 1
+
+    breadth = {}
+    for name, c in counts.items():
+        pct = (c["above"] / c["total"] * 100) if c["total"] else 0.0
+        breadth[name] = {
+            "above": c["above"],
+            "total": c["total"],
+            "pct": round(pct, 2),
+            "score": round(pct, 2),
+        }
+
+    total_w = 0.0
+    overall = 0.0
+    weights_map = {"sma20": 0.30, "sma50": 0.40, "sma200": 0.30}
+    for k, w in weights_map.items():
+        if breadth[k]["total"] > 0:
+            overall += breadth[k]["score"] * w
+            total_w += w
+    breadth["overall_score"] = round(overall / total_w, 2) if total_w else 50.0
+    breadth["universe_size"] = len(universe)
+    breadth["universe_source"] = "bot_watchlist"
     return breadth
 
 
@@ -1002,14 +1132,14 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             logger.warning("Failed to load watchlist symbols: %s", e)
 
     # Market data universe
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM", "RSP"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
     bars = fetch_daily_bars(all_symbols, cfg)
 
     # Component calculations
-    breadth = compute_breadth(bars, watchlist_symbols)
+    breadth = compute_market_breadth(bars, watchlist_symbols)
     market_trend = compute_market_trend(bars)
     fred_vix = fetch_fred_vix()
     fred_vix_term = fetch_fred_vix_term()
