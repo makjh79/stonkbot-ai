@@ -8925,7 +8925,7 @@ function updateDashboard(data, marketStatus) {
                 const data = await res.json();
                 const teaser = document.getElementById('radar-teaser-regime');
                 if (!teaser || !data.regime) return;
-                const rai = data.risk_appetite_index ?? 0;
+                const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
                 const conf = data.confidence ?? 'Medium';
                 const colorMap = {
                     'Accumulate': '#00d084',
@@ -8937,7 +8937,7 @@ function updateDashboard(data, marketStatus) {
                 const label = data.signal_label || data.regime;
                 teaser.innerHTML = `
                     <span style="color:${color};font-weight:700;">${label}</span>
-                    &middot; Fear &amp; Greed ${rai.toFixed(1)}
+                    &middot; Fear &amp; Greed ${fgi.toFixed(1)}
                     <span style="color:var(--text-muted);margin-left:0.4rem;">${conf} confidence</span>
                 `;
             } catch (e) {
