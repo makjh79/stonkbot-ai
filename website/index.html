@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261004-Bot-v95">
-    <script>(function(){var v='20261003-Bot-v94';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261003-Bot-v96';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -23,8 +23,8 @@
         }
     })();
     </script>
-    <title>StonkBOT.AI | Paper Momentum Bot</title>
-    <meta name="description" content="A transparent, paper-trading individual-stock momentum Bot. Re-ranked daily, traded on rank triggers, regime-gated (QQQ vs SHY/GLD/TLT), 10 equal-weight holdings, owner-supervised. Not investment advice.">
+    <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
+    <meta name="description" content="A transparent, paper-trading individual-stock momentum Bot guided by a live Market Radar. Dual-momentum stock selection, regime-gated ETF defense, weekly risk exits, and radar-aware position sizing. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -7510,10 +7510,11 @@ function updateDashboard(data, marketStatus) {
                           </svg>
                           <strong>Bot Active</strong>
                         </div>
-                        <div>• 12-month momentum strategy (top 10 of 35 mega-caps, equal-weighted, DM-6 gate: QQQ vs SHY/GLD/TLT)</div>
-                        <div>• Ranks refresh after every US close; trades only when ranks cross (top 8 in, past 12 out)</div>
-                        <div>• No ATR stops, no intraday trims, no staged exits</div>
-                        <div>• Signal-triggered, regime-gated individual-stock Bot</div>
+                        <div>• <strong>Market Radar first:</strong> rule-based contrarian read of trend, breadth, credit, and options sentiment feeds the Bot’s risk dial.</div>
+                        <div>• <strong>Dual-momentum stock selection:</strong> 60% long-term (252-day) + 40% short-term (21-day) momentum, re-ranked daily.</div>
+                        <div>• <strong>Weekly rebalances + risk exits:</strong> 21-day momentum below -10% or 15% trailing stop forces a sell.</div>
+                        <div>• <strong>Regime-gated defense:</strong> DM-6 gate rotates the basket into SHY/GLD/TLT when market momentum turns defensive.</div>
+                        <div>• <strong>Radar-aware position sizing:</strong> cash reserve scales with the radar signal and trend regime.</div>
                     </div>
                 </div>
             `;
