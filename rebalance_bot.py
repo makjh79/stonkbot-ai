@@ -331,14 +331,24 @@ def main():
 
     signal = json.loads(SIGNAL_FILE.read_text())
     signal_date = signal.get("date")
+    gate = signal.get("gate", "QQQ")
     target_symbols = sorted(signal.get("target", []))
-    if not target_symbols:
-        print("\nABORT: no target symbols in sleeve_rebalance_signal.json.")
-        return
     if signal.get("signal") is False:
         print("\nNo rebalance needed: sleeve_rebalance_signal.json says signal=false.")
         return
+    if not target_symbols and gate in ("CASH", "SHY", "TLT", "GLD", "QQQ"):
+        # DM-6 gate is defensive or cash; deploy into the gate ETF
+        target_symbols = [gate]
+    if not target_symbols:
+        print("\nABORT: no target symbols and no gate in sleeve_rebalance_signal.json.")
+        return
     target_basket = {s: 1.0 / len(target_symbols) for s in target_symbols}
+
+    # Override radar reserve if DM-6 gate is defensive: go fully defensive
+    if gate in ("SHY", "TLT", "GLD"):
+        reserve_pct = 0.02
+        reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
+        radar_reason += f" | Gate {gate} overrides reserve to 2%"
 
     print(f"Account: {acct.get('account_number')} ({'paper' if 'paper' in client.base_url else 'LIVE'})")
     print(f"Market open: {market_open}")
