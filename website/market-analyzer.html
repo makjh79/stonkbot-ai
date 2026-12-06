@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v54';
+            window.__RADAR_VERSION='20261206-radar-v55';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v54">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v55">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -30,6 +30,7 @@
             --red:#ff4d5e;
             --cyan:#00d9ff;
             --amber:#ffbe46;
+            --orange:#ff8f46;
             --purple:#b56bff;
             --border:rgba(255,255,255,.08);
         }
@@ -136,10 +137,11 @@
             position:relative;width:100%;height:34px;border-radius:17px;
             background:
                 linear-gradient(90deg,
-                    var(--green) 0%, var(--green) 15%,
-                    var(--cyan) 15%, var(--cyan) 30%,
-                    var(--amber) 30%, var(--amber) 70%,
-                    var(--red) 70%, var(--red) 100%);
+                    var(--green) 0%, var(--green) 20%,
+                    var(--cyan) 20%, var(--cyan) 40%,
+                    var(--amber) 40%, var(--amber) 60%,
+                    var(--orange) 60%, var(--orange) 80%,
+                    var(--red) 80%, var(--red) 100%);
             box-shadow:
                 inset 0 4px 10px rgba(0,0,0,.45),
                 0 0 0 1px rgba(255,255,255,.10),
@@ -453,6 +455,7 @@
                     <div class="gauge-zones">
                         <span>Fear</span>
                         <span>Caution</span>
+                        <span>Neutral</span>
                         <span>Optimism</span>
                         <span>Greed</span>
                     </div>
@@ -460,9 +463,10 @@
                 </div>
                 <div class="gauge-ticks">
                     <span>0</span>
-                    <span>25</span>
-                    <span>50</span>
-                    <span>75</span>
+                    <span>20</span>
+                    <span>40</span>
+                    <span>60</span>
+                    <span>80</span>
                     <span>100</span>
                 </div>
             </div>
@@ -544,28 +548,35 @@
                     <div class="explainer-item">
                         <div class="explainer-dot" style="background:var(--green)"></div>
                         <div>
-                            <div class="explainer-title">0–30 Fear</div>
+                            <div class="explainer-title">0–20 Fear</div>
                             <div class="explainer-desc">Panic selling. Contrarians see better entry prices. <strong style="color:var(--text);">Buy</strong></div>
                         </div>
                     </div>
                     <div class="explainer-item">
                         <div class="explainer-dot" style="background:var(--cyan)"></div>
                         <div>
-                            <div class="explainer-title">30–45 Caution</div>
+                            <div class="explainer-title">20–40 Caution</div>
                             <div class="explainer-desc">Nervous tape. Keep cash ready and wait. <strong style="color:var(--text);">Hold</strong></div>
                         </div>
                     </div>
                     <div class="explainer-item">
                         <div class="explainer-dot" style="background:var(--amber)"></div>
                         <div>
-                            <div class="explainer-title">45–70 Optimism</div>
+                            <div class="explainer-title">40–60 Neutral</div>
+                            <div class="explainer-desc">No strong fear or greed signal. Stay balanced. <strong style="color:var(--text);">Hold</strong></div>
+                        </div>
+                    </div>
+                    <div class="explainer-item">
+                        <div class="explainer-dot" style="background:var(--orange)"></div>
+                        <div>
+                            <div class="explainer-title">60–80 Optimism</div>
                             <div class="explainer-desc">Complacency building. Hold but tighten stops. <strong style="color:var(--text);">Hold</strong></div>
                         </div>
                     </div>
                     <div class="explainer-item">
                         <div class="explainer-dot" style="background:var(--red)"></div>
                         <div>
-                            <div class="explainer-title">70–100 Greed</div>
+                            <div class="explainer-title">80–100 Greed</div>
                             <div class="explainer-desc">Euphoria / FOMO. Raise cash and protect gains. <strong style="color:var(--text);">Sell</strong></div>
                         </div>
                     </div>
