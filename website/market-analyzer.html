@@ -252,6 +252,8 @@
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
+        .gauge-extremes .left { color: var(--accent-green); }
+        .gauge-extremes .right { color: var(--accent-red); }
 
         .regime-label {
             font-size: 28px;
@@ -495,8 +497,8 @@
                         </div>
                     </div>
                     <div class="gauge-extremes">
-                        <span style="color:var(--accent-red);">Fear</span>
-                        <span style="color:var(--accent-green);">Greed</span>
+                        <span class="left">Accumulate</span>
+                        <span class="right">Defend</span>
                     </div>
                     <div class="regime-label" id="regime-label">—</div>
                     <div class="regime-confidence" id="regime-confidence">—</div>
@@ -567,9 +569,10 @@
         }
 
         function scoreColor(score) {
-            if (score >= 70) return '#00d084';
-            if (score >= 45) return '#00d9ff';
-            if (score >= 25) return '#ffc107';
+            // Contrarian: low FGI = fear = green (accumulate); high FGI = greed = red (defend)
+            if (score <= 30) return '#00d084';
+            if (score <= 45) return '#00d9ff';
+            if (score <= 70) return '#ffc107';
             return '#ff4757';
         }
 

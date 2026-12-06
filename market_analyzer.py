@@ -70,10 +70,11 @@ WEIGHT_BOT_POSITIONING = 0.10
 # NOTE: bot_positioning is kept for diagnostics but excluded from the Fear & Greed index
 # per 2026-12-06 request: remove live Bot positioning from the market gauge.
 
-# Regime thresholds on 0-100 Risk Appetite Index
-REGIME_ACCUMULATE_MIN = 70
-REGIME_HOLD_MIN = 45
-REGIME_REDUCE_MIN = 25
+# Regime thresholds on 0-100 Fear & Greed Index (contrarian mapping)
+# Low FGI = extreme fear -> Accumulate; high FGI = extreme greed -> Defend
+REGIME_ACCUMULATE_MAX = 25
+REGIME_HOLD_MAX = 45
+REGIME_REDUCE_MAX = 70
 
 # VIX proxy: VIXY ETF (VIX index not available on Alpaca)
 VIX_PROXY_SYMBOL = "VIXY"
@@ -481,15 +482,16 @@ def load_bot_positioning() -> Dict:
     return {"equity": None, "cash": None, "cash_pct": None, "position_count": 0, "score": 50.0}
 
 
-def determine_regime(risk_appetite: float, confidence: float) -> Tuple[str, str]:
+def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
     """
-    Map risk appetite index to regime label.
+    Map Fear & Greed index to contrarian regime label.
+    Extreme fear = Accumulate (buy the panic); extreme greed = Defend (protect capital).
     """
-    if risk_appetite >= REGIME_ACCUMULATE_MIN:
+    if fgi <= REGIME_ACCUMULATE_MAX:
         label = "Accumulate"
-    elif risk_appetite >= REGIME_HOLD_MIN:
+    elif fgi <= REGIME_HOLD_MAX:
         label = "Hold"
-    elif risk_appetite >= REGIME_REDUCE_MIN:
+    elif fgi <= REGIME_REDUCE_MAX:
         label = "Reduce"
     else:
         label = "Defend"
@@ -504,19 +506,19 @@ def determine_regime(risk_appetite: float, confidence: float) -> Tuple[str, str]
     return label, conf_label
 
 
-def fear_greed_label(risk_appetite: float) -> str:
+def fear_greed_label(fgi: float) -> str:
     """Human-readable Fear & Greed intensity label."""
-    if risk_appetite >= 85:
+    if fgi >= 85:
         return "Extreme Greed"
-    if risk_appetite >= 70:
+    if fgi >= 70:
         return "Greed"
-    if risk_appetite >= 55:
+    if fgi >= 55:
         return "Optimism"
-    if risk_appetite >= 45:
+    if fgi >= 45:
         return "Neutral"
-    if risk_appetite >= 30:
+    if fgi >= 30:
         return "Fear"
-    if risk_appetite >= 15:
+    if fgi >= 15:
         return "High Fear"
     return "Extreme Fear"
 
@@ -568,6 +570,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
+    fgi = risk_appetite
 
     # Confidence: how aligned are the components? Exclude bot_positioning from gauge confidence.
     component_scores = [
@@ -586,18 +589,18 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         confidence *= 0.85
     confidence = round(confidence, 2)
 
-    regime, regime_confidence = determine_regime(risk_appetite, confidence)
-    fg_label = fear_greed_label(risk_appetite)
+    regime, regime_confidence = determine_regime(fgi, confidence)
+    fg_label = fear_greed_label(fgi)
 
-    # Narrative line
+    # Narrative line (contrarian stance: accumulate fear, defend greed) (contrarian stance: accumulate fear, defend greed)
     if regime == "Accumulate":
-        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Breadth is expanding, leading sectors are strong, and the Bot is finding actionable setups."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. The Bot accumulates while others panic."
     elif regime == "Hold":
-        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Conditions are mixed. The Bot is maintaining exposure while waiting for clearer direction."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. The Bot holds dry powder and waits for clearer entry."
     elif regime == "Reduce":
-        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Breadth is weakening and volatility is rising. The Bot is trimming risk and raising cash."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. The Bot is trimming risk and tightening stops."
     else:
-        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Defensive posture warranted. The Bot is protecting capital and avoiding new entries."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. The Bot defends capital and avoids new entries."
 
     timestamp = datetime.now(timezone.utc).isoformat()
 
@@ -606,8 +609,8 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "regime": regime,
         "regime_label": regime,
         "fear_greed_label": fg_label,
-        "fear_greed_index": risk_appetite,
-        "risk_appetite_index": risk_appetite,
+        "fear_greed_index": fgi,
+        "risk_appetite_index": fgi,
         "confidence": regime_confidence,
         "confidence_value": confidence,
         "narrative": narrative,
@@ -629,9 +632,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "sector_trend_score": round(sector_trend_score, 2),
         },
         "thresholds": {
-            "accumulate": REGIME_ACCUMULATE_MIN,
-            "hold": REGIME_HOLD_MIN,
-            "reduce": REGIME_REDUCE_MIN,
+            "accumulate_max": REGIME_ACCUMULATE_MAX,
+            "hold_max": REGIME_HOLD_MAX,
+            "reduce_max": REGIME_REDUCE_MAX,
         },
     }
 
@@ -646,7 +649,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     atomic_write_json(output_dir / "market_regime.json", market_regime)
     atomic_write_json(output_dir / "sector_conviction.json", sector_data)
 
-    logger.info("Market analyzer complete. Regime: %s (%s, FGI=%.1f, confidence=%s)", regime, fg_label, risk_appetite, regime_confidence)
+    logger.info("Market analyzer complete. Regime: %s (%s, FGI=%.1f, confidence=%s)", regime, fg_label, fgi, regime_confidence)
     return {"market_regime": market_regime, "sector_conviction": sector_data}
 
 
