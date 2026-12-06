@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v41';
+            window.__RADAR_VERSION='20261206-radar-v42';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v41">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v42">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -137,19 +137,15 @@
         .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
         /* Gauge */
-        .gauge-hero{text-align:center;padding-top:12px;padding-bottom:18px;}
-        .gauge-header{
+        .gauge-hero{text-align:center;padding-top:12px;padding-bottom:12px;}
+        .gauge-help-wrap{
             position:relative;z-index:1;
-            display:flex;align-items:center;justify-content:center;gap:12px;
-            margin-bottom:28px;
+            display:flex;justify-content:flex-end;margin-bottom:8px;
         }
-        .gauge-header-label{
-            font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);
-        }
-        .gauge-header-badge{
-            display:inline-flex;align-items:center;gap:6px;
-            padding:5px 12px;border-radius:999px;
-            font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+        .gauge-label{
+            position:relative;z-index:1;
+            font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);
+            margin-bottom:22px;
         }
         .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;}
         .gauge-bg{
@@ -204,14 +200,13 @@
 
         .fgi-reading{
             position:relative;z-index:1;
-            margin-top:30px;display:flex;align-items:flex-end;justify-content:center;gap:14px;flex-wrap:wrap;
+            margin-top:34px;display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap;
         }
         .fgi-number{font-size:clamp(64px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
-        .fgi-meta{text-align:left;padding-bottom:10px;}
-        .fgi-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;}
-        .fgi-feeling{font-size:clamp(20px,4.5vw,26px);font-weight:800;letter-spacing:-.02em;}
+        .fgi-meta{text-align:left;padding-bottom:6px;}
+        .fgi-feeling{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.02em;}
         .fgi-signal{
-            display:inline-block;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+            display:inline-block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
         }
 
         /* Vitals strip */
@@ -381,12 +376,10 @@
         </header>
 
         <section class="card gauge-hero fade-2">
-            <div class="card-help" id="help-btn" title="How to read this radar">?</div>
-
-            <div class="gauge-header">
-                <span class="gauge-header-label">StonkBOT Fear &amp; Greed Index</span>
-                <span class="gauge-header-badge" id="gauge-badge">—</span>
+            <div class="gauge-help-wrap">
+                <div class="card-help" id="help-btn" title="How to read this radar">?</div>
             </div>
+            <div class="gauge-label">StonkBOT Fear &amp; Greed Index</div>
 
             <div class="gauge-wrap">
                 <div class="gauge-bg">
@@ -410,7 +403,6 @@
             <div class="fgi-reading">
                 <div class="fgi-number" id="fgi-value">—</div>
                 <div class="fgi-meta">
-                    <div class="fgi-label">Fear &amp; Greed Index</div>
                     <div class="fgi-feeling" id="fgi-feeling">—</div>
                     <div class="fgi-signal" id="fgi-signal-text">—</div>
                 </div>
@@ -572,10 +564,12 @@
 
             // Gauge
             const badge = document.getElementById('gauge-badge');
-            badge.style.background = hexToRgba(sigColor, 0.12);
-            badge.style.color = sigColor;
-            badge.style.border = `1px solid ${hexToRgba(sigColor, 0.35)}`;
-            badge.textContent = (regime.signal_label || signal).toUpperCase();
+            if (badge) {
+                badge.style.background = hexToRgba(sigColor, 0.12);
+                badge.style.color = sigColor;
+                badge.style.border = `1px solid ${hexToRgba(sigColor, 0.35)}`;
+                badge.textContent = (regime.signal_label || signal).toUpperCase();
+            }
 
             document.getElementById('hero-signal').textContent = (regime.signal_label || signal).toUpperCase();
             document.getElementById('hero-signal').style.color = sigColor;
