@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v37';
+            window.__RADAR_VERSION='20261206-radar-v38';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v37">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v38">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -200,44 +200,6 @@
         .fgi-number{font-size:clamp(56px,13vw,86px);font-weight:900;letter-spacing:-.04em;line-height:1;}
         .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;color:var(--muted);}
 
-        .lens-chips-label{
-            position:relative;z-index:1;
-            text-align:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
-            margin-top:18px;
-        }
-        .lens-chips{
-            position:relative;z-index:1;
-            display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap;
-        }
-        .lens-chip{
-            display:flex;align-items:center;gap:5px;
-            padding:6px 10px;border-radius:999px;
-            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-            font-size:11px;font-weight:700;
-            transition:transform .15s ease,background .15s ease;
-        }
-        .lens-chip:hover{background:rgba(255,255,255,.09);transform:translateY(-1px);}
-        .lens-chip-dot{width:7px;height:7px;border-radius:50%;}
-        .lens-chip-name{color:var(--muted);}
-        .lens-chip-score{font-weight:900;}
-
-        .gauge-legend{
-            position:relative;z-index:1;
-            display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap;
-        }
-        .gauge-legend-item{
-            display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
-            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
-            font-size:11px;font-weight:700;
-            transition:background .15s ease,border-color .15s ease,transform .15s ease;
-        }
-        .gauge-legend-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 5px currentColor;}
-        .gauge-legend-item.active{
-            background:rgba(255,255,255,.10);
-            border-color:rgba(255,255,255,.22);
-            transform:translateY(-2px);
-        }
-
         .tbar{
             position:relative;z-index:1;
             display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;
@@ -404,9 +366,6 @@
                 <div class="fgi-feeling" id="fgi-feeling">—</div>
             </div>
 
-            <div class="lens-chips-label">Blended from 4 market lenses</div>
-            <div class="lens-chips" id="lens-chips"></div>
-
             <div class="tbar" id="tbar">
                 <div class="tbar-cell">
                     <div class="tbar-label">VIX</div>
@@ -532,26 +491,7 @@
             document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
             document.getElementById('fgi-feeling').style.color = color;
 
-            // Lens chips
-            const chips = document.getElementById('lens-chips');
-            chips.innerHTML = '';
-            const lensOrder = [
-                ['trend_stress','Trend & Stress'],
-                ['breadth','Breadth'],
-                ['credit_rates','Credit & Rates'],
-                ['options_sentiment','Options']
-            ];
-            lensOrder.forEach(([key,name])=>{
-                const l = lenses[key] || {};
-                const s = Math.round(l.score ?? 0);
-                const c = scoreColor(s);
-                const el = document.createElement('div');
-                el.className = 'lens-chip';
-                el.innerHTML = `<div class="lens-chip-dot" style="background:${c};box-shadow:0 0 6px ${c}"></div><span class="lens-chip-name">${name}</span><span class="lens-chip-score" style="color:${c}">${s}</span>`;
-                chips.appendChild(el);
-            });
-
-            document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
+                        document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
             const vixVal = c.volatility?.vix_value ?? null;
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
             document.getElementById('tbar-vix-sub').textContent = vixVal != null ? 'Real FRED VIX' : '—';
