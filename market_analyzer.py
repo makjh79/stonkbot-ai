@@ -427,6 +427,14 @@ def compute_market_trend(bars: Dict[str, List[Dict]]) -> Dict:
         price = closes[-1]
         sma20 = sma(closes, 20)
         sma50 = sma(closes, 50)
+        # Use longest available long-term MA (200 > 150 > 120) for trend regime
+        long_ma = None
+        long_window = None
+        for window in (200, 150, 120):
+            if len(closes) >= window:
+                long_ma = sma(closes, window)
+                long_window = window
+                break
         change20 = (price / closes[-21] - 1) * 100 if len(closes) >= 21 else None
         change60 = (price / closes[-61] - 1) * 100 if len(closes) >= 61 else None
 
@@ -453,6 +461,9 @@ def compute_market_trend(bars: Dict[str, List[Dict]]) -> Dict:
             "price": price,
             "sma20": sma20,
             "sma50": sma50,
+            "sma200": long_ma if long_window == 200 else None,
+            "long_term_ma": long_ma,
+            "long_term_ma_window": long_window,
             "price_change_20d_pct": round(change20, 2) if change20 else None,
             "price_change_60d_pct": round(change60, 2) if change60 else None,
             "score": round(score, 2),
@@ -560,16 +571,16 @@ def fetch_live_vix(api_key: Optional[str] = None) -> Optional[Dict]:
 
 def _vix_to_score(vix: float) -> float:
     """Convert VIX value to 0-100 fear/greed score."""
-    if vix >= 40:
-        return 15.0
-    elif vix >= 32:
-        return 30.0
-    elif vix >= 25:
-        return 45.0
-    elif vix >= 18:
-        return 60.0
-    elif vix >= 13:
-        return 75.0
+    if vix >= 35:
+        return 20.0
+    elif vix >= 28:
+        return 35.0
+    elif vix >= 22:
+        return 50.0
+    elif vix >= 16:
+        return 65.0
+    elif vix >= 12:
+        return 80.0
     else:
         return 90.0
 
@@ -670,7 +681,7 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
     if fred_vix:
         score = fred_vix["score"]
         vix_value = fred_vix["vix"]
-        vix_source = "fred_vixcls"
+        vix_source = fred_vix.get("source", "fred_vixcls")
     elif "SPY" in bars and len(bars["SPY"]) >= 21:
         scloses = [b["c"] for b in bars["SPY"]]
         returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
@@ -703,6 +714,25 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
         "spy_realized_annual_pct": round(spy_realized_20d, 2) if spy_realized_20d else None,
         "score": round(score, 2),
     }
+
+
+def compute_trend_regime(market_trend: Dict) -> str:
+    """
+    Classify the longer-term trend using SPY vs its longest available moving average
+    (200-day preferred, falls back to 150/120-day).
+    Used as a guard rail for contrarian signals so we don't buy into a structural bear.
+    """
+    spy = market_trend.get("SPY", {})
+    price = spy.get("price")
+    # Prefer official 200-DMA, fall back to longest available MA
+    long_ma = spy.get("sma200") or spy.get("long_term_ma")
+    if price is None or long_ma is None:
+        return "unknown"
+    if price >= long_ma * 1.03:
+        return "bull"
+    if price <= long_ma * 0.97:
+        return "bear"
+    return "neutral"
 
 
 def compute_credit(bars: Dict[str, List[Dict]], fred_credit: Optional[Dict] = None) -> Dict:
@@ -914,6 +944,65 @@ def fetch_cboe_put_call_ratio() -> Optional[Dict]:
         except Exception as e:
             logger.warning("CBOE put/call fetch failed for %s: %s", url, e)
     return None
+
+
+def smooth_options_put_call_ratio(raw: Dict, output_dir: Path) -> Dict:
+    """
+    Maintain a rolling 5-day SMA of the broad equity options put/call ratio
+    to dampen single-session 0DTE / expiration noise.
+    """
+    hist_path = output_dir / "options_pc_history.json"
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ratio = raw.get("ratio")
+    history = []
+    if hist_path.exists():
+        try:
+            history = json.loads(hist_path.read_text(encoding="utf-8"))
+            if not isinstance(history, list):
+                history = []
+        except Exception:
+            history = []
+
+    # Append today if available and not already recorded
+    if ratio is not None:
+        history = [h for h in history if h.get("date") != today]
+        history.append({"date": today, "ratio": round(ratio, 4)})
+
+    # Keep last 30 days but use last 5 for SMA
+    history = history[-30:]
+    try:
+        hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+    except Exception as e:
+        logger.warning("Failed to write options P/C history: %s", e)
+
+    recent = history[-5:]
+    if len(recent) >= 3:
+        avg_ratio = sum(h["ratio"] for h in recent) / len(recent)
+    elif recent:
+        avg_ratio = recent[-1]["ratio"]
+    else:
+        avg_ratio = ratio if ratio is not None else 1.0
+
+    avg_ratio = round(avg_ratio, 4)
+    # Same scoring logic as raw but applied to smoothed ratio
+    if avg_ratio >= 1.30:
+        score = 15.0
+    elif avg_ratio >= 1.10:
+        score = 30.0
+    elif avg_ratio >= 0.90:
+        score = 50.0
+    elif avg_ratio >= 0.75:
+        score = 70.0
+    else:
+        score = 85.0
+
+    smoothed = dict(raw)
+    smoothed["ratio"] = avg_ratio
+    smoothed["raw_ratio"] = ratio
+    smoothed["score"] = round(score, 2)
+    smoothed["smoothed_days"] = len(recent)
+    smoothed["source"] = "alpaca_broad_equity_options_5d_sma"
+    return smoothed
 
 
 def compute_safe_haven(bars: Dict[str, List[Dict]], fred_t10y2y: Optional[float] = None) -> Dict:
@@ -1176,12 +1265,16 @@ def fear_greed_label(fgi: float) -> str:
     return "Extreme Fear"
 
 
-def derive_signal(fgi: float, confidence: float) -> Tuple[str, str, str]:
+def derive_signal(fgi: float, confidence: float, trend_regime: str = "unknown") -> Tuple[str, str, str]:
     """
     Translate Fear & Greed index into an actionable market signal.
     Contrarian: low FGI -> buy, high FGI -> sell. Three simple signals only.
+    Trend guard: extreme fear in a bear trend is labeled Accumulate / wait for trend repair,
+    not an immediate Buy, to avoid catching falling knives.
     """
     if fgi <= 35:
+        if trend_regime == "bear":
+            return "hold", "Hold (wait for trend repair)", "high" if fgi <= 20 else "medium"
         return "buy", "Buy", "high" if fgi <= 20 else "medium"
     if fgi <= 70:
         return "hold", "Hold", "medium"
@@ -1254,9 +1347,16 @@ def compose_market_brief(
     if leading:
         rotation = f" Rotation favors {', '.join(leading)}."
 
+    # Dispersion note: equal-weight vs cap-weight gap
+    disp_note = ""
+    ew_spread = br.get("equal_weight_spread_pct")
+    if ew_spread is not None:
+        direction = "broadening" if ew_spread >= 0 else "narrowing"
+        disp_note = f" Equal-weight breadth is {direction} ({ew_spread:+.1f}% vs SPY)."
+
     if conflict:
-        return f"{headline} {conflict}{rotation}"
-    return f"{headline} {hook}{rotation}"
+        return f"{headline} {conflict}{rotation}{disp_note}"
+    return f"{headline} {hook}{rotation}{disp_note}"
 
 
 def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]:
@@ -1349,9 +1449,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     volatility = compute_volatility(bars, market_trend, fred_vix)
     credit = compute_credit(bars, fred_credit)
     market_stress = compute_market_stress(bars, market_trend)
-    options_fear = fetch_alpaca_options_put_call_ratio(BROAD_OPTIONS_SYMBOLS, cfg)
-    if options_fear is None:
-        options_fear = {"ratio": None, "put_volume": None, "call_volume": None, "symbols": {}, "score": 50.0, "source": "fallback"}
+    options_fear_raw = fetch_alpaca_options_put_call_ratio(BROAD_OPTIONS_SYMBOLS, cfg)
+    if options_fear_raw is None:
+        options_fear_raw = {"ratio": None, "put_volume": None, "call_volume": None, "symbols": {}, "score": 50.0, "source": "fallback"}
+    options_fear = smooth_options_put_call_ratio(options_fear_raw, output_dir)
     safe_haven = compute_safe_haven(bars, fred_t10y2y)
     sector_conviction = compute_sector_conviction(bars)
     bot_universe = load_bot_universe_health(market_trend)
@@ -1360,6 +1461,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Risk Appetite Index
     # Trend contribution: blend SPY and QQQ scores
     trend_score = (market_trend.get("SPY", {}).get("score", 50) + market_trend.get("QQQ", {}).get("score", 50)) / 2
+    trend_regime = compute_trend_regime(market_trend)
     sector_trend_score = 50.0
     if sector_conviction:
         sector_trend_score = 50.0 + (sector_conviction[0]["conviction"] * 0.4)
@@ -1449,11 +1551,14 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     regime, regime_confidence = determine_regime(fgi, confidence)
     fg_label = fear_greed_label(fgi)
 
-    signal, signal_label, signal_strength = derive_signal(fgi, confidence)
+    signal, signal_label, signal_strength = derive_signal(fgi, confidence, trend_regime)
 
     # Narrative line (contrarian stance: accumulate fear, defend greed)
     if regime == "Accumulate":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. Signal: {signal_label} ({signal})."
+        if trend_regime == "bear":
+            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out, but SPY is below its 200-day trend so the Buy signal is guarded. Signal: {signal_label} ({signal})."
+        else:
+            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. Signal: {signal_label} ({signal})."
     elif regime == "Hold":
         narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. Signal: {signal_label} ({signal})."
     elif regime == "Defend":
@@ -1504,6 +1609,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "signal": signal,
         "signal_label": signal_label,
         "signal_strength": signal_strength,
+        "trend_regime": trend_regime,
         "narrative": narrative,
         "market_brief": final_brief,
         "market_brief_llm": bool(llm_brief),
