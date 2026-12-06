@@ -731,11 +731,6 @@
             const spy20 = t.SPY?.price_change_20d_pct;
             tSpy.textContent = fmtPct(spy20);
             tSpy.className = 'tbar-value ' + (spy20 == null ? 'neutral' : spy20 > 0 ? 'positive' : spy20 < 0 ? 'negative' : 'neutral');
-
-            const tQqq = document.getElementById('tbar-qqq');
-            const qqq20 = t.QQQ?.price_change_20d_pct;
-            tQqq.textContent = fmtPct(qqq20);
-            tQqq.className = 'tbar-value ' + (qqq20 == null ? 'neutral' : qqq20 > 0 ? 'positive' : qqq20 < 0 ? 'negative' : 'neutral');
         }
 
         function renderRegime(data) {
