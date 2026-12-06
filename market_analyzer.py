@@ -1083,6 +1083,23 @@ def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
     return label, conf_label
 
 
+def fear_greed_label(fgi: float) -> str:
+    """Human-readable Fear & Greed intensity label."""
+    if fgi >= 85:
+        return "Extreme Greed"
+    if fgi >= 70:
+        return "Greed"
+    if fgi >= 55:
+        return "Optimism"
+    if fgi >= 45:
+        return "Neutral"
+    if fgi >= 30:
+        return "Fear"
+    if fgi >= 15:
+        return "High Fear"
+    return "Extreme Fear"
+
+
 def derive_signal(fgi: float, confidence: float) -> Tuple[str, str, str]:
     """
     Translate Fear & Greed index into an actionable market signal.
@@ -1106,135 +1123,64 @@ def compose_market_brief(
     sector_conviction: List[Dict],
 ) -> str:
     """
-    Compose a concise, retail-friendly market brief from the radar data.
-    Written in the style of a trader/analyst/economist. No LLM required.
-    Focuses on interpretation and narrative rather than raw data recitation.
+    Compose a punchy, reader-friendly market brief.
+    One headline sentence + one supporting sentence max. No data recitation.
     """
     br = components.get("breadth", {})
     vol = components.get("volatility", {})
     opt = components.get("options_fear", {})
     cr = components.get("credit", {})
     sh = components.get("safe_haven", {})
-    ts = lenses.get("trend_stress", {})
-    brl = lenses.get("breadth", {})
-    crl = lenses.get("credit_rates", {})
-    osl = lenses.get("options_sentiment", {})
 
     breadth_pct = br.get("sma50", {}).get("pct")
     vix_val = vol.get("vix_value")
     pcr = opt.get("ratio")
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
-    t10y2y = sh.get("t10y2y_pct")
 
-    # Determine the dominant market story from lenses
-    lens_scores = {
-        "trend & stress": ts.get("score", 50),
-        "breadth": brl.get("score", 50),
-        "credit & rates": crl.get("score", 50),
-        "options sentiment": osl.get("score", 50),
-    }
-    strongest = max(lens_scores, key=lens_scores.get)
-    weakest = min(lens_scores, key=lens_scores.get)
-
-    # Contrarian, media-checking headline
     if fgi <= 30:
-        headline = (
-            "Headlines are ugly, but that\u2019s usually when the market is closer to a floor than a ceiling. "
-            "Fear is priced in."
-        )
+        headline = "Fear is running hot — the market is washing out weak hands."
+        hook = "That's usually when the best entry prices appear before the crowd feels safe again."
     elif fgi <= 45:
-        headline = (
-            "The news flow sounds worse than the tape. Risk is elevated, yet this is base-building territory "
-            "rather than a full-blown breakdown."
-        )
+        headline = "The tape is shaky, but it isn't broken."
+        hook = "This is the wait-and-see zone: keep cash ready and don't force trades."
     elif fgi <= 70:
-        headline = (
-            "The market is comfortable and the media is mostly nodding along. That\u2019s the complacency zone "
-            "where rallies get fragile."
-        )
+        headline = "The market is calm and the media agrees — classic complacency."
+        hook = "Rallies here tend to be fragile, so hold but don't chase."
     else:
-        headline = (
-            "Headlines are euphoric and everyone is bullish. Historically, that\u2019s when risk/reward flips "
-            "against new money."
-        )
+        headline = "Greed is in charge and euphoria rarely ends cleanly."
+        hook = "This is the time to raise cash and protect gains, not swing for more."
 
-    # Build the market story with interpretations
-    story_parts = [headline]
-
-    if breadth_pct is not None:
-        if breadth_pct >= 65:
-            story_parts.append("Breadth is broad, so this move has real legs and isn\u2019t just a handful of names.")
-        elif breadth_pct >= 45:
-            story_parts.append("Participation is split: half the market is advancing while the other half chops.")
-        else:
-            story_parts.append("Breadth is thinning, a warning that the rally is narrowing and fragile.")
-
+    # Find one conflicting signal that sharpens the story
+    conflict = None
     if vix_val is not None:
-        if vix_val >= 25:
-            story_parts.append("Volatility is spiking, which means options are expensive and fear is the trade.")
-        elif vix_val >= 18:
-            story_parts.append("Volatility has a slight edge; traders are hedging, not panicking.")
-        else:
-            story_parts.append("Volatility is asleep, confirming that fear has left the room.")
-
-    if hy_oas is not None and isinstance(hy_oas, (int, float)):
-        if hy_oas >= 450:
-            story_parts.append("Credit markets are pricing real stress; lenders are demanding a premium.")
-        elif hy_oas >= 330:
-            story_parts.append("Credit spreads are watchful but not screaming danger.")
-        else:
-            story_parts.append("Credit spreads are tight, so corporate borrowing is easy and risk appetite is intact.")
-
-    if pcr is not None:
-        if pcr >= 1.1:
-            story_parts.append("Options traders are hedging heavily, a contrarian hint that fear may be overdone.")
-        elif pcr <= 0.7:
-            story_parts.append("Options traders are aggressively bullish, a classic late-cycle warning sign.")
-        else:
-            story_parts.append("Options flow is balanced; neither bulls nor bears are pressing a big bet.")
-
-    if t10y2y is not None:
-        if t10y2y <= -0.3:
-            story_parts.append("The yield curve is inverted, a bond-market recession warning that should not be ignored.")
-        elif t10y2y <= 0.3:
-            story_parts.append("The yield curve is flat, showing bonds are cautious but not predicting a slump.")
-        else:
-            story_parts.append("The yield curve is positively sloped, a small tailwind for risk assets.")
+        if vix_val >= 25 and fgi > 45:
+            conflict = "Volatility is warning of real fear beneath the surface."
+        elif vix_val < 18 and fgi <= 45:
+            conflict = "Yet volatility is asleep, so panic isn't pricing in."
+    if not conflict and breadth_pct is not None:
+        if breadth_pct < 45 and fgi > 55:
+            conflict = "Beneath the calm, breadth is thinning fast."
+        elif breadth_pct >= 65 and fgi < 45:
+            conflict = "Under the surface, participation is actually broadening."
+    if not conflict and pcr is not None:
+        if pcr >= 1.1 and fgi > 55:
+            conflict = "Options traders are hedging aggressively despite the calm."
+        elif pcr <= 0.7 and fgi <= 45:
+            conflict = "Yet options flow is oddly bullish, a contrarian hint."
+    if not conflict and hy_oas is not None and isinstance(hy_oas, (int, float)):
+        if hy_oas >= 400 and fgi > 55:
+            conflict = "Credit markets are pricing stress that equities ignore."
+        elif hy_oas < 330 and fgi <= 45:
+            conflict = "Credit spreads are tight, so the bond market isn't panicking."
 
     leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
-    lagging = [s["sector"] for s in sector_conviction[-2:]] if sector_conviction else []
-    if leading and lagging:
-        story_parts.append(
-            f"Money is rotating into {', '.join(leading)} and away from {', '.join(lagging)}."
-        )
+    rotation = ""
+    if leading:
+        rotation = f" Rotation favors {', '.join(leading)}."
 
-    # Takeaway
-    takeaway = (
-        f"The strongest lens is {strongest}; the biggest concern is {weakest}. "
-        f"Net read: {signal_label.lower()} is the most sensible stance."
-    )
-    story_parts.append(takeaway)
-
-    return " ".join(story_parts).strip()
-
-
-
-
-def fear_greed_label(fgi: float) -> str:
-    """Human-readable Fear & Greed intensity label."""
-    if fgi >= 85:
-        return "Extreme Greed"
-    if fgi >= 70:
-        return "Greed"
-    if fgi >= 55:
-        return "Optimism"
-    if fgi >= 45:
-        return "Neutral"
-    if fgi >= 30:
-        return "Fear"
-    if fgi >= 15:
-        return "High Fear"
-    return "Extreme Fear"
+    if conflict:
+        return f"{headline} {conflict}{rotation}"
+    return f"{headline} {hook}{rotation}"
 
 
 def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]:
