@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v38';
+            window.__RADAR_VERSION='20261206-radar-v40';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v38">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v40">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -27,16 +27,11 @@
             --text:#f4f6fb;
             --muted:#8b95a7;
             --green:#22d47c;
-            --green-glow:rgba(34,212,124,.18);
             --red:#ff4d5e;
-            --red-glow:rgba(255,77,94,.18);
             --cyan:#00d9ff;
-            --cyan-glow:rgba(0,217,255,.18);
             --amber:#ffbe46;
-            --amber-glow:rgba(255,190,70,.18);
             --purple:#b56bff;
             --border:rgba(255,255,255,.08);
-            --border-strong:rgba(255,255,255,.14);
         }
         *{margin:0;padding:0;box-sizing:border-box}
         html,body{height:100%}
@@ -46,13 +41,14 @@
             color:var(--text);
             -webkit-font-smoothing:antialiased;
             overflow-x:hidden;
+            line-height:1.5;
         }
         .aurora{
             position:fixed;inset:0;pointer-events:none;z-index:0;
             background:
-                radial-gradient(1200px 600px at 20% -10%, rgba(0,217,255,.10), transparent 60%),
-                radial-gradient(1200px 600px at 90% 10%, rgba(181,107,255,.08), transparent 60%),
-                radial-gradient(1000px 500px at 70% 110%, rgba(34,212,124,.08), transparent 60%);
+                radial-gradient(1200px 600px at 20% -5%, rgba(0,217,255,.10), transparent 60%),
+                radial-gradient(1200px 600px at 90% 5%, rgba(181,107,255,.07), transparent 60%),
+                radial-gradient(1000px 500px at 70% 110%, rgba(34,212,124,.07), transparent 60%);
             opacity:.7;
         }
         .grain{
@@ -60,91 +56,104 @@
             background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
             opacity:.35;
         }
-        .wrap{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:28px 18px 60px;}
+        .wrap{position:relative;z-index:2;max-width:840px;margin:0 auto;padding:32px 18px 60px;}
 
+        /* Topbar */
         .topbar{
             display:flex;align-items:center;justify-content:space-between;
-            margin-bottom:26px;flex-wrap:wrap;gap:12px;
+            margin-bottom:34px;flex-wrap:wrap;gap:12px;
         }
         .logo{display:flex;align-items:center;gap:12px;}
         .logo-mark{
-            width:38px;height:38px;border-radius:10px;
+            width:38px;height:38px;border-radius:11px;
             background:linear-gradient(135deg,rgba(0,217,255,.18),rgba(181,107,255,.14));
             border:1px solid rgba(0,217,255,.3);
             display:grid;place-items:center;font-weight:900;font-size:18px;
         }
-        .logo-text{font-size:14px;font-weight:800;letter-spacing:-.02em;}
-        .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px;}
+        .logo-text{font-size:15px;font-weight:800;letter-spacing:-.02em;}
+        .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
         .live-dot{
             display:inline-flex;align-items:center;gap:7px;
             padding:6px 12px;border-radius:999px;
             background:rgba(34,212,124,.10);border:1px solid rgba(34,212,124,.25);
-            color:var(--green);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+            color:var(--green);font-size:11px;font-weight:700;letter-spacing:.05em;
         }
         .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-        .hero{display:none;}
+        /* Hero */
+        .hero{text-align:center;margin:0 0 34px;}
+        .hero-kicker{
+            display:inline-flex;align-items:center;gap:8px;
+            padding:7px 14px;border-radius:999px;
+            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+            color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.04em;
+            margin-bottom:18px;
+        }
+        .hero-title{
+            font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:-.03em;line-height:1.08;
+            margin-bottom:12px;
+        }
+        .hero-subtitle{
+            font-size:clamp(15px,3.5vw,18px);color:var(--muted);font-weight:400;max-width:560px;margin:0 auto 24px;
+        }
+        .hero-cta{
+            display:inline-flex;align-items:center;gap:10px;
+            padding:10px 18px;border-radius:999px;
+            background:linear-gradient(135deg, rgba(0,217,255,.12), rgba(181,107,255,.10));
+            border:1px solid rgba(0,217,255,.25);
+            color:var(--text);font-size:13px;font-weight:700;letter-spacing:.02em;
+            transition:transform .15s ease,background .15s ease;
+        }
+        .hero-cta:hover{transform:translateY(-1px);background:linear-gradient(135deg, rgba(0,217,255,.18), rgba(181,107,255,.14));}
 
-        .page-title{
-            font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
-            margin:0 0 14px;display:flex;align-items:center;gap:10px;
-        }
-        .page-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
-
-        .brief-card{
-            background:linear-gradient(180deg, rgba(0,217,255,.06), rgba(13,17,23,.85));
-            border:1px solid rgba(0,217,255,.12);border-radius:20px;
-            padding:22px;margin-bottom:18px;backdrop-filter:blur(12px);
-            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-            position:relative;overflow:hidden;
-        }
-        .brief-card::before{
-            content:'';position:absolute;inset:0;pointer-events:none;
-            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.08), transparent 70%);
-        }
-        .brief-label{
-            position:relative;z-index:1;
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.10em;color:var(--cyan);margin-bottom:10px;
-            display:flex;align-items:center;gap:8px;
-        }
-        .brief-label::before{
-            content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
-        }
-        .brief-text{
-            position:relative;z-index:1;
-            font-size:clamp(16px,4.2vw,22px);line-height:1.55;font-weight:700;color:var(--text);
-        }
-        .brief-cite{
-            position:relative;z-index:1;
-            margin-top:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+        /* Status banner */
+        #status-banner{
+            display:none;margin:0 0 22px 0;padding:14px 16px;border-radius:14px;
+            background:rgba(255,77,94,.10);border:1px solid rgba(255,77,94,.35);
+            color:#ff8a95;font-size:13px;
         }
 
-        .signal-card{
+        /* Cards */
+        .card{
             background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
             border:1px solid var(--border);border-radius:24px;
-            padding:18px;backdrop-filter:blur(12px);
-            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+            padding:24px;backdrop-filter:blur(12px);
+            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
             position:relative;overflow:hidden;
-            text-align:center;
         }
-        .signal-card::before{
+        .card::before{
             content:'';position:absolute;inset:0;pointer-events:none;
-            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.10), transparent 70%);
+            background:radial-gradient(500px 220px at 50% -30%, rgba(0,217,255,.08), transparent 70%);
         }
-        .signal-help{
-            position:absolute;top:14px;right:14px;
-            width:26px;height:26px;border-radius:50%;
+        .card-help{
+            position:absolute;top:18px;right:18px;
+            width:28px;height:28px;border-radius:50%;
             background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-            color:var(--muted);font-size:13px;font-weight:700;
+            color:var(--muted);font-size:14px;font-weight:700;
             display:grid;place-items:center;cursor:pointer;z-index:2;
             transition:background .15s ease,color .15s ease,border-color .15s ease;
         }
-        .signal-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
+        .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
-        .gauge-wrap{position:relative;z-index:1;max-width:640px;margin:28px auto 0;padding:0 6px;}
+        /* Gauge */
+        .gauge-hero{text-align:center;padding-top:12px;padding-bottom:18px;}
+        .gauge-header{
+            position:relative;z-index:1;
+            display:flex;align-items:center;justify-content:center;gap:12px;
+            margin-bottom:28px;
+        }
+        .gauge-header-label{
+            font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);
+        }
+        .gauge-header-badge{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:5px 12px;border-radius:999px;
+            font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+        }
+        .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;}
         .gauge-bg{
-            position:relative;height:30px;border-radius:15px;
+            position:relative;height:34px;border-radius:17px;
             background:
                 linear-gradient(90deg,
                     var(--green) 0%, var(--green) 15%,
@@ -158,88 +167,168 @@
             overflow:visible;
         }
         .gauge-bg::after{
-            content:'';position:absolute;inset:0;border-radius:15px;
+            content:'';position:absolute;inset:0;border-radius:17px;
             background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 55%);
             pointer-events:none;
         }
         .gauge-zones{
-            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 10px;
-            font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 12px;
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
             color:rgba(0,0,0,.70);pointer-events:none;
             text-shadow:0 1px 0 rgba(255,255,255,.12);
         }
         .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
         .gauge-marker{
-            position:absolute;bottom:50%;left:50%;width:3px;height:30px;margin-bottom:8px;margin-left:-1.5px;
+            position:absolute;bottom:50%;left:50%;width:4px;height:34px;margin-bottom:8px;margin-left:-2px;
             background:#fff;border-radius:2px;
-            box-shadow:0 0 10px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.4);
+            box-shadow:0 0 12px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.4);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
             z-index:2;
         }
         .gauge-marker::before{
-            content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);
-            width:18px;height:18px;border-radius:50%;
+            content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+            width:20px;height:20px;border-radius:50%;
             background:#0b0f14;border:2px solid #fff;
-            box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 16px rgba(255,255,255,.85),0 4px 10px rgba(0,0,0,.4);
+            box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 18px rgba(255,255,255,.85),0 4px 10px rgba(0,0,0,.4);
         }
         .gauge-marker::after{
-            content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+            content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);
             width:5px;height:5px;border-radius:50%;background:#fff;
         }
         .gauge-ticks{
-            position:absolute;left:0;right:0;top:34px;height:8px;
+            position:absolute;left:0;right:0;top:40px;height:8px;
             display:flex;justify-content:space-between;
             padding:0 3px;font-size:9px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace;
         }
 
         .fgi-reading{
             position:relative;z-index:1;
-            margin-top:22px;display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;
+            margin-top:30px;display:flex;align-items:flex-end;justify-content:center;gap:14px;flex-wrap:wrap;
         }
-        .fgi-number{font-size:clamp(56px,13vw,86px);font-weight:900;letter-spacing:-.04em;line-height:1;}
-        .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;color:var(--muted);}
+        .fgi-number{font-size:clamp(64px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
+        .fgi-meta{text-align:left;padding-bottom:10px;}
+        .fgi-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;}
+        .fgi-feeling{font-size:clamp(20px,4.5vw,26px);font-weight:800;letter-spacing:-.02em;}
+        .fgi-signal{
+            display:inline-block;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+        }
 
-        .tbar{
+        /* Vitals strip */
+        .vitals{
+            display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;
+        }
+        @media(max-width:520px){.vitals{grid-template-columns:repeat(2,1fr);}}
+        .vital{
+            display:flex;flex-direction:column;align-items:center;gap:3px;
+            padding:14px 10px;border-radius:16px;
+            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+            text-align:center;
+        }
+        .vital-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;}
+        .vital-value{font-size:18px;font-weight:800;letter-spacing:-.02em;}
+        .vital-sub{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+        /* Brief */
+        .brief-card{
+            background:linear-gradient(180deg, rgba(0,217,255,.06), rgba(13,17,23,.85));
+            border:1px solid rgba(0,217,255,.12);border-radius:20px;
+            padding:22px;margin-bottom:28px;backdrop-filter:blur(12px);
+            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+            position:relative;overflow:hidden;
+        }
+        .brief-card::before{
+            content:'';position:absolute;inset:0;pointer-events:none;
+            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.08), transparent 70%);
+        }
+        .brief-label{
             position:relative;z-index:1;
-            display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;
+            font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--cyan);margin-bottom:10px;
         }
-        .tbar-cell{
-            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 8px;text-align:center;
+        .brief-text{
+            position:relative;z-index:1;
+            font-size:clamp(16px,4vw,20px);line-height:1.5;font-weight:600;color:var(--text);
         }
-        .tbar-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;}
-        .tbar-value{font-size:17px;font-weight:800;letter-spacing:-.02em;min-height:22px;}
-        .tbar-sub{font-size:10px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;min-height:13px;}
 
+        /* Section titles */
         .section-title{
-            font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
-            margin:34px 0 12px;display:flex;align-items:center;gap:10px;
+            font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text);
+            margin:38px 0 14px;
         }
-        .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+        .section-subtitle{
+            font-size:13px;color:var(--muted);margin:-10px 0 16px;line-height:1.45;
+        }
 
-        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:10px;}
+        /* Lenses */
+        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;}
         @media(min-width:720px){.lenses{grid-template-columns:repeat(2,1fr);}}
         .lens{
-            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px;
-            display:flex;flex-direction:column;gap:10px;
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px;
+            display:flex;flex-direction:column;gap:12px;
         }
         .lens-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
-        .lens-name{font-size:14px;font-weight:700;}
+        .lens-name{font-size:15px;font-weight:700;}
         .lens-status{
             display:inline-flex;align-items:center;gap:6px;
-            padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;
             white-space:nowrap;
         }
         .lens-status::before{content:'';width:6px;height:6px;border-radius:50%;}
-        .lens-body{display:flex;align-items:center;gap:12px;}
-        .lens-score{font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;min-width:44px;}
+        .lens-body{display:flex;align-items:center;gap:14px;}
+        .lens-score{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1;min-width:48px;}
         .lens-right{flex:1;display:flex;flex-direction:column;gap:6px;}
         .lens-bar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
         .lens-bar-fill{height:100%;border-radius:3px;transition:width .8s ease;}
-        .lens-summary{font-size:12px;color:var(--muted);line-height:1.5;}
+        .lens-summary{font-size:13px;color:var(--muted);line-height:1.45;}
         .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
 
-        .legend{display:none;}
+        /* How it works */
+        .explainer{
+            background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:18px;
+            padding:20px 22px;margin-top:10px;
+        }
+        .explainer-grid{
+            display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px;
+        }
+        @media(max-width:560px){.explainer-grid{grid-template-columns:1fr;}}
+        .explainer-item{display:flex;gap:10px;align-items:flex-start;}
+        .explainer-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+        .explainer-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+        .explainer-desc{font-size:12px;color:var(--muted);line-height:1.45;}
+
+        /* Sector chart */
+        .sector-chart{
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
+        }
+        .sector-row{
+            display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:12px;
+            padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);
+        }
+        .sector-row:last-child{border-bottom:none;}
+        .sector-row-name{font-size:13px;font-weight:700;}
+        .sector-row-tkr{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+        .sector-bar-wrap{position:relative;height:18px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden;}
+        .sector-bar-zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.2);z-index:1;}
+        .sector-bar{
+            position:absolute;top:0;bottom:0;border-radius:9px;
+            transition:left .6s ease, right .6s ease, width .6s ease;
+        }
+        .sector-row-pct{text-align:right;font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+        /* Footer */
+        .footer{margin-top:48px;text-align:center;color:var(--muted);font-size:12px;}
+        .footer a{color:var(--cyan);text-decoration:none;font-weight:600;}
+        .footer p+p{margin-top:6px;}
+        .footer-cta{
+            display:inline-flex;align-items:center;gap:8px;
+            padding:10px 18px;border-radius:999px;
+            background:rgba(0,217,255,.10);border:1px solid rgba(0,217,255,.25);
+            color:var(--text);font-size:13px;font-weight:700;
+            margin-bottom:14px;transition:transform .15s ease,background .15s ease;
+        }
+        .footer-cta:hover{transform:translateY(-1px);background:rgba(0,217,255,.16);}
+
+        /* Modal */
         .modal-overlay{
             position:fixed;inset:0;background:rgba(0,0,0,.7);
             display:none;align-items:center;justify-content:center;
@@ -253,10 +342,7 @@
             animation:scaleIn .25s ease;
         }
         @keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-        .modal-head{
-            display:flex;align-items:center;justify-content:space-between;
-            margin-bottom:18px;
-        }
+        .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
         .modal-title{font-size:16px;font-weight:800;}
         .modal-close{
             width:28px;height:28px;border-radius:50%;
@@ -273,39 +359,6 @@
         .modal-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
         .modal-label{font-weight:700;color:var(--text);}
         .modal-note{color:var(--muted);margin-left:auto;white-space:nowrap;}
-
-        .sector-chart{
-            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;
-        }
-        .sector-chart-sub{
-            margin:-6px 0 12px;font-size:12px;color:var(--muted);line-height:1.5;
-        }
-        .sector-row{
-            display:grid;grid-template-columns:100px 1fr 54px;align-items:center;gap:12px;
-            padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);
-        }
-        .sector-row:last-child{border-bottom:none;}
-        .sector-row-name{font-size:12px;font-weight:700;}
-        .sector-row-tkr{font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
-        .sector-bar-wrap{position:relative;height:18px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden;}
-        .sector-bar-zero{
-            position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.2);z-index:1;
-        }
-        .sector-bar{
-            position:absolute;top:0;bottom:0;border-radius:9px;
-            transition:left .6s ease, right .6s ease, width .6s ease;
-        }
-        .sector-row-pct{text-align:right;font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;}
-
-        .footer{margin-top:40px;text-align:center;color:var(--muted);font-size:11px;}
-        .footer a{color:var(--cyan);text-decoration:none;}
-        .footer p+p{margin-top:6px;}
-
-        #status-banner{
-            display:none;margin:0 0 20px 0;padding:14px 16px;border-radius:14px;
-            background:rgba(255,77,94,.10);border:1px solid rgba(255,77,94,.35);
-            color:#ff8a95;font-size:13px;
-        }
 
         .fade{animation:fadeIn .7s ease both;}
         .fade-2{animation:fadeIn .7s ease .1s both;}
@@ -331,16 +384,23 @@
 
         <div id="status-banner"></div>
 
-        <div class="section-title fade">Market Brief</div>
-        <section class="brief-card" id="brief-card">
-            <div class="brief-label">Daily take</div>
-            <div class="brief-text" id="brief-text">Loading market brief…</div>
-            <div class="brief-cite" id="brief-cite">StonkBOT Radar · rule-based contrarian read</div>
-        </section>
+        <header class="hero fade">
+            <div class="hero-kicker">Real-time US market radar</div>
+            <h1 class="hero-title">Fear &amp; Greed, decoded.</h1>
+            <p class="hero-subtitle">
+                A rule-based contrarian read of trend, breadth, credit, and options sentiment.
+                No hype. No black-box models.
+            </p>
+            <div class="hero-cta">Current signal: <span id="hero-signal">—</span></div>
+        </header>
 
-        <div class="page-title">Fear &amp; Greed Gauge</div>
-        <section class="signal-card fade-2">
-            <div class="signal-help" id="help-btn" title="How to read this radar">?</div>
+        <section class="card gauge-hero fade-2">
+            <div class="card-help" id="help-btn" title="How to read this radar">?</div>
+
+            <div class="gauge-header">
+                <span class="gauge-header-label">StonkBOT Fear &amp; Greed Index</span>
+                <span class="gauge-header-badge" id="gauge-badge">—</span>
+            </div>
 
             <div class="gauge-wrap">
                 <div class="gauge-bg">
@@ -363,38 +423,99 @@
 
             <div class="fgi-reading">
                 <div class="fgi-number" id="fgi-value">—</div>
-                <div class="fgi-feeling" id="fgi-feeling">—</div>
-            </div>
-
-            <div class="tbar" id="tbar">
-                <div class="tbar-cell">
-                    <div class="tbar-label">VIX</div>
-                    <div class="tbar-value" id="tbar-vix">—</div>
-                    <div class="tbar-sub" id="tbar-vix-sub">—</div>
-                </div>
-                <div class="tbar-cell">
-                    <div class="tbar-label">S&amp;P 500 Breadth</div>
-                    <div class="tbar-value" id="tbar-breadth">—</div>
-                    <div class="tbar-sub" id="tbar-breadth-sub">—</div>
-                </div>
-                <div class="tbar-cell">
-                    <div class="tbar-label">Options P/C Ratio</div>
-                    <div class="tbar-value" id="tbar-pcr">—</div>
-                    <div class="tbar-sub" id="tbar-pcr-sub">—</div>
+                <div class="fgi-meta">
+                    <div class="fgi-label">Fear &amp; Greed Index</div>
+                    <div class="fgi-feeling" id="fgi-feeling">—</div>
+                    <div class="fgi-signal" id="fgi-signal-text">—</div>
                 </div>
             </div>
         </section>
 
-        <div class="section-title">The 4 Lenses</div>
-        <section class="lenses" id="lenses"></section>
+        <section class="vitals fade-3" id="vitals">
+            <div class="vital">
+                <div class="vital-label">VIX</div>
+                <div class="vital-value" id="vital-vix">—</div>
+                <div class="vital-sub" id="vital-vix-sub">Real FRED VIX</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">S&amp;P 500 Breadth</div>
+                <div class="vital-value" id="vital-breadth">—</div>
+                <div class="vital-sub" id="vital-breadth-sub">— stocks tracked</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">Options P/C Ratio</div>
+                <div class="vital-value" id="vital-pcr">—</div>
+                <div class="vital-sub" id="vital-pcr-sub">SPY+QQQ+IWM</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">HY Credit Spread</div>
+                <div class="vital-value" id="vital-hy">—</div>
+                <div class="vital-sub" id="vital-hy-sub">FRED OAS</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">Yield Curve</div>
+                <div class="vital-value" id="vital-yield">—</div>
+                <div class="vital-sub" id="vital-yield-sub">10Y-2Y</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">Last updated</div>
+                <div class="vital-value" id="vital-time">—</div>
+                <div class="vital-sub" id="vital-time-sub">Eastern Time</div>
+            </div>
+        </section>
 
-        <div class="section-title">Sector Rotation</div>
-        <div class="sector-chart-sub">Green bars = sectors beating the S&amp;P 500 over 20 days. Red bars = sectors losing to it.</div>
-        <section class="sector-chart" id="sectors"></section>
+        <div class="section-title fade">Market Brief</div>
+        <section class="brief-card fade" id="brief-card">
+            <div class="brief-label">Daily take</div>
+            <div class="brief-text" id="brief-text">Loading market brief…</div>
+        </section>
 
-        <footer class="footer">
-            <p>StonkBOT reads the market. Then it trades it. <a href="/">Back to live experiment</a>.</p>
+        <div class="section-title fade">The 4 Lenses</div>
+        <p class="section-subtitle fade">Each lens scores 0–100 and feeds the Fear &amp; Greed Index. Together they show what the market is feeling beneath the headlines.</p>
+        <section class="lenses fade" id="lenses"></section>
+
+        <div class="section-title fade">How it works</div>
+        <section class="explainer fade">
+            <div class="explainer-grid">
+                <div class="explainer-item">
+                    <div class="explainer-dot" style="background:var(--green)"></div>
+                    <div>
+                        <div class="explainer-title">0–30 Fear</div>
+                        <div class="explainer-desc">Panic selling. Contrarians see better entry prices.</div>
+                    </div>
+                </div>
+                <div class="explainer-item">
+                    <div class="explainer-dot" style="background:var(--cyan)"></div>
+                    <div>
+                        <div class="explainer-title">30–45 Caution</div>
+                        <div class="explainer-desc">Nervous tape. Hold, keep cash ready.</div>
+                    </div>
+                </div>
+                <div class="explainer-item">
+                    <div class="explainer-dot" style="background:var(--amber)"></div>
+                    <div>
+                        <div class="explainer-title">45–70 Optimism</div>
+                        <div class="explainer-desc">Complacency building. Hold, tighten stops.</div>
+                    </div>
+                </div>
+                <div class="explainer-item">
+                    <div class="explainer-dot" style="background:var(--red)"></div>
+                    <div>
+                        <div class="explainer-title">70–100 Greed</div>
+                        <div class="explainer-desc">Euphoria. Raise cash, protect gains.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-title fade">Sector Rotation</div>
+        <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
+        <section class="sector-chart fade" id="sectors"></section>
+
+        <footer class="footer fade">
+            <a href="/" class="footer-cta">See the live trading experiment →</a>
             <p>Not investment advice. Data from Alpaca SIP + FRED (St. Louis Fed).</p>
+            <p>StonkBOT reads the market. Then it trades it.</p>
         </footer>
     </div>
 
@@ -463,48 +584,52 @@
             const color = fgiColor(fgi);
             const signal = regime.signal || 'hold';
             const sigColor = SIGNAL_COLORS[signal] || '#8b95a7';
-
-            // Highlight active gauge zone
-            document.querySelectorAll('.gauge-legend-item').forEach(el => el.classList.remove('active'));
-            let activeZone = 'optimism';
-            if (fgi <= 30) activeZone = 'fear';
-            else if (fgi <= 45) activeZone = 'caution';
-            else if (fgi <= 70) activeZone = 'optimism';
-            else activeZone = 'greed';
-            const activeEl = document.querySelector(`.gauge-legend-item[data-zone="${activeZone}"]`);
-            if (activeEl) activeEl.classList.add('active');
-
             const c = regime.components || {};
             const lenses = regime.lenses || {};
 
-            const pill = document.getElementById('signal-pill');
-            const sigText = document.getElementById('signal-text');
-            if (pill) pill.style.display = 'none';
-            if (sigText) sigText.textContent = (regime.signal_label || signal).toUpperCase();
+            // Gauge
+            const badge = document.getElementById('gauge-badge');
+            badge.style.background = hexToRgba(sigColor, 0.12);
+            badge.style.color = sigColor;
+            badge.style.border = `1px solid ${hexToRgba(sigColor, 0.35)}`;
+            badge.textContent = (regime.signal_label || signal).toUpperCase();
 
-            const badge = document.getElementById('fgi-signal-badge');
-            if (badge) badge.style.display = 'none';
+            document.getElementById('hero-signal').textContent = (regime.signal_label || signal).toUpperCase();
+            document.getElementById('hero-signal').style.color = sigColor;
 
             document.getElementById('fgi-value').textContent = Math.round(fgi);
             document.getElementById('fgi-value').style.color = color;
             document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
             document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
             document.getElementById('fgi-feeling').style.color = color;
+            document.getElementById('fgi-signal-text').textContent = (regime.signal_label || signal).toUpperCase();
+            document.getElementById('fgi-signal-text').style.color = sigColor;
 
-                        document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
+            // Vitals
             const vixVal = c.volatility?.vix_value ?? null;
-            document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
-            document.getElementById('tbar-vix-sub').textContent = vixVal != null ? 'Real FRED VIX' : '—';
+            document.getElementById('vital-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
 
             const br = c.breadth || {};
             const s50 = br.sma50 || {};
-            document.getElementById('tbar-breadth').textContent = s50.total ? fmt(s50.pct,1)+'%' : '—';
-            document.getElementById('tbar-breadth-sub').textContent = br.universe_size ? `${br.universe_size} stocks tracked` : '—';
+            document.getElementById('vital-breadth').textContent = s50.total ? fmt(s50.pct,1)+'%' : '—';
+            document.getElementById('vital-breadth-sub').textContent = br.universe_size ? `${br.universe_size} stocks tracked` : '—';
 
             const pcr = c.options_fear?.ratio ?? null;
-            document.getElementById('tbar-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
-            document.getElementById('tbar-pcr-sub').textContent = pcr != null ? 'SPY+QQQ+IWM' : '—';
+            document.getElementById('vital-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
 
+            const cr = c.credit || {};
+            const hy = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : '—';
+            document.getElementById('vital-hy').textContent = hy;
+
+            const sh = c.safe_haven || {};
+            document.getElementById('vital-yield').textContent = sh.t10y2y_pct != null ? fmt(sh.t10y2y_pct,2)+'%' : '—';
+
+            document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
+
+            // Brief
+            document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
+
+            // Lenses
             const container = document.getElementById('lenses');
             container.innerHTML = '';
             const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
@@ -531,6 +656,7 @@
                 container.appendChild(div);
             });
 
+            // Sectors
             const secContainer = document.getElementById('sectors');
             secContainer.innerHTML = '';
             const allSectors = (sectors.sectors || []);
@@ -578,10 +704,9 @@
                     const qqq20 = mt.QQQ?.price_change_20d_pct;
                     return `SPY drawdown: ${dd != null ? fmtPct(dd) : '—'} · VIX: ${vol.vix_value != null ? fmt(vol.vix_value,2) : '—'} · SPY/QQQ 20d: ${spy20 != null ? fmtPct(spy20) : '—'} / ${qqq20 != null ? fmtPct(qqq20) : '—'}`;
                 case 'breadth':
-                    const s20 = br.sma20, s50 = br.sma50, s200 = br.sma200;
                     const parts = [];
-                    if(s50?.total) parts.push(`${fmt(s50.pct)}% >50 SMA`);
-                    if(s200?.total) parts.push(`${fmt(s200.pct)}% >200 SMA`);
+                    if(br.sma50?.total) parts.push(`${fmt(br.sma50.pct)}% >50 SMA`);
+                    if(br.sma200?.total) parts.push(`${fmt(br.sma200.pct)}% >200 SMA`);
                     if(br.equal_weight_spread_pct != null) parts.push(`RSP vs SPY ${br.equal_weight_spread_pct >= 0 ? '+' : ''}${fmt(br.equal_weight_spread_pct)}%`);
                     return parts.length ? parts.join(' · ') : 'Market breadth data unavailable';
                 case 'credit_rates':
