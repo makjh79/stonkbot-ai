@@ -502,6 +502,23 @@ def determine_regime(risk_appetite: float, confidence: float) -> Tuple[str, str]
     return label, conf_label
 
 
+def fear_greed_label(risk_appetite: float) -> str:
+    """Human-readable Fear & Greed intensity label."""
+    if risk_appetite >= 85:
+        return "Extreme Greed"
+    if risk_appetite >= 70:
+        return "Greed"
+    if risk_appetite >= 55:
+        return "Optimism"
+    if risk_appetite >= 45:
+        return "Neutral"
+    if risk_appetite >= 30:
+        return "Fear"
+    if risk_appetite >= 15:
+        return "High Fear"
+    return "Extreme Fear"
+
+
 def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     cfg = cfg or find_config()
     output_dir = output_dir or (OPT_STONK_AI / "dm_paper")
@@ -570,16 +587,17 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     confidence = round(confidence, 2)
 
     regime, regime_confidence = determine_regime(risk_appetite, confidence)
+    fg_label = fear_greed_label(risk_appetite)
 
     # Narrative line
     if regime == "Accumulate":
-        narrative = "Breadth is expanding, leading sectors are strong, and the Bot is finding actionable setups."
+        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Breadth is expanding, leading sectors are strong, and the Bot is finding actionable setups."
     elif regime == "Hold":
-        narrative = "Conditions are mixed. The Bot is maintaining exposure while waiting for clearer direction."
+        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Conditions are mixed. The Bot is maintaining exposure while waiting for clearer direction."
     elif regime == "Reduce":
-        narrative = "Breadth is weakening and volatility is rising. The Bot is trimming risk and raising cash."
+        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Breadth is weakening and volatility is rising. The Bot is trimming risk and raising cash."
     else:
-        narrative = "Defensive posture warranted. The Bot is protecting capital and avoiding new entries."
+        narrative = f"Fear & Greed reads {fg_label} ({risk_appetite:.0f}). Defensive posture warranted. The Bot is protecting capital and avoiding new entries."
 
     timestamp = datetime.now(timezone.utc).isoformat()
 
@@ -587,6 +605,8 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "timestamp": timestamp,
         "regime": regime,
         "regime_label": regime,
+        "fear_greed_label": fg_label,
+        "fear_greed_index": risk_appetite,
         "risk_appetite_index": risk_appetite,
         "confidence": regime_confidence,
         "confidence_value": confidence,
@@ -626,7 +646,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     atomic_write_json(output_dir / "market_regime.json", market_regime)
     atomic_write_json(output_dir / "sector_conviction.json", sector_data)
 
-    logger.info("Market analyzer complete. Regime: %s (RAI=%.1f, confidence=%s)", regime, risk_appetite, regime_confidence)
+    logger.info("Market analyzer complete. Regime: %s (%s, FGI=%.1f, confidence=%s)", regime, fg_label, risk_appetite, regime_confidence)
     return {"market_regime": market_regime, "sector_conviction": sector_data}
 
 

@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>Market Radar | StonkBOT.AI</title>
-    <meta name="description" content="Proprietary AI market intelligence: regime radar, sector conviction, and live Bot positioning.">
+    <meta name="description" content="StonkBOT Fear &amp; Greed indicator: proprietary live market intelligence with regime radar, sector conviction, and live Bot positioning.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -470,7 +470,7 @@
                 <div class="brand-mark">S</div>
                 <div class="brand-text">
                     <h1>Market Radar</h1>
-                    <p>Proprietary AI market intelligence from StonkBOT</p>
+                    <p>StonkBOT Fear &amp; Greed — proprietary live market reading</p>
                 </div>
             </div>
             <div class="last-updated">
@@ -492,12 +492,12 @@
                         </svg>
                         <div class="gauge-center">
                             <div class="gauge-value" id="rai-value">—</div>
-                            <div class="gauge-label">Risk Appetite</div>
+                            <div class="gauge-label">Fear &amp; Greed</div>
                         </div>
                     </div>
                     <div class="regime-label" id="regime-label">—</div>
                     <div class="regime-confidence" id="regime-confidence">—</div>
-                    <div class="regime-narrative" id="regime-narrative">Loading market analysis…</div>
+                    <div class="regime-narrative" id="regime-narrative">Loading StonkBOT Fear &amp; Greed reading…</div>
                 </div>
 
                 <div class="card">
@@ -642,7 +642,7 @@
             document.getElementById('regime-confidence').textContent = `${data.confidence} confidence · ${data.components?.bot_positioning?.position_count ?? 0} Bot positions`;
             document.getElementById('regime-narrative').textContent = data.narrative;
 
-            // Gauge fill
+            // Gauge fill (0 = max fear empty, 100 = max greed full)
             const circle = document.getElementById('gauge-fill');
             const circumference = 2 * Math.PI * 100; // ~628
             const offset = circumference * (1 - rai / 100);
@@ -654,12 +654,12 @@
             const c = data.components || {};
             const weights = data.weights || {};
             const items = [
-                { name: 'Universe Breadth', score: c.breadth?.overall_score, weight: weights.breadth },
-                { name: 'Sector Trend', score: c.sector_trend_score, weight: weights.sector_trend },
-                { name: 'Volatility Regime', score: c.volatility?.score, weight: weights.volatility },
-                { name: 'Credit Stress', score: c.credit?.score, weight: weights.credit },
-                { name: 'Bot Universe Health', score: c.bot_universe?.score, weight: weights.bot_universe },
-                { name: 'Bot Positioning', score: c.bot_positioning?.score, weight: weights.bot_positioning },
+                { name: 'Universe Breadth', score: c.breadth?.overall_score, weight: weights.breadth, direction: 'greed' },
+                { name: 'Sector Trend', score: c.sector_trend_score, weight: weights.sector_trend, direction: 'greed' },
+                { name: 'Volatility Regime', score: c.volatility?.score, weight: weights.volatility, direction: 'fear' },
+                { name: 'Credit Stress', score: c.credit?.score, weight: weights.credit, direction: 'fear' },
+                { name: 'Bot Universe Health', score: c.bot_universe?.score, weight: weights.bot_universe, direction: 'greed' },
+                { name: 'Bot Positioning', score: c.bot_positioning?.score, weight: weights.bot_positioning, direction: 'greed' },
             ];
 
             const list = document.getElementById('component-list');
@@ -672,7 +672,7 @@
                         <div class="component-name">${item.name} <span style="color:var(--text-muted);font-weight:500;">(${Math.round(item.weight * 100)}%)</span></div>
                         <div class="component-meta">
                             <div class="component-bar"><div class="component-bar-fill" style="width:${pct}%;background:${color};"></div></div>
-                            <div class="component-score" style="color:${color};">${Math.round(score)}</div>
+                            <div class="component-score" style="color:${color};">${Math.round(score)}<span style="font-size:10px;color:var(--text-muted);margin-left:3px;">${item.direction === 'fear' ? 'fear' : 'greed'}</span></div>
                         </div>
                     </div>
                 `;
