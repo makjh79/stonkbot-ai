@@ -679,16 +679,19 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
     spy_realized_20d = None
     vix_value = None
     vix_source = "fallback"
+    spy_realized_20d = None
+
+    if "SPY" in bars and len(bars["SPY"]) >= 21:
+        scloses = [b["c"] for b in bars["SPY"]]
+        returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
+        last20 = returns[-20:]
+        spy_realized_20d = (sum(r * r for r in last20) / len(last20)) ** 0.5 * math.sqrt(252) * 100
 
     if fred_vix:
         score = fred_vix["score"]
         vix_value = fred_vix["vix"]
         vix_source = fred_vix.get("source", "fred_vixcls")
-    elif "SPY" in bars and len(bars["SPY"]) >= 21:
-        scloses = [b["c"] for b in bars["SPY"]]
-        returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
-        last20 = returns[-20:]
-        spy_realized_20d = (sum(r * r for r in last20) / len(last20)) ** 0.5 * math.sqrt(252) * 100
+    elif spy_realized_20d is not None:
         # 16% realized vol = neutral 55; 24% = 40; 32% = 22
         score = max(0, min(100, 91 - spy_realized_20d * 2.1))
         vix_source = "realized_vol"
