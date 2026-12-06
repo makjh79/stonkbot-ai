@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v25">
-    <script>(function(){try{var v='20261206-radar-v25',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v26">
+    <script>(function(){try{var v='20261206-radar-v26',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -454,9 +454,8 @@
                 renderAll(regime, sectors);
             }catch(err){
                 console.error('[Radar] load failed:', err);
-                banner.textContent = 'Unable to load market data: ' + err.message + ' (tried ' + REGIME_URL + ')';
+                banner.textContent = 'Unable to load market data: ' + err.message + ' (tried ' + REGIME_URL + '). Hard-refresh or use cache-busted link.';
                 banner.style.display='block';
-                document.getElementById('narrative').textContent = 'Data failed to load. Refresh or try an incognito window.';
             }
         }
 
@@ -488,7 +487,7 @@
             document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
             document.getElementById('fgi-feeling').style.color = color;
 
-            document.getElementById('narrative').textContent = regime.narrative || '';
+            document.getElementById('narrative').textContent = '';
             document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
             const vixVal = c.volatility?.vix_value ?? null;
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
