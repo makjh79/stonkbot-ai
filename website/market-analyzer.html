@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v20">
-    <script>(function(){try{var v='20261206-radar-v20',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v21">
+    <script>(function(){try{var v='20261206-radar-v21',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -78,14 +78,14 @@
         .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-        .hero{text-align:center;margin-bottom:34px;}
+        .hero{text-align:center;margin-bottom:24px;}
         .hero h1{
-            font-size:clamp(36px,7vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1;
-            background:linear-gradient(90deg,#fff,#c9d6ef);-webkit-background-clip:text;background-clip:text;color:transparent;
+            font-size:clamp(24px,5vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1;
+            color:var(--text);
         }
-        .hero h1 .accent{color:var(--cyan);background:none;-webkit-background-clip:initial;background-clip:initial;}
+        .hero h1 .accent{color:var(--cyan);}
         .hero p{
-            color:var(--muted);font-size:clamp(14px,2.4vw,17px);margin-top:12px;max-width:620px;margin-left:auto;margin-right:auto;line-height:1.5;
+            color:var(--muted);font-size:clamp(13px,2.2vw,16px);margin-top:8px;max-width:620px;margin-left:auto;margin-right:auto;line-height:1.55;
         }
 
         .signal-card{
@@ -153,6 +153,19 @@
         .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;}
 
         .narrative{position:relative;z-index:1;max-width:680px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.55;}
+
+        .brief-card{
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px;
+            margin-top:24px;
+        }
+        .brief-label{
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;
+            display:flex;align-items:center;gap:8px;
+        }
+        .brief-label::before{
+            content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+        }
+        .brief-text{font-size:14px;line-height:1.7;color:var(--text);}
 
         .help-btn{
             position:absolute;bottom:12px;right:12px;
@@ -359,7 +372,13 @@
             </div>
         </section>
 
-        <div class="section-title fade-3">The 4 Lenses</div>
+        <div class="section-title fade-3">Market Brief</div>
+        <section class="brief-card" id="brief-card">
+            <div class="brief-label">Live commentary</div>
+            <div class="brief-text" id="brief-text">Loading market brief…</div>
+        </section>
+
+        <div class="section-title">The 4 Lenses</div>
         <section class="lenses" id="lenses"></section>
 
         <div class="section-title">Sector Rotation</div>
@@ -460,6 +479,7 @@
             document.getElementById('fgi-feeling').style.color = color;
 
             document.getElementById('narrative').textContent = regime.narrative || '';
+            document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
             const vixVal = c.volatility?.vix_value ?? null;
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
             document.getElementById('tbar-vix-sub').textContent = vixVal != null ? 'Real FRED VIX' : '—';
