@@ -521,13 +521,6 @@
             <!-- Filled by JS -->
         </section>
 
-        <div class="section-title">Live Bot Positioning</div>
-        <section class="bot-grid" id="bot-grid">
-            <div class="tile"><div class="tile-label">Portfolio Equity</div><div class="tile-value">—</div></div>
-            <div class="tile"><div class="tile-label">Cash %</div><div class="tile-value">—</div></div>
-            <div class="tile"><div class="tile-label">Open Positions</div><div class="tile-value">—</div></div>
-        </section>
-
         <div class="section-title">Market Chart</div>
         <section class="card chart-card">
             <div class="tradingview-widget-container" id="tv-chart"></div>
@@ -618,7 +611,6 @@
                 renderComponents(regime);
                 renderMacroTiles(regime);
                 renderSectors(sectors);
-                renderBot(regime);
                 document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
             } catch (err) {
                 console.error('[Market Radar] loadData failed:', err);
@@ -639,7 +631,8 @@
             document.getElementById('regime-label').textContent = data.regime;
             document.getElementById('regime-label').style.color = color;
 
-            document.getElementById('regime-confidence').textContent = `${data.confidence} confidence · ${data.components?.bot_positioning?.position_count ?? 0} Bot positions`;
+            document.getElementById('regime-confidence').textContent = `${data.confidence} confidence`;
+            // Bot positioning tile removed per request
             document.getElementById('regime-narrative').textContent = data.narrative;
 
             // Gauge fill (0 = max fear empty, 100 = max greed full)
@@ -723,23 +716,6 @@
                     </div>
                 `;
             }).join('');
-        }
-
-        function renderBot(data) {
-            const bp = data.components?.bot_positioning || {};
-            const tiles = [
-                { label: 'Portfolio Equity', value: bp.equity != null ? `$${fmtNumber(bp.equity, 0)}` : '—', color: 'cyan' },
-                { label: 'Cash %', value: bp.cash_pct != null ? `${fmtNumber(bp.cash_pct, 1)}%` : '—', color: 'neutral' },
-                { label: 'Open Positions', value: bp.position_count != null ? bp.position_count : '—', color: 'neutral' },
-            ];
-
-            document.getElementById('bot-grid').innerHTML = tiles.map(t => `
-                <div class="tile">
-                    <div class="tile-label">${t.label}</div>
-                    <div class="tile-value ${t.color}">${t.value}</div>
-                    <div class="tile-sub">Alpaca paper account</div>
-                </div>
-            `).join('');
         }
 
         function loadTradingView() {

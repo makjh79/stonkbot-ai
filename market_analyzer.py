@@ -67,6 +67,8 @@ WEIGHT_VOLATILITY = 0.20
 WEIGHT_CREDIT = 0.10
 WEIGHT_BOT_UNIVERSE = 0.15
 WEIGHT_BOT_POSITIONING = 0.10
+# NOTE: bot_positioning is kept for diagnostics but excluded from the Fear & Greed index
+# per 2026-12-06 request: remove live Bot positioning from the market gauge.
 
 # Regime thresholds on 0-100 Risk Appetite Index
 REGIME_ACCUMULATE_MIN = 70
@@ -564,18 +566,16 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         + WEIGHT_VOLATILITY * volatility.get("score", 50)
         + WEIGHT_CREDIT * credit.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
-        + WEIGHT_BOT_POSITIONING * bot_positioning.get("score", 50)
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
 
-    # Confidence: how aligned are the components?
+    # Confidence: how aligned are the components? Exclude bot_positioning from gauge confidence.
     component_scores = [
         breadth.get("overall_score", 50),
         sector_trend_score,
         volatility.get("score", 50),
         credit.get("score", 50),
         bot_universe.get("score", 50),
-        bot_positioning.get("score", 50),
     ]
     mean_score = sum(component_scores) / len(component_scores)
     variance = sum((s - mean_score) ** 2 for s in component_scores) / len(component_scores)
