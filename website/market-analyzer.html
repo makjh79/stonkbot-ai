@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v10">
-    <script>(function(){try{var v='20261206-radar-v10',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v11">
+    <script>(function(){try{var v='20261206-radar-v11',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -186,12 +186,16 @@
         .lens-detail{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.5;}
 
         .legend{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;
-            display:grid;grid-template-columns:repeat(2,1fr);gap:12px 24px;
+            display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;
+            margin-top:18px;
         }
-        @media(min-width:720px){.legend{grid-template-columns:repeat(4,1fr);}}
-        .legend-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);}
-        .legend-dot{width:10px;height:10px;border-radius:50%;}
+        .legend-item{
+            display:flex;align-items:center;gap:10px;
+            padding:8px 12px;border-radius:10px;
+            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);
+            font-size:12px;color:var(--muted);
+        }
+        .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 
         .sector-chart{
             background:var(--panel-2);border:1px solid var(--border);border-radius:22px;padding:22px 24px;
@@ -286,6 +290,13 @@
 
             <div class="narrative" id="narrative">Loading StonkBOT Fear &amp; Greed reading…</div>
 
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30 Fear → Buy</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45 Caution</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70 Trim</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100 Greed → Sell</div>
+            </div>
+
             <div class="tbar" id="tbar">
                 <div class="tbar-cell">
                     <div class="tbar-label">VIX</div>
@@ -307,14 +318,6 @@
 
         <div class="section-title fade-3">The 4 Lenses</div>
         <section class="lenses" id="lenses"></section>
-
-        <div class="section-title">How to Read This Radar</div>
-        <div class="legend fade-3">
-            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30: Fear zone → Accumulate / Buy</div>
-            <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45: Caution → Hold / Wait</div>
-            <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70: Optimism → Trim / Tighten</div>
-            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100: Greed zone → Defend / Sell</div>
-        </div>
 
         <div class="section-title">Sector Rotation</div>
         <div class="sector-chart-sub">Green bars = sectors beating the S&P 500 over 20 days. Red bars = sectors losing to it.</div>
