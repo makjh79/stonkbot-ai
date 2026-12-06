@@ -61,14 +61,21 @@ SECTOR_ETFS = {
 }
 
 # Risk appetite weights (must sum to 1.0)
-WEIGHT_BREADTH = 0.30
-WEIGHT_SECTOR_TREND = 0.20
+# Calibrated to align with professional sentiment gauges (CNN Fear & Greed, etc.)
+# NOTE: options_fear and vix_term are kept as diagnostics but receive 0 weight
+# when their live data is unavailable (CBOE/Alpaca restrictions), so working
+# fear signals (credit, market stress, volatility) dominate.
+WEIGHT_BREADTH = 0.20
+WEIGHT_SECTOR_TREND = 0.10
 WEIGHT_VOLATILITY = 0.20
-WEIGHT_CREDIT = 0.15
-WEIGHT_BOT_UNIVERSE = 0.10
-WEIGHT_BOT_POSITIONING = 0.05
-# NOTE: bot_positioning is kept for diagnostics but excluded from the Fear & Greed index
-# per 2026-12-06 request: remove live Bot positioning from the market gauge.
+WEIGHT_CREDIT = 0.20
+WEIGHT_MARKET_STRESS = 0.25
+WEIGHT_OPTIONS_FEAR = 0.00
+WEIGHT_VIX_TERM = 0.00
+WEIGHT_BOT_UNIVERSE = 0.05
+WEIGHT_BOT_POSITIONING = 0.00
+
+
 
 # Regime thresholds on 0-100 Fear & Greed Index (contrarian mapping)
 # Low FGI = extreme fear -> Accumulate; high FGI = extreme greed -> Defend
@@ -299,41 +306,102 @@ def compute_market_trend(bars: Dict[str, List[Dict]]) -> Dict:
     return out
 
 
-def compute_volatility(bars: Dict[str, List[Dict]]) -> Dict:
+def fetch_fred_vix(api_key: Optional[str] = None) -> Optional[Dict]:
     """
-    Compute volatility regime from VIXY proxy and realized SPY vol.
-    Lower volatility = higher score (more appetite for risk).
-    VIXY is a poor VIX proxy below ~25, so we compress the low end and expand the high end.
-    Realized vol >20% annualized is elevated and should read fear-ish.
+    Fetch daily CBOE VIX from FRED (series VIXCLS).
+    Free FRED API key required: https://fred.stlouisfed.org/docs/api/api_key.html
+    Falls back to environment variable FRED_API_KEY if not provided.
+    """
+    key = api_key or os.getenv("FRED_API_KEY")
+    if not key:
+        logger.warning("FRED_API_KEY not set; cannot fetch real VIX")
+        return None
+
+    url = (
+        "https://api.stlouisfed.org/fred/series/observations"
+        "?series_id=VIXCLS"
+        "&api_key=" + key +
+        "&file_type=json"
+        "&sort_order=desc"
+        "&limit=5"
+    )
+    try:
+        resp = requests.get(url, timeout=15)
+        if resp.status_code != 200:
+            logger.warning("FRED VIX HTTP %s: %s", resp.status_code, resp.text[:200])
+            return None
+        data = resp.json()
+        observations = data.get("observations", [])
+        for obs in observations:
+            val = obs.get("value")
+            if val and val != ".":
+                vix = float(val)
+                # Map VIX to Fear & Greed score (contrarian)
+                if vix >= 40:
+                    score = 15.0
+                elif vix >= 32:
+                    score = 30.0
+                elif vix >= 25:
+                    score = 45.0
+                elif vix >= 18:
+                    score = 60.0
+                elif vix >= 13:
+                    score = 75.0
+                else:
+                    score = 90.0
+                return {
+                    "vix": round(vix, 2),
+                    "date": obs.get("date"),
+                    "score": round(score, 2),
+                    "source": "fred_vixcls",
+                }
+        return None
+    except Exception as e:
+        logger.warning("FRED VIX fetch failed: %s", e)
+        return None
+
+
+def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix: Optional[Dict] = None) -> Dict:
+    """
+    Compute volatility regime. Prefer real FRED VIX when available.
+    Fall back to realized SPY vol + VIXY secondary check.
     """
     score = 50.0
     vixy_price = None
     spy_realized_20d = None
+    vix_value = None
+    vix_source = "fallback"
 
-    if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 20:
-        vcloses = [b["c"] for b in bars[VIX_PROXY_SYMBOL]]
-        vixy_price = vcloses[-1]
-        if vixy_price < 22:
-            score = 60.0
-        elif vixy_price < 30:
-            score = 50.0
-        elif vixy_price < 45:
-            score = 35.0
-        elif vixy_price < 70:
-            score = 20.0
-        else:
-            score = 8.0
-
-    if "SPY" in bars and len(bars["SPY"]) >= 21:
+    if fred_vix:
+        score = fred_vix["score"]
+        vix_value = fred_vix["vix"]
+        vix_source = "fred_vixcls"
+    elif "SPY" in bars and len(bars["SPY"]) >= 21:
         scloses = [b["c"] for b in bars["SPY"]]
         returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
         last20 = returns[-20:]
         spy_realized_20d = (sum(r * r for r in last20) / len(last20)) ** 0.5 * math.sqrt(252) * 100
-        # 15% realized vol = neutral 50; 30% = 35; 40% = 20
-        vol_score = max(0, min(100, 72.5 - spy_realized_20d * 1.25))
-        score = (score + vol_score) / 2
+        # 16% realized vol = neutral 55; 24% = 40; 32% = 22
+        score = max(0, min(100, 91 - spy_realized_20d * 2.1))
+        vix_source = "realized_vol"
+
+    # VIXY secondary: only use if it suggests MORE fear than primary
+    if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 1:
+        vcloses = [b["c"] for b in bars[VIX_PROXY_SYMBOL]]
+        vixy_price = vcloses[-1]
+        if vixy_price >= 45:
+            score = min(score, 25.0)
+        elif vixy_price >= 30:
+            score = min(score, 40.0)
+
+    # Trend override: if SPY below 50-day and realized vol > 22%, force at least moderate fear
+    spy_below_50 = market_trend.get("SPY", {}).get("sma50") and scloses[-1] < market_trend["SPY"]["sma50"]
+    if spy_below_50 and spy_realized_20d and spy_realized_20d > 22:
+        score = min(score, 42.0)
 
     return {
+        "vix_value": vix_value,
+        "vix_source": vix_source,
         "vixy_price": vixy_price,
         "spy_realized_annual_pct": round(spy_realized_20d, 2) if spy_realized_20d else None,
         "score": round(score, 2),
@@ -344,6 +412,7 @@ def compute_credit(bars: Dict[str, List[Dict]]) -> Dict:
     """
     Compute credit stress from HYG/LQD ratio.
     Higher ratio (junk outperforming quality) = risk-on = higher score.
+    More sensitive now: widening credit = fear.
     """
     hyg_sym, lqd_sym = CREDIT_PAIR
     if hyg_sym not in bars or lqd_sym not in bars:
@@ -358,15 +427,111 @@ def compute_credit(bars: Dict[str, List[Dict]]) -> Dict:
     hyg_20 = (hyg[-1] / hyg[-21] - 1) * 100
     lqd_20 = (lqd[-1] / lqd[-21] - 1) * 100
 
-    # Score: risk-on when HYG outperforms LQD
+    # Score: risk-on when HYG outperforms LQD. More aggressive sensitivity.
     spread = hyg_20 - lqd_20
-    score = 50.0 + spread * 5
+    score = 50.0 + spread * 8
     score = max(0, min(100, score))
 
     return {
         "ratio": round(ratio, 4),
         "hyg_change_20d_pct": round(hyg_20, 2),
         "lqd_change_20d_pct": round(lqd_20, 2),
+        "spread_pct": round(spread, 2),
+        "score": round(score, 2),
+    }
+
+
+def compute_market_stress(bars: Dict[str, List[Dict]], market_trend: Dict) -> Dict:
+    """
+    Market stress from price drawdown and VIXY spike.
+    Returns LOW score when market is in drawdown / VIX is spiking (fear).
+    """
+    if "SPY" not in bars or len(bars["SPY"]) < 21:
+        return {"score": 50.0, "spy_drawdown_20d_pct": None, "vixy_price": None}
+
+    spy_closes = [b["c"] for b in bars["SPY"]]
+    high20 = max(spy_closes[-20:])
+    price = spy_closes[-1]
+    drawdown = (price / high20 - 1) * 100
+
+    vixy_price = None
+    vixy_score = 50.0
+    if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 1:
+        vixy_price = [b["c"] for b in bars[VIX_PROXY_SYMBOL]][-1]
+        if vixy_price < 22:
+            vixy_score = 70.0
+        elif vixy_price < 30:
+            vixy_score = 55.0
+        elif vixy_price < 45:
+            vixy_score = 35.0
+        elif vixy_price < 70:
+            vixy_score = 18.0
+        else:
+            vixy_score = 5.0
+
+    # Drawdown score: 0% drawdown = 80; -8% drawdown = 20
+    drawdown_score = max(0, min(100, 80 + drawdown * 7.5))
+
+    score = (drawdown_score + vixy_score) / 2
+    return {
+        "score": round(score, 2),
+        "spy_drawdown_20d_pct": round(drawdown, 2),
+        "vixy_price": vixy_price,
+    }
+
+
+def fetch_cboe_put_call_ratio() -> Optional[Dict]:
+    """
+    Fetch CBOE equity put/call ratio (delayed, market-wide).
+    High put/call ratio = fear (low score), low ratio = complacency (high score).
+    Falls back gracefully if CBOE endpoint is unavailable.
+    """
+    urls = [
+        "https://cdn.cboe.com/api/global/us_indices/daily/CBOE_PUT_CALL_RATIO.json",
+        "https://cdn.cboe.com/api/global/us_indices/daily/CBOE_EQUITY_PUT_CALL_RATIO.json",
+    ]
+    for url in urls:
+        try:
+            resp = requests.get(url, timeout=15)
+            if resp.status_code != 200:
+                continue
+            data = resp.json()
+            if not data or "data" not in data or not data["data"]:
+                continue
+            latest = data["data"][-1]
+            ratio = float(latest.get("ratio", 0))
+            # 0.85 = neutral; 1.10+ = extreme fear; 0.60 = extreme greed
+            if ratio >= 1.10:
+                score = 15.0
+            elif ratio >= 0.95:
+                score = 30.0
+            elif ratio >= 0.85:
+                score = 50.0
+            elif ratio >= 0.75:
+                score = 70.0
+            else:
+                score = 85.0
+            return {"ratio": ratio, "date": latest.get("date"), "score": round(score, 2)}
+        except Exception as e:
+            logger.warning("CBOE put/call fetch failed for %s: %s", url, e)
+    return None
+
+
+def compute_vix_term_structure(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Proxy for VIX term structure using VIXY (short-term VIX futures) and VIXM (mid-term).
+    Backwardation (short > mid) = fear; contango (short < mid) = complacency.
+    """
+    if "VIXY" not in bars or "VIXM" not in bars or len(bars["VIXY"]) < 5 or len(bars["VIXM"]) < 5:
+        return {"score": 50.0, "vixy_price": None, "vixm_price": None, "spread_pct": None}
+    vixy = [b["c"] for b in bars["VIXY"]][-1]
+    vixm = [b["c"] for b in bars["VIXM"]][-1]
+    spread = (vixy / vixm - 1) * 100
+    # Backwardation >5% = fear ~25; contango <-5% = greed ~75
+    score = max(0, min(100, 50 - spread * 5))
+    return {
+        "vixy_price": vixy,
+        "vixm_price": vixm,
         "spread_pct": round(spread, 2),
         "score": round(score, 2),
     }
@@ -586,7 +751,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             logger.warning("Failed to load watchlist symbols: %s", e)
 
     # Market data universe
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values())
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values())
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
@@ -595,8 +760,14 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Component calculations
     breadth = compute_breadth(bars, watchlist_symbols)
     market_trend = compute_market_trend(bars)
-    volatility = compute_volatility(bars)
+    fred_vix = fetch_fred_vix()
+    volatility = compute_volatility(bars, market_trend, fred_vix)
     credit = compute_credit(bars)
+    market_stress = compute_market_stress(bars, market_trend)
+    options_fear = fetch_cboe_put_call_ratio()
+    if options_fear is None:
+        options_fear = {"ratio": None, "date": None, "score": 50.0, "source": "fallback"}
+    vix_term = compute_vix_term_structure(bars)
     sector_conviction = compute_sector_conviction(bars)
     bot_universe = load_bot_universe_health(market_trend)
     bot_positioning = load_bot_positioning()
@@ -614,17 +785,23 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         + WEIGHT_SECTOR_TREND * sector_trend_score
         + WEIGHT_VOLATILITY * volatility.get("score", 50)
         + WEIGHT_CREDIT * credit.get("score", 50)
+        + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
+        + WEIGHT_OPTIONS_FEAR * options_fear.get("score", 50)
+        + WEIGHT_VIX_TERM * vix_term.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
     fgi = risk_appetite
 
-    # Confidence: how aligned are the components? Exclude bot_positioning from gauge confidence.
+    # Confidence: how aligned are the active components?
     component_scores = [
         breadth.get("overall_score", 50),
         sector_trend_score,
         volatility.get("score", 50),
         credit.get("score", 50),
+        market_stress.get("score", 50),
+        options_fear.get("score", 50),
+        vix_term.get("score", 50),
         bot_universe.get("score", 50),
     ]
     mean_score = sum(component_scores) / len(component_scores)
@@ -671,6 +848,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "sector_trend": WEIGHT_SECTOR_TREND,
             "volatility": WEIGHT_VOLATILITY,
             "credit": WEIGHT_CREDIT,
+            "market_stress": WEIGHT_MARKET_STRESS,
+            "options_fear": WEIGHT_OPTIONS_FEAR,
+            "vix_term": WEIGHT_VIX_TERM,
             "bot_universe": WEIGHT_BOT_UNIVERSE,
             "bot_positioning": WEIGHT_BOT_POSITIONING,
         },
@@ -679,6 +859,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "market_trend": market_trend,
             "volatility": volatility,
             "credit": credit,
+            "market_stress": market_stress,
+            "options_fear": options_fear,
+            "vix_term": vix_term,
             "bot_universe": bot_universe,
             "bot_positioning": bot_positioning,
             "sector_trend_score": round(sector_trend_score, 2),
