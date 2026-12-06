@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261004-Bot-v95">
-    <script>(function(){var v='20261003-Bot-v96';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261003-Bot-v97';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -7232,7 +7232,7 @@ function updateDashboard(data, marketStatus) {
                         description: 'Signal-triggered rebalancing active',
                         badge: 'System',
                         badgeClass: 'bot',
-                        rationale: 'Alpaca paper account running a signal-triggered individual-stock momentum Bot — re-ranked after every US close; trades when ranks cross (top 8 in, past 12 out). DM-6 gate (QQQ vs SHY/GLD/TLT). Goal: participate in equity uptrends, rotate to safety when the gate flips. Not investment advice.'
+                        rationale: 'Alpaca paper account running a Market Radar-guided momentum Bot. Dual-momentum stock selection (60% long-term + 40% short-term), weekly rebalances, 21-day risk exits and 15% trailing stops, DM-6 gate (QQQ vs SHY/GLD/TLT), and radar-aware cash reserves. Goal: participate in equity uptrends, cut losers fast, rotate to safety when the gate or radar turns defensive. Not investment advice.'
                     }
                 ];
 
@@ -12837,7 +12837,7 @@ function updateDashboard(data, marketStatus) {
 
         <!-- FOOTER -->
         <footer style="border-top: 1px solid var(--border); padding: 1rem 0.75rem 1.5rem; text-align: center;">
-            <div style="font-size: 0.6rem; color: var(--text-muted); line-height: 1.6;">Alpaca · Not investment advice · Bot: individual-stock momentum ·<a href="https://github.com/makjh79/stonkbot-ai" style="color:var(--text-muted);text-decoration:none;">GitHub</a></div>
+            <div style="font-size: 0.6rem; color: var(--text-muted); line-height: 1.6;">Alpaca · Not investment advice · Bot: Market Radar-guided dual momentum ·<a href="https://github.com/makjh79/stonkbot-ai" style="color:var(--text-muted);text-decoration:none;">GitHub</a></div>
         </footer>
 
 
