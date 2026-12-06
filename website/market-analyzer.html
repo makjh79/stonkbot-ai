@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v60';
+            window.__RADAR_VERSION='20261206-radar-v61';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v60">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v61">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -1026,15 +1026,15 @@
                 container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
                 return;
             }
-            const rawWeights = lastRegime.weights || {};
+            const weights = lastRegime.weights || {};
             const lenses = lastRegime.lenses || {};
             const c = lastRegime.components || {};
 
             const lensWeights = {
-                trend_stress: (rawWeights.volatility || 0) + (rawWeights.market_stress || 0),
-                breadth: rawWeights.breadth || 0,
-                credit_rates: (rawWeights.credit || 0) + (rawWeights.safe_haven || 0),
-                options_sentiment: rawWeights.options_fear || 0
+                trend_stress: weights.trend_stress ?? ((weights.volatility || 0) + (weights.market_stress || 0)),
+                breadth: weights.breadth ?? (weights.breadth || 0),
+                credit_rates: weights.credit_rates ?? ((weights.credit || 0) + (weights.safe_haven || 0)),
+                options_sentiment: weights.options_sentiment ?? (weights.options_fear || 0)
             };
 
             const formula = (key) => {
