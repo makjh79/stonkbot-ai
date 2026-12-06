@@ -1591,14 +1591,20 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         sector_trend_score = max(0, min(100, sector_trend_score))
 
     # Build consolidated 4-lens view
+    # Include sector_trend into breadth and bot_universe into options_sentiment so the
+    # displayed lenses are the exact arithmetic building blocks of the final FGI.
     trend_stress_score = round(
         (market_stress.get("score", 50) * 0.55) + (trend_score * 0.45), 2
     )
-    breadth_score = round(breadth.get("overall_score", 50), 2)
+    breadth_score = round(
+        (breadth.get("overall_score", 50) * 0.90) + (sector_trend_score * 0.10), 2
+    )
     credit_rates_score = round(
         (credit.get("score", 50) * 0.60) + (safe_haven.get("score", 50) * 0.40), 2
     )
-    options_sentiment_score = round(options_fear.get("score", 50), 2)
+    options_sentiment_score = round(
+        (options_fear.get("score", 50) * 0.90) + (bot_universe.get("score", 50) * 0.10), 2
+    )
 
     def lens_label(score: float) -> str:
         if score >= 75:
@@ -1640,30 +1646,32 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
 
     risk_appetite = (
         WEIGHT_BREADTH * breadth_score
-        + WEIGHT_SECTOR_TREND * sector_trend_score
         + WEIGHT_VOLATILITY * volatility.get("score", 50)
         + WEIGHT_CREDIT * credit.get("score", 50)
         + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
         + WEIGHT_OPTIONS_FEAR * options_sentiment_score
         + WEIGHT_SAFE_HAVEN * safe_haven.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
+        + WEIGHT_SECTOR_TREND * sector_trend_score
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
     fgi = risk_appetite
 
-    # Confidence: how aligned are the active components?
-    component_scores = [
+    # Confidence: how aligned are the active 4 lens scores?
+    lens_scores_for_confidence = [
+        trend_stress_score,
         breadth_score,
-        sector_trend_score,
+        credit_rates_score,
+        options_sentiment_score,
         volatility.get("score", 50),
         credit.get("score", 50),
         market_stress.get("score", 50),
-        options_sentiment_score,
         safe_haven.get("score", 50),
         bot_universe.get("score", 50),
+        sector_trend_score,
     ]
-    mean_score = sum(component_scores) / len(component_scores)
-    variance = sum((s - mean_score) ** 2 for s in component_scores) / len(component_scores)
+    mean_score = sum(lens_scores_for_confidence) / len(lens_scores_for_confidence)
+    variance = sum((s - mean_score) ** 2 for s in lens_scores_for_confidence) / len(lens_scores_for_confidence)
     std = variance ** 0.5
     # High agreement = high confidence; penalize if some components missing
     confidence = max(0, min(100, 100 - std * 1.5))
@@ -1742,15 +1750,11 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "market_brief_llm": bool(llm_brief),
         "lenses": lenses,
         "weights": {
-            "breadth": WEIGHT_BREADTH,
-            "sector_trend": WEIGHT_SECTOR_TREND,
-            "volatility": WEIGHT_VOLATILITY,
-            "credit": WEIGHT_CREDIT,
-            "market_stress": WEIGHT_MARKET_STRESS,
-            "options_fear": WEIGHT_OPTIONS_FEAR,
-            "safe_haven": WEIGHT_SAFE_HAVEN,
+            "trend_stress": round(WEIGHT_VOLATILITY + WEIGHT_MARKET_STRESS, 2),
+            "breadth": round(WEIGHT_BREADTH + WEIGHT_SECTOR_TREND, 2),
+            "credit_rates": round(WEIGHT_CREDIT + WEIGHT_SAFE_HAVEN, 2),
+            "options_sentiment": round(WEIGHT_OPTIONS_FEAR + WEIGHT_BOT_UNIVERSE, 2),
             "vix_term": WEIGHT_VIX_TERM,
-            "bot_universe": WEIGHT_BOT_UNIVERSE,
             "bot_positioning": WEIGHT_BOT_POSITIONING,
         },
         "components": components_dict,
