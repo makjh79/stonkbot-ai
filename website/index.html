@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261004-Bot-v95">
-    <script>(function(){var v='20261003-Bot-v97';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261003-Bot-v98';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3808,7 +3808,7 @@
                 </div>
             </div>
             <div id="race-comparison" style="margin-top: 0.625rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; text-align: center;">
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Bot vs. S&P 500 <span style="opacity:0.7;">(since Sep 29)</span>: </span>
+                <span style="font-size: 0.7rem; color: var(--text-muted);">Bot vs. S&P 500 <span style="opacity:0.7;">(since reset)</span>: </span>
                 <span id="race-spread" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace;">--</span>
             </div>
 
@@ -5360,12 +5360,11 @@ async function loadPnlAttribution() {
         let portfolioRefreshInterval = null;
         let priceHistory = {}; // Cached 30-day price history for sparklines
 
-        // Sleeve-era baseline (owner call 2026-10-03, option A): the Bot sleeve took
-        // over the Alpaca account at the Sep 28-29 migration. All returns/comparisons
-        // measure from the Sep 29 close — the first full day in the Bot basket — so the
-        // retired intraday era's losses don't contaminate the current strategy's record.
-        const SLEEVE_ERA_START = '2026-09-29';
-        const SLEEVE_ERA_BASELINE = 87708.12; // account equity at Sep 29 close
+        // New strategy era baseline: after the Market Radar + dual-momentum rewrite
+        // and Alpaca paper account reset on 6 Dec 2026, both Bot and S&P 500 race start
+        // from today's reset value so the comparison is clean.
+        const SLEEVE_ERA_START = '2026-12-06';
+        const SLEEVE_ERA_BASELINE = 100000.0; // reset account equity
         let priceHistoryLoaded = false;
 
         function seededNoise(seed) {
