@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v55';
+            window.__RADAR_VERSION='20261206-radar-v56';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v55">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v56">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -298,35 +298,74 @@
 
         /* Modal */
         .modal-overlay{
-            position:fixed;inset:0;background:rgba(0,0,0,.7);
+            position:fixed;inset:0;background:rgba(5,7,10,.78);
             display:none;align-items:center;justify-content:center;
-            z-index:100;padding:14px;backdrop-filter:blur(8px);
+            z-index:100;padding:16px;backdrop-filter:blur(12px) saturate(120%);
+            transition:opacity .25s ease;
         }
         .modal-overlay.active{display:flex;}
         .modal{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:24px;
-            max-width:420px;width:100%;padding:24px;
-            box-shadow:0 24px 80px rgba(0,0,0,.45);
-            animation:scaleIn .25s ease;
+            background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
+            border:1px solid rgba(255,255,255,.12);border-radius:28px;
+            max-width:440px;width:100%;padding:28px;
+            box-shadow:
+                0 0 0 1px rgba(0,217,255,.08),
+                0 32px 100px rgba(0,0,0,.55),
+                0 0 60px rgba(0,217,255,.06);
+            animation:scaleIn .28s cubic-bezier(.22,1,.36,1);
+            position:relative;overflow:hidden;
         }
-        @keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-        .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
-        .modal-title{font-size:16px;font-weight:800;}
+        .modal::before{
+            content:'';position:absolute;inset:0;border-radius:28px;
+            padding:1px;background:linear-gradient(135deg, rgba(0,217,255,.35), rgba(181,107,255,.25), rgba(34,212,124,.18));
+            -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite:xor;mask-composite:exclude;
+            pointer-events:none;z-index:0;
+        }
+        @keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .modal-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;}
+        .modal-title{position:relative;z-index:1;font-size:18px;font-weight:800;letter-spacing:-.02em;}
+        .modal-title small{
+            display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px;letter-spacing:0;
+        }
         .modal-close{
-            width:28px;height:28px;border-radius:50%;
-            background:rgba(255,255,255,.08);border:none;color:var(--muted);
-            font-size:18px;display:grid;place-items:center;cursor:pointer;
+            width:32px;height:32px;border-radius:50%;
+            background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);
+            color:var(--muted);font-size:20px;display:grid;place-items:center;cursor:pointer;
+            transition:all .15s ease;flex-shrink:0;
         }
-        .modal-close:hover{color:var(--text);background:rgba(255,255,255,.14);}
-        .modal-row{
-            display:flex;align-items:center;gap:12px;padding:12px 0;
-            border-bottom:1px solid rgba(255,255,255,.06);
-            font-size:13px;
+        .modal-close:hover{color:var(--text);background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18);transform:rotate(90deg);}
+        .modal-body{position:relative;z-index:1;}
+        .modal-subtitle{
+            font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px;
         }
-        .modal-row:last-child{border-bottom:none;}
-        .modal-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
-        .modal-label{font-weight:700;color:var(--text);}
-        .modal-note{color:var(--muted);margin-left:auto;white-space:nowrap;}
+        .zone-list{display:flex;flex-direction:column;gap:10px;}
+        .zone-row{
+            display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+            padding:12px 14px;border-radius:14px;
+            background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+            transition:transform .15s ease, background .15s ease;
+        }
+        .zone-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.06);}
+        .zone-dot{
+            width:12px;height:12px;border-radius:50%;
+            box-shadow:0 0 10px currentColor;
+        }
+        .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;}
+        .zone-title{font-size:13px;font-weight:700;color:var(--text);}
+        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+        .zone-signal{
+            justify-self:end;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--text);
+        }
+        .zone-signal.buy{background:rgba(34,212,124,.14);color:var(--green);}
+        .zone-signal.sell{background:rgba(255,77,94,.14);color:var(--red);}
+        .modal-foot{
+            position:relative;z-index:1;margin-top:20px;padding-top:16px;
+            border-top:1px solid rgba(255,255,255,.08);
+            font-size:11px;color:var(--muted);line-height:1.5;
+        }
+        .modal-foot strong{color:var(--text);font-weight:600;}
 
         .fade{animation:fadeIn .7s ease both;}
         .fade-2{animation:fadeIn .7s ease .1s both;}
@@ -372,8 +411,12 @@
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
-            .modal{padding:18px;border-radius:20px;}
-            .modal-title{font-size:15px;}
+            .modal{padding:22px;border-radius:24px;}
+            .modal-title{font-size:16px;}
+            .modal-subtitle{font-size:12px;}
+            .zone-row{padding:10px 12px;gap:10px;}
+            .zone-title{font-size:12px;}
+            .zone-desc{font-size:10px;}
         }
         @media(max-width:360px){
             .wrap{padding:18px 12px 36px;}
@@ -418,6 +461,12 @@
             .sector-row-pct{font-size:10px;}
             .footer-cta{padding:8px 14px;font-size:12px;}
             .footer{font-size:11px;}
+            .modal{padding:18px;border-radius:20px;}
+            .modal-title{font-size:15px;}
+            .modal-subtitle{font-size:11px;}
+            .zone-row{padding:9px 10px;gap:8px;}
+            .zone-title{font-size:11px;}
+            .zone-desc{font-size:9px;}
         }
     </style>
 </head>
@@ -537,49 +586,58 @@
     <div class="modal-overlay" id="help-modal">
         <div class="modal">
             <div class="modal-head">
-                <div class="modal-title">How to read this radar</div>
+                <div class="modal-title">
+                    How to read the radar
+                    <small>A contrarian 0–100 market sentiment gauge</small>
+                </div>
                 <button class="modal-close" id="modal-close">×</button>
             </div>
-            <div style="color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px;">
-                StonkBOT blends four market lenses into a single 0–100 Market Radar reading. The signal flips contrarian: fear is a buy zone, greed is a sell zone.
-            </div>
-            <div class="explainer" style="margin:0;padding:16px 18px;">
-                <div class="explainer-grid" style="margin-top:0;">
-                    <div class="explainer-item">
-                        <div class="explainer-dot" style="background:var(--green)"></div>
-                        <div>
-                            <div class="explainer-title">0–20 Fear</div>
-                            <div class="explainer-desc">Panic selling. Contrarians see better entry prices. <strong style="color:var(--text);">Buy</strong></div>
+            <div class="modal-body">
+                <div class="modal-subtitle">The radar blends trend, breadth, credit, options, and volatility into one score. Low readings mean fear = better entry zones. High readings mean greed = time to be defensive.</div>
+                <div class="zone-list">
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">0–20 Fear</div>
+                            <div class="zone-desc">Panic selling. Contrarians look for entries here.</div>
                         </div>
+                        <div class="zone-signal buy">Buy</div>
                     </div>
-                    <div class="explainer-item">
-                        <div class="explainer-dot" style="background:var(--cyan)"></div>
-                        <div>
-                            <div class="explainer-title">20–40 Caution</div>
-                            <div class="explainer-desc">Nervous tape. Keep cash ready and wait. <strong style="color:var(--text);">Hold</strong></div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--cyan);background:var(--cyan)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">20–40 Caution</div>
+                            <div class="zone-desc">Nervous tape. Keep cash ready and wait.</div>
                         </div>
+                        <div class="zone-signal">Hold</div>
                     </div>
-                    <div class="explainer-item">
-                        <div class="explainer-dot" style="background:var(--amber)"></div>
-                        <div>
-                            <div class="explainer-title">40–60 Neutral</div>
-                            <div class="explainer-desc">No strong fear or greed signal. Stay balanced. <strong style="color:var(--text);">Hold</strong></div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">40–60 Neutral</div>
+                            <div class="zone-desc">No strong fear or greed. Stay balanced.</div>
                         </div>
+                        <div class="zone-signal">Hold</div>
                     </div>
-                    <div class="explainer-item">
-                        <div class="explainer-dot" style="background:var(--orange)"></div>
-                        <div>
-                            <div class="explainer-title">60–80 Optimism</div>
-                            <div class="explainer-desc">Complacency building. Hold but tighten stops. <strong style="color:var(--text);">Hold</strong></div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--orange);background:var(--orange)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">60–80 Optimism</div>
+                            <div class="zone-desc">Complacency building. Hold, but tighten stops.</div>
                         </div>
+                        <div class="zone-signal">Hold</div>
                     </div>
-                    <div class="explainer-item">
-                        <div class="explainer-dot" style="background:var(--red)"></div>
-                        <div>
-                            <div class="explainer-title">80–100 Greed</div>
-                            <div class="explainer-desc">Euphoria / FOMO. Raise cash and protect gains. <strong style="color:var(--text);">Sell</strong></div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">80–100 Greed</div>
+                            <div class="zone-desc">Euphoria / FOMO. Raise cash and protect gains.</div>
                         </div>
+                        <div class="zone-signal sell">Sell</div>
                     </div>
+                </div>
+                <div class="modal-foot">
+                    <strong>Trend guard:</strong> when the market is below its long-term moving average, extreme-fear “Buy” signals are labeled as “wait for trend repair” so the radar doesn’t catch falling knives.
                 </div>
             </div>
         </div>
