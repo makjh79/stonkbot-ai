@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v31';
+            window.__RADAR_VERSION='20261206-radar-v32';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v31">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v32">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -145,56 +145,70 @@
         }
         .signal-pill .dot{width:8px;height:8px;border-radius:50%;}
 
-        .gauge-wrap{position:relative;z-index:1;max-width:100%;margin:0 auto;}
+        .gauge-wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 6px;}
         .gauge-bg{
-            position:relative;height:28px;border-radius:14px;
+            position:relative;height:32px;border-radius:16px;
             background:
                 linear-gradient(90deg,
                     var(--green) 0%, var(--green) 15%,
                     var(--cyan) 15%, var(--cyan) 30%,
                     var(--amber) 30%, var(--amber) 70%,
                     var(--red) 70%, var(--red) 100%);
-            box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
+            box-shadow:
+                inset 0 3px 8px rgba(0,0,0,.45),
+                0 0 0 1px rgba(255,255,255,.10),
+                0 10px 30px rgba(0,0,0,.35);
             overflow:visible;
         }
         .gauge-bg::after{
-            content:'';position:absolute;inset:0;border-radius:14px;
-            background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 50%);
+            content:'';position:absolute;inset:0;border-radius:16px;
+            background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 55%);
             pointer-events:none;
         }
         .gauge-zones{
-            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 4px;
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
-            color:rgba(0,0,0,.55);pointer-events:none;
+            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 10px;
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+            color:rgba(0,0,0,.62);pointer-events:none;
+            text-shadow:0 1px 0 rgba(255,255,255,.12);
         }
         .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
         .gauge-marker{
-            position:absolute;top:50%;left:50%;width:4px;height:38px;margin-top:-19px;margin-left:-2px;
-            background:#fff;border-radius:2px;box-shadow:0 0 14px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.4);
+            position:absolute;top:50%;left:50%;width:6px;height:46px;margin-top:-23px;margin-left:-3px;
+            background:#fff;border-radius:3px;
+            box-shadow:
+                0 0 0 3px rgba(0,0,0,.45),
+                0 0 18px rgba(255,255,255,.9),
+                0 4px 10px rgba(0,0,0,.4);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
             z-index:2;
         }
         .gauge-marker::before{
-            content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);
-            border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #fff;
+            content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+            border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:11px solid #fff;
+            filter:drop-shadow(0 0 3px rgba(255,255,255,.6));
         }
-        .gauge-labels{
-            display:flex;justify-content:space-between;margin-top:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+        .gauge-ticks{
+            position:absolute;left:0;right:0;top:36px;height:8px;
+            display:flex;justify-content:space-between;
+            padding:0 3px;font-size:9px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace;
         }
-        .gauge-labels .fear{color:var(--green);}
-        .gauge-labels .greed{color:var(--red);}
 
         .gauge-legend{
-            display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;
+            display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;
         }
         .gauge-legend-item{
-            display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;
+            display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;
             background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
-            font-size:11px;font-weight:700;
+            font-size:12px;font-weight:700;
+            transition:background .15s ease,border-color .15s ease,transform .15s ease;
         }
-        .gauge-legend-dot{width:8px;height:8px;border-radius:50%;}
-        .gauge-legend-item.active{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18);}
+        .gauge-legend-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor;}
+        .gauge-legend-item.active{
+            background:rgba(255,255,255,.10);
+            border-color:rgba(255,255,255,.22);
+            transform:translateY(-2px);
+        }
 
         .fgi-reading{
             margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
@@ -381,6 +395,13 @@
                         <span>Greed</span>
                     </div>
                     <div class="gauge-marker" id="fgi-marker"></div>
+                </div>
+                <div class="gauge-ticks">
+                    <span>0</span>
+                    <span>25</span>
+                    <span>50</span>
+                    <span>75</span>
+                    <span>100</span>
                 </div>
                 <div class="gauge-legend" id="gauge-legend">
                     <div class="gauge-legend-item" data-zone="fear"><div class="gauge-legend-dot" style="background:var(--green)"></div>Fear</div>
