@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v46';
+            window.__RADAR_VERSION='20261206-radar-v47';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v46">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v47">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -34,6 +34,7 @@
             --border:rgba(255,255,255,.08);
         }
         *{margin:0;padding:0;box-sizing:border-box}
+        img,embed,object,video,iframe{max-width:100%}
         html,body{height:100%}
         body{
             font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
@@ -56,7 +57,7 @@
             background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
             opacity:.35;
         }
-        .wrap{position:relative;z-index:2;max-width:840px;margin:0 auto;padding:32px 18px 60px;}
+        .wrap{position:relative;z-index:2;max-width:840px;margin:0 auto;padding:32px 18px 60px;min-width:0;width:100%;}
 
         /* Topbar */
         .topbar{
@@ -130,7 +131,7 @@
 
         /* Gauge */
         .gauge-hero{text-align:center;padding-top:8px;padding-bottom:12px;}
-        .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;}
+        .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;width:100%;min-width:0;}
         .gauge-bg{
             position:relative;height:34px;border-radius:17px;
             background:
@@ -156,7 +157,7 @@
             color:rgba(0,0,0,.70);pointer-events:none;
             text-shadow:0 1px 0 rgba(255,255,255,.12);
         }
-        .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
+        .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;}
         .gauge-marker{
             position:absolute;bottom:50%;left:50%;width:4px;height:34px;margin-bottom:8px;margin-left:-2px;
             background:#fff;border-radius:2px;
@@ -184,10 +185,11 @@
         .fgi-reading{
             position:relative;z-index:1;
             margin-top:36px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+            width:100%;min-width:0;
         }
-        .fgi-number{font-size:clamp(64px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
-        .fgi-meta{text-align:left;}
-        .fgi-feeling{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.02em;}
+        .fgi-number{font-size:clamp(52px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
+        .fgi-meta{text-align:left;min-width:0;}
+        .fgi-feeling{font-size:clamp(20px,5vw,30px);font-weight:800;letter-spacing:-.02em;}
         .fgi-signal{
             display:inline-block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
         }
@@ -265,7 +267,7 @@
             background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
         }
         .sector-row{
-            display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:12px;
+            display:grid;grid-template-columns:minmax(90px,1fr) 2fr minmax(48px,auto);align-items:center;gap:10px;
             padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);
         }
         .sector-row:last-child{border-bottom:none;}
@@ -296,7 +298,7 @@
         .modal-overlay{
             position:fixed;inset:0;background:rgba(0,0,0,.7);
             display:none;align-items:center;justify-content:center;
-            z-index:100;padding:18px;backdrop-filter:blur(8px);
+            z-index:100;padding:14px;backdrop-filter:blur(8px);
         }
         .modal-overlay.active{display:flex;}
         .modal{
@@ -331,29 +333,77 @@
 
 
         /* Mobile polish */
-        @media(max-width:420px){
-            .wrap{padding:20px 14px 44px;}
-            .topbar{margin-bottom:22px;}
-            .hero{margin-bottom:22px;}
-            .hero-title{font-size:clamp(24px,9vw,34px);line-height:1.05;}
-            .hero-subtitle{font-size:14px;margin-bottom:14px;}
+        @media(max-width:560px){
+            .wrap{padding:22px 16px 48px;}
+            .topbar{margin-bottom:24px;}
+            .hero{margin-bottom:24px;}
+            .hero-title{font-size:clamp(26px,8vw,40px);line-height:1.05;}
+            .hero-subtitle{font-size:14px;margin-bottom:16px;}
             .hero-kicker{padding:6px 12px;font-size:10px;margin-bottom:12px;}
             .card{padding:18px;border-radius:20px;}
             .card-help{top:12px;right:12px;width:24px;height:24px;font-size:12px;}
             .gauge-hero{padding-top:6px;padding-bottom:8px;}
             .gauge-bg{height:28px;border-radius:14px;}
             .gauge-zones{padding:0 8px;font-size:9px;letter-spacing:.02em;}
-            .gauge-ticks{top:34px;font-size:8px;}
+            .gauge-ticks{top:34px;font-size:8px;padding:0 4px;}
             .gauge-marker{height:28px;margin-bottom:6px;}
             .gauge-marker::before{width:16px;height:16px;top:-14px;}
             .gauge-marker::after{top:-8px;width:4px;height:4px;}
             .fgi-reading{margin-top:28px;gap:10px;}
             .fgi-meta{text-align:center;}
-            .fgi-feeling{font-size:clamp(18px,5.5vw,22px);}
+            .fgi-feeling{font-size:clamp(18px,5.5vw,24px);}
             .fgi-signal{font-size:11px;}
             .vitals{gap:8px;margin-top:16px;}
             .vital{padding:12px 8px;border-radius:13px;}
             .vital-value{font-size:16px;}
+            .lens{padding:14px;}
+            .lens-name{font-size:14px;}
+            .lens-score{font-size:30px;min-width:42px;}
+            .section-title{margin:30px 0 12px;}
+            .brief-card{padding:18px;}
+            .brief-text{font-size:clamp(15px,4vw,18px);}
+            .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
+            .sector-row-name{font-size:12px;}
+            .sector-row-pct{font-size:11px;}
+            .modal{padding:18px;border-radius:20px;}
+            .modal-title{font-size:15px;}
+        }
+        @media(max-width:360px){
+            .wrap{padding:18px 12px 36px;}
+            .topbar{margin-bottom:18px;}
+            .hero{margin-bottom:18px;}
+            .hero-title{font-size:clamp(22px,9vw,30px);}
+            .hero-subtitle{font-size:13px;}
+            .card{padding:14px;border-radius:18px;}
+            .card-help{top:10px;right:10px;width:22px;height:22px;font-size:11px;}
+            .gauge-hero{padding-top:4px;padding-bottom:6px;}
+            .gauge-bg{height:24px;border-radius:12px;}
+            .gauge-zones{padding:0 6px;font-size:8px;letter-spacing:.01em;}
+            .gauge-ticks{top:30px;font-size:7px;padding:0 2px;}
+            .gauge-marker{height:24px;margin-bottom:4px;width:3px;margin-left:-1.5px;}
+            .gauge-marker::before{width:14px;height:14px;top:-12px;border-width:1.5px;}
+            .gauge-marker::after{top:-7px;width:4px;height:4px;}
+            .fgi-reading{margin-top:22px;gap:8px;}
+            .fgi-number{font-size:clamp(44px,13vw,64px);}
+            .fgi-feeling{font-size:clamp(16px,5vw,20px);}
+            .fgi-signal{font-size:10px;}
+            .vitals{grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px;}
+            .vital{padding:10px 6px;border-radius:11px;}
+            .vital-label{font-size:9px;}
+            .vital-value{font-size:14px;}
+            .vital-sub{font-size:9px;}
+            .lens{padding:12px;gap:10px;}
+            .lens-top{gap:8px;}
+            .lens-name{font-size:13px;}
+            .lens-score{font-size:26px;min-width:36px;}
+            .lens-status{padding:3px 8px;font-size:10px;}
+            .lens-summary{font-size:12px;}
+            .lens-detail{font-size:9px;}
+            .sector-row{grid-template-columns:minmax(68px,1fr) 2fr minmax(40px,auto);gap:6px;}
+            .sector-row-name{font-size:11px;}
+            .sector-row-pct{font-size:10px;}
+            .footer-cta{padding:8px 14px;font-size:12px;}
+            .footer{font-size:11px;}
         }
     </style>
 </head>
