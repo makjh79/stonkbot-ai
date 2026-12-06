@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="referrer" content="no-referrer-when-downgrade">
     <title>Market Radar | StonkBOT.AI</title>
     <meta name="description" content="Proprietary AI market intelligence: regime radar, sector conviction, and live Bot positioning.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
@@ -595,13 +598,15 @@
         }
 
         async function loadData() {
+            const container = document.getElementById('regime-narrative');
             try {
+                const ts = Date.now();
                 const [regimeRes, sectorRes] = await Promise.all([
-                    fetch(REGIME_URL + '?_=' + Date.now()),
-                    fetch(SECTOR_URL + '?_=' + Date.now())
+                    fetch(REGIME_URL + '?_cb=' + ts, { cache: 'no-store' }),
+                    fetch(SECTOR_URL + '?_cb=' + ts, { cache: 'no-store' })
                 ]);
 
-                if (!regimeRes.ok) throw new Error('Regime data unavailable');
+                if (!regimeRes.ok) throw new Error(`Regime HTTP ${regimeRes.status}`);
                 const regime = await regimeRes.json();
                 const sectors = sectorRes.ok ? await sectorRes.json() : { sectors: [] };
 
@@ -613,8 +618,8 @@
                 document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
             } catch (err) {
                 console.error('[Market Radar] loadData failed:', err);
-                document.getElementById('regime-narrative').textContent = 'Unable to load market data. Refresh to retry. (' + err.message + ')';
-                document.getElementById('regime-narrative').classList.add('error');
+                container.textContent = 'Unable to load market data. (' + err.message + ')';
+                container.classList.add('error');
             }
         }
 
