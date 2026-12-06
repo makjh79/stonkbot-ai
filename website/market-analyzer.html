@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v14">
-    <script>(function(){try{var v='20261206-radar-v14',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v16">
+    <script>(function(){try{var v='20261206-radar-v16',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -141,6 +141,13 @@
             margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
         }
         .fgi-number{font-size:clamp(48px,11vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1;}
+        .fgi-signal-badge{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:5px 12px;border-radius:999px;
+            border:1px solid var(--border);
+            font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+        }
+        .fgi-signal-badge .dot{width:7px;height:7px;border-radius:50%;}
         .fgi-meta{text-align:left;}
         .fgi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
         .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;}
@@ -314,6 +321,10 @@
 
             <div class="fgi-reading">
                 <div class="fgi-number" id="fgi-value">—</div>
+                <div class="fgi-signal-badge" id="fgi-signal-badge">
+                    <span class="dot" id="fgi-signal-dot"></span>
+                    <span id="fgi-signal-text">—</span>
+                </div>
                 <div class="fgi-meta">
                     <div class="fgi-label">Fear &amp; Greed Index</div>
                     <div class="fgi-feeling" id="fgi-feeling">—</div>
@@ -430,12 +441,17 @@
 
             const pill = document.getElementById('signal-pill');
             const sigText = document.getElementById('signal-text');
-            pill.style.display = 'inline-flex';
-            pill.style.borderColor = sigColor;
-            pill.style.background = hexToRgba(sigColor, 0.12);
-            pill.style.color = sigColor;
-            pill.querySelector('.dot').style.background = sigColor;
-            sigText.textContent = (regime.signal_label || signal).toUpperCase();
+            pill.style.display = 'none';
+
+            const badge = document.getElementById('fgi-signal-badge');
+            const badgeDot = document.getElementById('fgi-signal-dot');
+            const badgeText = document.getElementById('fgi-signal-text');
+            badge.style.display = 'inline-flex';
+            badge.style.borderColor = sigColor;
+            badge.style.background = hexToRgba(sigColor, 0.12);
+            badge.style.color = sigColor;
+            badgeDot.style.background = sigColor;
+            badgeText.textContent = (regime.signal_label || signal).toUpperCase();
 
             document.getElementById('fgi-value').textContent = Math.round(fgi);
             document.getElementById('fgi-value').style.color = color;
