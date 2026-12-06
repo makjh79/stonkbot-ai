@@ -99,6 +99,12 @@ WEIGHT_VIX_TERM = 0.00
 WEIGHT_BOT_UNIVERSE = 0.05
 WEIGHT_BOT_POSITIONING = 0.00
 
+# Combined lens weights (must sum to 1.0 and match the 4-lens UI)
+W_TREND_STRESS = WEIGHT_VOLATILITY + WEIGHT_MARKET_STRESS
+W_BREADTH_LENS = WEIGHT_BREADTH + WEIGHT_SECTOR_TREND
+W_CREDIT_RATES = WEIGHT_CREDIT + WEIGHT_SAFE_HAVEN
+W_OPTIONS_SENTIMENT = WEIGHT_OPTIONS_FEAR + WEIGHT_BOT_UNIVERSE
+
 SAFE_HAVEN_SYMBOLS = ["TLT", "SPY"]
 BROAD_OPTIONS_SYMBOLS = ["SPY", "QQQ", "IWM"]  # macro equity ETFs, avoid sector-hedge skew
 
@@ -1644,15 +1650,13 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         },
     }
 
+    # Composite FGI is the weighted average of the 4 displayed lenses so that
+    # the methodology modal weights and the final index line up exactly.
     risk_appetite = (
-        WEIGHT_BREADTH * breadth_score
-        + WEIGHT_VOLATILITY * volatility.get("score", 50)
-        + WEIGHT_CREDIT * credit.get("score", 50)
-        + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
-        + WEIGHT_OPTIONS_FEAR * options_sentiment_score
-        + WEIGHT_SAFE_HAVEN * safe_haven.get("score", 50)
-        + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
-        + WEIGHT_SECTOR_TREND * sector_trend_score
+        W_TREND_STRESS * trend_stress_score
+        + W_BREADTH_LENS * breadth_score
+        + W_CREDIT_RATES * credit_rates_score
+        + W_OPTIONS_SENTIMENT * options_sentiment_score
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
     fgi = risk_appetite
