@@ -91,6 +91,7 @@ jobs:
            \
            echo '--- regenerate market analyzer JSON ---' && \
            export FRED_API_KEY='${{ secrets.FRED_API_KEY }}' && \
+           if [ -z "$FRED_API_KEY" ]; then echo 'ERROR: FRED_API_KEY secret is empty or missing' >&2; exit 1; fi && \
            echo "FRED_API_KEY=${FRED_API_KEY}" > /opt/stonk-ai/.env && \
            chown stonkai:stonkai /opt/stonk-ai/.env && \
            chmod 0600 /opt/stonk-ai/.env && \
