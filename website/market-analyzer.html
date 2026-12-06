@@ -6,13 +6,13 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v13">
-    <script>(function(){try{var v='20261206-radar-v13',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v14">
+    <script>(function(){try{var v='20261206-radar-v14',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
     <style>
         :root{
             --bg:#05070a;
@@ -90,74 +90,73 @@
 
         .signal-card{
             background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
-            border:1px solid var(--border);border-radius:24px;
-            padding:22px 20px 24px;backdrop-filter:blur(12px);
+            border:1px solid var(--border);border-radius:20px;
+            padding:16px 16px 18px;backdrop-filter:blur(12px);
             box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
             position:relative;overflow:hidden;
+            text-align:center;
         }
         .signal-card::before{
             content:'';position:absolute;inset:0;pointer-events:none;
-            background:radial-gradient(600px 280px at 50% -20%, rgba(0,217,255,.10), transparent 70%);
+            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.10), transparent 70%);
         }
-        .last-updated{position:absolute;top:18px;right:18px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+        .last-updated{position:absolute;top:14px;right:14px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
 
         .signal-pill{
             position:relative;z-index:1;
-            display:inline-flex;align-items:center;gap:8px;
-            padding:8px 18px;border-radius:999px;
-            border:1px solid var(--border);background:rgba(255,255,255,.06);
-            color:var(--text);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
-            margin-bottom:18px;
+            display:inline-flex;align-items:center;justify-content:center;gap:8px;
+            padding:10px 22px;border-radius:999px;
+            border:1px solid var(--border);
+            color:var(--text);font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
+            margin:0 auto 14px;
+            box-shadow:0 4px 24px rgba(0,0,0,.25);
         }
         .signal-pill .dot{width:8px;height:8px;border-radius:50%;}
 
-        .gauge-wrap{position:relative;z-index:1;max-width:420px;margin:0 auto;}
+        .gauge-wrap{position:relative;z-index:1;max-width:100%;margin:0 auto;}
         .gauge-bg{
-            position:relative;height:36px;border-radius:18px;
+            position:relative;height:24px;border-radius:12px;
             background:linear-gradient(90deg,var(--green) 0%,var(--green) 18%,var(--cyan) 38%,var(--amber) 62%,var(--red) 85%,var(--red) 100%);
-            box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);
+            box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
             overflow:visible;
         }
         .gauge-bg::after{
-            content:'';position:absolute;inset:0;border-radius:18px;
-            background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 50%);
+            content:'';position:absolute;inset:0;border-radius:12px;
+            background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 50%);
             pointer-events:none;
         }
-        .gauge-needle{
-            position:absolute;top:-12px;left:50%;
-            width:18px;height:60px;margin-left:-9px;
-            display:flex;flex-direction:column;align-items:center;
+        .gauge-marker{
+            position:absolute;top:50%;left:50%;width:3px;height:34px;margin-top:-17px;margin-left:-1.5px;
+            background:#fff;border-radius:2px;box-shadow:0 0 12px rgba(255,255,255,.6),0 2px 6px rgba(0,0,0,.4);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
         }
-        .gauge-needle .tip{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.5));}
-        .gauge-needle .pivot{width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-6px;box-shadow:0 0 14px rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.5);}
         .gauge-labels{
-            display:flex;justify-content:space-between;margin-top:10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+            display:flex;justify-content:space-between;margin-top:7px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
         }
         .gauge-labels .fear{color:var(--green);}
         .gauge-labels .greed{color:var(--red);}
 
-        .fgi-reading{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
-        .fgi-number{font-size:clamp(56px,12vw,84px);font-weight:900;letter-spacing:-.04em;line-height:1;}
+        .fgi-reading{
+            margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+        }
+        .fgi-number{font-size:clamp(48px,11vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1;}
         .fgi-meta{text-align:left;}
-        .fgi-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
-        .fgi-feeling{font-size:clamp(20px,5vw,28px);font-weight:800;letter-spacing:-.02em;}
+        .fgi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+        .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;}
 
-        .narrative{position:relative;z-index:1;max-width:680px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;}
+        .narrative{position:relative;z-index:1;max-width:680px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.55;}
 
         .tbar{
-            display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;
+            display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
         }
-        @media(max-width:560px){.tbar{grid-template-columns:1fr 1fr;}}
+        @media(max-width:560px){.tbar{grid-template-columns:repeat(3,1fr);}}
         .tbar-cell{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;
-            transition:transform .15s ease,border-color .15s ease;
+            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 8px;text-align:center;
         }
-        .tbar-cell:hover{transform:translateY(-2px);border-color:var(--border-strong);}
-        .tbar-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;}
-        .tbar-value{font-size:20px;font-weight:800;letter-spacing:-.02em;min-height:26px;}
-        .tbar-sub{font-size:11px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;min-height:14px;}
+        .tbar-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;}
+        .tbar-value{font-size:17px;font-weight:800;letter-spacing:-.02em;min-height:22px;}
+        .tbar-sub{font-size:10px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;min-height:13px;}
 
         .section-title{
             font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
@@ -186,19 +185,18 @@
         .lens-summary{font-size:13px;color:var(--muted);line-height:1.55;}
         .lens-detail{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.5;}
 
-        .legend{
-            display:none;
-        }
+        .legend{display:none;}
+
         .help-btn{
-            position:absolute;top:18px;left:18px;
-            width:32px;height:32px;border-radius:50%;
-            background:rgba(255,255,255,.08);border:1px solid var(--border);
-            color:var(--muted);font-size:15px;font-weight:700;
+            position:absolute;top:14px;left:14px;
+            width:28px;height:28px;border-radius:50%;
+            background:rgba(255,255,255,.07);border:1px solid var(--border);
+            color:var(--muted);font-size:13px;font-weight:700;
             display:grid;place-items:center;cursor:pointer;
             transition:background .15s ease,color .15s ease;
             z-index:2;
         }
-        .help-btn:hover{background:rgba(255,255,255,.14);color:var(--text);}
+        .help-btn:hover{background:rgba(255,255,255,.12);color:var(--text);}
         .modal-overlay{
             position:fixed;inset:0;background:rgba(0,0,0,.7);
             display:none;align-items:center;justify-content:center;
@@ -306,10 +304,7 @@
 
             <div class="gauge-wrap">
                 <div class="gauge-bg">
-                    <div class="gauge-needle" id="fgi-needle">
-                        <div class="tip"></div>
-                        <div class="pivot"></div>
-                    </div>
+                    <div class="gauge-marker" id="fgi-marker"></div>
                 </div>
                 <div class="gauge-labels">
                     <span class="fear">Fear → Buy</span>
@@ -330,7 +325,7 @@
             <div class="legend">
                 <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30 Fear → Buy</div>
                 <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45 Caution</div>
-                <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70 Trim</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>45–70 Optimism</div>
                 <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>70–100 Greed → Sell</div>
             </div>
 
@@ -357,7 +352,7 @@
         <section class="lenses" id="lenses"></section>
 
         <div class="section-title">Sector Rotation</div>
-        <div class="sector-chart-sub">Green bars = sectors beating the S&P 500 over 20 days. Red bars = sectors losing to it.</div>
+        <div class="sector-chart-sub">Green bars = sectors beating the S&amp;P 500 over 20 days. Red bars = sectors losing to it.</div>
         <section class="sector-chart" id="sectors"></section>
 
         <footer class="footer">
@@ -444,7 +439,7 @@
 
             document.getElementById('fgi-value').textContent = Math.round(fgi);
             document.getElementById('fgi-value').style.color = color;
-            document.getElementById('fgi-needle').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
+            document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
             document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
             document.getElementById('fgi-feeling').style.color = color;
 
