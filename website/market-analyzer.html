@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v17">
-    <script>(function(){try{var v='20261206-radar-v17',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v18">
+    <script>(function(){try{var v='20261206-radar-v18',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -196,7 +196,7 @@
         .legend{display:none;}
 
         .help-btn{
-            position:absolute;top:14px;left:14px;
+            position:absolute;top:14px;right:14px;
             width:28px;height:28px;border-radius:50%;
             background:rgba(255,255,255,.07);border:1px solid var(--border);
             color:var(--muted);font-size:13px;font-weight:700;
@@ -205,6 +205,7 @@
             z-index:2;
         }
         .help-btn:hover{background:rgba(255,255,255,.12);color:var(--text);}
+        .last-updated{display:none;}
         .modal-overlay{
             position:fixed;inset:0;background:rgba(0,0,0,.7);
             display:none;align-items:center;justify-content:center;
@@ -302,7 +303,6 @@
         <div id="status-banner"></div>
 
         <section class="signal-card fade-2">
-            <div class="last-updated" id="last-updated">—</div>
             <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
 
             <div class="signal-pill" id="signal-pill" style="display:none;">
@@ -461,8 +461,6 @@
             document.getElementById('fgi-feeling').style.color = color;
 
             document.getElementById('narrative').textContent = regime.narrative || '';
-            document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
-
             const vixVal = c.volatility?.vix_value ?? null;
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
             document.getElementById('tbar-vix-sub').textContent = vixVal != null ? 'Real FRED VIX' : '—';
