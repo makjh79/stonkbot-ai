@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v62';
+            window.__RADAR_VERSION='20261206-radar-v63';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v62">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v63">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -601,7 +601,7 @@
 
         <footer class="footer fade">
             <a href="/" class="footer-cta">See the live trading experiment →</a>
-            <p>Not investment advice. The Market Radar is a separate research signal from the live trading Bot.</p>
+            <p>Not investment advice. The Market Radar is the research layer behind the live trading Bot; the Bot may act on its own momentum rules independently.</p>
             <p>Data from Alpaca SIP + FRED (St. Louis Fed). Built for transparency, not hype.</p>
         </footer>
     </div>
@@ -611,12 +611,12 @@
             <div class="modal-head">
                 <div class="modal-title">
                     Methodology & weights
-                    <small>How the Market Radar is built</small>
+                    <small>How market intelligence is built</small>
                 </div>
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar combines four lenses into a 0–100 contrarian score. Every component is rule-based; the formulas and weights are exposed in the JSON output.</div>
+                <div class="modal-subtitle">The radar combines four lenses into a 0–100 contrarian score. Every component is rule-based; the formulas and weights are exposed in the JSON output. It is the research layer that informs whether the live Bot leans in or defends.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
                     <strong>Signal logic:</strong> FGI ≤ 35 → Buy (guarded in bear trends); 36–70 → Hold; > 70 → Sell. Trend guard uses SPY vs its 150/200-day moving average.
