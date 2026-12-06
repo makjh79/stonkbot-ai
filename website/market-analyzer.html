@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v5">
-    <script>(function(){try{var v='20261206-radar-v5',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v6">
+    <script>(function(){try{var v='20261206-radar-v6',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, SPY trend breadth, sector strength, volatility, credit stress, and market stress.">
@@ -450,7 +450,7 @@
 
             const pcr = c.options_fear?.ratio ?? null;
             document.getElementById('tbar-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
-            document.getElementById('tbar-pcr-sub').textContent = c.options_fear?.source ? `Source: ${c.options_fear.source}` : '—';
+            document.getElementById('tbar-pcr-sub').textContent = c.options_fear?.source ? `Broad equity options` : '—';
 
             const hy = c.credit?.spread_bp ?? null;
             document.getElementById('tbar-hy').textContent = hy != null ? fmt(hy,0)+'bp' : '—';
@@ -466,12 +466,22 @@
             const credit = c.credit || {};
             const marketStress = c.market_stress || {};
             const vixTerm = c.vix_term || {};
-
+            const safeHaven = c.safe_haven || {};
             const optionsFear = c.options_fear || {};
+
+            function safeHavenExtra(){
+                if(safeHaven.tlt_20d_return_pct != null && safeHaven.spy_20d_return_pct != null){
+                    return `TLT ${fmtPct(safeHaven.tlt_20d_return_pct)} vs SPY ${fmtPct(safeHaven.spy_20d_return_pct)} · T10Y-2Y ${fmt(safeHaven.t10y2y_pct,2)}%`;
+                }
+                if(safeHaven.t10y2y_pct != null){
+                    return `T10Y-2Y yield curve ${fmt(safeHaven.t10y2y_pct,2)}%`;
+                }
+                return 'Safe-haven data unavailable';
+            }
 
             function optionsExtra(){
                 if(optionsFear.ratio != null){
-                    return `SPY options P/C ratio ${fmt(optionsFear.ratio,3)} · P:${fmt(optionsFear.put_volume,0)} C:${fmt(optionsFear.call_volume,0)}`;
+                    return `SPY+QQQ+IWM P/C ratio ${fmt(optionsFear.ratio,3)} · P:${fmt(optionsFear.put_volume,0)} C:${fmt(optionsFear.call_volume,0)}`;
                 }
                 return 'Options data unavailable';
             }
@@ -544,7 +554,15 @@
                     weight:regime.weights?.options_fear,
                     source:optionsFear.source || 'Alpaca SIP',
                     extra:optionsExtra(),
-                    desc:'SPY options put/call ratio. Heavy put volume = fear; call chasing = greed.'
+                    desc:'Broad equity options put/call ratio (SPY + QQQ + IWM). Heavy put volume = fear; call chasing = greed.'
+                },
+                {
+                    name:'Safe Haven Demand',
+                    score:safeHaven.score,
+                    weight:regime.weights?.safe_haven,
+                    source:safeHaven.source || 'FRED + Alpaca',
+                    extra:safeHavenExtra(),
+                    desc:'Bonds outperforming stocks and a flat/inverted yield curve both signal flight-to-quality fear.'
                 },
                 {
                     name:'Credit Stress',

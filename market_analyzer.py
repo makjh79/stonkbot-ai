@@ -64,24 +64,29 @@ SECTOR_ETFS = {
 # Risk appetite weights (must sum to 1.0)
 # Calibrated to align with professional sentiment gauges (CNN Fear & Greed, etc.)
 # Components:
-#   breadth        - price structure across tracked universe
-#   market_stress  - drawdown + short-term VIX futures
-#   volatility     - real FRED VIX
-#   credit         - real FRED HY OAS
-#   options_fear   - Alpaca SPY options put/call ratio
-#   sector_trend   - leading sector relative strength
-#   bot_universe   - watchlist readiness (capped at neutral below 50 SMA)
+#   breadth          - price structure across tracked universe
+#   market_stress    - drawdown + short-term VIX futures
+#   volatility       - real FRED VIX
+#   credit           - real FRED HY OAS
+#   options_fear     - Alpaca broad-equity options put/call ratio
+#   safe_haven       - bond/SPY relative strength + yield curve slope
+#   sector_trend     - leading sector relative strength
+#   bot_universe     - watchlist readiness (capped at neutral below 50 SMA)
 # VIX term structure is kept as a diagnostic tile only (0% weight) because contango
 # is the normal state and would otherwise artificially inflate greed readings.
-WEIGHT_BREADTH = 0.22
+WEIGHT_BREADTH = 0.20
 WEIGHT_SECTOR_TREND = 0.10
-WEIGHT_VOLATILITY = 0.15
+WEIGHT_VOLATILITY = 0.13
 WEIGHT_CREDIT = 0.10
-WEIGHT_MARKET_STRESS = 0.28
+WEIGHT_MARKET_STRESS = 0.24
 WEIGHT_OPTIONS_FEAR = 0.10
+WEIGHT_SAFE_HAVEN = 0.08
 WEIGHT_VIX_TERM = 0.00
 WEIGHT_BOT_UNIVERSE = 0.05
 WEIGHT_BOT_POSITIONING = 0.00
+
+SAFE_HAVEN_SYMBOLS = ["TLT", "SPY"]
+BROAD_OPTIONS_SYMBOLS = ["SPY", "QQQ", "IWM"]  # macro equity ETFs, avoid sector-hedge skew
 
 
 
@@ -197,7 +202,7 @@ def fetch_daily_bars(
         result.update(fetched)
 
     # Retry missing core symbols individually
-    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]] + list(SECTOR_ETFS.values())
+    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]] + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS
     for _ in range(max_retries):
         missing = [s for s in core_symbols if s in symbols and s not in result]
         if not missing:
@@ -206,6 +211,17 @@ def fetch_daily_bars(
         for sym in missing:
             fetched = fetch_batch([sym])
             result.update(fetched)
+
+    # Retry any symbol with insufficient history (Alpaca sometimes truncates batch responses)
+    for _ in range(max_retries):
+        short = [s for s in symbols if s in result and len(result[s]) < 100]
+        if not short:
+            break
+        logger.info("Retrying %d symbols with short bar history individually", len(short))
+        for sym in short:
+            fetched = fetch_batch([sym])
+            if sym in fetched and len(fetched[sym]) >= len(result.get(sym, [])):
+                result[sym] = fetched[sym]
 
     # Validate critical inputs
     critical = {"SPY", "QQQ", CREDIT_PAIR[0], CREDIT_PAIR[1]}
@@ -426,6 +442,14 @@ def fetch_fred_credit_spread(api_key: Optional[str] = None) -> Optional[Dict]:
     }
 
 
+def fetch_fred_yield_curve(api_key: Optional[str] = None) -> Optional[float]:
+    """Fetch latest 10Y-2Y Treasury spread from FRED (T10Y2Y)."""
+    obs = fetch_fred_series("T10Y2Y", api_key)
+    if not obs:
+        return None
+    return round(obs["value"], 2)
+
+
 def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix: Optional[Dict] = None) -> Dict:
     """
     Compute volatility regime. Prefer real FRED VIX when available.
@@ -555,13 +579,16 @@ def compute_market_stress(bars: Dict[str, List[Dict]], market_trend: Dict) -> Di
     }
 
 
-def fetch_alpaca_options_put_call_ratio(cfg: Optional[Dict] = None) -> Optional[Dict]:
+def fetch_alpaca_options_put_call_ratio(symbols: Optional[List[str]] = None, cfg: Optional[Dict] = None) -> Optional[Dict]:
     """
-    Build a SPY options put/call ratio from Alpaca options snapshots.
-    Uses daily bar volume across all active SPY option expirations.
-    High ratio = fear (low score), low ratio = complacency (high score).
+    Build a broad equity options put/call ratio from Alpaca options snapshots.
+    Defaults to macro equity ETFs (SPY, QQQ, IWM) to avoid structural put skew
+    in defensive/sector ETFs used for hedging. Uses daily bar volume across all
+    active option expirations for each underlying.
+    High aggregate ratio = fear (low score); low ratio = complacency (high score).
     """
     cfg = cfg or find_config()
+    symbols = symbols or BROAD_OPTIONS_SYMBOLS
     headers = {
         "APCA-API-KEY-ID": cfg["api_key"],
         "APCA-API-SECRET-KEY": cfg["api_secret"],
@@ -573,62 +600,77 @@ def fetch_alpaca_options_put_call_ratio(cfg: Optional[Dict] = None) -> Optional[
         m = re.search(r"[CP]\d{5,8}$", sym)
         return m.group(0)[0] if m else None
 
-    put_vol = 0
-    call_vol = 0
-    token = None
-    pages = 0
-    max_pages = 10
-    base_url = "https://data.alpaca.markets/v1beta1/options/snapshots/SPY"
+    total_put_vol = 0
+    total_call_vol = 0
+    by_symbol = {}
 
-    while pages < max_pages:
-        url = base_url + (f"?feed=indicative&page_token={token}" if token else "?feed=indicative")
-        try:
-            resp = requests.get(url, headers=headers, timeout=20)
-            if resp.status_code != 200:
-                logger.warning("Alpaca options snapshot HTTP %s: %s", resp.status_code, resp.text[:200])
-                break
-            data = resp.json()
-            snaps = data.get("snapshots", {})
-            for sym, snap in snaps.items():
-                kind = classify_option_kind(sym)
-                if not kind:
-                    continue
-                vol = snap.get("dailyBar", {}).get("v", 0) or 0
-                if kind == "P":
-                    put_vol += vol
-                elif kind == "C":
-                    call_vol += vol
-            token = data.get("next_page_token")
-            pages += 1
-            if not token:
-                break
-        except Exception as e:
-            logger.warning("Alpaca options put/call fetch failed: %s", e)
-            break
+    for symbol in symbols:
+        put_vol = 0
+        call_vol = 0
+        token = None
+        pages = 0
+        max_pages = 6
+        base_url = f"https://data.alpaca.markets/v1beta1/options/snapshots/{symbol}"
 
-    if call_vol == 0:
+        while pages < max_pages:
+            url = base_url + (f"?feed=indicative&page_token={token}" if token else "?feed=indicative")
+            try:
+                resp = requests.get(url, headers=headers, timeout=20)
+                if resp.status_code != 200:
+                    logger.warning("Alpaca options snapshot HTTP %s for %s: %s", resp.status_code, symbol, resp.text[:120])
+                    break
+                data = resp.json()
+                snaps = data.get("snapshots", {})
+                for sym, snap in snaps.items():
+                    kind = classify_option_kind(sym)
+                    if not kind:
+                        continue
+                    vol = snap.get("dailyBar", {}).get("v", 0) or 0
+                    if kind == "P":
+                        put_vol += vol
+                    elif kind == "C":
+                        call_vol += vol
+                token = data.get("next_page_token")
+                pages += 1
+                if not token:
+                    break
+            except Exception as e:
+                logger.warning("Alpaca options put/call fetch failed for %s: %s", symbol, e)
+                break
+
+        if call_vol > 0:
+            by_symbol[symbol] = {
+                "put_volume": put_vol,
+                "call_volume": call_vol,
+                "ratio": round(put_vol / call_vol, 4),
+            }
+        total_put_vol += put_vol
+        total_call_vol += call_vol
+
+    if total_call_vol == 0:
         return None
 
-    ratio = put_vol / call_vol
-    # SPY equity-style options baseline ~0.70 (calls dominate on SPY).
-    # Map to Fear & Greed score: ratio <0.55 = greed; 0.70 = neutral; >1.10 = fear.
-    if ratio >= 1.10:
-        score = 20.0
+    ratio = total_put_vol / total_call_vol
+    # Macro equity ETF options baseline ~0.75–0.95. SPY+QQQ+IWM typically
+    # leans slightly call-heavy in rallies and put-heavy in selloffs.
+    if ratio >= 1.30:
+        score = 15.0
+    elif ratio >= 1.10:
+        score = 30.0
     elif ratio >= 0.90:
-        score = 35.0
-    elif ratio >= 0.70:
         score = 50.0
-    elif ratio >= 0.55:
+    elif ratio >= 0.75:
         score = 70.0
     else:
         score = 85.0
 
     return {
         "ratio": round(ratio, 4),
-        "put_volume": put_vol,
-        "call_volume": call_vol,
+        "put_volume": total_put_vol,
+        "call_volume": total_call_vol,
+        "symbols": by_symbol,
         "score": round(score, 2),
-        "source": "alpaca_spy_options",
+        "source": "alpaca_broad_equity_options",
     }
 
 
@@ -666,6 +708,64 @@ def fetch_cboe_put_call_ratio() -> Optional[Dict]:
         except Exception as e:
             logger.warning("CBOE put/call fetch failed for %s: %s", url, e)
     return None
+
+
+def compute_safe_haven(bars: Dict[str, List[Dict]], fred_t10y2y: Optional[float] = None) -> Dict:
+    """
+    Safe-haven demand proxy.
+    - TLT 20-day return vs SPY 20-day return: bonds outperforming stocks = fear.
+    - 10Y-2Y yield curve slope from FRED: flatter/inverted = fear.
+    """
+    tlt = bars.get("TLT", [])
+    spy = bars.get("SPY", [])
+    tlt_ret = None
+    spy_ret = None
+    if len(tlt) >= 20 and len(spy) >= 20:
+        tlt_ret = (tlt[-1]["c"] / tlt[-20]["c"] - 1) * 100
+        spy_ret = (spy[-1]["c"] / spy[-20]["c"] - 1) * 100
+
+    if tlt_ret is not None and spy_ret is not None:
+        # TLT outperforming SPY by 2%+ = high fear; SPY outperforming TLT by 4%+ = greed
+        rel = tlt_ret - spy_ret
+        if rel >= 3:
+            rel_score = 20.0
+        elif rel >= 1.5:
+            rel_score = 35.0
+        elif rel >= -1:
+            rel_score = 50.0
+        elif rel >= -3:
+            rel_score = 70.0
+        else:
+            rel_score = 85.0
+    else:
+        rel = None
+        rel_score = 50.0
+
+    # Yield curve: steep (>1.0%) = greed; flat/inverted (<0%) = fear
+    if fred_t10y2y is not None:
+        if fred_t10y2y <= 0.0:
+            curve_score = 20.0
+        elif fred_t10y2y <= 0.4:
+            curve_score = 35.0
+        elif fred_t10y2y <= 0.9:
+            curve_score = 50.0
+        elif fred_t10y2y <= 1.5:
+            curve_score = 70.0
+        else:
+            curve_score = 85.0
+    else:
+        fred_t10y2y = None
+        curve_score = 50.0
+
+    score = round((rel_score + curve_score) / 2, 2)
+    return {
+        "score": score,
+        "tlt_20d_return_pct": round(tlt_ret, 2) if tlt_ret is not None else None,
+        "spy_20d_return_pct": round(spy_ret, 2) if spy_ret is not None else None,
+        "tlt_spy_spread_pct": round(rel, 2) if rel is not None else None,
+        "t10y2y_pct": round(fred_t10y2y, 2) if fred_t10y2y is not None else None,
+        "source": "tlt_spy_spread_fred_curve",
+    }
 
 
 def compute_vix_term_structure(bars: Dict[str, List[Dict]]) -> Dict:
@@ -902,7 +1002,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             logger.warning("Failed to load watchlist symbols: %s", e)
 
     # Market data universe
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values())
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
@@ -914,12 +1014,14 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     fred_vix = fetch_fred_vix()
     fred_vix_term = fetch_fred_vix_term()
     fred_credit = fetch_fred_credit_spread()
+    fred_t10y2y = fetch_fred_yield_curve()
     volatility = compute_volatility(bars, market_trend, fred_vix)
     credit = compute_credit(bars, fred_credit)
     market_stress = compute_market_stress(bars, market_trend)
-    options_fear = fetch_alpaca_options_put_call_ratio(cfg)
+    options_fear = fetch_alpaca_options_put_call_ratio(BROAD_OPTIONS_SYMBOLS, cfg)
     if options_fear is None:
-        options_fear = {"ratio": None, "put_volume": None, "call_volume": None, "score": 50.0, "source": "fallback"}
+        options_fear = {"ratio": None, "put_volume": None, "call_volume": None, "symbols": {}, "score": 50.0, "source": "fallback"}
+    safe_haven = compute_safe_haven(bars, fred_t10y2y)
     sector_conviction = compute_sector_conviction(bars)
     bot_universe = load_bot_universe_health(market_trend)
     bot_positioning = load_bot_positioning()
@@ -939,6 +1041,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         + WEIGHT_CREDIT * credit.get("score", 50)
         + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
         + WEIGHT_OPTIONS_FEAR * options_fear.get("score", 50)
+        + WEIGHT_SAFE_HAVEN * safe_haven.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
@@ -952,6 +1055,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         credit.get("score", 50),
         market_stress.get("score", 50),
         options_fear.get("score", 50),
+        safe_haven.get("score", 50),
         bot_universe.get("score", 50),
     ]
     mean_score = sum(component_scores) / len(component_scores)
@@ -1000,6 +1104,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "credit": WEIGHT_CREDIT,
             "market_stress": WEIGHT_MARKET_STRESS,
             "options_fear": WEIGHT_OPTIONS_FEAR,
+            "safe_haven": WEIGHT_SAFE_HAVEN,
             "vix_term": WEIGHT_VIX_TERM,
             "bot_universe": WEIGHT_BOT_UNIVERSE,
             "bot_positioning": WEIGHT_BOT_POSITIONING,
@@ -1011,6 +1116,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "credit": credit,
             "market_stress": market_stress,
             "options_fear": options_fear,
+            "safe_haven": safe_haven,
             "vix_term": fred_vix_term if fred_vix_term else {"score": 50.0, "source": "unavailable"},
             "bot_universe": bot_universe,
             "bot_positioning": bot_positioning,
