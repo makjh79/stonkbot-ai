@@ -1086,16 +1086,12 @@ def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
 def derive_signal(fgi: float, confidence: float) -> Tuple[str, str, str]:
     """
     Translate Fear & Greed index into an actionable market signal.
-    Contrarian: low FGI -> buy, high FGI -> sell.
+    Contrarian: low FGI -> buy, high FGI -> sell. Three simple signals only.
     """
-    if fgi <= 20:
-        return "buy", "Strong Buy", "high"
     if fgi <= 35:
-        return "buy", "Buy", "medium"
-    if fgi <= 50:
-        return "hold", "Hold", "medium"
+        return "buy", "Buy", "high" if fgi <= 20 else "medium"
     if fgi <= 70:
-        return "trim", "Trim", "medium"
+        return "hold", "Hold", "medium"
     return "sell", "Sell", "high"
 
 
@@ -1255,10 +1251,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. Signal: {signal_label} ({signal})."
     elif regime == "Hold":
         narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. Signal: {signal_label} ({signal})."
-    elif regime == "Reduce":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
-    else:
+    elif regime == "Defend":
         narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. Signal: {signal_label} ({signal})."
+    else:
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
 
     timestamp = datetime.now(timezone.utc).isoformat()
 

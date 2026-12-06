@@ -374,7 +374,7 @@
             </div>
             <div class="modal-row"><div class="modal-dot" style="background:var(--green)"></div><div><div class="modal-label">0–30 Fear</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Panic selling. Contrarian buy zone.</div></div><div class="modal-note">Buy</div></div>
             <div class="modal-row"><div class="modal-dot" style="background:var(--cyan)"></div><div><div class="modal-label">30–45 Caution</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Nervous but not panicked. Hold / wait.</div></div><div class="modal-note">Hold</div></div>
-            <div class="modal-row"><div class="modal-dot" style="background:var(--amber)"></div><div><div class="modal-label">45–70 Optimism</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Complacency building. Trim / tighten stops.</div></div><div class="modal-note">Trim</div></div>
+            <div class="modal-row"><div class="modal-dot" style="background:var(--amber)"></div><div><div class="modal-label">45–70 Optimism</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Complacency building. Hold / tighten stops.</div></div><div class="modal-note">Hold</div></div>
             <div class="modal-row"><div class="modal-dot" style="background:var(--red)"></div><div><div class="modal-label">70–100 Greed</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Euphoria / FOMO. Raise cash, defend.</div></div><div class="modal-note">Sell</div></div>
         </div>
     </div>
@@ -384,7 +384,7 @@
         const REGIME_URL = `${DATA_BASE}/market_regime.json`;
         const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
 
-        const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',trim:'#ffbe46',sell:'#ff4d5e'};
+        const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',sell:'#ff4d5e'};
 
         function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
         function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '—' : (n>=0?'+':'')+fmt(n,2)+'%'; }
