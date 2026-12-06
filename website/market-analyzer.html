@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v4">
-    <script>(function(){try{var v='20261206-radar-v4',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v5">
+    <script>(function(){try{var v='20261206-radar-v5',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, SPY trend breadth, sector strength, volatility, credit stress, and market stress.">
@@ -176,7 +176,8 @@
         .tbar{
             display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:28px;
         }
-        @media(min-width:640px){.tbar{grid-template-columns:repeat(4,1fr);}}
+        @media(min-width:640px){.tbar{grid-template-columns:repeat(3,1fr);}}
+        @media(min-width:900px){.tbar{grid-template-columns:repeat(5,1fr);}}
         .tbar-cell{
             background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:16px;
             transition:transform .15s ease,border-color .15s ease;
@@ -322,6 +323,11 @@
                     <div class="tbar-sub" id="tbar-vix-sub">—</div>
                 </div>
                 <div class="tbar-cell">
+                    <div class="tbar-label">SPY P/C</div>
+                    <div class="tbar-value" id="tbar-pcr">—</div>
+                    <div class="tbar-sub" id="tbar-pcr-sub">—</div>
+                </div>
+                <div class="tbar-cell">
                     <div class="tbar-label">HY OAS</div>
                     <div class="tbar-value" id="tbar-hy">—</div>
                     <div class="tbar-sub" id="tbar-hy-sub">—</div>
@@ -442,6 +448,10 @@
             document.getElementById('tbar-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
             document.getElementById('tbar-vix-sub').textContent = vixSrc ? `Source: ${vixSrc}` : '—';
 
+            const pcr = c.options_fear?.ratio ?? null;
+            document.getElementById('tbar-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
+            document.getElementById('tbar-pcr-sub').textContent = c.options_fear?.source ? `Source: ${c.options_fear.source}` : '—';
+
             const hy = c.credit?.spread_bp ?? null;
             document.getElementById('tbar-hy').textContent = hy != null ? fmt(hy,0)+'bp' : '—';
             document.getElementById('tbar-hy-sub').textContent = c.credit?.source ? `Source: ${c.credit.source}` : (c.credit?.hyg_change_20d_pct != null ? `HYG vs LQD` : '—');
@@ -456,6 +466,15 @@
             const credit = c.credit || {};
             const marketStress = c.market_stress || {};
             const vixTerm = c.vix_term || {};
+
+            const optionsFear = c.options_fear || {};
+
+            function optionsExtra(){
+                if(optionsFear.ratio != null){
+                    return `SPY options P/C ratio ${fmt(optionsFear.ratio,3)} · P:${fmt(optionsFear.put_volume,0)} C:${fmt(optionsFear.call_volume,0)}`;
+                }
+                return 'Options data unavailable';
+            }
 
             function vixTermExtra(){
                 if(vixTerm.vix != null && vixTerm.vxv != null){
@@ -520,20 +539,20 @@
                     desc:'Real VIX from FRED when available. Lower score = higher implied fear.'
                 },
                 {
+                    name:'Options Fear',
+                    score:optionsFear.score,
+                    weight:regime.weights?.options_fear,
+                    source:optionsFear.source || 'Alpaca SIP',
+                    extra:optionsExtra(),
+                    desc:'SPY options put/call ratio. Heavy put volume = fear; call chasing = greed.'
+                },
+                {
                     name:'Credit Stress',
                     score:credit.score,
                     weight:regime.weights?.credit,
                     source:credit.source || 'Alpaca SIP',
                     extra:creditExtra(),
                     desc:'ICE BofA US High Yield OAS from FRED (fallback: HYG/LQD ratio). Widening = fear.'
-                },
-                {
-                    name:'VIX Term Structure',
-                    score:vixTerm.score,
-                    weight:regime.weights?.vix_term,
-                    source:vixTerm.source || 'FRED',
-                    extra:vixTermExtra(),
-                    desc:'Spot VIX vs 3M VIX. Backwardation = fear; contango = complacency.'
                 },
                 {
                     name:'Sector Trend',

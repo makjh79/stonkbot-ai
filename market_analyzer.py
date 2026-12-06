@@ -29,6 +29,7 @@ import json
 import logging
 import math
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -62,13 +63,22 @@ SECTOR_ETFS = {
 
 # Risk appetite weights (must sum to 1.0)
 # Calibrated to align with professional sentiment gauges (CNN Fear & Greed, etc.)
-# FRED inputs (VIX, HY OAS, VIX term) are real but can read complacent during
-# corrective rallies; price action and breadth dominate the final reading.
-WEIGHT_BREADTH = 0.27
+# Components:
+#   breadth        - price structure across tracked universe
+#   market_stress  - drawdown + short-term VIX futures
+#   volatility     - real FRED VIX
+#   credit         - real FRED HY OAS
+#   options_fear   - Alpaca SPY options put/call ratio
+#   sector_trend   - leading sector relative strength
+#   bot_universe   - watchlist readiness (capped at neutral below 50 SMA)
+# VIX term structure is kept as a diagnostic tile only (0% weight) because contango
+# is the normal state and would otherwise artificially inflate greed readings.
+WEIGHT_BREADTH = 0.22
 WEIGHT_SECTOR_TREND = 0.10
 WEIGHT_VOLATILITY = 0.15
 WEIGHT_CREDIT = 0.10
-WEIGHT_MARKET_STRESS = 0.33
+WEIGHT_MARKET_STRESS = 0.28
+WEIGHT_OPTIONS_FEAR = 0.10
 WEIGHT_VIX_TERM = 0.00
 WEIGHT_BOT_UNIVERSE = 0.05
 WEIGHT_BOT_POSITIONING = 0.00
@@ -545,11 +555,88 @@ def compute_market_stress(bars: Dict[str, List[Dict]], market_trend: Dict) -> Di
     }
 
 
+def fetch_alpaca_options_put_call_ratio(cfg: Optional[Dict] = None) -> Optional[Dict]:
+    """
+    Build a SPY options put/call ratio from Alpaca options snapshots.
+    Uses daily bar volume across all active SPY option expirations.
+    High ratio = fear (low score), low ratio = complacency (high score).
+    """
+    cfg = cfg or find_config()
+    headers = {
+        "APCA-API-KEY-ID": cfg["api_key"],
+        "APCA-API-SECRET-KEY": cfg["api_secret"],
+        "Accept": "application/json",
+    }
+
+    def classify_option_kind(sym: str) -> Optional[str]:
+        # SPY261207C00704000 -> C; SPY261207P00704000 -> P
+        m = re.search(r"[CP]\d{5,8}$", sym)
+        return m.group(0)[0] if m else None
+
+    put_vol = 0
+    call_vol = 0
+    token = None
+    pages = 0
+    max_pages = 10
+    base_url = "https://data.alpaca.markets/v1beta1/options/snapshots/SPY"
+
+    while pages < max_pages:
+        url = base_url + (f"?feed=indicative&page_token={token}" if token else "?feed=indicative")
+        try:
+            resp = requests.get(url, headers=headers, timeout=20)
+            if resp.status_code != 200:
+                logger.warning("Alpaca options snapshot HTTP %s: %s", resp.status_code, resp.text[:200])
+                break
+            data = resp.json()
+            snaps = data.get("snapshots", {})
+            for sym, snap in snaps.items():
+                kind = classify_option_kind(sym)
+                if not kind:
+                    continue
+                vol = snap.get("dailyBar", {}).get("v", 0) or 0
+                if kind == "P":
+                    put_vol += vol
+                elif kind == "C":
+                    call_vol += vol
+            token = data.get("next_page_token")
+            pages += 1
+            if not token:
+                break
+        except Exception as e:
+            logger.warning("Alpaca options put/call fetch failed: %s", e)
+            break
+
+    if call_vol == 0:
+        return None
+
+    ratio = put_vol / call_vol
+    # SPY equity-style options baseline ~0.70 (calls dominate on SPY).
+    # Map to Fear & Greed score: ratio <0.55 = greed; 0.70 = neutral; >1.10 = fear.
+    if ratio >= 1.10:
+        score = 20.0
+    elif ratio >= 0.90:
+        score = 35.0
+    elif ratio >= 0.70:
+        score = 50.0
+    elif ratio >= 0.55:
+        score = 70.0
+    else:
+        score = 85.0
+
+    return {
+        "ratio": round(ratio, 4),
+        "put_volume": put_vol,
+        "call_volume": call_vol,
+        "score": round(score, 2),
+        "source": "alpaca_spy_options",
+    }
+
+
+# Legacy CBOE fetch kept for reference. Their public S3 endpoints currently return 403.
 def fetch_cboe_put_call_ratio() -> Optional[Dict]:
     """
     Fetch CBOE equity put/call ratio (delayed, market-wide).
     High put/call ratio = fear (low score), low ratio = complacency (high score).
-    Falls back gracefully if CBOE endpoint is unavailable.
     """
     urls = [
         "https://cdn.cboe.com/api/global/us_indices/daily/CBOE_PUT_CALL_RATIO.json",
@@ -565,7 +652,6 @@ def fetch_cboe_put_call_ratio() -> Optional[Dict]:
                 continue
             latest = data["data"][-1]
             ratio = float(latest.get("ratio", 0))
-            # 0.85 = neutral; 1.10+ = extreme fear; 0.60 = extreme greed
             if ratio >= 1.10:
                 score = 15.0
             elif ratio >= 0.95:
@@ -831,6 +917,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     volatility = compute_volatility(bars, market_trend, fred_vix)
     credit = compute_credit(bars, fred_credit)
     market_stress = compute_market_stress(bars, market_trend)
+    options_fear = fetch_alpaca_options_put_call_ratio(cfg)
+    if options_fear is None:
+        options_fear = {"ratio": None, "put_volume": None, "call_volume": None, "score": 50.0, "source": "fallback"}
     sector_conviction = compute_sector_conviction(bars)
     bot_universe = load_bot_universe_health(market_trend)
     bot_positioning = load_bot_positioning()
@@ -849,6 +938,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         + WEIGHT_VOLATILITY * volatility.get("score", 50)
         + WEIGHT_CREDIT * credit.get("score", 50)
         + WEIGHT_MARKET_STRESS * market_stress.get("score", 50)
+        + WEIGHT_OPTIONS_FEAR * options_fear.get("score", 50)
         + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
     )
     risk_appetite = round(max(0, min(100, risk_appetite)), 2)
@@ -861,6 +951,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         volatility.get("score", 50),
         credit.get("score", 50),
         market_stress.get("score", 50),
+        options_fear.get("score", 50),
         bot_universe.get("score", 50),
     ]
     mean_score = sum(component_scores) / len(component_scores)
@@ -908,6 +999,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "volatility": WEIGHT_VOLATILITY,
             "credit": WEIGHT_CREDIT,
             "market_stress": WEIGHT_MARKET_STRESS,
+            "options_fear": WEIGHT_OPTIONS_FEAR,
             "vix_term": WEIGHT_VIX_TERM,
             "bot_universe": WEIGHT_BOT_UNIVERSE,
             "bot_positioning": WEIGHT_BOT_POSITIONING,
@@ -918,6 +1010,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "volatility": volatility,
             "credit": credit,
             "market_stress": market_stress,
+            "options_fear": options_fear,
             "vix_term": fred_vix_term if fred_vix_term else {"score": 50.0, "source": "unavailable"},
             "bot_universe": bot_universe,
             "bot_positioning": bot_positioning,
