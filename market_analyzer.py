@@ -1230,6 +1230,62 @@ def fear_greed_label(fgi: float) -> str:
     return "Extreme Fear"
 
 
+def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]:
+    """
+    Try to generate a concise market brief via a configured LLM.
+    Falls back to None if no LLM endpoint/key is configured or the call fails.
+    """
+    api_url = os.getenv("OPENCLAW_LLM_URL") or os.getenv("LLM_API_URL")
+    api_key = os.getenv("OPENCLAW_LLM_KEY") or os.getenv("LLM_API_KEY")
+    model = os.getenv("OPENCLAW_LLM_MODEL") or os.getenv("LLM_MODEL") or ""
+
+    if not api_url:
+        return None
+
+    system_prompt = (
+        "You are a senior market analyst and trader. Write a concise, plain-English market brief for a retail investor. "
+        "Use trader/analyst/economist tone. Keep it to 3-5 sentences. Be specific about the data provided. "
+        "Avoid hype, avoid saying 'remember', avoid generic platitudes. End with the implied action if there is one."
+    )
+    user_prompt = (
+        f"Summarize this market radar in one short paragraph:\n\n{metrics_summary}\n\n"
+        "Include the Fear & Greed level, the signal, what breadth/vix/credit/options say, any sector rotation note, and a clear takeaway."
+    )
+
+    payload: Dict = {
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": 0.4,
+        "max_tokens": 250,
+    }
+    if model:
+        payload["model"] = model
+
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    try:
+        resp = requests.post(api_url, json=payload, headers=headers, timeout=timeout)
+        if resp.status_code != 200:
+            logger.warning("LLM brief HTTP %s: %s", resp.status_code, resp.text[:200])
+            return None
+        data = resp.json()
+        # Common response shapes
+        if "choices" in data and data["choices"]:
+            return data["choices"][0].get("message", {}).get("content", "").strip()
+        if "response" in data:
+            return data["response"].strip()
+        if "content" in data:
+            return data["content"].strip()
+        return None
+    except Exception as e:
+        logger.warning("LLM brief failed: %s", e)
+        return None
+
+
 def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     cfg = cfg or find_config()
     output_dir = output_dir or (OPT_STONK_AI / "dm_paper")
@@ -1399,6 +1455,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         sector_conviction=sector_conviction,
     )
 
+    # Try LLM narrative if configured; fall back to rule-based brief.
+    llm_brief = generate_llm_brief(market_brief)
+    final_brief = llm_brief if llm_brief else market_brief
+
     timestamp = datetime.now(timezone.utc).isoformat()
 
     market_regime = {
@@ -1414,7 +1474,8 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "signal_label": signal_label,
         "signal_strength": signal_strength,
         "narrative": narrative,
-        "market_brief": market_brief,
+        "market_brief": final_brief,
+        "market_brief_llm": bool(llm_brief),
         "lenses": lenses,
         "weights": {
             "breadth": WEIGHT_BREADTH,

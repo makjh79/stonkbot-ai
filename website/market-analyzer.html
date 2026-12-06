@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v21">
-    <script>(function(){try{var v='20261206-radar-v21',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v22">
+    <script>(function(){try{var v='20261206-radar-v22',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -78,15 +78,26 @@
         .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-        .hero{text-align:center;margin-bottom:24px;}
-        .hero h1{
-            font-size:clamp(24px,5vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1;
-            color:var(--text);
+        .hero{display:none;}
+
+        .page-title{
+            font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
+            margin:0 0 14px;display:flex;align-items:center;gap:10px;
         }
-        .hero h1 .accent{color:var(--cyan);}
-        .hero p{
-            color:var(--muted);font-size:clamp(13px,2.2vw,16px);margin-top:8px;max-width:620px;margin-left:auto;margin-right:auto;line-height:1.55;
+        .page-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+        .brief-card{
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px;
+            margin-bottom:18px;
         }
+        .brief-label{
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;
+            display:flex;align-items:center;gap:8px;
+        }
+        .brief-label::before{
+            content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+        }
+        .brief-text{font-size:14px;line-height:1.7;color:var(--text);}
 
         .signal-card{
             background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
@@ -307,13 +318,15 @@
             <div class="live-dot">Live</div>
         </div>
 
-        <div class="hero fade">
-            <h1>Fear &amp; <span class="accent">Greed</span></h1>
-            <p>A contrarian read on market sentiment. Lower numbers mean more fear — that’s usually when opportunity shows up. Higher numbers mean more greed — that’s when we get careful.</p>
-        </div>
-
         <div id="status-banner"></div>
 
+        <div class="section-title fade">Market Brief</div>
+        <section class="brief-card" id="brief-card">
+            <div class="brief-label">Live commentary</div>
+            <div class="brief-text" id="brief-text">Loading market brief…</div>
+        </section>
+
+        <div class="page-title">Fear &amp; Greed Gauge</div>
         <section class="signal-card fade-2">
             <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
 
@@ -346,6 +359,8 @@
 
             <div class="narrative" id="narrative">Loading StonkBOT Fear &amp; Greed reading…</div>
 
+            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
+
             <div class="legend">
                 <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>0–30 Fear → Buy</div>
                 <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>30–45 Caution</div>
@@ -370,12 +385,6 @@
                     <div class="tbar-sub" id="tbar-pcr-sub">—</div>
                 </div>
             </div>
-        </section>
-
-        <div class="section-title fade-3">Market Brief</div>
-        <section class="brief-card" id="brief-card">
-            <div class="brief-label">Live commentary</div>
-            <div class="brief-text" id="brief-text">Loading market brief…</div>
         </section>
 
         <div class="section-title">The 4 Lenses</div>
