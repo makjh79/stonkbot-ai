@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v61';
+            window.__RADAR_VERSION='20261206-radar-v62';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v61">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v62">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -1093,9 +1093,10 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:${col};background:${col}"></div>
                         <div class="zone-info">
-                            <div class="zone-title">${l.name || key} · ${Math.round(w*100)}%</div>
+                            <div class="zone-title">${l.name || key}</div>
+                            <div class="zone-desc" style="margin-top:1px;">Weight: ${Math.round(w*100)}% · Score: ${Math.round(l.score || 0)}/100</div>
                             <div class="zone-desc">${formula(key)}</div>
-                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">Score: ${Math.round(l.score || 0)}/100 · ${freshness(key)}</div>
+                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">${freshness(key)}</div>
                         </div>
                     </div>
                 `;
