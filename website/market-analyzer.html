@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v40';
+            window.__RADAR_VERSION='20261206-radar-v41';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v40">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v41">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -282,20 +282,6 @@
         .lens-summary{font-size:13px;color:var(--muted);line-height:1.45;}
         .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
 
-        /* How it works */
-        .explainer{
-            background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:18px;
-            padding:20px 22px;margin-top:10px;
-        }
-        .explainer-grid{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px;
-        }
-        @media(max-width:560px){.explainer-grid{grid-template-columns:1fr;}}
-        .explainer-item{display:flex;gap:10px;align-items:flex-start;}
-        .explainer-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0;}
-        .explainer-title{font-size:13px;font-weight:700;margin-bottom:2px;}
-        .explainer-desc{font-size:12px;color:var(--muted);line-height:1.45;}
-
         /* Sector chart */
         .sector-chart{
             background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
@@ -474,40 +460,6 @@
         <p class="section-subtitle fade">Each lens scores 0–100 and feeds the Fear &amp; Greed Index. Together they show what the market is feeling beneath the headlines.</p>
         <section class="lenses fade" id="lenses"></section>
 
-        <div class="section-title fade">How it works</div>
-        <section class="explainer fade">
-            <div class="explainer-grid">
-                <div class="explainer-item">
-                    <div class="explainer-dot" style="background:var(--green)"></div>
-                    <div>
-                        <div class="explainer-title">0–30 Fear</div>
-                        <div class="explainer-desc">Panic selling. Contrarians see better entry prices.</div>
-                    </div>
-                </div>
-                <div class="explainer-item">
-                    <div class="explainer-dot" style="background:var(--cyan)"></div>
-                    <div>
-                        <div class="explainer-title">30–45 Caution</div>
-                        <div class="explainer-desc">Nervous tape. Hold, keep cash ready.</div>
-                    </div>
-                </div>
-                <div class="explainer-item">
-                    <div class="explainer-dot" style="background:var(--amber)"></div>
-                    <div>
-                        <div class="explainer-title">45–70 Optimism</div>
-                        <div class="explainer-desc">Complacency building. Hold, tighten stops.</div>
-                    </div>
-                </div>
-                <div class="explainer-item">
-                    <div class="explainer-dot" style="background:var(--red)"></div>
-                    <div>
-                        <div class="explainer-title">70–100 Greed</div>
-                        <div class="explainer-desc">Euphoria. Raise cash, protect gains.</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <div class="section-title fade">Sector Rotation</div>
         <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
         <section class="sector-chart fade" id="sectors"></section>
@@ -525,10 +477,41 @@
                 <div class="modal-title">How to read this radar</div>
                 <button class="modal-close" id="modal-close">×</button>
             </div>
-            <div class="modal-row"><div class="modal-dot" style="background:var(--green)"></div><div><div class="modal-label">0–30 Fear</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Panic selling. Contrarian buy zone.</div></div><div class="modal-note">Buy</div></div>
-            <div class="modal-row"><div class="modal-dot" style="background:var(--cyan)"></div><div><div class="modal-label">30–45 Caution</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Nervous but not panicked. Hold / wait.</div></div><div class="modal-note">Hold</div></div>
-            <div class="modal-row"><div class="modal-dot" style="background:var(--amber)"></div><div><div class="modal-label">45–70 Optimism</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Complacency building. Hold / tighten stops.</div></div><div class="modal-note">Hold</div></div>
-            <div class="modal-row"><div class="modal-dot" style="background:var(--red)"></div><div><div class="modal-label">70–100 Greed</div><div style="color:var(--muted);font-size:12px;margin-top:2px;">Euphoria / FOMO. Raise cash, defend.</div></div><div class="modal-note">Sell</div></div>
+            <div style="color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px;">
+                StonkBOT blends four market lenses into a single 0–100 Fear &amp; Greed reading. The signal flips contrarian: fear is a buy zone, greed is a sell zone.
+            </div>
+            <div class="explainer" style="margin:0;padding:16px 18px;">
+                <div class="explainer-grid" style="margin-top:0;">
+                    <div class="explainer-item">
+                        <div class="explainer-dot" style="background:var(--green)"></div>
+                        <div>
+                            <div class="explainer-title">0–30 Fear</div>
+                            <div class="explainer-desc">Panic selling. Contrarians see better entry prices. <strong style="color:var(--text);">Buy</strong></div>
+                        </div>
+                    </div>
+                    <div class="explainer-item">
+                        <div class="explainer-dot" style="background:var(--cyan)"></div>
+                        <div>
+                            <div class="explainer-title">30–45 Caution</div>
+                            <div class="explainer-desc">Nervous tape. Keep cash ready and wait. <strong style="color:var(--text);">Hold</strong></div>
+                        </div>
+                    </div>
+                    <div class="explainer-item">
+                        <div class="explainer-dot" style="background:var(--amber)"></div>
+                        <div>
+                            <div class="explainer-title">45–70 Optimism</div>
+                            <div class="explainer-desc">Complacency building. Hold but tighten stops. <strong style="color:var(--text);">Hold</strong></div>
+                        </div>
+                    </div>
+                    <div class="explainer-item">
+                        <div class="explainer-dot" style="background:var(--red)"></div>
+                        <div>
+                            <div class="explainer-title">70–100 Greed</div>
+                            <div class="explainer-desc">Euphoria / FOMO. Raise cash and protect gains. <strong style="color:var(--text);">Sell</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
