@@ -434,13 +434,30 @@
         }
 
         /* Chart */
-        .chart-card { min-height: 420px; }
+        .chart-card { min-height: 380px; padding: 0; overflow: hidden; }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .chart-header-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+        }
+        .chart-header-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
         .tradingview-widget-container {
             width: 100%;
-            height: 380px;
-            border-radius: 12px;
+            height: 340px;
             overflow: hidden;
-            margin-top: 10px;
         }
 
         /* Footer */
@@ -564,6 +581,10 @@
 
         <div class="section-title">Market Chart</div>
         <section class="card chart-card">
+            <div class="chart-header">
+                <div class="chart-header-title">SPY Daily</div>
+                <div class="chart-header-sub">TradingView dark widget</div>
+            </div>
             <div class="tradingview-widget-container" id="tv-chart"></div>
         </section>
 
@@ -784,20 +805,20 @@
             script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
             script.async = true;
             script.innerHTML = JSON.stringify({
-                autosize: true,
-                symbol: "AMEX:SPY",
-                interval: "D",
-                timezone: "America/New_York",
-                theme: "dark",
-                style: "1",
-                locale: "en",
-                enable_publishing: false,
-                hide_legend: false,
-                allow_symbol_change: true,
-                save_image: false,
-                calendar: false,
-                hide_top_toolbar: false,
-                support_host: "https://www.tradingview.com"
+                "autosize": true,
+                "symbol": "AMEX:SPY",
+                "interval": "D",
+                "timezone": "America/New_York",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "enable_publishing": false,
+                "hide_legend": true,
+                "allow_symbol_change": false,
+                "save_image": false,
+                "calendar": false,
+                "hide_top_toolbar": true,
+                "support_host": "https://www.tradingview.com"
             });
             container.appendChild(script);
         }
