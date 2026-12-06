@@ -88,6 +88,14 @@ jobs:
            chown stonkai:stonkai /var/www/hedge-fund-website/market-analyzer.html && \
            chmod 0644 /var/www/hedge-fund-website/market-analyzer.html && \
            \
+           echo '--- regenerate market analyzer JSON ---' && \
+           python3 /opt/stonk-ai/market_analyzer.py /opt/stonk-ai/dm_paper && \
+           bash /opt/stonk-ai/sync_market_analyzer.sh && \
+           \
+           echo '--- verify market analyzer JSON ---' && \
+           test -s /var/www/hedge-fund-website/dm_paper/market_regime.json || { echo 'FAIL: market_regime.json missing or empty'; exit 1; } && \
+           python3 -c \"import json; d=json.load(open('/var/www/hedge-fund-website/dm_paper/market_regime.json')); assert 'fear_greed_index' in d and 'signal' in d, 'JSON missing new fields'; print('PASS: market analyzer JSON contains new fields', d.get('signal_label'))\" && \
+           \
            chattr -i /var/www/hedge-fund-website/thinking.html && \
            cp /opt/stonk-ai/website/thinking.html /var/www/hedge-fund-website/thinking.html && \
            chown stonkai:stonkai /var/www/hedge-fund-website/thinking.html && \
