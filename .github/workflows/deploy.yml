@@ -91,6 +91,9 @@ jobs:
            \
            echo '--- regenerate market analyzer JSON ---' && \
            export FRED_API_KEY='${{ secrets.FRED_API_KEY }}' && \
+           echo "FRED_API_KEY=${FRED_API_KEY}" > /opt/stonk-ai/.env && \
+           chown stonkai:stonkai /opt/stonk-ai/.env && \
+           chmod 0600 /opt/stonk-ai/.env && \
            python3 /opt/stonk-ai/market_analyzer.py /opt/stonk-ai/dm_paper && \
            bash /opt/stonk-ai/sync_market_analyzer.sh && \
            \
