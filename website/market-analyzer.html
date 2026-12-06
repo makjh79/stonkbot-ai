@@ -6,8 +6,14 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v27">
-    <script>(function(){try{var v='20261206-radar-v27',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>
+        (function(){try{
+            window.__RADAR_VERSION='20261206-radar-v28';
+            var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
+            if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
+        }catch(e){}})();
+    </script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v28">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -455,7 +461,9 @@
                 renderAll(regime, sectors);
             }catch(err){
                 console.error('[Radar] load failed:', err);
-                banner.textContent = 'Unable to load market data: ' + err.message + ' (tried ' + REGIME_URL + '). Hard-refresh or use cache-busted link.';
+                banner.innerHTML = 'Unable to load market data. ' +
+                    'Try opening in a fresh browser tab or incognito window. ' +
+                    '<a href="https://stonkbot.ai/market-analyzer.html?v=' + window.__RADAR_VERSION + '&_=' + Date.now() + '" style="color:#00d9ff;text-decoration:underline;">Click here to retry</a>.';
                 banner.style.display='block';
             }
         }
