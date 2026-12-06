@@ -1136,77 +1136,86 @@ def compose_market_brief(
     strongest = max(lens_scores, key=lens_scores.get)
     weakest = min(lens_scores, key=lens_scores.get)
 
-    # Narrative setup based on FGI zone
+    # Contrarian, media-checking headline
     if fgi <= 30:
-        setup = "Fear is priced in. Markets are washing out weak holders and setting up better entry prices."
+        headline = (
+            "Headlines are ugly, but that\u2019s usually when the market is closer to a floor than a ceiling. "
+            "Fear is priced in."
+        )
     elif fgi <= 45:
-        setup = "The tape is shaky, but this is base-building territory rather than freefall."
+        headline = (
+            "The news flow sounds worse than the tape. Risk is elevated, yet this is base-building territory "
+            "rather than a full-blown breakdown."
+        )
     elif fgi <= 70:
-        setup = "The market is digesting good news and ignoring risks. Stay selective."
+        headline = (
+            "The market is comfortable and the media is mostly nodding along. That\u2019s the complacency zone "
+            "where rallies get fragile."
+        )
     else:
-        setup = "Greed is running hot. This is when portfolios get vulnerable to a surprise pullback."
+        headline = (
+            "Headlines are euphoric and everyone is bullish. Historically, that\u2019s when risk/reward flips "
+            "against new money."
+        )
 
-    # Build the market story
-    story = [f"FGI reads {fgi:.0f} ({fg_label.lower()}) — {signal_label}. {setup}"]
+    # Build the market story with interpretations
+    story_parts = [headline]
 
-    # Breadth interpretation
     if breadth_pct is not None:
         if breadth_pct >= 65:
-            story.append("Broad participation suggests the rally has real legs, not just a handful of names carrying it.")
+            story_parts.append("Breadth is broad, so this move has real legs and isn\u2019t just a handful of names.")
         elif breadth_pct >= 45:
-            story.append("Half the market is participating and half isn't — a classic sideways chop setup.")
+            story_parts.append("Participation is split: half the market is advancing while the other half chops.")
         else:
-            story.append("Breadth is thinning; the advance is narrowing and fragility is rising.")
+            story_parts.append("Breadth is thinning, a warning that the rally is narrowing and fragile.")
 
-    # Volatility interpretation
     if vix_val is not None:
         if vix_val >= 25:
-            story.append("Volatility is elevated, which means fear is real and options are expensive.")
+            story_parts.append("Volatility is spiking, which means options are expensive and fear is the trade.")
         elif vix_val >= 18:
-            story.append("Volatility has a slight edge, reflecting traders hedging rather than panicking.")
+            story_parts.append("Volatility has a slight edge; traders are hedging, not panicking.")
         else:
-            story.append("Volatility is calm, so complacency — not fear — is the dominant mood.")
+            story_parts.append("Volatility is asleep, confirming that fear has left the room.")
 
-    # Credit interpretation
     if hy_oas is not None and isinstance(hy_oas, (int, float)):
         if hy_oas >= 450:
-            story.append("Credit spreads are widening, warning that bond markets are pricing in real risk.")
+            story_parts.append("Credit markets are pricing real stress; lenders are demanding a premium.")
         elif hy_oas >= 330:
-            story.append("Credit markets are cautious but not sounding alarms yet.")
+            story_parts.append("Credit spreads are watchful but not screaming danger.")
         else:
-            story.append("Credit spreads are tight, so lenders aren't worried and funding remains easy.")
+            story_parts.append("Credit spreads are tight, so corporate borrowing is easy and risk appetite is intact.")
 
-    # Options sentiment interpretation
     if pcr is not None:
         if pcr >= 1.1:
-            story.append("Options desks are net hedging, a sign traders are guarding against a pullback.")
+            story_parts.append("Options traders are hedging heavily, a contrarian hint that fear may be overdone.")
         elif pcr <= 0.7:
-            story.append("Options flow is bullish to a fault — usually a late-cycle warning sign.")
+            story_parts.append("Options traders are aggressively bullish, a classic late-cycle warning sign.")
         else:
-            story.append("Options flow is balanced, so neither bulls nor bears are pressing hard.")
+            story_parts.append("Options flow is balanced; neither bulls nor bears are pressing a big bet.")
 
-    # Yield curve interpretation
     if t10y2y is not None:
         if t10y2y <= -0.3:
-            story.append("The yield curve is inverted, a classic recession watch signal from the bond market.")
+            story_parts.append("The yield curve is inverted, a bond-market recession warning that should not be ignored.")
         elif t10y2y <= 0.3:
-            story.append("The yield curve is flat; bonds are cautious but not predicting a downturn.")
+            story_parts.append("The yield curve is flat, showing bonds are cautious but not predicting a slump.")
         else:
-            story.append("The yield curve is positively sloped, a modest tailwind for risk assets.")
+            story_parts.append("The yield curve is positively sloped, a small tailwind for risk assets.")
 
-    # Sector rotation interpretation
     leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
     lagging = [s["sector"] for s in sector_conviction[-2:]] if sector_conviction else []
     if leading and lagging:
-        story.append(f"Money is rotating into {', '.join(leading)} while leaving {', '.join(lagging)} behind.")
+        story_parts.append(
+            f"Money is rotating into {', '.join(leading)} and away from {', '.join(lagging)}."
+        )
 
-    # Tie strongest/weakest lens into the takeaway
-    story.append(
-        f"The clearest strength is {strongest}; the biggest concern is {weakest}. "
-        f"Net takeaway: {signal_label.lower()} is the most sensible posture right now."
+    # Takeaway
+    takeaway = (
+        f"The strongest lens is {strongest}; the biggest concern is {weakest}. "
+        f"Net read: {signal_label.lower()} is the most sensible stance."
     )
+    story_parts.append(takeaway)
 
-    return " ".join(story).strip()
+    return " ".join(story_parts).strip()
 
 
 

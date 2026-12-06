@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v24">
-    <script>(function(){try{var v='20261206-radar-v24',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v25">
+    <script>(function(){try{var v='20261206-radar-v25',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -87,17 +87,32 @@
         .page-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
 
         .brief-card{
-            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px;
-            margin-bottom:18px;
+            background:linear-gradient(180deg, rgba(0,217,255,.06), rgba(13,17,23,.85));
+            border:1px solid rgba(0,217,255,.12);border-radius:20px;
+            padding:22px;margin-bottom:18px;backdrop-filter:blur(12px);
+            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+            position:relative;overflow:hidden;
+        }
+        .brief-card::before{
+            content:'';position:absolute;inset:0;pointer-events:none;
+            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.08), transparent 70%);
         }
         .brief-label{
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;
+            position:relative;z-index:1;
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.10em;color:var(--cyan);margin-bottom:10px;
             display:flex;align-items:center;gap:8px;
         }
         .brief-label::before{
             content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
         }
-        .brief-text{font-size:14px;line-height:1.7;color:var(--text);}
+        .brief-text{
+            position:relative;z-index:1;
+            font-size:clamp(16px,4.2vw,22px);line-height:1.55;font-weight:700;color:var(--text);
+        }
+        .brief-cite{
+            position:relative;z-index:1;
+            margin-top:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+        }
 
         .signal-card{
             background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
@@ -165,18 +180,6 @@
 
         .narrative{position:relative;z-index:1;max-width:680px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.55;}
 
-        .brief-card{
-            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px;
-            margin-top:24px;
-        }
-        .brief-label{
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;
-            display:flex;align-items:center;gap:8px;
-        }
-        .brief-label::before{
-            content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
-        }
-        .brief-text{font-size:14px;line-height:1.7;color:var(--text);}
 
         .help-btn{
             position:absolute;bottom:12px;right:12px;
@@ -356,8 +359,6 @@
                     <div class="fgi-feeling" id="fgi-feeling">—</div>
                 </div>
             </div>
-
-            <div class="narrative" id="narrative">Loading StonkBOT Fear &amp; Greed reading…</div>
 
             <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
 
