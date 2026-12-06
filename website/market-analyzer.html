@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v32';
+            window.__RADAR_VERSION='20261206-radar-v33';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v32">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v33">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -173,20 +173,25 @@
         }
         .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
         .gauge-marker{
-            position:absolute;top:50%;left:50%;width:6px;height:46px;margin-top:-23px;margin-left:-3px;
-            background:#fff;border-radius:3px;
+            position:absolute;top:50%;left:50%;width:14px;height:42px;margin-top:-21px;margin-left:-7px;
+            background:#0b0f14;border:2px solid #fff;border-radius:50%;
             box-shadow:
-                0 0 0 3px rgba(0,0,0,.45),
-                0 0 18px rgba(255,255,255,.9),
-                0 4px 10px rgba(0,0,0,.4);
+                0 0 0 4px rgba(0,0,0,.45),
+                0 0 20px rgba(255,255,255,.85),
+                0 6px 16px rgba(0,0,0,.5);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
             z-index:2;
         }
         .gauge-marker::before{
-            content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);
-            border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:11px solid #fff;
-            filter:drop-shadow(0 0 3px rgba(255,255,255,.6));
+            content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+            width:0;height:0;
+            border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:14px solid #fff;
+            filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
+        }
+        .gauge-marker::after{
+            content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+            width:6px;height:6px;border-radius:50%;background:#fff;
         }
         .gauge-ticks{
             position:absolute;left:0;right:0;top:36px;height:8px;
