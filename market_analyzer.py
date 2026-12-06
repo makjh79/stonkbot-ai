@@ -1108,12 +1108,17 @@ def compose_market_brief(
     """
     Compose a concise, retail-friendly market brief from the radar data.
     Written in the style of a trader/analyst/economist. No LLM required.
+    Focuses on interpretation and narrative rather than raw data recitation.
     """
     br = components.get("breadth", {})
     vol = components.get("volatility", {})
     opt = components.get("options_fear", {})
     cr = components.get("credit", {})
     sh = components.get("safe_haven", {})
+    ts = lenses.get("trend_stress", {})
+    brl = lenses.get("breadth", {})
+    crl = lenses.get("credit_rates", {})
+    osl = lenses.get("options_sentiment", {})
 
     breadth_pct = br.get("sma50", {}).get("pct")
     vix_val = vol.get("vix_value")
@@ -1121,33 +1126,87 @@ def compose_market_brief(
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
     t10y2y = sh.get("t10y2y_pct")
 
+    # Determine the dominant market story from lenses
+    lens_scores = {
+        "trend & stress": ts.get("score", 50),
+        "breadth": brl.get("score", 50),
+        "credit & rates": crl.get("score", 50),
+        "options sentiment": osl.get("score", 50),
+    }
+    strongest = max(lens_scores, key=lens_scores.get)
+    weakest = min(lens_scores, key=lens_scores.get)
+
+    # Narrative setup based on FGI zone
     if fgi <= 30:
-        setup = "Fear is overdone; risk/reward is starting to favor buyers."
+        setup = "Fear is priced in. Markets are washing out weak holders and setting up better entry prices."
     elif fgi <= 45:
-        setup = "Soft tape, but not a panic. Stay patient."
+        setup = "The tape is shaky, but this is base-building territory rather than freefall."
     elif fgi <= 70:
-        setup = "Complacency is building. Don't chase."
+        setup = "The market is digesting good news and ignoring risks. Stay selective."
     else:
-        setup = "Greed is in charge. Time to protect gains."
+        setup = "Greed is running hot. This is when portfolios get vulnerable to a surprise pullback."
 
-    parts = [f"FGI reads {fgi:.0f} ({fg_label.lower()}) — {signal_label}. {setup}"]
+    # Build the market story
+    story = [f"FGI reads {fgi:.0f} ({fg_label.lower()}) — {signal_label}. {setup}"]
 
+    # Breadth interpretation
     if breadth_pct is not None:
-        parts.append(f"{breadth_pct:.0f}% of tracked S&P 500 names are above their 50-day MA.")
+        if breadth_pct >= 65:
+            story.append("Broad participation suggests the rally has real legs, not just a handful of names carrying it.")
+        elif breadth_pct >= 45:
+            story.append("Half the market is participating and half isn't — a classic sideways chop setup.")
+        else:
+            story.append("Breadth is thinning; the advance is narrowing and fragility is rising.")
+
+    # Volatility interpretation
     if vix_val is not None:
-        parts.append(f"VIX {vix_val:.2f}.")
+        if vix_val >= 25:
+            story.append("Volatility is elevated, which means fear is real and options are expensive.")
+        elif vix_val >= 18:
+            story.append("Volatility has a slight edge, reflecting traders hedging rather than panicking.")
+        else:
+            story.append("Volatility is calm, so complacency — not fear — is the dominant mood.")
+
+    # Credit interpretation
     if hy_oas is not None and isinstance(hy_oas, (int, float)):
-        parts.append(f"HY spreads {hy_oas:.0f}bp.")
+        if hy_oas >= 450:
+            story.append("Credit spreads are widening, warning that bond markets are pricing in real risk.")
+        elif hy_oas >= 330:
+            story.append("Credit markets are cautious but not sounding alarms yet.")
+        else:
+            story.append("Credit spreads are tight, so lenders aren't worried and funding remains easy.")
+
+    # Options sentiment interpretation
     if pcr is not None:
-        parts.append(f"P/C ratio {pcr:.2f}.")
+        if pcr >= 1.1:
+            story.append("Options desks are net hedging, a sign traders are guarding against a pullback.")
+        elif pcr <= 0.7:
+            story.append("Options flow is bullish to a fault — usually a late-cycle warning sign.")
+        else:
+            story.append("Options flow is balanced, so neither bulls nor bears are pressing hard.")
+
+    # Yield curve interpretation
     if t10y2y is not None:
-        parts.append(f"10Y-2Y yield curve {t10y2y:.2f}%.")
+        if t10y2y <= -0.3:
+            story.append("The yield curve is inverted, a classic recession watch signal from the bond market.")
+        elif t10y2y <= 0.3:
+            story.append("The yield curve is flat; bonds are cautious but not predicting a downturn.")
+        else:
+            story.append("The yield curve is positively sloped, a modest tailwind for risk assets.")
 
+    # Sector rotation interpretation
     leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
-    if leading:
-        parts.append(f"Rotation favors {', '.join(leading)}.")
+    lagging = [s["sector"] for s in sector_conviction[-2:]] if sector_conviction else []
+    if leading and lagging:
+        story.append(f"Money is rotating into {', '.join(leading)} while leaving {', '.join(lagging)} behind.")
 
-    return " ".join(parts).strip()
+    # Tie strongest/weakest lens into the takeaway
+    story.append(
+        f"The clearest strength is {strongest}; the biggest concern is {weakest}. "
+        f"Net takeaway: {signal_label.lower()} is the most sensible posture right now."
+    )
+
+    return " ".join(story).strip()
 
 
 
@@ -1182,12 +1241,15 @@ def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]
         return None
 
     system_prompt = (
-        "You are a senior market analyst. Write ONE concise paragraph (2-4 sentences) for a retail investor. "
-        "Use trader/analyst/economist tone. Be specific to the data. No hype, no platitudes. End with a clear takeaway."
+        "You are a senior market analyst. Write ONE concise paragraph for a retail investor. "
+        "Use trader/analyst/economist tone. Interpret the data; don't just list numbers. "
+        "Tell the reader what the market is doing, why it matters, and what to watch. "
+        "2-4 sentences. No hype, no platitudes, no bullet points."
     )
     user_prompt = (
-        f"Summarize this market radar in 2-4 tight sentences:\n\n{metrics_summary}\n\n"
-        "Mention the Fear & Greed level, the signal, one key driver, and the action implication."
+        f"Summarize this market radar in 2-4 tight, narrative sentences:\n\n{metrics_summary}\n\n"
+        "Mention the Fear & Greed level and signal, then explain the most important market story. "
+        "Use plain English that a non-professional investor can understand."
     )
 
     payload: Dict = {
