@@ -17,6 +17,7 @@ jobs:
     - name: Setup SSH and Deploy
       env:
         SSH_KEY_B64: ${{ secrets.SERVER_SSH_KEY }}
+        FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       run: |
         # Setup SSH directory
         mkdir -p ~/.ssh
@@ -89,6 +90,7 @@ jobs:
            chmod 0644 /var/www/hedge-fund-website/market-analyzer.html && \
            \
            echo '--- regenerate market analyzer JSON ---' && \
+           export FRED_API_KEY='${{ secrets.FRED_API_KEY }}' && \
            python3 /opt/stonk-ai/market_analyzer.py /opt/stonk-ai/dm_paper && \
            bash /opt/stonk-ai/sync_market_analyzer.sh && \
            \
