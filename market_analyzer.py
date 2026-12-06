@@ -497,6 +497,82 @@ def fetch_fred_vix(api_key: Optional[str] = None) -> Optional[Dict]:
     Fetch daily CBOE VIX from FRED (series VIXCLS).
     """
     obs = fetch_fred_series("VIXCLS", api_key)
+
+def fetch_cboe_vix() -> Optional[Dict]:
+    """
+    Scrape live CBOE VIX spot price from the CBOE VIX page.
+    Returns the latest spot price if available, otherwise None.
+    """
+    url = "https://www.cboe.com/tradable-products/vix/"
+    try:
+        resp = requests.get(url, timeout=15, headers={"User-Agent": "StonkBOT Market Radar"})
+        if resp.status_code != 200:
+            logger.warning("CBOE VIX page HTTP %s", resp.status_code)
+            return None
+        text = resp.text
+        # Price is rendered as e.g. $<!-- -->21.67 near "VIX Spot Price"
+        spot_match = re.search(
+            r'\$(?:<!--\s*-->)?\s*([0-9]+\.[0-9]{2})\s*</h\w>\s*<p[^>]*>\s*VIX\s*Spot\s*Price',
+            text,
+            re.IGNORECASE,
+        )
+        if not spot_match:
+            # Fallback: find "$21.67" within 300 chars of the label
+            idx = text.lower().find("vix spot price")
+            if idx != -1:
+                window = text[max(0, idx - 300): idx + 300]
+                spot_match = re.search(r'\$(?:<!--\s*-->)?\s*([0-9]+\.[0-9]{2})', window)
+        if spot_match:
+            vix = float(spot_match.group(1))
+            return {"vix": round(vix, 2), "source": "cboe_live"}
+        logger.warning("CBOE VIX spot price not found in page")
+        return None
+    except Exception as e:
+        logger.warning("CBOE VIX fetch failed: %s", e)
+        return None
+
+
+def fetch_live_vix(api_key: Optional[str] = None) -> Optional[Dict]:
+    """
+    Fetch the freshest available VIX reading.
+    Prefer CBOE live spot (current market), fall back to FRED daily close.
+    """
+    cboe = fetch_cboe_vix()
+    if cboe:
+        vix = cboe["vix"]
+        score = _vix_to_score(vix)
+        return {
+            "vix": vix,
+            "score": score,
+            "source": "cboe_live",
+            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        }
+    fred = fetch_fred_vix(api_key)
+    if fred:
+        return {
+            "vix": fred["vix"],
+            "score": fred["score"],
+            "source": "fred_vixcls",
+            "date": fred["date"],
+        }
+    return None
+
+
+def _vix_to_score(vix: float) -> float:
+    """Convert VIX value to 0-100 fear/greed score."""
+    if vix >= 40:
+        return 15.0
+    elif vix >= 32:
+        return 30.0
+    elif vix >= 25:
+        return 45.0
+    elif vix >= 18:
+        return 60.0
+    elif vix >= 13:
+        return 75.0
+    else:
+        return 90.0
+
     if not obs:
         return None
     vix = obs["value"]
@@ -1266,7 +1342,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Component calculations
     breadth = compute_market_breadth(bars, watchlist_symbols)
     market_trend = compute_market_trend(bars)
-    fred_vix = fetch_fred_vix()
+    fred_vix = fetch_live_vix()
     fred_vix_term = fetch_fred_vix_term()
     fred_credit = fetch_fred_credit_spread()
     fred_t10y2y = fetch_fred_yield_curve()
