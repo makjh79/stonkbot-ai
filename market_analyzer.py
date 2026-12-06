@@ -1109,21 +1109,11 @@ def compose_market_brief(
     Compose a concise, retail-friendly market brief from the radar data.
     Written in the style of a trader/analyst/economist. No LLM required.
     """
-    def label_from_score(s: float) -> str:
-        if s <= 30:
-            return "fear"
-        if s <= 45:
-            return "caution"
-        if s <= 70:
-            return "optimism"
-        return "greed"
-
     br = components.get("breadth", {})
     vol = components.get("volatility", {})
     opt = components.get("options_fear", {})
     cr = components.get("credit", {})
     sh = components.get("safe_haven", {})
-    ms = components.get("market_stress", {})
 
     breadth_pct = br.get("sma50", {}).get("pct")
     vix_val = vol.get("vix_value")
@@ -1132,85 +1122,34 @@ def compose_market_brief(
     t10y2y = sh.get("t10y2y_pct")
 
     if fgi <= 30:
-        setup = "Risk-off has likely run too far. This is where the market usually stops obsessing about bad news."
+        setup = "Fear is overdone; risk/reward is starting to favor buyers."
     elif fgi <= 45:
-        setup = "The tape is soft but not broken. Time to keep powder dry and wait for better risk/reward."
+        setup = "Soft tape, but not a panic. Stay patient."
     elif fgi <= 70:
-        setup = "The market is comfortable, which is usually when complacency builds. Don't chase."
+        setup = "Complacency is building. Don't chase."
     else:
-        setup = "Greed is in charge. Euphoria rarely ends cleanly, so this is a time to protect gains."
+        setup = "Greed is in charge. Time to protect gains."
+
+    parts = [f"FGI reads {fgi:.0f} ({fg_label.lower()}) — {signal_label}. {setup}"]
 
     if breadth_pct is not None:
-        if breadth_pct >= 65:
-            breadth_sentence = f"Participation is broad: {breadth_pct:.0f}% of our S&P 500 universe sits above its 50-day moving average."
-        elif breadth_pct >= 45:
-            breadth_sentence = f"Breadth is mixed: {breadth_pct:.0f}% of our tracked S&P 500 names are above their 50-day MA."
-        else:
-            breadth_sentence = f"Breadth is deteriorating: only {breadth_pct:.0f}% of our tracked S&P 500 names hold above their 50-day MA."
-    else:
-        breadth_sentence = "Breadth data was unavailable for today's reading."
-
+        parts.append(f"{breadth_pct:.0f}% of tracked S&P 500 names are above their 50-day MA.")
     if vix_val is not None:
-        if vix_val >= 25:
-            vix_sentence = f"The VIX at {vix_val:.2f} shows real fear is priced in."
-        elif vix_val >= 18:
-            vix_sentence = f"The VIX at {vix_val:.2f} is elevated but not panicked."
-        else:
-            vix_sentence = f"The VIX at {vix_val:.2f} is low, suggesting little fear premium."
-    else:
-        vix_sentence = "Volatility data was unavailable for today's reading."
-
-    credit_sentence = ""
+        parts.append(f"VIX {vix_val:.2f}.")
     if hy_oas is not None and isinstance(hy_oas, (int, float)):
-        if hy_oas >= 450:
-            credit_sentence = f" High-yield credit spreads are wide at {hy_oas:.0f} bp, warning of stress."
-        elif hy_oas >= 330:
-            credit_sentence = f" High-yield spreads at {hy_oas:.0f} bp show moderate risk pricing."
-        else:
-            credit_sentence = f" High-yield spreads at {hy_oas:.0f} bp are tight, so credit markets are calm."
-
+        parts.append(f"HY spreads {hy_oas:.0f}bp.")
     if pcr is not None:
-        if pcr >= 1.1:
-            options_sentence = f" Options flow is defensive: a broad equity put/call ratio of {pcr:.2f} shows hedging."
-        elif pcr <= 0.7:
-            options_sentence = f" Options flow is complacent: a broad equity put/call ratio of {pcr:.2f} shows greed."
-        else:
-            options_sentence = f" Options flow is balanced with a broad equity put/call ratio of {pcr:.2f}."
-    else:
-        options_sentence = ""
-
-    safe_haven_sentence = ""
+        parts.append(f"P/C ratio {pcr:.2f}.")
     if t10y2y is not None:
-        if t10y2y <= -0.3:
-            safe_haven_sentence = " The yield curve is inverted, a classic recession watch signal."
-        elif t10y2y <= 0.3:
-            safe_haven_sentence = " The yield curve is flat, so bonds are not screaming risk-on."
-        else:
-            safe_haven_sentence = " The yield curve is positively sloped, a modest tailwind for risk."
+        parts.append(f"10Y-2Y yield curve {t10y2y:.2f}%.")
 
-    leading = [s["sector"] for s in sector_conviction[:3]] if sector_conviction else []
-    lagging = [s["sector"] for s in sector_conviction[-3:]] if sector_conviction else []
-    if leading and lagging:
-        sector_sentence = f" Rotation favors {', '.join(leading)}; {', '.join(lagging)} are trailing."
-    else:
-        sector_sentence = ""
+    leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
+    if leading:
+        parts.append(f"Rotation favors {', '.join(leading)}.")
 
-    lens_lines = []
-    for key, l in (lenses or {}).items():
-        label = label_from_score(l.get("score", 50))
-        lens_lines.append(f"{l.get('name', key)} reads {label} ({l.get('score', 0):.0f})")
+    return " ".join(parts).strip()
 
-    brief = (
-        f"The StonkBOT Fear & Greed Index is at {fgi:.0f} — {fg_label.lower()} territory — with a {signal_label} signal. "
-        f"{setup} "
-        f"{breadth_sentence} "
-        f"{vix_sentence}{credit_sentence}{options_sentence}{safe_haven_sentence}"
-        f"{sector_sentence}"
-    )
-    if lens_lines:
-        brief += f" Lens check: {'; '.join(lens_lines)}."
 
-    return brief.strip()
 
 
 def fear_greed_label(fgi: float) -> str:
@@ -1243,13 +1182,12 @@ def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]
         return None
 
     system_prompt = (
-        "You are a senior market analyst and trader. Write a concise, plain-English market brief for a retail investor. "
-        "Use trader/analyst/economist tone. Keep it to 3-5 sentences. Be specific about the data provided. "
-        "Avoid hype, avoid saying 'remember', avoid generic platitudes. End with the implied action if there is one."
+        "You are a senior market analyst. Write ONE concise paragraph (2-4 sentences) for a retail investor. "
+        "Use trader/analyst/economist tone. Be specific to the data. No hype, no platitudes. End with a clear takeaway."
     )
     user_prompt = (
-        f"Summarize this market radar in one short paragraph:\n\n{metrics_summary}\n\n"
-        "Include the Fear & Greed level, the signal, what breadth/vix/credit/options say, any sector rotation note, and a clear takeaway."
+        f"Summarize this market radar in 2-4 tight sentences:\n\n{metrics_summary}\n\n"
+        "Mention the Fear & Greed level, the signal, one key driver, and the action implication."
     )
 
     payload: Dict = {
