@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v56';
+            window.__RADAR_VERSION='20261206-radar-v57';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v56">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v57">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="StonkBOT Market Radar: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -129,6 +129,15 @@
             transition:background .15s ease,color .15s ease,border-color .15s ease;
         }
         .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
+        .card-help.secondary{right:52px;}
+        @media(max-width:560px){
+            .card-help{top:14px;right:14px;width:24px;height:24px;font-size:12px;}
+            .card-help.secondary{right:44px;}
+        }
+        @media(max-width:360px){
+            .card-help{top:12px;right:12px;width:22px;height:22px;font-size:11px;}
+            .card-help.secondary{right:40px;}
+        }
 
         /* Gauge — labels inside bar, marker above */
         .gauge-hero{text-align:center;padding:42px 0 22px;}
@@ -295,6 +304,13 @@
             margin-bottom:14px;transition:transform .15s ease,background .15s ease;
         }
         .footer-cta:hover{transform:translateY(-1px);background:rgba(0,217,255,.16);}
+
+        .history-chart-path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(0,217,255,.35));}
+        .history-area{fill:url(#historyGradient);opacity:.25;}
+        .history-grid{stroke:rgba(255,255,255,.08);stroke-width:1;}
+        .history-axis{fill:var(--muted);font-size:10px;font-weight:500;}
+        .history-dot{fill:var(--text);stroke:var(--bg);stroke-width:2;}
+        .history-label{fill:var(--text);font-size:11px;font-weight:700;}
 
         /* Modal */
         .modal-overlay{
@@ -498,6 +514,7 @@
 
         <section class="card gauge-hero fade-2">
             <div class="card-help" id="help-btn" title="How to read this radar">?</div>
+            <div class="card-help" id="method-btn" title="Methodology & weights" style="right:48px;font-size:11px;font-weight:800;">M</div>
 
             <div class="gauge-wrap">
                 <div class="gauge-bar">
@@ -533,33 +550,39 @@
             <div class="vital">
                 <div class="vital-label">VIX</div>
                 <div class="vital-value" id="vital-vix">—</div>
-                <div class="vital-sub" id="vital-vix-sub">Real FRED VIX</div>
+                <div class="vital-sub" id="vital-vix-sub">Real-time CBOE / EOD FRED</div>
             </div>
             <div class="vital">
                 <div class="vital-label">S&amp;P 500 Breadth</div>
                 <div class="vital-value" id="vital-breadth">—</div>
-                <div class="vital-sub" id="vital-breadth-sub">— stocks tracked</div>
+                <div class="vital-sub" id="vital-breadth-sub">% above 50-day MA · — stocks</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Options P/C Ratio</div>
                 <div class="vital-value" id="vital-pcr">—</div>
-                <div class="vital-sub" id="vital-pcr-sub">SPY+QQQ+IWM</div>
+                <div class="vital-sub" id="vital-pcr-sub">SPY+QQQ+IWM · 5-day SMA</div>
             </div>
             <div class="vital">
                 <div class="vital-label">HY Credit Spread</div>
                 <div class="vital-value" id="vital-hy">—</div>
-                <div class="vital-sub" id="vital-hy-sub">FRED OAS</div>
+                <div class="vital-sub" id="vital-hy-sub">HY OAS / HYG-LQD proxy</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Yield Curve</div>
                 <div class="vital-value" id="vital-yield">—</div>
-                <div class="vital-sub" id="vital-yield-sub">10Y-2Y</div>
+                <div class="vital-sub" id="vital-yield-sub">10Y-2Y · FRED T+1</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Last updated</div>
                 <div class="vital-value" id="vital-time">—</div>
                 <div class="vital-sub" id="vital-time-sub">Eastern Time</div>
             </div>
+        </section>
+
+        <div class="section-title fade">Market Radar History</div>
+        <section class="card fade" id="history-card" style="padding:18px;">
+            <div id="history-chart" style="width:100%;height:160px;"></div>
+            <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
         </section>
 
         <div class="section-title fade">Market Brief</div>
@@ -578,9 +601,28 @@
 
         <footer class="footer fade">
             <a href="/" class="footer-cta">See the live trading experiment →</a>
-            <p>Not investment advice. Data from Alpaca SIP + FRED (St. Louis Fed).</p>
-            <p>StonkBOT reads the market. Then it trades it.</p>
+            <p>Not investment advice. The Market Radar is a separate research signal from the live trading Bot.</p>
+            <p>Data from Alpaca SIP + FRED (St. Louis Fed). Built for transparency, not hype.</p>
         </footer>
+    </div>
+
+    <div class="modal-overlay" id="method-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">
+                    Methodology & weights
+                    <small>How the Market Radar is built</small>
+                </div>
+                <button class="modal-close" id="method-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-subtitle">The radar combines four lenses into a 0–100 contrarian score. Every component is rule-based; the formulas and weights are exposed in the JSON output.</div>
+                <div class="zone-list" id="method-lenses"></div>
+                <div class="modal-foot">
+                    <strong>Signal logic:</strong> FGI ≤ 35 → Buy (guarded in bear trends); 36–70 → Hold; > 70 → Sell. Trend guard uses SPY vs its 150/200-day moving average.
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal-overlay" id="help-modal">
@@ -648,6 +690,8 @@
         const REGIME_URL = `${DATA_BASE}/market_regime.json`;
         const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
 
+        const HISTORY_URL = `${DATA_BASE}/market_radar_history.json`;
+
         const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',sell:'#ff4d5e'};
 
         function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
@@ -668,18 +712,26 @@
             return '#ff4d5e';
         }
 
+        let lastRegime = null;
+
         async function loadData(){
             const banner = document.getElementById('status-banner');
             banner.style.display='none'; banner.textContent='';
             try{
                 const ts = Date.now();
-                const [rRes, sRes] = await Promise.all([
+                const [rRes, sRes, hRes] = await Promise.all([
                     fetch(REGIME_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
-                    fetch(SECTOR_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}})
+                    fetch(SECTOR_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
+                    fetch(HISTORY_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null)
                 ]);
                 if(!rRes.ok) throw new Error(`Regime HTTP ${rRes.status}`);
                 const regime = await rRes.json();
                 const sectors = sRes.ok ? await sRes.json() : {sectors:[]};
+                let history = [];
+                if(hRes && hRes.ok){
+                    try { history = await hRes.json(); } catch(e){ history = []; }
+                }
+                renderHistory(history);
                 renderAll(regime, sectors);
             }catch(err){
                 console.error('[Radar] load failed:', err);
@@ -691,6 +743,8 @@
         }
 
         function renderAll(regime, sectors){
+            lastRegime = regime;
+            renderMethodology();
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
             const color = fgiColor(fgi);
             const signal = regime.signal || 'hold';
@@ -724,17 +778,24 @@
             const br = c.breadth || {};
             const s50 = br.sma50 || {};
             document.getElementById('vital-breadth').textContent = s50.total ? fmt(s50.pct,1)+'%' : '—';
-            document.getElementById('vital-breadth-sub').textContent = br.universe_size ? `${br.universe_size} stocks tracked` : '—';
+            document.getElementById('vital-breadth-sub').textContent = br.universe_size ? `% above 50-day MA · ${br.universe_size} stocks` : '—';
 
             const pcr = c.options_fear?.ratio ?? null;
+            const pcrDays = c.options_fear?.smoothed_days ?? null;
             document.getElementById('vital-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
+            document.getElementById('vital-pcr-sub').textContent = `SPY+QQQ+IWM · ${pcrDays != null ? pcrDays + '-day SMA' : 'daily'}`;
 
             const cr = c.credit || {};
-            const hy = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : '—';
+            const hy = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? fmt(cr.ratio,4) : '—');
             document.getElementById('vital-hy').textContent = hy;
+            document.getElementById('vital-hy-sub').textContent = cr.note || (cr.source === 'fred_hy_oas' ? 'HY OAS · FRED T+1' : 'HY OAS proxy · HYG/LQD');
 
             const sh = c.safe_haven || {};
             document.getElementById('vital-yield').textContent = sh.t10y2y_pct != null ? fmt(sh.t10y2y_pct,2)+'%' : '—';
+            document.getElementById('vital-yield-sub').textContent = '10Y-2Y · ' + (sh.freshness || 'EOD T+1');
+
+            const volFresh = c.volatility?.freshness || 'EOD T+1';
+            document.getElementById('vital-vix-sub').textContent = 'CBOE live / FRED VIXCLS · ' + volFresh;
 
             document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
 
@@ -846,6 +907,154 @@
             modal.addEventListener('click', e => { if(e.target === modal) hide(); });
             document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
         })();
+
+        (function(){
+            const modal = document.getElementById('method-modal');
+            const btn = document.getElementById('method-btn');
+            const close = document.getElementById('method-modal-close');
+            function open(){ modal.classList.add('active'); }
+            function hide(){ modal.classList.remove('active'); }
+            btn.addEventListener('click', open);
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
+
+        function renderHistory(history){
+            const container = document.getElementById('history-chart');
+            const legend = document.getElementById('history-legend');
+            if(!container || !Array.isArray(history) || history.length < 2){
+                if(container) container.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:var(--muted);font-size:12px;">Building history…</div>';
+                return;
+            }
+            const data = history.slice(-90);
+            const w = container.clientWidth || 600;
+            const h = 160;
+            const pad = {top: 20, right: 16, bottom: 28, left: 28};
+            const innerW = w - pad.left - pad.right;
+            const innerH = h - pad.top - pad.bottom;
+            const minFgi = Math.min(...data.map(d => d.fgi ?? d.risk_appetite_index ?? 50));
+            const maxFgi = Math.max(...data.map(d => d.fgi ?? d.risk_appetite_index ?? 50));
+            const yMin = Math.max(0, Math.floor(minFgi / 10) * 10 - 5);
+            const yMax = Math.min(100, Math.ceil(maxFgi / 10) * 10 + 5);
+            const yRange = yMax - yMin || 1;
+            const xStep = innerW / (data.length - 1);
+            const yScale = v => pad.top + innerH - ((v - yMin) / yRange) * innerH;
+            const xScale = i => pad.left + i * xStep;
+
+            let pathD = '';
+            let areaD = `M${xScale(0)},${pad.top + innerH} `;
+            data.forEach((d, i) => {
+                const x = xScale(i);
+                const y = yScale(d.fgi ?? d.risk_appetite_index ?? 50);
+                pathD += (i === 0 ? 'M' : 'L') + `${x},${y} `;
+                areaD += `L${x},${y} `;
+            });
+            areaD += `L${xScale(data.length - 1)},${pad.top + innerH} Z`;
+
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', h);
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            svg.style.overflow = 'visible';
+
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            defs.innerHTML = `<linearGradient id="historyGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d9ff" stop-opacity="0.35"/><stop offset="100%" stop-color="#00d9ff" stop-opacity="0"/></linearGradient>`;
+            svg.appendChild(defs);
+
+            // grid lines
+            [0, 25, 50, 75, 100].filter(v => v >= yMin && v <= yMax).forEach(v => {
+                const y = yScale(v);
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', pad.left);
+                line.setAttribute('x2', w - pad.right);
+                line.setAttribute('y1', y);
+                line.setAttribute('y2', y);
+                line.setAttribute('class', 'history-grid');
+                svg.appendChild(line);
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', pad.left - 8);
+                text.setAttribute('y', y + 3);
+                text.setAttribute('text-anchor', 'end');
+                text.setAttribute('class', 'history-axis');
+                text.textContent = v;
+                svg.appendChild(text);
+            });
+
+            // area
+            const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            area.setAttribute('d', areaD);
+            area.setAttribute('class', 'history-area');
+            svg.appendChild(area);
+
+            // line
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathD);
+            path.setAttribute('class', 'history-chart-path');
+            path.setAttribute('stroke', '#00d9ff');
+            svg.appendChild(path);
+
+            // x-axis labels (first, middle, last)
+            [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(i => {
+                const d = data[i];
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', xScale(i));
+                text.setAttribute('y', h - 8);
+                text.setAttribute('text-anchor', i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle');
+                text.setAttribute('class', 'history-axis');
+                text.textContent = d.date ? new Date(d.date).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+                svg.appendChild(text);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(svg);
+
+            if(legend){
+                legend.innerHTML = `
+                    <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#00d9ff;"></span>FGI ${data[0].fgi ?? data[0].risk_appetite_index} → ${data[data.length - 1].fgi ?? data[data.length - 1].risk_appetite_index}</span>
+                    <span style="color:var(--muted);">${data.length} days</span>
+                `;
+            }
+        }
+
+        function renderMethodology(){
+            const container = document.getElementById('method-lenses');
+            if(!container) return;
+            if(!lastRegime || !lastRegime.weights){
+                container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
+                return;
+            }
+            const weights = lastRegime.weights;
+            const lenses = lastRegime.lenses || {};
+            const formulas = {
+                trend_stress: 'SPY drawdown + VIX + price trend vs 20/50/150-day MAs',
+                breadth: '% S&P 500 stocks above 20/50/200-day MAs + RSP vs SPY spread',
+                credit_rates: 'HY OAS level (FRED) or HYG/LQD proxy + 10Y-2Y yield curve',
+                options_sentiment: '5-day SMA of SPY+QQQ+IWM options put/call volume ratio'
+            };
+            const freshness = {
+                trend_stress: 'Daily close · Alpaca SIP',
+                breadth: 'Daily close · Alpaca SIP',
+                credit_rates: 'EOD T+1 · FRED / Alpaca SIP proxy',
+                options_sentiment: 'Daily close · Alpaca SIP'
+            };
+            const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
+            container.innerHTML = order.map(key => {
+                const l = lenses[key] || {};
+                const w = weights[key] || 0;
+                const col = scoreColor(l.score || 50);
+                return `
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:${col};background:${col}"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">${l.name || key} · ${Math.round(w*100)}%</div>
+                            <div class="zone-desc">${formulas[key]}</div>
+                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">Score: ${Math.round(l.score || 0)}/100 · ${freshness[key]}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
     </script>
 </body>
 </html>

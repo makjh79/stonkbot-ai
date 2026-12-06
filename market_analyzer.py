@@ -709,12 +709,14 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
     if spy_below_50 and spy_realized_20d and spy_realized_20d > 22:
         score = min(score, 42.0)
 
+    freshness = "intraday" if vix_source == "cboe_live" else "EOD T+1"
     return {
         "vix_value": vix_value,
         "vix_source": vix_source,
         "vixy_price": vixy_price,
         "spy_realized_annual_pct": round(spy_realized_20d, 2) if spy_realized_20d else None,
         "score": round(score, 2),
+        "freshness": freshness,
     }
 
 
@@ -737,28 +739,76 @@ def compute_trend_regime(market_trend: Dict) -> str:
     return "neutral"
 
 
-def compute_credit(bars: Dict[str, List[Dict]], fred_credit: Optional[Dict] = None) -> Dict:
+def compute_credit(
+    bars: Dict[str, List[Dict]],
+    fred_credit: Optional[Dict] = None,
+    output_dir: Optional[Path] = None,
+) -> Dict:
     """
     Compute credit stress. Prefer FRED ICE BofA HY OAS when available.
-    Fall back to HYG/LQD ratio.
+    Fall back to HYG/LQD ETF ratio only when OAS is unavailable.
+
+    Scoring uses fixed long-term historical thresholds (not a rolling window)
+    to avoid the FRED 3-year lookback trap: HY OAS >700bp = stress,
+    500-700bp = cautious, 380-500bp = neutral, 300-380bp = calm, <300bp = greed.
     Higher score = risk-on (greed); lower = risk-off (fear).
     """
+    freshness = "EOD T+1"
     if fred_credit:
+        # Maintain local OAS history so we can eventually report percentile
+        if output_dir:
+            hist_path = output_dir / "hy_oas_history.json"
+            try:
+                history = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
+                if not isinstance(history, list):
+                    history = []
+            except Exception:
+                history = []
+            entry = {"date": fred_credit["date"], "spread_bp": fred_credit["spread_bp"]}
+            # keep unique by date, append latest
+            history = [h for h in history if h.get("date") != entry["date"]]
+            history.append(entry)
+            history = history[-365:]
+            try:
+                hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+            except Exception as e:
+                logger.warning("Failed to write HY OAS history: %s", e)
+        else:
+            history = []
+
         return {
             "score": fred_credit["score"],
             "spread_bp": fred_credit["spread_bp"],
             "date": fred_credit["date"],
             "source": fred_credit["source"],
+            "freshness": freshness,
+            "history_days": len(history),
         }
 
     hyg_sym, lqd_sym = CREDIT_PAIR
     if hyg_sym not in bars or lqd_sym not in bars:
-        return {"score": 50.0, "ratio": None, "hyg_change_20d_pct": None, "lqd_change_20d_pct": None}
+        return {
+            "score": 50.0,
+            "ratio": None,
+            "hyg_change_20d_pct": None,
+            "lqd_change_20d_pct": None,
+            "source": "unavailable",
+            "freshness": "daily close",
+            "note": "HY OAS unavailable; using HYG/LQD proxy",
+        }
 
     hyg = [b["c"] for b in bars[hyg_sym]]
     lqd = [b["c"] for b in bars[lqd_sym]]
     if len(hyg) < 21 or len(lqd) < 21:
-        return {"score": 50.0, "ratio": None, "hyg_change_20d_pct": None, "lqd_change_20d_pct": None}
+        return {
+            "score": 50.0,
+            "ratio": None,
+            "hyg_change_20d_pct": None,
+            "lqd_change_20d_pct": None,
+            "source": "unavailable",
+            "freshness": "daily close",
+            "note": "HY OAS unavailable; using HYG/LQD proxy",
+        }
 
     ratio = hyg[-1] / lqd[-1]
     hyg_20 = (hyg[-1] / hyg[-21] - 1) * 100
@@ -774,7 +824,9 @@ def compute_credit(bars: Dict[str, List[Dict]], fred_credit: Optional[Dict] = No
         "lqd_change_20d_pct": round(lqd_20, 2),
         "spread_pct": round(spread, 2),
         "score": round(score, 2),
-        "source": "hyg_lqd_fallback",
+        "source": "hyg_lqd_proxy",
+        "freshness": "daily close",
+        "note": "HY OAS unavailable; HYG/LQD ratio used as proxy",
     }
 
 
@@ -1018,6 +1070,50 @@ def smooth_options_put_call_ratio(raw: Dict, output_dir: Path) -> Dict:
     return smoothed
 
 
+def update_market_radar_history(
+    output_dir: Path,
+    fgi: float,
+    regime: str,
+    signal: str,
+    signal_label: str,
+    trend_regime: str,
+    components: Dict,
+) -> None:
+    """
+    Append the latest radar reading to a rolling history file for charting.
+    Stores daily snapshots up to 365 days.
+    """
+    hist_path = output_dir / "market_radar_history.json"
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        history = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
+        if not isinstance(history, list):
+            history = []
+    except Exception:
+        history = []
+
+    record = {
+        "date": today,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "fgi": round(fgi, 2),
+        "regime": regime,
+        "signal": signal,
+        "signal_label": signal_label,
+        "trend_regime": trend_regime,
+        "lenses": {
+            k: round(v.get("score", v), 2) if isinstance(v, dict) else round(v, 2)
+            for k, v in components.get("lenses", {}).items()
+        },
+    }
+    history = [h for h in history if h.get("date") != today]
+    history.append(record)
+    history = history[-365:]
+    try:
+        hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+    except Exception as e:
+        logger.warning("Failed to write radar history: %s", e)
+
+
 def compute_safe_haven(bars: Dict[str, List[Dict]], fred_t10y2y: Optional[float] = None) -> Dict:
     """
     Safe-haven demand proxy.
@@ -1066,6 +1162,7 @@ def compute_safe_haven(bars: Dict[str, List[Dict]], fred_t10y2y: Optional[float]
         curve_score = 50.0
 
     score = round((rel_score + curve_score) / 2, 2)
+    freshness = "EOD T+1" if fred_t10y2y is not None else "daily close"
     return {
         "score": score,
         "tlt_20d_return_pct": round(tlt_ret, 2) if tlt_ret is not None else None,
@@ -1073,6 +1170,7 @@ def compute_safe_haven(bars: Dict[str, List[Dict]], fred_t10y2y: Optional[float]
         "tlt_spy_spread_pct": round(rel, 2) if rel is not None else None,
         "t10y2y_pct": round(fred_t10y2y, 2) if fred_t10y2y is not None else None,
         "source": "tlt_spy_spread_fred_curve",
+        "freshness": freshness,
     }
 
 
@@ -1469,7 +1567,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     fred_credit = fetch_fred_credit_spread()
     fred_t10y2y = fetch_fred_yield_curve()
     volatility = compute_volatility(bars, market_trend, fred_vix)
-    credit = compute_credit(bars, fred_credit)
+    credit = compute_credit(bars, fred_credit, output_dir)
     market_stress = compute_market_stress(bars, market_trend, vix_value=volatility.get("vix_value"))
     options_fear_raw = fetch_alpaca_options_put_call_ratio(BROAD_OPTIONS_SYMBOLS, cfg)
     if options_fear_raw is None:
@@ -1670,6 +1768,16 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Write outputs
     atomic_write_json(output_dir / "market_regime.json", market_regime)
     atomic_write_json(output_dir / "sector_conviction.json", sector_data)
+
+    update_market_radar_history(
+        output_dir,
+        fgi,
+        regime,
+        signal,
+        signal_label,
+        trend_regime,
+        {"lenses": lenses},
+    )
 
     logger.info("Market analyzer complete. Regime: %s (%s, FGI=%.1f, confidence=%s)", regime, fg_label, fgi, regime_confidence)
     return {"market_regime": market_regime, "sector_conviction": sector_data}
