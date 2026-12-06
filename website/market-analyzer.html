@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v30';
+            window.__RADAR_VERSION='20261206-radar-v31';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v30">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v31">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -147,30 +147,57 @@
 
         .gauge-wrap{position:relative;z-index:1;max-width:100%;margin:0 auto;}
         .gauge-bg{
-            position:relative;height:24px;border-radius:12px;
-            background:linear-gradient(90deg,var(--green) 0%,var(--green) 18%,var(--cyan) 38%,var(--amber) 62%,var(--red) 85%,var(--red) 100%);
+            position:relative;height:28px;border-radius:14px;
+            background:
+                linear-gradient(90deg,
+                    var(--green) 0%, var(--green) 15%,
+                    var(--cyan) 15%, var(--cyan) 30%,
+                    var(--amber) 30%, var(--amber) 70%,
+                    var(--red) 70%, var(--red) 100%);
             box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
             overflow:visible;
         }
         .gauge-bg::after{
-            content:'';position:absolute;inset:0;border-radius:12px;
+            content:'';position:absolute;inset:0;border-radius:14px;
             background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 50%);
             pointer-events:none;
         }
+        .gauge-zones{
+            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 4px;
+            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            color:rgba(0,0,0,.55);pointer-events:none;
+        }
+        .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;}
         .gauge-marker{
-            position:absolute;top:50%;left:50%;width:3px;height:34px;margin-top:-17px;margin-left:-1.5px;
-            background:#fff;border-radius:2px;box-shadow:0 0 12px rgba(255,255,255,.6),0 2px 6px rgba(0,0,0,.4);
+            position:absolute;top:50%;left:50%;width:4px;height:38px;margin-top:-19px;margin-left:-2px;
+            background:#fff;border-radius:2px;box-shadow:0 0 14px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.4);
             transform:translateZ(0);
             transition:left .8s cubic-bezier(.22,1,.36,1);
+            z-index:2;
+        }
+        .gauge-marker::before{
+            content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+            border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #fff;
         }
         .gauge-labels{
-            display:flex;justify-content:space-between;margin-top:7px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+            display:flex;justify-content:space-between;margin-top:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
         }
         .gauge-labels .fear{color:var(--green);}
         .gauge-labels .greed{color:var(--red);}
 
+        .gauge-legend{
+            display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;
+        }
+        .gauge-legend-item{
+            display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;
+            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+            font-size:11px;font-weight:700;
+        }
+        .gauge-legend-dot{width:8px;height:8px;border-radius:50%;}
+        .gauge-legend-item.active{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18);}
+
         .fgi-reading{
-            margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+            margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
         }
         .fgi-number{font-size:clamp(48px,11vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1;}
         .fgi-signal-badge{
@@ -347,11 +374,19 @@
 
             <div class="gauge-wrap">
                 <div class="gauge-bg">
+                    <div class="gauge-zones">
+                        <span>Fear</span>
+                        <span>Caution</span>
+                        <span>Optimism</span>
+                        <span>Greed</span>
+                    </div>
                     <div class="gauge-marker" id="fgi-marker"></div>
                 </div>
-                <div class="gauge-labels">
-                    <span class="fear">Fear → Buy</span>
-                    <span class="greed">Sell ← Greed</span>
+                <div class="gauge-legend" id="gauge-legend">
+                    <div class="gauge-legend-item" data-zone="fear"><div class="gauge-legend-dot" style="background:var(--green)"></div>Fear</div>
+                    <div class="gauge-legend-item" data-zone="caution"><div class="gauge-legend-dot" style="background:var(--cyan)"></div>Caution</div>
+                    <div class="gauge-legend-item" data-zone="optimism"><div class="gauge-legend-dot" style="background:var(--amber)"></div>Optimism</div>
+                    <div class="gauge-legend-item" data-zone="greed"><div class="gauge-legend-dot" style="background:var(--red)"></div>Greed</div>
                 </div>
             </div>
 
@@ -473,6 +508,17 @@
             const color = fgiColor(fgi);
             const signal = regime.signal || 'hold';
             const sigColor = SIGNAL_COLORS[signal] || '#8b95a7';
+
+            // Highlight active gauge zone
+            document.querySelectorAll('.gauge-legend-item').forEach(el => el.classList.remove('active'));
+            let activeZone = 'optimism';
+            if (fgi <= 30) activeZone = 'fear';
+            else if (fgi <= 45) activeZone = 'caution';
+            else if (fgi <= 70) activeZone = 'optimism';
+            else activeZone = 'greed';
+            const activeEl = document.querySelector(`.gauge-legend-item[data-zone="${activeZone}"]`);
+            if (activeEl) activeEl.classList.add('active');
+
             const c = regime.components || {};
             const lenses = regime.lenses || {};
 
