@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v19">
-    <script>(function(){try{var v='20261206-radar-v19',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v20">
+    <script>(function(){try{var v='20261206-radar-v20',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -69,15 +69,6 @@
         }
         .logo-text{font-size:14px;font-weight:800;letter-spacing:-.02em;}
         .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px;}
-        .top-actions{display:flex;align-items:center;gap:10px;}
-        .help-btn-top{
-            width:32px;height:32px;border-radius:50%;
-            background:rgba(255,255,255,.07);border:1px solid var(--border);
-            color:var(--muted);font-size:14px;font-weight:700;
-            display:grid;place-items:center;cursor:pointer;
-            transition:background .15s ease,color .15s ease;
-        }
-        .help-btn-top:hover{background:rgba(255,255,255,.12);color:var(--text);}
         .live-dot{
             display:inline-flex;align-items:center;gap:7px;
             padding:6px 12px;border-radius:999px;
@@ -162,6 +153,17 @@
         .fgi-feeling{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em;}
 
         .narrative{position:relative;z-index:1;max-width:680px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.55;}
+
+        .help-btn{
+            position:absolute;bottom:12px;right:12px;
+            width:24px;height:24px;border-radius:50%;
+            background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+            color:var(--muted);font-size:12px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
+            transition:background .15s ease,color .15s ease,border-color .15s ease;
+            z-index:2;
+        }
+        .help-btn:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
         .tbar{
             display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
@@ -289,10 +291,7 @@
                     <span>AI Market Radar</span>
                 </div>
             </div>
-            <div class="top-actions">
-                <div class="help-btn-top" id="help-btn" title="How to read this radar">?</div>
-                <div class="live-dot">Live</div>
-            </div>
+            <div class="live-dot">Live</div>
         </div>
 
         <div class="hero fade">
@@ -303,6 +302,8 @@
         <div id="status-banner"></div>
 
         <section class="signal-card fade-2">
+            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
+
             <div class="signal-pill" id="signal-pill" style="display:none;">
                 <span class="dot"></span>
                 <span id="signal-text">—</span>
