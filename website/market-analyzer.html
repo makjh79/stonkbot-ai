@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v47';
+            window.__RADAR_VERSION='20261206-radar-v48';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v47">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v48">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -130,8 +130,8 @@
         .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
         /* Gauge */
-        .gauge-hero{text-align:center;padding-top:8px;padding-bottom:12px;}
-        .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;width:100%;min-width:0;}
+        .gauge-hero{text-align:center;padding-top:0;padding-bottom:12px;}
+        .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:18px 6px 0;width:100%;min-width:0;}
         .gauge-bg{
             position:relative;height:34px;border-radius:17px;
             background:
@@ -342,7 +342,8 @@
             .hero-kicker{padding:6px 12px;font-size:10px;margin-bottom:12px;}
             .card{padding:18px;border-radius:20px;}
             .card-help{top:12px;right:12px;width:24px;height:24px;font-size:12px;}
-            .gauge-hero{padding-top:6px;padding-bottom:8px;}
+            .gauge-hero{padding-top:0;padding-bottom:8px;}
+            .gauge-wrap{padding-top:14px;}
             .gauge-bg{height:28px;border-radius:14px;}
             .gauge-zones{padding:0 8px;font-size:9px;letter-spacing:.02em;}
             .gauge-ticks{top:34px;font-size:8px;padding:0 4px;}
@@ -376,7 +377,8 @@
             .hero-subtitle{font-size:13px;}
             .card{padding:14px;border-radius:18px;}
             .card-help{top:10px;right:10px;width:22px;height:22px;font-size:11px;}
-            .gauge-hero{padding-top:4px;padding-bottom:6px;}
+            .gauge-hero{padding-top:0;padding-bottom:6px;}
+            .gauge-wrap{padding-top:12px;}
             .gauge-bg{height:24px;border-radius:12px;}
             .gauge-zones{padding:0 6px;font-size:8px;letter-spacing:.01em;}
             .gauge-ticks{top:30px;font-size:7px;padding:0 2px;}
