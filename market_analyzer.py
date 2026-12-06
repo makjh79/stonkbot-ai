@@ -1,0 +1,645 @@
+#!/usr/bin/env python3
+"""
+STONK.AI Market Analyzer Engine
+===============================
+Top-down market intelligence layer. Runs independently of the live trading Bot,
+produces a daily proprietary regime view, and writes JSON consumed by the site.
+
+Outputs (webroot / dm_paper):
+  - market_regime.json      Top-level radar + breadth + macro tiles
+  - sector_conviction.json  Sector heatmap + rotation data
+
+Signal sources:
+  - Alpaca SIP daily bars for SPY, QQQ, sector ETFs, and watchlist universe
+  - Live Bot sleeve state (cash, holdings, positions)
+  - Watchlist readiness scores (existing pipeline output)
+
+Design principles:
+  - Rule-based, explainable, no ML overfitting.
+  - Transparent weights; all component scores exposed in JSON.
+  - Shadow-safe: this script only writes JSON. Trading integration happens later.
+
+Author: Einstein
+Date: 2026-12-06
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import requests
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
+
+SECTOR_ETFS = {
+    "Technology": "XLK",
+    "Financials": "XLF",
+    "Healthcare": "XLV",
+    "Consumer Discretionary": "XLY",
+    "Communication Services": "XLC",
+    "Industrials": "XLI",
+    "Energy": "XLE",
+    "Utilities": "XLU",
+    "Real Estate": "XLRE",
+    "Materials": "XLB",
+    "Consumer Staples": "XLP",
+}
+
+# Risk appetite weights (must sum to 1.0)
+WEIGHT_BREADTH = 0.25
+WEIGHT_SECTOR_TREND = 0.20
+WEIGHT_VOLATILITY = 0.20
+WEIGHT_CREDIT = 0.10
+WEIGHT_BOT_UNIVERSE = 0.15
+WEIGHT_BOT_POSITIONING = 0.10
+
+# Regime thresholds on 0-100 Risk Appetite Index
+REGIME_ACCUMULATE_MIN = 70
+REGIME_HOLD_MIN = 45
+REGIME_REDUCE_MIN = 25
+
+# VIX proxy: VIXY ETF (VIX index not available on Alpaca)
+VIX_PROXY_SYMBOL = "VIXY"
+CREDIT_PAIR = ("HYG", "LQD")
+
+# Paths
+WORKSPACE = Path(__file__).parent.resolve()
+OPT_STONK_AI = Path("/opt/stonk-ai")
+
+
+def find_config() -> Dict:
+    """Load Alpaca config from known locations or env."""
+    paths = [
+        OPT_STONK_AI / "alpaca_config.json",
+        WORKSPACE / "alpaca_config.json",
+        Path("/var/www/hedge-fund-website/alpaca_config.json"),
+    ]
+    for p in paths:
+        if p.exists():
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except Exception as e:
+                logger.warning("Could not load %s: %s", p, e)
+    return {
+        "api_key": os.getenv("ALPACA_API_KEY"),
+        "api_secret": os.getenv("ALPACA_SECRET_KEY"),
+        "base_url": os.getenv("ALPACA_BASE_URL", "https://paper-api.alpaca.markets"),
+        "data_url": os.getenv("ALPACA_DATA_URL", "https://data.alpaca.markets"),
+    }
+
+
+def alpaca_headers(cfg: Dict) -> Dict:
+    return {
+        "APCA-API-KEY-ID": cfg["api_key"],
+        "APCA-API-SECRET-KEY": cfg["api_secret"],
+        "Accept": "application/json",
+    }
+
+
+def atomic_write_json(path: Path, data: Dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+    tmp.replace(path)
+
+
+def fetch_daily_bars(
+    symbols: List[str],
+    cfg: Dict,
+    days: int = 130,
+    max_retries: int = 2,
+) -> Dict[str, List[Dict]]:
+    """
+    Fetch historical daily bars for a list of symbols.
+    Returns {symbol: [bar, ...]} sorted ascending by timestamp.
+    Retries missing core symbols individually to handle Alpaca batch flakiness.
+    """
+    if not symbols:
+        return {}
+    headers = alpaca_headers(cfg)
+    data_url = cfg.get("data_url", "https://data.alpaca.markets").rstrip("/")
+    url = f"{data_url}/v2/stocks/bars"
+
+    end = datetime.now(timezone.utc) - timedelta(hours=1)
+    start = end - timedelta(days=days + 10)
+
+    def fetch_batch(batch: List[str]) -> Dict[str, List[Dict]]:
+        params = {
+            "symbols": ",".join(batch),
+            "timeframe": "1Day",
+            "start": start.strftime("%Y-%m-%d"),
+            "end": end.strftime("%Y-%m-%d"),
+            "limit": 1000,
+            "feed": "sip",
+            "adjustment": "all",
+        }
+        try:
+            resp = requests.get(url, params=params, headers=headers, timeout=30)
+            if resp.status_code != 200:
+                logger.warning("Bars HTTP %s: %s", resp.status_code, resp.text[:200])
+                return {}
+            data = resp.json()
+            bars = data.get("bars", {})
+            out = {}
+            for sym, series in bars.items():
+                if isinstance(series, list) and series:
+                    out[sym] = sorted(series, key=lambda b: b.get("t", ""))
+            return out
+        except Exception as e:
+            logger.warning("Daily bars batch error: %s", e)
+            return {}
+
+    result: Dict[str, List[Dict]] = {}
+    BATCH = 15
+
+    # Initial batch fetch
+    for i in range(0, len(symbols), BATCH):
+        batch = symbols[i : i + BATCH]
+        fetched = fetch_batch(batch)
+        result.update(fetched)
+
+    # Retry missing core symbols individually
+    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]] + list(SECTOR_ETFS.values())
+    for _ in range(max_retries):
+        missing = [s for s in core_symbols if s in symbols and s not in result]
+        if not missing:
+            break
+        logger.info("Retrying %d missing core symbols individually", len(missing))
+        for sym in missing:
+            fetched = fetch_batch([sym])
+            result.update(fetched)
+
+    # Validate critical inputs
+    critical = {"SPY", "QQQ", CREDIT_PAIR[0], CREDIT_PAIR[1]}
+    missing_critical = critical - set(result.keys())
+    if missing_critical:
+        logger.error("Critical market data missing after retries: %s", missing_critical)
+        raise RuntimeError(f"Missing critical market data: {missing_critical}")
+
+    return result
+
+
+def sma(values: List[float], window: int) -> Optional[float]:
+    if len(values) < window:
+        return None
+    return sum(values[-window:]) / window
+
+
+def compute_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
+    """
+    Compute market breadth metrics for the Bot's watchlist universe.
+    """
+    ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
+    counts = {k: {"above": 0, "total": 0} for k in ma_windows}
+
+    universe = list(set(watchlist_symbols) & set(bars.keys()))
+    for sym in universe:
+        closes = [b["c"] for b in bars[sym] if b.get("c")]
+        if len(closes) < 20:
+            continue
+        for name, window in ma_windows.items():
+            if name == "sma200" and len(closes) < 120:
+                continue
+            if len(closes) >= window:
+                counts[name]["total"] += 1
+                if closes[-1] > sma(closes, window):
+                    counts[name]["above"] += 1
+
+    breadth = {}
+    for name, c in counts.items():
+        pct = (c["above"] / c["total"] * 100) if c["total"] else 0.0
+        breadth[name] = {
+            "above": c["above"],
+            "total": c["total"],
+            "pct": round(pct, 2),
+            "score": round(min(100.0, pct * 1.5), 2),  # 66.7% = 100
+        }
+
+    # Overall breadth score: average of 20/50/200 scores
+    scores = [v["score"] for v in breadth.values() if v["total"] > 0]
+    breadth["overall_score"] = round(sum(scores) / len(scores), 2) if scores else 50.0
+    return breadth
+
+
+def compute_market_trend(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Compute SPY/QQQ trend scores for market direction input.
+    """
+    out = {}
+    for sym in ("SPY", "QQQ"):
+        if sym not in bars or len(bars[sym]) < 50:
+            out[sym] = {"score": 50.0, "price_change_20d_pct": None, "price_change_60d_pct": None}
+            continue
+        closes = [b["c"] for b in bars[sym]]
+        price = closes[-1]
+        sma20 = sma(closes, 20)
+        sma50 = sma(closes, 50)
+        change20 = (price / closes[-21] - 1) * 100 if len(closes) >= 21 else None
+        change60 = (price / closes[-61] - 1) * 100 if len(closes) >= 61 else None
+
+        # Trend score 0-100: price vs 20/50 SMA plus 20d return
+        score = 50.0
+        if sma20 and sma50:
+            if price > sma20 and price > sma50 and sma20 > sma50:
+                score = 80.0
+            elif price > sma20 and price > sma50:
+                score = 65.0
+            elif price < sma20 and price < sma50 and sma20 < sma50:
+                score = 20.0
+            elif price < sma20 and price < sma50:
+                score = 35.0
+            elif price > sma20:
+                score = 55.0
+            else:
+                score = 45.0
+        if change20 is not None:
+            score += max(-15, min(15, change20 * 1.5))
+        score = max(0, min(100, score))
+
+        out[sym] = {
+            "price": price,
+            "sma20": sma20,
+            "sma50": sma50,
+            "price_change_20d_pct": round(change20, 2) if change20 else None,
+            "price_change_60d_pct": round(change60, 2) if change60 else None,
+            "score": round(score, 2),
+        }
+    return out
+
+
+def compute_volatility(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Compute volatility regime from VIXY proxy and realized SPY vol.
+    Lower volatility = higher score (more appetite for risk).
+    """
+    score = 50.0
+    vixy_price = None
+    spy_realized_20d = None
+
+    if VIX_PROXY_SYMBOL in bars and len(bars[VIX_PROXY_SYMBOL]) >= 20:
+        vcloses = [b["c"] for b in bars[VIX_PROXY_SYMBOL]]
+        vixy_price = vcloses[-1]
+        # Rough heuristic: VIXY < 40 => low vol, > 80 => high vol
+        if vixy_price < 40:
+            score = 80.0
+        elif vixy_price < 60:
+            score = 60.0
+        elif vixy_price < 90:
+            score = 35.0
+        else:
+            score = 15.0
+
+    if "SPY" in bars and len(bars["SPY"]) >= 21:
+        scloses = [b["c"] for b in bars["SPY"]]
+        returns = [scloses[i] / scloses[i - 1] - 1 for i in range(1, len(scloses))]
+        last20 = returns[-20:]
+        spy_realized_20d = (sum(r * r for r in last20) / len(last20)) ** 0.5 * math.sqrt(252) * 100
+        # Normalize: 10% vol = 80, 30% vol = 30
+        vol_score = max(0, min(100, 105 - spy_realized_20d * 1.5))
+        score = (score + vol_score) / 2
+
+    return {
+        "vixy_price": vixy_price,
+        "spy_realized_annual_pct": round(spy_realized_20d, 2) if spy_realized_20d else None,
+        "score": round(score, 2),
+    }
+
+
+def compute_credit(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Compute credit stress from HYG/LQD ratio.
+    Higher ratio (junk outperforming quality) = risk-on = higher score.
+    """
+    hyg_sym, lqd_sym = CREDIT_PAIR
+    if hyg_sym not in bars or lqd_sym not in bars:
+        return {"score": 50.0, "ratio": None, "hyg_change_20d_pct": None, "lqd_change_20d_pct": None}
+
+    hyg = [b["c"] for b in bars[hyg_sym]]
+    lqd = [b["c"] for b in bars[lqd_sym]]
+    if len(hyg) < 21 or len(lqd) < 21:
+        return {"score": 50.0, "ratio": None, "hyg_change_20d_pct": None, "lqd_change_20d_pct": None}
+
+    ratio = hyg[-1] / lqd[-1]
+    hyg_20 = (hyg[-1] / hyg[-21] - 1) * 100
+    lqd_20 = (lqd[-1] / lqd[-21] - 1) * 100
+
+    # Score: risk-on when HYG outperforms LQD
+    spread = hyg_20 - lqd_20
+    score = 50.0 + spread * 5
+    score = max(0, min(100, score))
+
+    return {
+        "ratio": round(ratio, 4),
+        "hyg_change_20d_pct": round(hyg_20, 2),
+        "lqd_change_20d_pct": round(lqd_20, 2),
+        "spread_pct": round(spread, 2),
+        "score": round(score, 2),
+    }
+
+
+def compute_sector_conviction(bars: Dict[str, List[Dict]]) -> List[Dict]:
+    """
+    Compute sector relative strength vs SPY over 20/60/120 days.
+    Returns sorted list by composite conviction score descending.
+    """
+    if "SPY" not in bars or len(bars["SPY"]) < 21:
+        return []
+
+    spy_closes = [b["c"] for b in bars["SPY"]]
+
+    sectors = []
+    for name, sym in SECTOR_ETFS.items():
+        if sym not in bars or len(bars[sym]) < 21:
+            continue
+        closes = [b["c"] for b in bars[sym]]
+        price = closes[-1]
+
+        rs20 = (price / spy_closes[-1]) / (closes[-21] / spy_closes[-21]) - 1 if len(closes) >= 21 and len(spy_closes) >= 21 else 0
+        rs60 = (price / spy_closes[-1]) / (closes[-61] / spy_closes[-61]) - 1 if len(closes) >= 61 and len(spy_closes) >= 61 else 0
+        rs120 = (price / spy_closes[-1]) / (closes[-121] / spy_closes[-121]) - 1 if len(closes) >= 121 and len(spy_closes) >= 121 else 0
+
+        # Momentum of the sector itself
+        mom20 = (price / closes[-21] - 1) * 100 if len(closes) >= 21 else 0
+
+        # Composite: stronger weight to intermediate RS
+        conviction = rs60 * 40 + rs20 * 30 + rs120 * 15 + mom20 * 1.5
+        conviction = max(-100, min(100, conviction))
+
+        sectors.append({
+            "sector": name,
+            "symbol": sym,
+            "price": price,
+            "rs_20d_pct": round(rs20 * 100, 2),
+            "rs_60d_pct": round(rs60 * 100, 2),
+            "rs_120d_pct": round(rs120 * 100, 2),
+            "momentum_20d_pct": round(mom20, 2),
+            "conviction": round(conviction, 2),
+        })
+
+    sectors.sort(key=lambda x: x["conviction"], reverse=True)
+    return sectors
+
+
+def load_bot_universe_health() -> Dict:
+    """
+    Read watchlist readiness scores from existing pipeline output.
+    """
+    watchlist_paths = [
+        OPT_STONK_AI / "dm_paper" / "sleeve_watchlist.json",
+        WORKSPACE / "dm_paper" / "sleeve_watchlist.json",
+        OPT_STONK_AI / "live" / "ai_watchlist_live.json",
+        WORKSPACE / "live" / "ai_watchlist_live.json",
+    ]
+    for p in watchlist_paths:
+        if not p.exists():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            entries = []
+            if isinstance(data, dict):
+                entries = data.get("watchlist", [])
+                if not entries and isinstance(data.get("prices"), dict):
+                    entries = list(data["prices"].values())
+                if not isinstance(entries, list):
+                    entries = list(entries) if hasattr(entries, "__iter__") else []
+            elif isinstance(data, list):
+                entries = data
+
+            readiness_scores = []
+            for e in entries:
+                if isinstance(e, dict) and e.get("readiness_score") is not None:
+                    readiness_scores.append(float(e["readiness_score"]))
+
+            if readiness_scores:
+                avg = sum(readiness_scores) / len(readiness_scores)
+                strong = sum(1 for r in readiness_scores if r >= 72)
+                return {
+                    "avg_readiness": round(avg, 2),
+                    "strong_now_count": strong,
+                    "total": len(readiness_scores),
+                    "score": round(min(100, avg * 1.1), 2),  # 91 avg readiness = 100
+                }
+        except Exception as e:
+            logger.warning("Could not parse %s: %s", p, e)
+
+    return {"avg_readiness": None, "strong_now_count": 0, "total": 0, "score": 50.0}
+
+
+def load_bot_positioning() -> Dict:
+    """
+    Read live Bot sleeve state.
+    """
+    state_paths = [
+        OPT_STONK_AI / "dm_paper" / "sleeve_state.json",
+        WORKSPACE / "dm_paper" / "sleeve_state.json",
+    ]
+    for p in state_paths:
+        if not p.exists():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            equity = float(data.get("equity", 0))
+            cash = float(data.get("cash", 0))
+            holdings = data.get("holdings", {})
+            cash_pct = (cash / equity * 100) if equity else 0.0
+            position_count = max(0, len([h for h in holdings if h != "CASH"]))
+
+            # Bot positioning score: lower cash + more positions = higher risk appetite
+            # Cash 0% = 100, cash 100% = 0
+            positioning_score = max(0, min(100, 100 - cash_pct))
+
+            return {
+                "equity": equity,
+                "cash": cash,
+                "cash_pct": round(cash_pct, 2),
+                "position_count": position_count,
+                "score": round(positioning_score, 2),
+                "mode": data.get("mode", "paper"),
+                "source": data.get("source", "alpaca"),
+                "last_rebalance_at": data.get("last_rebalance_at"),
+            }
+        except Exception as e:
+            logger.warning("Could not parse %s: %s", p, e)
+
+    return {"equity": None, "cash": None, "cash_pct": None, "position_count": 0, "score": 50.0}
+
+
+def determine_regime(risk_appetite: float, confidence: float) -> Tuple[str, str]:
+    """
+    Map risk appetite index to regime label.
+    """
+    if risk_appetite >= REGIME_ACCUMULATE_MIN:
+        label = "Accumulate"
+    elif risk_appetite >= REGIME_HOLD_MIN:
+        label = "Hold"
+    elif risk_appetite >= REGIME_REDUCE_MIN:
+        label = "Reduce"
+    else:
+        label = "Defend"
+
+    if confidence >= 80:
+        conf_label = "High"
+    elif confidence >= 55:
+        conf_label = "Medium"
+    else:
+        conf_label = "Low"
+
+    return label, conf_label
+
+
+def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
+    cfg = cfg or find_config()
+    output_dir = output_dir or (OPT_STONK_AI / "dm_paper")
+    output_dir = Path(output_dir)
+
+    # Load Bot watchlist symbols
+    watchlist_symbols = []
+    watchlist_path = OPT_STONK_AI / "dm_paper" / "sleeve_watchlist.json"
+    if watchlist_path.exists():
+        try:
+            wl = json.loads(watchlist_path.read_text(encoding="utf-8"))
+            watchlist_symbols = [e["symbol"] for e in wl.get("watchlist", []) if isinstance(e, dict)]
+        except Exception as e:
+            logger.warning("Failed to load watchlist symbols: %s", e)
+
+    # Market data universe
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values())
+    all_symbols = list(set(market_symbols + watchlist_symbols))
+
+    logger.info("Fetching daily bars for %d symbols", len(all_symbols))
+    bars = fetch_daily_bars(all_symbols, cfg)
+
+    # Component calculations
+    breadth = compute_breadth(bars, watchlist_symbols)
+    market_trend = compute_market_trend(bars)
+    volatility = compute_volatility(bars)
+    credit = compute_credit(bars)
+    sector_conviction = compute_sector_conviction(bars)
+    bot_universe = load_bot_universe_health()
+    bot_positioning = load_bot_positioning()
+
+    # Risk Appetite Index
+    # Trend contribution: blend SPY and QQQ scores
+    trend_score = (market_trend.get("SPY", {}).get("score", 50) + market_trend.get("QQQ", {}).get("score", 50)) / 2
+    sector_trend_score = 50.0
+    if sector_conviction:
+        sector_trend_score = 50.0 + (sector_conviction[0]["conviction"] * 0.4)
+        sector_trend_score = max(0, min(100, sector_trend_score))
+
+    risk_appetite = (
+        WEIGHT_BREADTH * breadth.get("overall_score", 50)
+        + WEIGHT_SECTOR_TREND * sector_trend_score
+        + WEIGHT_VOLATILITY * volatility.get("score", 50)
+        + WEIGHT_CREDIT * credit.get("score", 50)
+        + WEIGHT_BOT_UNIVERSE * bot_universe.get("score", 50)
+        + WEIGHT_BOT_POSITIONING * bot_positioning.get("score", 50)
+    )
+    risk_appetite = round(max(0, min(100, risk_appetite)), 2)
+
+    # Confidence: how aligned are the components?
+    component_scores = [
+        breadth.get("overall_score", 50),
+        sector_trend_score,
+        volatility.get("score", 50),
+        credit.get("score", 50),
+        bot_universe.get("score", 50),
+        bot_positioning.get("score", 50),
+    ]
+    mean_score = sum(component_scores) / len(component_scores)
+    variance = sum((s - mean_score) ** 2 for s in component_scores) / len(component_scores)
+    std = variance ** 0.5
+    # High agreement = high confidence; penalize if some components missing
+    confidence = max(0, min(100, 100 - std * 1.5))
+    if None in (breadth.get("sma20", {}).get("total"), credit.get("ratio")):
+        confidence *= 0.85
+    confidence = round(confidence, 2)
+
+    regime, regime_confidence = determine_regime(risk_appetite, confidence)
+
+    # Narrative line
+    if regime == "Accumulate":
+        narrative = "Breadth is expanding, leading sectors are strong, and the Bot is finding actionable setups."
+    elif regime == "Hold":
+        narrative = "Conditions are mixed. The Bot is maintaining exposure while waiting for clearer direction."
+    elif regime == "Reduce":
+        narrative = "Breadth is weakening and volatility is rising. The Bot is trimming risk and raising cash."
+    else:
+        narrative = "Defensive posture warranted. The Bot is protecting capital and avoiding new entries."
+
+    timestamp = datetime.now(timezone.utc).isoformat()
+
+    market_regime = {
+        "timestamp": timestamp,
+        "regime": regime,
+        "regime_label": regime,
+        "risk_appetite_index": risk_appetite,
+        "confidence": regime_confidence,
+        "confidence_value": confidence,
+        "narrative": narrative,
+        "weights": {
+            "breadth": WEIGHT_BREADTH,
+            "sector_trend": WEIGHT_SECTOR_TREND,
+            "volatility": WEIGHT_VOLATILITY,
+            "credit": WEIGHT_CREDIT,
+            "bot_universe": WEIGHT_BOT_UNIVERSE,
+            "bot_positioning": WEIGHT_BOT_POSITIONING,
+        },
+        "components": {
+            "breadth": breadth,
+            "market_trend": market_trend,
+            "volatility": volatility,
+            "credit": credit,
+            "bot_universe": bot_universe,
+            "bot_positioning": bot_positioning,
+            "sector_trend_score": round(sector_trend_score, 2),
+        },
+        " thresholds": {
+            "accumulate": REGIME_ACCUMULATE_MIN,
+            "hold": REGIME_HOLD_MIN,
+            "reduce": REGIME_REDUCE_MIN,
+        },
+    }
+
+    sector_data = {
+        "timestamp": timestamp,
+        "sectors": sector_conviction,
+        "leading": [s["sector"] for s in sector_conviction[:3]],
+        "lagging": [s["sector"] for s in sector_conviction[-3:]],
+    }
+
+    # Write outputs
+    atomic_write_json(output_dir / "market_regime.json", market_regime)
+    atomic_write_json(output_dir / "sector_conviction.json", sector_data)
+
+    logger.info("Market analyzer complete. Regime: %s (RAI=%.1f, confidence=%s)", regime, risk_appetite, regime_confidence)
+    return {"market_regime": market_regime, "sector_conviction": sector_data}
+
+
+def main() -> int:
+    # Allow output dir override via CLI
+    output_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    try:
+        run(output_dir=output_dir)
+        return 0
+    except Exception as e:
+        logger.exception("Market analyzer failed: %s", e)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

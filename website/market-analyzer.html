@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Market Radar | StonkBOT.AI</title>
+    <meta name="description" content="Proprietary AI market intelligence: regime radar, sector conviction, and live Bot positioning.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0b0c14;
+            --bg-surface: #131520;
+            --bg-elevated: #1a1d2b;
+            --bg-hover: #202436;
+            --text-primary: #ffffff;
+            --text-secondary: #9aa3b2;
+            --text-muted: #6b7280;
+            --accent-cyan: #00d9ff;
+            --accent-green: #00d084;
+            --accent-red: #ff4757;
+            --accent-amber: #ffc107;
+            --accent-purple: #a855f7;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(0,217,255,0.15), rgba(168,85,247,0.12));
+            border: 1px solid rgba(0,217,255,0.25);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            text-align: right;
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(0,217,255,0.10);
+            border: 1px solid rgba(0,217,255,0.25);
+            color: var(--accent-cyan);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .live-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Section titles */
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin: 32px 0 14px;
+        }
+
+        /* Radar hero */
+        .radar-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 900px) {
+            .radar-grid {
+                grid-template-columns: minmax(320px, 420px) 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+        }
+
+        .regime-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .regime-gauge {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            margin: 10px 0 18px;
+        }
+
+        .regime-gauge svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .regime-gauge .track {
+            fill: none;
+            stroke: rgba(255,255,255,0.06);
+            stroke-width: 18;
+        }
+
+        .regime-gauge .fill {
+            fill: none;
+            stroke-width: 18;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-out, stroke 0.6s ease;
+        }
+
+        .gauge-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-value {
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+
+        .gauge-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .regime-label {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .regime-confidence {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .regime-narrative {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 560px;
+            margin-top: 18px;
+        }
+
+        .component-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .component-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .component-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .component-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .component-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            min-width: 44px;
+            text-align: right;
+        }
+
+        .component-bar {
+            width: 80px;
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .component-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        /* Tiles */
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 700px) {
+            .tile-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .tile {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .tile-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .tile-value {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .tile-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .tile-value.positive { color: var(--accent-green); }
+        .tile-value.negative { color: var(--accent-red); }
+        .tile-value.neutral { color: var(--text-primary); }
+        .tile-value.cyan { color: var(--accent-cyan); }
+
+        /* Sector heatmap */
+        .sector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 700px) {
+            .sector-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1000px) {
+            .sector-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .sector-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sector-cell:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-strong);
+        }
+
+        .sector-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sector-ticker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .sector-conviction {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .sector-rs {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Bot positioning */
+        .bot-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 700px) {
+            .bot-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Chart */
+        .chart-card {
+            min-height: 420px;
+        }
+
+        .tradingview-widget-container {
+            width: 100%;
+            height: 380px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        /* Loading / error */
+        .loading, .error {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Utility colors */
+        .color-positive { color: var(--accent-green); }
+        .color-negative { color: var(--accent-red); }
+        .color-neutral { color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-mark">S</div>
+                <div class="brand-text">
+                    <h1>Market Radar</h1>
+                    <p>Proprietary AI market intelligence from StonkBOT</p>
+                </div>
+            </div>
+            <div class="last-updated">
+                <span class="live-pill">Live</span>
+                <div id="last-updated" style="margin-top:6px;">—</div>
+            </div>
+        </header>
+
+        <section>
+            <div class="radar-grid">
+                <div class="card regime-card">
+                    <div class="regime-gauge">
+                        <svg viewBox="0 0 240 240">
+                            <circle class="track" cx="120" cy="120" r="100"></circle>
+                            <circle id="gauge-fill" class="fill" cx="120" cy="120" r="100"
+                                stroke-dasharray="628" stroke-dashoffset="628"></circle>
+                        </svg>
+                        <div class="gauge-center">
+                            <div class="gauge-value" id="rai-value">—</div>
+                            <div class="gauge-label">Risk Appetite</div>
+                        </div>
+                    </div>
+                    <div class="regime-label" id="regime-label">—</div>
+                    <div class="regime-confidence" id="regime-confidence">—</div>
+                    <div class="regime-narrative" id="regime-narrative">Loading market analysis…</div>
+                </div>
+
+                <div class="card">
+                    <div class="component-list" id="component-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-title">Breadth & Macro</div>
+        <section class="tile-grid" id="macro-tiles">
+            <div class="tile"><div class="tile-label">Universe &gt; 20 SMA</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">Universe &gt; 50 SMA</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">SPY 20D Change</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">QQQ 20D Change</div><div class="tile-value">—</div></div>
+        </section>
+
+        <div class="section-title">Sector Conviction Surface</div>
+        <section class="sector-grid" id="sector-grid">
+            <!-- Filled by JS -->
+        </section>
+
+        <div class="section-title">Live Bot Positioning</div>
+        <section class="bot-grid" id="bot-grid">
+            <div class="tile"><div class="tile-label">Portfolio Equity</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">Cash %</div><div class="tile-value">—</div></div>
+            <div class="tile"><div class="tile-label">Open Positions</div><div class="tile-value">—</div></div>
+        </section>
+
+        <div class="section-title">Market Chart</div>
+        <section class="card chart-card">
+            <div class="tradingview-widget-container" id="tv-chart"></div>
+        </section>
+
+        <footer class="footer">
+            <p>StonkBOT reads the market. Then it trades it. <a href="/">Back to live experiment</a>.</p>
+            <p style="margin-top:8px;">Data from Alpaca SIP. Not investment advice.</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Config ---
+        const DATA_BASE = window.location.hostname === 'localhost' ? '' : '/dm_paper';
+        const REGIME_URL = `${DATA_BASE}/market_regime.json`;
+        const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
+
+        function fmtNumber(n, decimals = 2) {
+            if (n === null || n === undefined || isNaN(n)) return '—';
+            return Number(n).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function fmtPct(n) {
+            if (n === null || n === undefined || isNaN(n)) return '—';
+            const s = (n >= 0 ? '+' : '') + fmtNumber(n, 2) + '%';
+            return s;
+        }
+
+        function fmtDate(iso) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            return d.toLocaleString('en-US', {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                timeZoneName: 'short'
+            });
+        }
+
+        function regimeColor(regime) {
+            switch (regime) {
+                case 'Accumulate': return '#00d084';
+                case 'Hold': return '#00d9ff';
+                case 'Reduce': return '#ffc107';
+                case 'Defend': return '#ff4757';
+                default: return '#6b7280';
+            }
+        }
+
+        function scoreColor(score) {
+            if (score >= 70) return '#00d084';
+            if (score >= 45) return '#00d9ff';
+            if (score >= 25) return '#ffc107';
+            return '#ff4757';
+        }
+
+        function convictionColor(c) {
+            if (c >= 15) return '#00d084';
+            if (c >= 5) return '#22c55e';
+            if (c >= -5) return '#6b7280';
+            if (c >= -15) return '#f59e0b';
+            return '#ef4444';
+        }
+
+        async function loadData() {
+            try {
+                const [regimeRes, sectorRes] = await Promise.all([
+                    fetch(REGIME_URL + '?_=' + Date.now()),
+                    fetch(SECTOR_URL + '?_=' + Date.now())
+                ]);
+
+                if (!regimeRes.ok) throw new Error('Regime data unavailable');
+                const regime = await regimeRes.json();
+                const sectors = sectorRes.ok ? await sectorRes.json() : { sectors: [] };
+
+                renderRegime(regime);
+                renderComponents(regime);
+                renderMacroTiles(regime);
+                renderSectors(sectors);
+                renderBot(regime);
+                document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('regime-narrative').textContent = 'Unable to load market data. Refresh to retry.';
+                document.getElementById('regime-narrative').classList.add('error');
+            }
+        }
+
+        function renderRegime(data) {
+            const rai = data.risk_appetite_index;
+            const color = regimeColor(data.regime);
+
+            document.getElementById('rai-value').textContent = Math.round(rai);
+            document.getElementById('rai-value').style.color = color;
+
+            document.getElementById('regime-label').textContent = data.regime;
+            document.getElementById('regime-label').style.color = color;
+
+            document.getElementById('regime-confidence').textContent = `${data.confidence} confidence · ${data.components?.bot_positioning?.position_count ?? 0} Bot positions`;
+            document.getElementById('regime-narrative').textContent = data.narrative;
+
+            // Gauge fill
+            const circle = document.getElementById('gauge-fill');
+            const circumference = 2 * Math.PI * 100; // ~628
+            const offset = circumference * (1 - rai / 100);
+            circle.style.strokeDashoffset = offset;
+            circle.style.stroke = color;
+        }
+
+        function renderComponents(data) {
+            const c = data.components || {};
+            const weights = data.weights || {};
+            const items = [
+                { name: 'Universe Breadth', score: c.breadth?.overall_score, weight: weights.breadth },
+                { name: 'Sector Trend', score: c.sector_trend_score, weight: weights.sector_trend },
+                { name: 'Volatility Regime', score: c.volatility?.score, weight: weights.volatility },
+                { name: 'Credit Stress', score: c.credit?.score, weight: weights.credit },
+                { name: 'Bot Universe Health', score: c.bot_universe?.score, weight: weights.bot_universe },
+                { name: 'Bot Positioning', score: c.bot_positioning?.score, weight: weights.bot_positioning },
+            ];
+
+            const list = document.getElementById('component-list');
+            list.innerHTML = items.map(item => {
+                const score = item.score ?? 50;
+                const color = scoreColor(score);
+                const pct = Math.max(0, Math.min(100, score));
+                return `
+                    <div class="component-row">
+                        <div class="component-name">${item.name} <span style="color:var(--text-muted);font-weight:500;">(${Math.round(item.weight * 100)}%)</span></div>
+                        <div class="component-meta">
+                            <div class="component-bar"><div class="component-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+                            <div class="component-score" style="color:${color};">${Math.round(score)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMacroTiles(data) {
+            const b = data.components?.breadth || {};
+            const t = data.components?.market_trend || {};
+            const tiles = [
+                { label: 'Universe > 20 SMA', value: b.sma20?.pct != null ? `${fmtNumber(b.sma20.pct, 1)}%` : '—', raw: b.sma20?.pct },
+                { label: 'Universe > 50 SMA', value: b.sma50?.pct != null ? `${fmtNumber(b.sma50.pct, 1)}%` : '—', raw: b.sma50?.pct },
+                { label: 'SPY 20D Change', value: fmtPct(t.SPY?.price_change_20d_pct), raw: t.SPY?.price_change_20d_pct },
+                { label: 'QQQ 20D Change', value: fmtPct(t.QQQ?.price_change_20d_pct), raw: t.QQQ?.price_change_20d_pct },
+            ];
+
+            document.getElementById('macro-tiles').innerHTML = tiles.map(t => {
+                const colorClass = t.raw == null ? 'neutral' : t.raw > 0 ? 'positive' : t.raw < 0 ? 'negative' : 'neutral';
+                return `
+                    <div class="tile">
+                        <div class="tile-label">${t.label}</div>
+                        <div class="tile-value ${colorClass}">${t.value}</div>
+                        <div class="tile-sub">Live from Alpaca SIP</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSectors(data) {
+            const sectors = data.sectors || [];
+            const grid = document.getElementById('sector-grid');
+            if (!sectors.length) {
+                grid.innerHTML = '<div class="tile" style="grid-column:1/-1;"><div class="tile-label">Sector data unavailable</div></div>';
+                return;
+            }
+
+            grid.innerHTML = sectors.map(s => {
+                const color = convictionColor(s.conviction);
+                const rs20 = s.rs_20d_pct != null ? (s.rs_20d_pct >= 0 ? '+' : '') + fmtNumber(s.rs_20d_pct, 1) + '% vs SPY' : '—';
+                return `
+                    <div class="sector-cell">
+                        <div class="sector-name">${s.sector}</div>
+                        <div class="sector-ticker">${s.symbol}</div>
+                        <div class="sector-conviction" style="color:${color};">${s.conviction > 0 ? '+' : ''}${fmtNumber(s.conviction, 1)}</div>
+                        <div class="sector-rs">${rs20}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBot(data) {
+            const bp = data.components?.bot_positioning || {};
+            const tiles = [
+                { label: 'Portfolio Equity', value: bp.equity != null ? `$${fmtNumber(bp.equity, 0)}` : '—', color: 'cyan' },
+                { label: 'Cash %', value: bp.cash_pct != null ? `${fmtNumber(bp.cash_pct, 1)}%` : '—', color: 'neutral' },
+                { label: 'Open Positions', value: bp.position_count != null ? bp.position_count : '—', color: 'neutral' },
+            ];
+
+            document.getElementById('bot-grid').innerHTML = tiles.map(t => `
+                <div class="tile">
+                    <div class="tile-label">${t.label}</div>
+                    <div class="tile-value ${t.color}">${t.value}</div>
+                    <div class="tile-sub">Alpaca paper account</div>
+                </div>
+            `).join('');
+        }
+
+        function loadTradingView() {
+            const container = document.getElementById('tv-chart');
+            container.innerHTML = '';
+            const script = document.createElement('script');
+            script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+            script.async = true;
+            script.innerHTML = JSON.stringify({
+                autosize: true,
+                symbol: "AMEX:SPY",
+                interval: "D",
+                timezone: "America/New_York",
+                theme: "dark",
+                style: "1",
+                locale: "en",
+                enable_publishing: false,
+                hide_legend: false,
+                allow_symbol_change: true,
+                save_image: false,
+                calendar: false,
+                hide_top_toolbar: false,
+                support_host: "https://www.tradingview.com"
+            });
+            container.appendChild(script);
+        }
+
+        // Init
+        loadData();
+        loadTradingView();
+    </script>
+</body>
+</html>
