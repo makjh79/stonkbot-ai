@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v18">
-    <script>(function(){try{var v='20261206-radar-v18',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v19">
+    <script>(function(){try{var v='20261206-radar-v19',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -58,7 +58,7 @@
 
         .topbar{
             display:flex;align-items:center;justify-content:space-between;
-            margin-bottom:34px;flex-wrap:wrap;gap:16px;
+            margin-bottom:26px;flex-wrap:wrap;gap:12px;
         }
         .logo{display:flex;align-items:center;gap:12px;}
         .logo-mark{
@@ -69,6 +69,15 @@
         }
         .logo-text{font-size:14px;font-weight:800;letter-spacing:-.02em;}
         .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px;}
+        .top-actions{display:flex;align-items:center;gap:10px;}
+        .help-btn-top{
+            width:32px;height:32px;border-radius:50%;
+            background:rgba(255,255,255,.07);border:1px solid var(--border);
+            color:var(--muted);font-size:14px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
+            transition:background .15s ease,color .15s ease;
+        }
+        .help-btn-top:hover{background:rgba(255,255,255,.12);color:var(--text);}
         .live-dot{
             display:inline-flex;align-items:center;gap:7px;
             padding:6px 12px;border-radius:999px;
@@ -194,18 +203,6 @@
         .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
 
         .legend{display:none;}
-
-        .help-btn{
-            position:absolute;top:14px;right:14px;
-            width:28px;height:28px;border-radius:50%;
-            background:rgba(255,255,255,.07);border:1px solid var(--border);
-            color:var(--muted);font-size:13px;font-weight:700;
-            display:grid;place-items:center;cursor:pointer;
-            transition:background .15s ease,color .15s ease;
-            z-index:2;
-        }
-        .help-btn:hover{background:rgba(255,255,255,.12);color:var(--text);}
-        .last-updated{display:none;}
         .modal-overlay{
             position:fixed;inset:0;background:rgba(0,0,0,.7);
             display:none;align-items:center;justify-content:center;
@@ -292,7 +289,10 @@
                     <span>AI Market Radar</span>
                 </div>
             </div>
-            <div class="live-dot">Live market reading</div>
+            <div class="top-actions">
+                <div class="help-btn-top" id="help-btn" title="How to read this radar">?</div>
+                <div class="live-dot">Live</div>
+            </div>
         </div>
 
         <div class="hero fade">
@@ -303,8 +303,6 @@
         <div id="status-banner"></div>
 
         <section class="signal-card fade-2">
-            <div class="help-btn" id="help-btn" title="How to read this radar">?</div>
-
             <div class="signal-pill" id="signal-pill" style="display:none;">
                 <span class="dot"></span>
                 <span id="signal-text">—</span>
