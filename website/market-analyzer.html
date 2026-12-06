@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v16">
-    <script>(function(){try{var v='20261206-radar-v16',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v17">
+    <script>(function(){try{var v='20261206-radar-v17',k='stonkbot_radar_v';var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -166,31 +166,32 @@
         .tbar-sub{font-size:10px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;min-height:13px;}
 
         .section-title{
-            font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
-            margin:42px 0 16px;display:flex;align-items:center;gap:10px;
+            font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
+            margin:34px 0 12px;display:flex;align-items:center;gap:10px;
         }
         .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
 
-        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;}
+        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:10px;}
         @media(min-width:720px){.lenses{grid-template-columns:repeat(2,1fr);}}
         .lens{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:20px;
-            display:flex;flex-direction:column;gap:12px;transition:transform .15s ease,border-color .15s ease;
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px;
+            display:flex;flex-direction:column;gap:10px;
         }
-        .lens:hover{transform:translateY(-2px);border-color:var(--border-strong);}
         .lens-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
-        .lens-name{font-size:15px;font-weight:700;}
+        .lens-name{font-size:14px;font-weight:700;}
         .lens-status{
             display:inline-flex;align-items:center;gap:6px;
-            padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
             white-space:nowrap;
         }
-        .lens-status::before{content:'';width:7px;height:7px;border-radius:50%;}
-        .lens-score{font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1;}
-        .lens-bar{width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;}
-        .lens-bar-fill{height:100%;border-radius:4px;transition:width .8s ease;}
-        .lens-summary{font-size:13px;color:var(--muted);line-height:1.55;}
-        .lens-detail{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.5;}
+        .lens-status::before{content:'';width:6px;height:6px;border-radius:50%;}
+        .lens-body{display:flex;align-items:center;gap:12px;}
+        .lens-score{font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;min-width:44px;}
+        .lens-right{flex:1;display:flex;flex-direction:column;gap:6px;}
+        .lens-bar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
+        .lens-bar-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+        .lens-summary{font-size:12px;color:var(--muted);line-height:1.5;}
+        .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
 
         .legend{display:none;}
 
@@ -239,31 +240,31 @@
         .modal-note{color:var(--muted);margin-left:auto;white-space:nowrap;}
 
         .sector-chart{
-            background:var(--panel-2);border:1px solid var(--border);border-radius:22px;padding:22px 24px;
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;
         }
         .sector-chart-sub{
-            margin:-8px 0 14px;font-size:13px;color:var(--muted);line-height:1.55;
+            margin:-6px 0 12px;font-size:12px;color:var(--muted);line-height:1.5;
         }
         .sector-row{
-            display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:14px;
-            padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);
+            display:grid;grid-template-columns:100px 1fr 54px;align-items:center;gap:12px;
+            padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);
         }
         .sector-row:last-child{border-bottom:none;}
-        .sector-row-name{font-size:13px;font-weight:700;}
-        .sector-row-tkr{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
-        .sector-bar-wrap{position:relative;height:22px;background:rgba(255,255,255,.06);border-radius:11px;overflow:hidden;}
+        .sector-row-name{font-size:12px;font-weight:700;}
+        .sector-row-tkr{font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+        .sector-bar-wrap{position:relative;height:18px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden;}
         .sector-bar-zero{
             position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.2);z-index:1;
         }
         .sector-bar{
-            position:absolute;top:0;bottom:0;border-radius:11px;
+            position:absolute;top:0;bottom:0;border-radius:9px;
             transition:left .6s ease, right .6s ease, width .6s ease;
         }
-        .sector-row-pct{text-align:right;font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+        .sector-row-pct{text-align:right;font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;}
 
-        .footer{margin-top:54px;text-align:center;color:var(--muted);font-size:12px;}
+        .footer{margin-top:40px;text-align:center;color:var(--muted);font-size:11px;}
         .footer a{color:var(--cyan);text-decoration:none;}
-        .footer p+p{margin-top:8px;}
+        .footer p+p{margin-top:6px;}
 
         #status-banner{
             display:none;margin:0 0 20px 0;padding:14px 16px;border-radius:14px;
@@ -487,12 +488,16 @@
                 div.innerHTML = `
                     <div class="lens-top">
                         <div class="lens-name">${l.name}</div>
-                        <div class="lens-status" style="background:${hexToRgba(col,0.15)};color:${col};border:1px solid ${hexToRgba(col,0.35)}"><span style="background:${col}"></span>${l.label}</div>
+                        <div class="lens-status" style="background:${hexToRgba(col,0.12)};color:${col};border:1px solid ${hexToRgba(col,0.3)}"><span style="background:${col}"></span>${l.label}</div>
                     </div>
-                    <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>
-                    <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
-                    <div class="lens-summary">${l.summary}</div>
-                    <div class="lens-detail">${lensDetail(key, c)}</div>
+                    <div class="lens-body">
+                        <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>
+                        <div class="lens-right">
+                            <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
+                            <div class="lens-summary">${l.summary}</div>
+                            <div class="lens-detail">${lensDetail(key, c)}</div>
+                        </div>
+                    </div>
                 `;
                 container.appendChild(div);
             });
