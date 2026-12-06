@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v42';
+            window.__RADAR_VERSION='20261206-radar-v43';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v42">
+    <meta name="stonkbot-cache-buster" content="20261206-radar-v43">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar | Fear &amp; Greed Live</title>
     <meta name="description" content="StonkBOT Fear &amp; Greed indicator: live contrarian market signal, trend stress, breadth, credit/rates, and options sentiment.">
@@ -137,15 +137,11 @@
         .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
 
         /* Gauge */
-        .gauge-hero{text-align:center;padding-top:12px;padding-bottom:12px;}
-        .gauge-help-wrap{
-            position:relative;z-index:1;
-            display:flex;justify-content:flex-end;margin-bottom:8px;
-        }
+        .gauge-hero{text-align:center;padding-top:8px;padding-bottom:12px;}
         .gauge-label{
             position:relative;z-index:1;
             font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);
-            margin-bottom:22px;
+            margin:0 auto 24px;max-width:80%;
         }
         .gauge-wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 6px;}
         .gauge-bg{
@@ -200,10 +196,10 @@
 
         .fgi-reading{
             position:relative;z-index:1;
-            margin-top:34px;display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap;
+            margin-top:36px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
         }
         .fgi-number{font-size:clamp(64px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
-        .fgi-meta{text-align:left;padding-bottom:6px;}
+        .fgi-meta{text-align:left;}
         .fgi-feeling{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.02em;}
         .fgi-signal{
             display:inline-block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
@@ -376,9 +372,8 @@
         </header>
 
         <section class="card gauge-hero fade-2">
-            <div class="gauge-help-wrap">
-                <div class="card-help" id="help-btn" title="How to read this radar">?</div>
-            </div>
+            <div class="card-help" id="help-btn" title="How to read this radar">?</div>
+
             <div class="gauge-label">StonkBOT Fear &amp; Greed Index</div>
 
             <div class="gauge-wrap">
