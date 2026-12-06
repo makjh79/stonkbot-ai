@@ -608,7 +608,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "bot_positioning": bot_positioning,
             "sector_trend_score": round(sector_trend_score, 2),
         },
-        " thresholds": {
+        "thresholds": {
             "accumulate": REGIME_ACCUMULATE_MIN,
             "hold": REGIME_HOLD_MIN,
             "reduce": REGIME_REDUCE_MIN,

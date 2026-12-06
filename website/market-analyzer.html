@@ -479,6 +479,8 @@
             </div>
         </header>
 
+        <div id="status-banner" style="display:none;margin:0 0 1rem 0;padding:0.75rem 1rem;border-radius:12px;background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff8a95;font-size:0.8rem;"></div>
+
         <section>
             <div class="radar-grid">
                 <div class="card regime-card">
@@ -598,12 +600,14 @@
         }
 
         async function loadData() {
-            const container = document.getElementById('regime-narrative');
+            const banner = document.getElementById('status-banner');
+            banner.style.display = 'none';
+            banner.textContent = '';
             try {
                 const ts = Date.now();
                 const [regimeRes, sectorRes] = await Promise.all([
-                    fetch(REGIME_URL + '?_cb=' + ts, { cache: 'no-store' }),
-                    fetch(SECTOR_URL + '?_cb=' + ts, { cache: 'no-store' })
+                    fetch(REGIME_URL + '?_cb=' + ts, { cache: 'no-store', headers: { 'Accept': 'application/json' } }),
+                    fetch(SECTOR_URL + '?_cb=' + ts, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
                 ]);
 
                 if (!regimeRes.ok) throw new Error(`Regime HTTP ${regimeRes.status}`);
@@ -618,8 +622,10 @@
                 document.getElementById('last-updated').textContent = fmtDate(regime.timestamp);
             } catch (err) {
                 console.error('[Market Radar] loadData failed:', err);
-                container.textContent = 'Unable to load market data. (' + err.message + ')';
-                container.classList.add('error');
+                banner.textContent = 'Unable to load market data: ' + err.message + '. Refresh or check console.';
+                banner.style.display = 'block';
+                document.getElementById('regime-narrative').textContent = 'Data load failed. Refresh to retry.';
+                document.getElementById('regime-narrative').classList.add('error');
             }
         }
 
