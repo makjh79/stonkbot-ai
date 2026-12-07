@@ -793,8 +793,8 @@
             renderAllocation(signal);
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
             const color = fgiColor(fgi);
-            const signal = regime.signal || 'hold';
-            const sigColor = SIGNAL_COLORS[signal] || '#8b95a7';
+            const sig = regime.signal || 'hold';
+            const sigColor = SIGNAL_COLORS[sig] || '#8b95a7';
             const c = regime.components || {};
             const lenses = regime.lenses || {};
 
@@ -804,7 +804,7 @@
                 badge.style.background = hexToRgba(sigColor, 0.12);
                 badge.style.color = sigColor;
                 badge.style.border = `1px solid ${hexToRgba(sigColor, 0.35)}`;
-                badge.textContent = (regime.signal_label || signal).toUpperCase();
+                badge.textContent = (regime.signal_label || sig).toUpperCase();
             }
 
 
@@ -814,7 +814,7 @@
             document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
             document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
             document.getElementById('fgi-feeling').style.color = color;
-            document.getElementById('fgi-signal-text').textContent = (regime.signal_label || signal).toUpperCase();
+            document.getElementById('fgi-signal-text').textContent = (regime.signal_label || sig).toUpperCase();
             document.getElementById('fgi-signal-text').style.color = sigColor;
 
             // Vitals

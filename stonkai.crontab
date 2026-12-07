@@ -2,6 +2,9 @@
 # Account reset to $100k on 2026-12-06 (new sleeve era).
 # All logs redirected to /opt/stonk-ai/logs (stonkai-owned) to prevent permission silent failures
 
+# Sync radar + sleeve data files to web root every 5 minutes during US trading day
+*/5 0-9,16-23 * * 1-5 cd /opt/stonk-ai && bash sync_market_analyzer.sh >> /opt/stonk-ai/logs/sync_market_analyzer.log 2>&1
+
 # Market Analyzer — daily after US close + hourly refresh during market hours
 30 5 * * * cd /opt/stonk-ai && source /opt/stonk-ai/.env 2>/dev/null; PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1
 0 9-20 * * 1-5 cd /opt/stonk-ai && source /opt/stonk-ai/.env 2>/dev/null; PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1
