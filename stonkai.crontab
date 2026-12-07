@@ -52,8 +52,8 @@
 # Sleeve narratives: generate popup/watchlist content from sleeve state + Alpaca news
 11 6 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1
 
-# Bot rebalance — runs after dm_tracker.py signal generation, only trades on signal=true
-15 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+# Bot rebalance — runs after dm_tracker.py signal generation; trades in regular, extended, or overnight sessions
+15 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --extended-hours >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
 
 # Sync Bot state from Alpaca paper account after US close (08:00 and 08:30 HKT)
 0 8 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1

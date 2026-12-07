@@ -10,7 +10,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -195,13 +195,48 @@ class AlpacaClient:
             print(f"Warning: clock check failed: {e}", file=sys.stderr)
         return False
 
-    def submit_order(self, symbol: str, side: str, qty: float = 0, notional: float = 0) -> Dict:
+    def get_market_session(self) -> Dict:
+        """
+        Returns session info from Alpaca clock.
+        session: 'regular' | 'extended' | 'overnight' | 'closed'
+        Alpaca extended hours are generally 07:00-09:30 and 16:00-20:00 ET.
+        Overnight (20:00-07:00) is not universally supported; treat as 'overnight'.
+        """
+        try:
+            clock = self.get_clock()
+            now = datetime.now(timezone.utc)
+            # Approximate ET (ignoring DST; sufficient for session detection)
+            et = now - timedelta(hours=5)
+            et_time = et.time()
+            is_open = clock.get("is_open", False)
+
+            if not is_open:
+                return {"is_open": False, "session": "closed", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
+
+            regular_start = datetime.strptime("09:30", "%H:%M").time()
+            regular_end = datetime.strptime("16:00", "%H:%M").time()
+            extended_start = datetime.strptime("07:00", "%H:%M").time()
+            extended_end = datetime.strptime("20:00", "%H:%M").time()
+
+            if regular_start <= et_time <= regular_end:
+                return {"is_open": True, "session": "regular", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
+            elif extended_start <= et_time <= extended_end:
+                return {"is_open": True, "session": "extended", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
+            else:
+                return {"is_open": True, "session": "overnight", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
+        except Exception as e:
+            print(f"Warning: session detection failed: {e}", file=sys.stderr)
+            return {"is_open": False, "session": "closed", "next_open": None, "next_close": None}
+
+    def submit_order(self, symbol: str, side: str, qty: float = 0, notional: float = 0, extended_hours: bool = False) -> Dict:
         payload = {
             "symbol": symbol,
             "side": side,
             "type": "market",
             "time_in_force": "day",
         }
+        if extended_hours:
+            payload["extended_hours"] = True
         if side.lower() == "buy" and notional > 0:
             payload["notional"] = str(round(notional, 2))
         elif qty > 0:
@@ -429,20 +464,33 @@ def main():
         print("\nDRY-RUN: no orders submitted. Pass --execute to trade.")
         return
 
-    if not market_open and not args.extended_hours:
-        print("\nABORT: market is closed. Pass --extended-hours to override or wait for US market hours.")
+    # Decide whether we can trade now.
+    # By default we trade regular + extended sessions. Overnight is broker/symbol dependent;
+    # if --extended-hours is passed we will also try overnight with extended_hours=true.
+    can_trade_now = market_open and current_session in ("regular", "extended")
+    if current_session == "overnight" and args.extended_hours:
+        can_trade_now = True
+
+    if not can_trade_now:
+        if current_session == "overnight":
+            print("\nABORT: market is in overnight session. Most US stocks do not support overnight fills on Alpaca. Pass --extended-hours to attempt anyway, or wait for 07:00 ET pre-market.")
+        else:
+            print("\nABORT: market is closed. Pass --extended-hours to allow overnight attempts, or wait for US market hours.")
         return
 
-    print("\nSubmitting orders...")
+    # For any session outside regular hours, tag orders with extended_hours=true.
+    use_extended = current_session != "regular"
+
+    print(f"\nSubmitting orders... (session={current_session}, extended_hours={use_extended})")
     order_results = []
     for o in orders:
         try:
             if o["side"] == "buy":
-                result = client.submit_order(o["symbol"], o["side"], notional=o["notional"])
+                result = client.submit_order(o["symbol"], o["side"], notional=o["notional"], extended_hours=use_extended)
             else:
-                result = client.submit_order(o["symbol"], o["side"], qty=o["qty"])
+                result = client.submit_order(o["symbol"], o["side"], qty=o["qty"], extended_hours=use_extended)
             order_results.append({"symbol": o["symbol"], "side": o["side"], "status": "submitted", "order_id": result.get("id"), "status": result.get("status")})
-            print(f"  Submitted {o['side']} {o['symbol']}: id={result.get('id')} status={result.get('status')}")
+            print(f"  Submitted {o['side']} {o['symbol']}: id={result.get('id')} status={result.get('status')} ext={use_extended}")
         except Exception as e:
             order_results.append({"symbol": o["symbol"], "side": o["side"], "status": "failed", "error": str(e)})
             print(f"  FAILED {o['side']} {o['symbol']}: {e}")
@@ -457,7 +505,7 @@ def main():
             orders=orders,
             order_results=order_results,
             dry_run=False,
-            reason=signal.get("reason", "executed rebalance") + f" | Radar: {radar_reason}",
+            reason=signal.get("reason", "executed rebalance") + f" | Radar: {radar_reason} | Session: {current_session} | Extended: {use_extended}",
         )
 
     print("\nDone. Allow a few minutes for fills and sync before refreshing the site.")
