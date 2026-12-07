@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261004-Bot-v95">
-    <script>(function(){var v='20261003-Bot-v101';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261207-reset-v1">
+    <script>(function(){var v='20261207-reset-v1';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -24,7 +24,7 @@
     })();
     </script>
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
-    <meta name="description" content="A transparent, paper-trading individual-stock momentum Bot guided by a live Market Radar. Dual-momentum stock selection, regime-gated ETF defense, weekly risk exits, and radar-aware position sizing. Not investment advice.">
+    <meta name="description" content="A transparent, paper-trading momentum Bot guided by a live Market Radar. Dual-momentum stock selection, regime-gated ETF defense, weekly risk exits, and radar-aware position sizing. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3670,7 +3670,7 @@
                         <span class="menu-icon"><span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#06b6d428;color:#06b6d4;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></span></span>
                         <span class="menu-label-stack">
                             <span class="menu-label">Market Radar</span>
-                            <span class="menu-sub">Live Fear & Greed signal feeding the Bot</span>
+                            <span class="menu-sub">Live Market Radar signal feeding the Bot</span>
                         </span>
                     </a>
 
@@ -4339,7 +4339,7 @@ async function loadSleevePerformance() {
             setT('sleeve-ret', fmtRet(botRet));
             setColor('sleeve-ret', botRet);
             const last = s.last_date || '—';
-            setT('sleeve-scoreboard-label', '· since Sep 29 · last close ' + last);
+            setT('sleeve-scoreboard-label', '· since Dec 6 · last close ' + last);
             let rebalanceLabel = s.last_rebalance_at || '—';
             let rebalancePrefix = 'last rebalance ';
             if (s.last_rebalance_at) {
@@ -4455,7 +4455,7 @@ async function loadSleevePerformance() {
                     + '</svg>';
                 setH('sleeve-chart', svg);
                 const capEl = document.getElementById('sleeve-chart-caption');
-                if (capEl) capEl.textContent = 'Now $' + Math.round(lastV).toLocaleString('en-US') + ' · dashed line = Sep 29 era baseline';
+                if (capEl) capEl.textContent = 'Now $' + Math.round(lastV).toLocaleString('en-US') + ' · dashed line = Dec 6 era baseline';
                 setT('sleeve-meta', '');
             }
         }
@@ -4587,7 +4587,7 @@ async function loadPnlAttribution() {
                     <span style="font-size: 1.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></span>
                     <div>
                         <span class="chart-modal-title" style="font-size: 1rem;">Performance History</span>
-                        <div style="font-size: 0.65rem; color: var(--text-secondary); font-weight: 500;">Sleeve era · Sep 29 baseline</div>
+                        <div style="font-size: 0.65rem; color: var(--text-secondary); font-weight: 500;">Sleeve era · Dec 6 baseline</div>
                     </div>
                 </div>
                 <button class="chart-modal-close" onclick="closePerformanceLog()">✕</button>
@@ -5579,7 +5579,7 @@ async function loadPnlAttribution() {
 
                 const dayCounter = document.getElementById('day-counter');
                 if (dayCounter) {
-                    // Day counts from the sleeve-era start (Sep 29), not the raw sleeve
+                    // Day counts from the sleeve-era start (Dec 6), not the raw sleeve
                     // inception (Aug 24) — same formula as updateDashboard.
                     const startDate = new Date((s.era_start || SLEEVE_ERA_START) + 'T00:00:00');
                     const today = new Date();
@@ -5911,7 +5911,7 @@ function updateDashboard(data, marketStatus) {
 
             // Update stonk meter if available (sleeve-era baseline)
             if (data.account) {
-                const STARTING_VALUE = SLEEVE_ERA_BASELINE;  // Sep 29 sleeve-era close
+                const STARTING_VALUE = SLEEVE_ERA_BASELINE;  // Dec 6 sleeve-era close
                 const portfolioValue = data.account.portfolio_value || 0;
                 const totalReturn = ((portfolioValue - STARTING_VALUE) / STARTING_VALUE) * 100;
                 fetchMarketIndices().then(indices => {
@@ -8016,7 +8016,7 @@ function updateDashboard(data, marketStatus) {
                 const livePv = (_lq && _lq.portfolio_value) || null;
                 const currentValue = livePv || currentData.account?.portfolio_value || 0;
 
-                // Calculate days elapsed from sleeve-era start (Sep 29, 2026) —
+                // Calculate days elapsed from sleeve-era start (Dec 6, 2026) —
                 // same local-midnight formula as the header day counter.
                 const experimentStartDate = new Date(SLEEVE_ERA_START + 'T00:00:00');
                 const now = new Date();
@@ -8077,9 +8077,9 @@ function updateDashboard(data, marketStatus) {
             if (!path || !area) return;
 
             // Calculate Y position (10 = era baseline at top)
-            // Map: Sep 29 sleeve-era close -> y=10, -10% -> y=80
+            // Map: Dec 6 sleeve-era close -> y=10, -10% -> y=80
             const minValue = SLEEVE_ERA_BASELINE * 0.9;
-            const maxValue = SLEEVE_ERA_BASELINE;  // Sep 29 sleeve-era close
+            const maxValue = SLEEVE_ERA_BASELINE;  // Dec 6 sleeve-era close
             const valueRange = maxValue - minValue;
             const yPos = 10 + ((maxValue - currentValue) / valueRange) * 70;
             const clampedY = Math.max(10, Math.min(80, yPos));
@@ -8148,7 +8148,7 @@ function updateDashboard(data, marketStatus) {
                     currentValue: sp.return_pct != null ? SLEEVE_ERA_BASELINE * (1 + sp.return_pct / 100) : sp.current_value
                 };
             }
-            // Fallback (eras-aligned: Sep 29 sleeve start)
+            // Fallback (eras-aligned: Dec 6 sleeve start)
             return {
                 currentPrice: null,
                 startPrice: null,
@@ -8250,7 +8250,7 @@ function updateDashboard(data, marketStatus) {
                     stonkValueEl.textContent = '$' + Math.round(d.portfolio_value).toLocaleString();
                     stonkValueEl.classList.remove('skeleton', 'skeleton-value');
                 }
-                // Bot return vs sleeve-era baseline (Sep 29 close)
+                // Bot return vs sleeve-era baseline (Dec 6 close)
                 const raceBotReturn = d.portfolio_value != null ? ((d.portfolio_value - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE * 100) : null;
                 const stonkReturnEl = document.getElementById('stonkAiReturn');
                 if (stonkReturnEl && raceBotReturn != null) {
@@ -8407,7 +8407,7 @@ function updateDashboard(data, marketStatus) {
                 console.log('updateRaceValues: Got data', { currentValue, spReturn, spValue });
 
                 // Calculate StonkBOT.AI return
-                // Bot return vs sleeve-era baseline (Sep 29 close) — same
+                // Bot return vs sleeve-era baseline (Dec 6 close) — same
                 // window as scoreboard, race card and risk_stats.
                 const BOT_RESET_PV = SLEEVE_ERA_BASELINE;
                 const stonkReturn = ((currentValue - BOT_RESET_PV) / BOT_RESET_PV * 100);
@@ -9020,7 +9020,7 @@ function updateDashboard(data, marketStatus) {
                 const liveSPY = (liveFresh && liveQuotes.spy) ? liveQuotes.spy.return_pct : null;
                 if (liveSPY != null) sp500Return = liveSPY;
 
-                const STARTING_VALUE = SLEEVE_ERA_BASELINE;  // Sep 29 sleeve-era close
+                const STARTING_VALUE = SLEEVE_ERA_BASELINE;  // Dec 6 sleeve-era close
                 const RESET_DATE = SLEEVE_ERA_START;
                 const sortedChecks = (historyData.checks || [])
                     .filter(c => (c.timestamp || '') >= RESET_DATE)
@@ -9161,7 +9161,7 @@ function updateDashboard(data, marketStatus) {
         function updatePerformanceSummary(checks) {
             if (!checks || checks.length === 0) return;
 
-            // Calculate returns vs the sleeve-era baseline (Sep 29 close)
+            // Calculate returns vs the sleeve-era baseline (Dec 6 close)
             const STARTING_VALUE = SLEEVE_ERA_BASELINE;
             const returns = checks.map(c => ((c.portfolio_value - STARTING_VALUE) / STARTING_VALUE) * 100);
 
@@ -12893,7 +12893,7 @@ function updateDashboard(data, marketStatus) {
                             <span id="detail-return-badge" style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">
                                 <span>--</span> --
                             </span>
-                            <span style="font-size: 0.7rem; color: var(--text-muted);">vs Sep 29 baseline</span>
+                            <span style="font-size: 0.7rem; color: var(--text-muted);">vs Dec 6 baseline</span>
                         </div>
                     </div>
     

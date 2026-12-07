@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StonkBOT.AI | Performance</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <meta name="cache-buster-20261207-reset-v1">
+    <title>StonkBOT.AI | Performance</title>    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -131,7 +131,7 @@
         <header>
             <div>
                 <div class="site-header-logo" style="font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; cursor: pointer;" onclick="window.location.href='index.html'"><span style="color: var(--text-primary);">Stonk</span><span style="color: var(--accent-cyan);">BOT.AI</span></div>
-                <div class="subtitle">Sleeve-era performance · since the Sep 29, 2026 close</div>
+                <div class="subtitle">Sleeve-era performance · since the Dec 6, 2026 close</div>
             </div>
             <a class="back-link" href="index.html">← Back to StonkBOT</a>
         </header>
@@ -172,18 +172,16 @@
                 <span><span class="dot dot-swing"></span>SPY Benchmark</span>
             </div>
             <div class="note">
-                Daily closes from the sleeve ledger; during US market hours the final point tracks live quotes. SPY is rebased to its Sep 29, 2026 close on the same era baseline, so both lines share one origin. Data auto-refreshes every 2 minutes.
+                Daily closes from the sleeve ledger; during US market hours the final point tracks live quotes. SPY is rebased to its Dec 6, 2026 close on the same era baseline, so both lines share one origin. Data auto-refreshes every 2 minutes.
             </div>
         </div>
     </div>
 
     <script>
-        // Sleeve-era baseline (owner call 2026-10-03, same as index.html): the Bot sleeve
-        // took over the Alpaca account at the Sep 28-29 migration. All returns/comparisons
-        // measure from the Sep 29 close — the first full day in the Bot basket — so the
-        // retired intraday era's losses don't contaminate the current strategy's record.
-        const SLEEVE_ERA_START = '2026-09-29';
-        const SLEEVE_ERA_BASELINE = 87708.12; // account equity at Sep 29 close
+        // Sleeve-era baseline: account reset to $100k on Dec 6, 2026. All returns/comparisons
+        // measure from the Dec 6 close, the first full day of the new Bot sleeve era.
+        const SLEEVE_ERA_START = '2026-12-06';
+        const SLEEVE_ERA_BASELINE = 100000.0; // reset account equity
 
         let chart = null;
         let portfolioData = [];   // [{date, label, value}] daily closes from the sleeve ledger
@@ -235,7 +233,7 @@
             const idxHist = (idxRes && idxRes.ok) ? await idxRes.json().catch(() => null) : null;
             const lq = await fetchLiveQuotesIfFresh();
 
-            // --- Bot series: daily closes from the sleeve equity ledger (Sep 29 on) ---
+            // --- Bot series: daily closes from the sleeve equity ledger (Dec 6 on) ---
             let rows = [];
             if (eqRes && eqRes.ok) {
                 const csv = await eqRes.text();
@@ -261,7 +259,7 @@
             }
 
             // --- SPY benchmark: daily closes rebased onto the era baseline ---
-            // Base anchor is the Sep 29 close carried by market_indices.json
+            // Base anchor is the Dec 6 close carried by market_indices.json
             // (start_price); fall back to the first close in index_history.
             const spIdx = mi && mi.indices ? mi.indices['S&P 500'] : null;
             const spySeries = (idxHist && idxHist.series && idxHist.series.SPY) || [];
@@ -301,7 +299,7 @@
             retDetail.style.color = ret >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
             document.getElementById('statDaysActive').textContent = `Since ${eraStart} • Day ${dayNumber}`;
 
-            // Card 2: The Race (vs S&P 500) — both sides measured from the Sep 29 close.
+            // Card 2: The Race (vs S&P 500) — both sides measured from the Dec 6 close.
             const vsEl = document.getElementById('statVs');
             const botDetail = document.getElementById('statBotDetail');
             const marketDetail = document.getElementById('statMarketDetail');

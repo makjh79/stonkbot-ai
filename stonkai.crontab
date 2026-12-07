@@ -1,4 +1,5 @@
-# STONK.AI Cron Jobs - Updated 2026-07-13
+# STONK.AI Cron Jobs - Updated 2026-12-07
+# Account reset to $100k on 2026-12-06 (new sleeve era).
 # All logs redirected to /opt/stonk-ai/logs (stonkai-owned) to prevent permission silent failures
 
 # Market Analyzer — daily after US close + hourly refresh during market hours
@@ -32,8 +33,6 @@
 0 23 * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_sparkline_history.py >> /opt/stonk-ai/logs/sparkline_history.log 2>&1
 */15 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 entry_factor_snapshots.py >> /opt/stonk-ai/logs/entry_factor_snapshots.log 2>&1
 5 7,13,21 * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 risk_stats.py >> /opt/stonk-ai/logs/risk_stats.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 factor_attribution.py >> /opt/stonk-ai/logs/factor_attribution.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 pnl_attribution.py >> /opt/stonk-ai/logs/pnl_attribution.log 2>&1
-*/5 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 thinking_journal.py >> /opt/stonk-ai/logs/thinking_journal.log 2>&1
-*/5 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/stonk-ai python3 generate_thinking_explainers.py >> /opt/stonk-ai/logs/thinking_explainers.log 2>&1
 30 5 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
 0 21 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
 0 22,1,4 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
@@ -50,8 +49,8 @@
 # Sleeve narratives: generate popup/watchlist content from sleeve state + Alpaca news
 11 6 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1
 
-# Monthly Bot rebalance — runs after dm_tracker.py signal generation, only trades on signal=true
-15 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+# Bot rebalance — runs after dm_tracker.py signal generation, only trades on signal=true
+15 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
 
 # Sync Bot state from Alpaca paper account after US close (08:00 and 08:30 HKT)
 0 8 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
