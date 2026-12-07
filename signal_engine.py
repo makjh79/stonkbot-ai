@@ -785,6 +785,7 @@ class Signal:
     sector_20d_roc: float = 0.0
     has_upcoming_earnings: bool = False
     earnings_date: Optional[str] = None
+    dip_candidate: bool = False
     volatility_20d: float = 0.0
     avg_volume: int = 0
     spy_corr_20d: float = 0.0
@@ -1282,10 +1283,29 @@ class SignalEngine:
         ema20 = self._ema_val(closes[-20:], 20) if len(closes) >= 20 else price
         above_ema20 = price > ema20
 
+        # 200-day EMA for dip-candidate support check
+        ema200 = self._ema_val(closes[-200:], 200) if len(closes) >= 200 else price
+        near_ema200_support = bool(ema200 > 0 and price >= ema200 * 0.97)
+
         # Earnings blackout: fetch next earnings date from cache; block entry if within 10 days.
         earnings_info = self._earnings_info(symbol)
         has_upcoming_earnings = earnings_info.get("within_blackout", False)
         earnings_date = earnings_info.get("earnings_date")
+
+        # Dip candidate: beaten-down in the short/medium term but 6-month trend intact,
+        # in a growth sector, and still holding near 200-day EMA support. These are
+        # separate from PRIME momentum candidates and should be sized smaller.
+        GROWTH_SECTORS = {
+            "AI/Growth", "Semiconductors", "Tech Giants", "Fintech", "EV/Mobility",
+            "Cloud/Data", "Consumer/Platform", "Tech Expansion",
+        }
+        dip_candidate = (
+            sector in GROWTH_SECTORS
+            and momentum_126d > 0.0
+            and (momentum_20d < 0.0 or momentum_50d < 0.0)
+            and near_ema200_support
+            and not has_upcoming_earnings
+        )
 
         # --- Compute readiness score (v2.1) --
         # Pass the new momentum fields and earnings flag into readiness so the
@@ -1442,6 +1462,7 @@ class SignalEngine:
             sector_20d_roc=round(sector_20d_roc, 4),
             has_upcoming_earnings=has_upcoming_earnings,
             earnings_date=earnings_date,
+            dip_candidate=dip_candidate,
         )
 
     def _momentum_score(self, roc20: float, roc50: float, roc126: float,

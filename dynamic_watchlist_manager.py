@@ -289,9 +289,48 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     Always fills to MAX_WATCHLIST_SIZE by backfilling from the universe."""
     from signal_engine import SignalEngine, DEFAULT_UNIVERSE, COMPANY_NAMES
 
-    # Sort by readiness_score (primary), total_score (tiebreaker)
-    signals.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
-    top = list(signals[:MAX_WATCHLIST_SIZE])
+    # Reserve slots for beaten-down growth dip candidates so the watchlist isn't
+    # entirely defensive/quality momentum when the market is choppy. PRIME still
+    # gets priority, but we guarantee at least a few DIP names are surfaced.
+    DIP_SLOT_MIN = 3
+    DIP_SLOT_MAX = 8
+
+    # Pull top dip candidates first, then fill remainder with highest-readiness PRIME/BUILDING names.
+    dip_signals = [s for s in signals if s.get("dip_candidate")]
+    dip_signals.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    dip_picks = dip_signals[:DIP_SLOT_MAX]
+
+    # Exclude dip picks from the main ranking, then take enough non-dip names to fill the watchlist.
+    dip_syms = {s["symbol"] for s in dip_picks}
+    non_dip = [s for s in signals if s["symbol"] not in dip_syms]
+    non_dip.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+
+    # Ensure we always show at least DIP_SLOT_MIN dip names if they exist
+    guaranteed_dips = dip_picks[:DIP_SLOT_MIN]
+    remaining_slots = MAX_WATCHLIST_SIZE - len(guaranteed_dips)
+    mixed_dips = [s for s in dip_picks[DIP_SLOT_MIN:] if remaining_slots > 0]
+    # Take extra dip picks only if they beat the next non-dip candidate in readiness
+    extra_dips = []
+    for d in mixed_dips:
+        if remaining_slots <= 0:
+            break
+        cutoff = non_dip[len(non_dip) - remaining_slots]["readiness_score"] if len(non_dip) >= remaining_slots else 0
+        if d.get("readiness_score", 0) >= cutoff - 5.0:  # small DIP preference
+            extra_dips.append(d)
+            remaining_slots -= 1
+        else:
+            break
+
+    selected_dips = guaranteed_dips + extra_dips
+    dip_syms = {s["symbol"] for s in selected_dips}
+    non_dip = [s for s in signals if s["symbol"] not in dip_syms]
+    non_dip.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    non_dip_picks = non_dip[:MAX_WATCHLIST_SIZE - len(selected_dips)]
+
+    # Combine and re-rank by readiness for consistent ordering
+    combined = list(selected_dips) + list(non_dip_picks)
+    combined.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    top = combined
 
     current_symbols = [s["symbol"] for s in top]
 
@@ -455,21 +494,28 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     kept = [s for s in current_symbols if s in previous]
 
     # User-friendly display tier labels. Action-based:
-    # PRIME = top conviction, BUILDING = warming up, READY = entry gate cleared, TRACKING = below threshold
+    # PRIME = top conviction, BUILDING = warming up, DIP = beaten-down growth with intact 6m trend,
+    # READY = entry gate cleared, TRACKING = below threshold
     DISPLAY_TIER = {
         "PRIME": "PRIME",
         "BUILDING": "BUILDING",
+        "DIP": "DIP",
         "READY": "READY",
         "TRACKING": "TRACKING",
     }
 
-    # Build tiers from action-based tier
-    tiers = {"PRIME": [], "BUILDING": [], "READY": [], "TRACKING": []}
+    # Build tiers from action-based tier (allow DIP to be tagged separately)
+    tiers = {"PRIME": [], "BUILDING": [], "DIP": [], "READY": [], "TRACKING": []}
     for s in top:
         readiness = s.get("readiness_score", 0)
         total_score = s.get("total_score", 0)
         is_scored = total_score > 0 or readiness > 0
-        tier = assign_tier(s.get("tier", "MONITOR"), s.get("entry_eligible", False)) if is_scored else "TRACKING"
+        if not is_scored:
+            tier = "TRACKING"
+        elif s.get("dip_candidate"):
+            tier = "DIP"
+        else:
+            tier = assign_tier(s.get("tier", "MONITOR"), s.get("entry_eligible", False))
         tiers[tier].append(s["symbol"])
 
     # Detect tier changes
@@ -488,6 +534,9 @@ def build_watchlist(signals: List[Dict]) -> Dict:
         total_score = s.get("total_score", 0)
         is_scored = total_score > 0 or readiness > 0
         tier = assign_tier(s.get("tier", "MONITOR"), s.get("entry_eligible", False)) if is_scored else "TRACKING"
+        # Promote beaten-down growth candidates to a separate DIP tier
+        if is_scored and s.get("dip_candidate"):
+            tier = "DIP"
         # Use snapshot price (last trade, includes after-hours) over signal price (daily close)
         _snap = snap_data.get(symbol, {})
         price = _snap.get("price") or s.get("price", 0)
@@ -526,6 +575,13 @@ def build_watchlist(signals: List[Dict]) -> Dict:
                 break
         tier_reason = raw_reason
         tier = assign_tier(s.get("tier", "MONITOR"), entry_eligible)
+        # Promote beaten-down growth candidates to a separate DIP tier
+        if is_scored and s.get("dip_candidate"):
+            tier = "DIP"
+            if ":" in tier_reason:
+                tier_reason = "DIP:" + tier_reason.split(":", 1)[1]
+            else:
+                tier_reason = f"DIP: Readiness {readiness:.1f}"
         # Build council note from action tier
         if not is_scored:
             council_note = "Universe tracking"
@@ -533,6 +589,8 @@ def build_watchlist(signals: List[Dict]) -> Dict:
             council_note = f"PRIME | Readiness {readiness:.1f} | {conf_count}/15 conf | ENTRY READY"
         elif tier == "BUILDING":
             council_note = f"BUILDING | Readiness {readiness:.1f} | {conf_count}/15 conf | building strength, not entry eligible"
+        elif tier == "DIP":
+            council_note = f"DIP | Readiness {readiness:.1f} | {conf_count}/15 conf | beaten-down growth near support — size smaller"
         elif tier == "READY":
             council_note = f"READY | Readiness {readiness:.1f} | {conf_count}/15 conf | entry gate cleared"
         else:

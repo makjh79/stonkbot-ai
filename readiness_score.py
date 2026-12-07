@@ -709,7 +709,10 @@ def compute_readiness(
         # Require positive 20d AND 50d momentum to avoid entries on dead-cat bounces.
         momentum_20d = kwargs.get("momentum_20d", 0.0)
         momentum_50d = kwargs.get("momentum_50d", 0.0)
-        positive_momentum = momentum_20d > 0.0 and momentum_50d > 0.0
+        momentum_126d = kwargs.get("momentum_126d", 0.0)
+        # Relaxed momentum gate: keep falling knives out (negative 126d = broken
+        # trend), but allow short-term oversold bounces within a healthy uptrend.
+        positive_momentum = momentum_126d > 0.0 and (momentum_20d > 0.0 or momentum_50d > 0.0)
 
         entry_eligible = (
             readiness >= ENTRY_READINESS_MIN
