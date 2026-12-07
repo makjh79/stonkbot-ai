@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261207-watchlist-v2">
-    <script>(function(){var v='20261207-watchlist-v2';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261207-watchlist-v3">
+    <script>(function(){var v='20261207-watchlist-v3';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -11727,8 +11727,9 @@ function updateDashboard(data, marketStatus) {
                     confirmations: data.confirmations || {},
                     // Alpaca paid data fields - passed through to popup
                     tier: data.buy_status === 'hold' ? 'HELD' : 'WATCHLIST',
-                    signal_tier: '',
-                    backend_tier: '',
+                    display_tier: data.display_tier || '',
+                    signal_tier: data.signal_tier || '',
+                    backend_tier: data.backend_tier || '',
                     daily_vwap: data.daily_vwap || null,
                     prev_close: data.prev_close || null,
                     options_implied_vol: data.options_implied_vol || null,
