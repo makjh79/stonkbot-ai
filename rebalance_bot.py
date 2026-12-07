@@ -329,12 +329,15 @@ def compute_rebalance_orders(
         if delta < -50:
             # overweight: sell the delta amount
             mv_to_sell = abs(delta)
-            qty = current_quantities.get(sym, 0)
-            if qty > 0:
+            qty_total = current_quantities.get(sym, 0)
+            current_mv = current_holdings.get(sym, 0)
+            if qty_total > 0 and current_mv > 0:
+                # Fractional qty proportional to the notional we want to trim
+                sell_qty = qty_total * (mv_to_sell / current_mv)
                 orders.append({
                     "side": "sell",
                     "symbol": sym,
-                    "qty": qty,
+                    "qty": round(sell_qty, 6),
                     "notional": round(mv_to_sell, 2),
                     "reason": f"overweight vs target {target_basket.get(sym, 0)*100:.1f}%",
                 })
