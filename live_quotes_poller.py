@@ -30,8 +30,8 @@ PORTFOLIO_FILE = Path('/var/www/hedge-fund-website/portfolio_data.json')
 OUT_FILE = Path('/var/www/hedge-fund-website/live_quotes.json')
 LOG_FILE = Path('/opt/stonk-ai/logs/live_quotes.log')
 
-SPY_RESET_PRICE = 764.20  # Sep 29, 2026 sleeve-era baseline — matches fetch_market_indices RESET_PRICES
-ERA_BASELINE = 87708.12  # account equity at Sep 29 close — first full day in the Bot basket (owner call 2026-10-03: option A)
+SPY_RESET_PRICE = 728.08   # Dec 6, 2026 $100k reset baseline (SPY close)
+ERA_BASELINE = 100000.0    # Dec 6, 2026 reset equity
 POLL_SEC = 15
 IDLE_SEC = 300
 
