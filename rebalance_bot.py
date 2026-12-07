@@ -195,6 +195,11 @@ class AlpacaClient:
             print(f"Warning: clock check failed: {e}", file=sys.stderr)
         return False
 
+    def get_clock(self) -> Dict:
+        r = self.session.get(f"{self.base_url}/v2/clock", timeout=20)
+        r.raise_for_status()
+        return r.json()
+
     def get_market_session(self) -> Dict:
         """
         Returns session info from Alpaca clock.
@@ -207,16 +212,17 @@ class AlpacaClient:
             now = datetime.now(timezone.utc)
             # Approximate ET (ignoring DST; sufficient for session detection)
             et = now - timedelta(hours=5)
-            et_time = et.time()
+            # Use an aware time for comparison by stripping tz info, then re-attaching UTC
+            et_time = et.replace(tzinfo=timezone.utc).timetz()
             is_open = clock.get("is_open", False)
 
             if not is_open:
                 return {"is_open": False, "session": "closed", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
 
-            regular_start = datetime.strptime("09:30", "%H:%M").time()
-            regular_end = datetime.strptime("16:00", "%H:%M").time()
-            extended_start = datetime.strptime("07:00", "%H:%M").time()
-            extended_end = datetime.strptime("20:00", "%H:%M").time()
+            regular_start = datetime.strptime("09:30", "%H:%M").replace(tzinfo=timezone.utc).timetz()
+            regular_end = datetime.strptime("16:00", "%H:%M").replace(tzinfo=timezone.utc).timetz()
+            extended_start = datetime.strptime("07:00", "%H:%M").replace(tzinfo=timezone.utc).timetz()
+            extended_end = datetime.strptime("20:00", "%H:%M").replace(tzinfo=timezone.utc).timetz()
 
             if regular_start <= et_time <= regular_end:
                 return {"is_open": True, "session": "regular", "next_open": clock.get("next_open"), "next_close": clock.get("next_close")}
@@ -276,11 +282,21 @@ def compute_rebalance_orders(
     target_basket: Dict[str, float],
     reserve_cash: float = 500.0,
 ) -> List[Dict]:
+    """
+    Delta rebalancer: bring current holdings to target weights relative to total equity.
+
+    - Target market value for each symbol = total_equity * target_weight.
+    - Sell positions not in target_basket.
+    - Sell positions that are overweight.
+    - Buy positions that are underweight.
+    - Do not use margin: total buy notional cannot exceed available_cash + sell proceeds.
+    """
     orders = []
-    # Sell any current position not in the Bot basket
+
+    # Sell anything not in the target basket
     sell_proceeds = 0.0
     for sym in sorted(current_holdings):
-        if sym not in target_basket:
+        if sym not in target_basket or target_basket.get(sym, 0) <= 0:
             qty = current_quantities.get(sym, 0)
             if qty > 0:
                 mv = current_holdings[sym]
@@ -288,28 +304,60 @@ def compute_rebalance_orders(
                     "side": "sell",
                     "symbol": sym,
                     "qty": qty,
-                    "notional": mv,
+                    "notional": round(mv, 2),
                     "reason": "not in Bot basket",
                 })
                 sell_proceeds += mv
 
-    # Buy target basket in equal notional weights using available cash + sell proceeds
-    target_names = [s for s in target_basket if s != "CASH"]
-    if not target_names:
+    # Compute target market value for each symbol based on total equity
+    target_mvs = {sym: total_equity * w for sym, w in target_basket.items() if w > 0 and sym != "CASH"}
+    if not target_mvs:
         return orders
 
-    deployable = max(0, available_cash + sell_proceeds - reserve_cash)
-    notional_each = deployable / len(target_names)
+    # Compute deltas (target - current). Positive = need to buy, negative = need to sell.
+    deltas = {}
+    for sym, target_mv in target_mvs.items():
+        current_mv = current_holdings.get(sym, 0.0)
+        delta = target_mv - current_mv
+        if abs(delta) > 50:
+            deltas[sym] = delta
 
-    for sym in sorted(target_names):
-        if notional_each > 50:
+    # Generate sell orders for overweight positions first (so proceeds can fund buys)
+    buy_budget = max(0.0, available_cash + sell_proceeds - reserve_cash)
+    buys = []
+    for sym, delta in sorted(deltas.items(), key=lambda x: x[1]):
+        if delta < -50:
+            # overweight: sell the delta amount
+            mv_to_sell = abs(delta)
+            qty = current_quantities.get(sym, 0)
+            if qty > 0:
+                orders.append({
+                    "side": "sell",
+                    "symbol": sym,
+                    "qty": qty,
+                    "notional": round(mv_to_sell, 2),
+                    "reason": f"overweight vs target {target_basket.get(sym, 0)*100:.1f}%",
+                })
+                sell_proceeds += mv_to_sell
+                buy_budget += mv_to_sell
+        elif delta > 50:
+            buys.append((sym, delta))
+
+    # Allocate buy budget proportionally if we can't fund every underweight position
+    total_buy_needed = sum(d for _, d in buys)
+    scale = 1.0 if total_buy_needed <= buy_budget else (buy_budget / total_buy_needed if total_buy_needed > 0 else 0.0)
+
+    for sym, delta in buys:
+        buy_notional = delta * scale
+        if buy_notional > 50:
             orders.append({
                 "side": "buy",
                 "symbol": sym,
                 "qty": 0,
-                "notional": round(notional_each, 2),
-                "reason": f"Bot basket target (${notional_each:,.2f})",
+                "notional": round(buy_notional, 2),
+                "reason": f"underweight vs target {target_basket.get(sym, 0)*100:.1f}% (delta rebalancer)",
             })
+
     return orders
 
 
@@ -396,10 +444,12 @@ def main():
     total, cash, current_holdings, current_quantities = get_account_summary(client)
     market_open = client.is_market_open()
 
-    # Radar-aware cash reserve
-    regime = load_market_regime()
-    reserve_pct, radar_reason = compute_radar_reserve_pct(regime)
-    reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
+    # Radar-aware cash reserve (legacy; kept minimal so it does not conflict
+    # with the graduated sleeve sizing in dm_paper/sleeve_rebalance_signal.json).
+    # The signal weights already embed the defensive posture, so we only keep
+    # a small operational cash buffer to avoid zero-cash edge cases.
+    reserve_cash = max(RADAR_RESERVE_MIN_USD, total * 0.02)
+    radar_reason = f"Operational cash reserve {reserve_cash:.2f} (signal weights drive allocation)"
 
     signal = json.loads(SIGNAL_FILE.read_text())
     signal_date = signal.get("date")
@@ -409,17 +459,11 @@ def main():
         print("\nNo rebalance needed: sleeve_rebalance_signal.json says signal=false or no target basket.")
         return
 
-    # Override radar reserve if DM-6 gate is fully defensive (legacy single-asset defensive sleeve)
-    if gate in ("SHY", "TLT", "GLD") and not any(s in STOCKS for s in target_basket):
-        reserve_pct = 0.02
-        reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
-        radar_reason += f" | Gate {gate} overrides reserve to 2%"
-
     print(f"Account: {acct.get('account_number')} ({'paper' if 'paper' in client.base_url else 'LIVE'})")
     print(f"Market open: {market_open}")
     print(f"Total equity: ${total:,.2f}")
     print(f"Available cash: ${cash:,.2f}")
-    print(f"Radar reserve: {reserve_pct*100:.0f}% (${reserve_cash:,.2f}) — {radar_reason}")
+    print(f"Cash reserve: ${reserve_cash:,.2f} — {radar_reason}")
     print(f"Current positions ({len(current_holdings)}):")
     for sym, mv in sorted(current_holdings.items(), key=lambda x: -x[1]):
         print(f"  {sym:6} ${mv:>10,.2f}")
@@ -463,6 +507,8 @@ def main():
     if not args.execute:
         print("\nDRY-RUN: no orders submitted. Pass --execute to trade.")
         return
+
+    current_session = client.get_market_session().get("session", "closed")
 
     # Decide whether we can trade now.
     # By default we trade regular + extended sessions. Overnight is broker/symbol dependent;
