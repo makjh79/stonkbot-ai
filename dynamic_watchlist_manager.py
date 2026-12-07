@@ -982,6 +982,7 @@ def update_watchlist(dry_run: bool = False):
     print(f"📊 Watchlist: {wc['summary']['total']} symbols")
     print(f"  🚀 PRIME ({len(wc['tiers']['PRIME'])}): {', '.join(wc['tiers']['PRIME']) if wc['tiers']['PRIME'] else 'None'}")
     print(f"  🔥 BUILDING ({len(wc['tiers']['BUILDING'])}): {', '.join(wc['tiers']['BUILDING']) if wc['tiers']['BUILDING'] else 'None'}")
+    print(f"  💧 DIP ({len(wc['tiers']['DIP'])}): {', '.join(wc['tiers']['DIP']) if wc['tiers']['DIP'] else 'None'}")
     print(f"  🔍 TRACKING ({len(wc['tiers']['TRACKING'])}): {', '.join(wc['tiers']['TRACKING']) if wc['tiers']['TRACKING'] else 'None'}")
     if wc["added"]:
         print(f"  ➕ Added: {', '.join(a['symbol'] for a in wc['added'])}")

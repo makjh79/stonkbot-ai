@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261207-reset-v1">
-    <script>(function(){var v='20261207-reset-v1';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261207-watchlist-v2">
+    <script>(function(){var v='20261207-watchlist-v2';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -5164,6 +5164,11 @@ async function loadPnlAttribution() {
         .wl-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 20px; }
         .wl-chip.top10 { background: rgba(6,182,212,0.12); color: #22d3ee; }
         .wl-chip.qualify { background: rgba(0, 230, 118, 0.12); color: #00e676; }
+        .wl-chip.prime { background: rgba(0, 230, 118, 0.10); color: #00e676; }
+        .wl-chip.dip { background: rgba(255, 193, 7, 0.14); color: #ffc107; }
+        .wl-chip.building { background: rgba(0, 217, 255, 0.12); color: #00d9ff; }
+        .wl-chip.ready { background: rgba(168, 85, 247, 0.12); color: #a855f7; }
+        .wl-chip.tracking { background: rgba(139, 146, 168, 0.12); color: #8b92a8; }
         .wl-ruler { position: relative; height: 14px; width: 100%; max-width: 150px; margin-top: 6px; border-radius: 3px; overflow: hidden; }
         .wl-ruler-track { position: absolute; inset: 0; display: flex; gap: 2px; }
         .wl-ruler-seg { flex: 1; background: rgba(255,255,255,0.06); border-radius: 2px; }
@@ -11219,7 +11224,8 @@ function updateDashboard(data, marketStatus) {
                 const prices = {};
                 for (const c of list) {
                     if (!c.symbol) continue;
-                    const companyName = (typeof companyInfo !== 'undefined' && companyInfo[c.symbol]?.company) || getCompanyName(c.symbol);
+                    // Prefer the live signal's company name, then companyInfo, then getCompanyName
+                    const companyName = c.company || (typeof companyInfo !== 'undefined' && companyInfo[c.symbol]?.company) || getCompanyName(c.symbol);
                     const companyDescription = (typeof companyInfo !== 'undefined' && companyInfo[c.symbol]?.description) || null;
                     const companyStrategy = (typeof companyInfo !== 'undefined' && companyInfo[c.symbol]?.strategy) || null;
                     const companyCatalyst = (typeof companyInfo !== 'undefined' && companyInfo[c.symbol]?.catalyst) || null;
@@ -11243,6 +11249,7 @@ function updateDashboard(data, marketStatus) {
                         rsi: rsiVal,
                         rsi_signal: enrichedConf ? enrichedConf.rsi_signal : 'neutral',
                         company: companyName,
+                        display_tier: c.display_tier || null,
                         readinessTag: '',
                         readinessScore: readinessScore,
                         confirmation_count: c.confirmation_count || 0,
@@ -12071,7 +12078,9 @@ function updateDashboard(data, marketStatus) {
                 card += '  <div class="wl-card-right">';
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
-                card += '    <div class="wl-card-tags">' + (qualifies ? '<span class="wl-chip qualify">Qualifies</span>' : '') + '</div>';
+                const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKING');
+                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
+                card += '    <div class="wl-card-tags">' + (qualifies ? '<span class="wl-chip qualify">Qualifies</span>' : '') + '<span class="wl-chip ' + tierCls + '">' + tier + '</span></div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
                 card += '  </div>';
                 card += '</div>';
