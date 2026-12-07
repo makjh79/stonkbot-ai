@@ -321,7 +321,8 @@ def get_consecutive_ok_count(conn: sqlite3.Connection) -> int:
 
 
 def send_alert(level: str, messages: List[str], webhook_url: Optional[str] = None) -> bool:
-    """Send alert. Prefer webhook, then Telegram, else log to DB."""
+    """Send alert. Telegram/webhook disabled 2026-12-07 by owner directive.
+    Issues are logged to the event log only; no external pages are sent."""
     if not messages:
         return True
 
@@ -329,52 +330,12 @@ def send_alert(level: str, messages: List[str], webhook_url: Optional[str] = Non
     log_event(
         level=level.lower(),
         source="stonkbot_healthcheck",
-        message=f"Healthcheck {level}: {len(messages)} issues",
+        message=f"[ALERT-SUPPRESSED] Healthcheck {level}: {len(messages)} issues",
         context={"issues": messages},
     )
 
-    # Webhook
-    if webhook_url:
-        try:
-            import urllib.request
-            payload = json.dumps({"text": f"🚨 *StonkBOT {level}*\n{msg_text}"}).encode()
-            req = urllib.request.Request(
-                webhook_url, data=payload,
-                headers={"Content-Type": "application/json"}, method="POST",
-            )
-            urllib.request.urlopen(req, timeout=10)
-            return True
-        except Exception as e:
-            log_event("warn", "stonkbot_healthcheck", f"Webhook failed: {e}")
-
-    # Telegram fallback
-    try:
-        token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-        chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
-        if not token or not chat_id:
-            secrets = Path("/opt/stonk-ai/.secrets/telegram.env")
-            if secrets.exists():
-                for line in secrets.read_text().splitlines():
-                    line = line.strip()
-                    if line.startswith("TELEGRAM_BOT_TOKEN="):
-                        token = line.split("=", 1)[1].strip().strip(chr(34)).strip(chr(39))
-                    elif line.startswith("TELEGRAM_CHAT_ID="):
-                        chat_id = line.split("=", 1)[1].strip().strip(chr(34)).strip(chr(39))
-        if token and chat_id:
-            emoji = "🚨" if level == "CRITICAL" else "⚠️"
-            alert_text = f"{emoji} *StonkBOT {level}*\n\n{msg_text}"
-            payload = json.dumps({
-                "chat_id": chat_id, "text": alert_text,
-                "parse_mode": "Markdown", "disable_web_page_preview": True,
-            }).encode()
-            url = f"https://api.telegram.org/bot{token}/sendMessage"
-            req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-            urllib.request.urlopen(req, timeout=10)
-            return True
-    except Exception as e:
-        log_event("warn", "stonkbot_healthcheck", f"Telegram alert failed: {e}")
-        return False
-
+    # Webhook and Telegram paths intentionally bypassed 2026-12-07.
+    # Keeping the function signature for compatibility with existing callers.
     return True
 
 
