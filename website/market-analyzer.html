@@ -586,12 +586,7 @@
             <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
         </section>
 
-        <!-- Radar-to-Bot action line -->
-        <div class="section-title fade">Radar → Bot Action</div>
-        <section class="brief-card fade" id="action-line-card">
-            <div class="brief-label" id="action-line-label">Sleeve target today</div>
-            <div class="brief-text" id="action-line-text">Loading…</div>
-        </section>
+        <!-- Radar → Bot action removed per owner directive 2026-12-07 -->
 
         <div class="section-title fade">Market Brief</div>
         <section class="brief-card fade" id="brief-card">
@@ -756,31 +751,9 @@
             }
         }
 
-        function renderActionLine(signal){
-            const textEl = document.getElementById('action-line-text');
-            const labelEl = document.getElementById('action-line-label');
-            if(!textEl || !labelEl) return;
-            if(!signal || signal.signal === false){
-                textEl.textContent = 'No active sleeve signal. The Bot holds its current allocation.';
-                labelEl.textContent = 'Sleeve target today';
-                return;
-            }
-            const stockPct = signal.stock_pct;
-            const defPct = signal.defensive_pct;
-            const gate = signal.gate || 'SHY';
-            const radar = signal.radar || {};
-            const trendRegime = radar.trend_regime || 'neutral';
-            const mult = trendRegime === 'bull' ? 1.0 : (trendRegime === 'bear' ? 0.5 : 0.8);
-            const regimeName = (radar.regime || radar.signal || 'hold').toUpperCase();
-
-            labelEl.textContent = `Today the radar reads ${regimeName} (FGI ${Math.round(radar.fgi || 50)}, ${trendRegime} trend)`;
-            textEl.innerHTML = `The Bot target is <strong>${Math.round(stockPct*100)}% stocks</strong> + <strong>${Math.round(defPct*100)}% ${gate}</strong>. Trend multiplier: <strong>×${mult.toFixed(1)}</strong>. <a href="/" style="color:var(--cyan);text-decoration:none;">See live allocation →</a>`;
-        }
-
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
-            renderActionLine(signal);
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
             const color = fgiColor(fgi);
             const sig = regime.signal || 'hold';
