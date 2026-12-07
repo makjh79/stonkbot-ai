@@ -294,16 +294,30 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     # gets priority, but we guarantee at least a few DIP names are surfaced.
     DIP_SLOT_MIN = 3
     DIP_SLOT_MAX = 8
+    # Readiness bonus applied when sorting/re-ranking scored DIP candidates.
+    # Keeps strong beaten-down growth buys from being buried below lower-conviction
+    # PRIME names while preserving PRIME priority at equal conviction levels.
+    DIP_READINESS_BONUS = 6.0
+
+    # Combine and re-rank by readiness for consistent ordering.
+    # DIP candidates receive a small readiness bonus so strong growth-dip buys
+    # surface above lower-conviction PRIME names without outranking true
+    # high-conviction PRIME setups.
+    def _rank_key(s):
+        base = s.get("readiness_score", 0)
+        if s.get("dip_candidate"):
+            base += DIP_READINESS_BONUS
+        return (base, s.get("total_score", 0))
 
     # Pull top dip candidates first, then fill remainder with highest-readiness PRIME/BUILDING names.
     dip_signals = [s for s in signals if s.get("dip_candidate")]
-    dip_signals.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    dip_signals.sort(key=_rank_key, reverse=True)
     dip_picks = dip_signals[:DIP_SLOT_MAX]
 
     # Exclude dip picks from the main ranking, then take enough non-dip names to fill the watchlist.
     dip_syms = {s["symbol"] for s in dip_picks}
     non_dip = [s for s in signals if s["symbol"] not in dip_syms]
-    non_dip.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    non_dip.sort(key=_rank_key, reverse=True)
 
     # Ensure we always show at least DIP_SLOT_MIN dip names if they exist
     guaranteed_dips = dip_picks[:DIP_SLOT_MIN]
@@ -324,12 +338,12 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     selected_dips = guaranteed_dips + extra_dips
     dip_syms = {s["symbol"] for s in selected_dips}
     non_dip = [s for s in signals if s["symbol"] not in dip_syms]
-    non_dip.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    non_dip.sort(key=_rank_key, reverse=True)
     non_dip_picks = non_dip[:MAX_WATCHLIST_SIZE - len(selected_dips)]
 
-    # Combine and re-rank by readiness for consistent ordering
+    # Combine and re-rank by readiness for consistent ordering.
     combined = list(selected_dips) + list(non_dip_picks)
-    combined.sort(key=lambda s: (s.get("readiness_score", 0), s.get("total_score", 0)), reverse=True)
+    combined.sort(key=_rank_key, reverse=True)
     top = combined
 
     current_symbols = [s["symbol"] for s in top]
