@@ -781,6 +781,10 @@ class Signal:
     rsi14: float = 0.0
     momentum_20d: float = 0.0
     momentum_50d: float = 0.0
+    momentum_126d: float = 0.0
+    sector_20d_roc: float = 0.0
+    has_upcoming_earnings: bool = False
+    earnings_date: Optional[str] = None
     volatility_20d: float = 0.0
     avg_volume: int = 0
     spy_corr_20d: float = 0.0
@@ -901,7 +905,7 @@ class SignalEngine:
             logger.debug(f"Market dip detection failed: {e}")
             return False, 0.0
 
-    def generate_signals(self, lookback_days: int = 120, enrichment: Optional[Dict[str, Dict]] = None) -> List[Signal]:
+    def generate_signals(self, lookback_days: int = 200, enrichment: Optional[Dict[str, Dict]] = None) -> List[Signal]:
         """Generate scored signals for the universe."""
         logger.info(f"Generating signals for {len(self.universe)} symbols...")
 
@@ -1158,8 +1162,15 @@ class SignalEngine:
         if price <= 0:
             return None
 
+        # Snapshot / intraday data for spread, VWAP, and prev-close
+        _snap = _snapshot_cache.get(symbol, {})
+        _intraday = _intraday_cache.get(symbol, [])
+        _daily_vwap = _snap.get("daily_vwap")
+        _prev_close = _snap.get("prev_close")
+
         momentum_20d = self._roc(closes, 20)
         momentum_50d = self._roc(closes, 50)
+        momentum_126d = self._roc(closes, 126) if len(closes) >= 127 else 0.0
         volatility_20d = self._volatility(closes, 20)
         atr14 = self._atr(closes, highs, lows, 14)
         rsi14 = self._rsi(closes, 14)
@@ -1167,7 +1178,20 @@ class SignalEngine:
             closes, all_bars.get("SPY", {}).get("closes", []), 20
         )
 
-        momentum_score = self._momentum_score(momentum_20d, momentum_50d, spy_corr_20d)
+        # Sector-relative momentum: compute sector average ROCs
+        sector = self._sector(symbol)
+        sector_peers = self._sector_peers(sector)
+        sector_20d_roc = self._sector_roc(all_bars, sector_peers, 20)
+        sector_50d_roc = self._sector_roc(all_bars, sector_peers, 50)
+        sector_126d_roc = self._sector_roc(all_bars, sector_peers, 126)
+
+        # Blend absolute and relative momentum into the momentum score.
+        # 126-day (6-month) persistence is weighted highest to reduce whipsaw.
+        momentum_score = self._momentum_score(
+            momentum_20d, momentum_50d, momentum_126d,
+            sector_20d_roc, sector_50d_roc, sector_126d_roc,
+            spy_corr_20d,
+        )
         quality_score = self._quality_score(price, closes, volumes)
         risk_score = self._risk_score(volatility_20d, atr14, price, spy_corr_20d)
         regime_score = self._regime_score(closes, regime_data)
@@ -1181,7 +1205,8 @@ class SignalEngine:
 
         e = enrichment.get(symbol, {}) if enrichment else {}
         thesis, drivers = self._generate_thesis(
-            symbol, price, closes, volumes, momentum_20d, momentum_50d,
+            symbol, price, closes, volumes, momentum_20d, momentum_50d, momentum_126d,
+            sector_20d_roc, sector_50d_roc, sector_126d_roc,
             volatility_20d, atr14, rsi14, spy_corr_20d,
             momentum_score, quality_score, risk_score, regime_score,
             regime_data, enrichment,
@@ -1208,14 +1233,7 @@ class SignalEngine:
         else:
             vs_qqq_5d_return_delta = 0.0
 
-        # --- Compute readiness score (v2.1) --
-        # Get intraday data for readiness computation
-        _intraday = _intraday_cache.get(symbol, [])
-        _snap = _snapshot_cache.get(symbol, {})
-        _daily_vwap = _snap.get("daily_vwap")
-        _prev_close = _snap.get("prev_close")
-
-        # Compute quote spread / imbalance signals
+        # Compute quote spread / imbalance signals FIRST so readiness can use spread_ok.
         _bid = _snap.get("bid")
         _ask = _snap.get("ask")
         _bid_size = _snap.get("bid_size") or 0
@@ -1242,6 +1260,7 @@ class SignalEngine:
         _has_spinoff = _ca.get("has_spinoff", False)
         _corporate_action_risk = _has_dividend or _has_split or _has_merger or _has_spinoff
 
+        # Options flow helpers
         _opts_flow = e.get("options", {}) or {}
         _opts_iv = _opts_flow  # pass full options dict to readiness; it handles dict or float
         _options_call_put_ratio = _opts_flow.get("put_call_ratio")
@@ -1252,13 +1271,25 @@ class SignalEngine:
         # Compute explicit 5-minute intraday chips (used by readiness + Signal output)
         _5min_signals = _compute_5min_signals(_intraday)
 
-        # Dip opportunity: stock down >=1% today but still above 20d EMA during market pullback
+        # Dip opportunity helper
         dip_opportunity = False
         if dip_active and _prev_close and price:
             stock_change_pct = (price - _prev_close) / _prev_close * 100.0
             if stock_change_pct <= -1.0 and above_ema20:
                 dip_opportunity = True
 
+        # Above EMA20
+        ema20 = self._ema_val(closes[-20:], 20) if len(closes) >= 20 else price
+        above_ema20 = price > ema20
+
+        # Earnings blackout: fetch next earnings date from cache; block entry if within 10 days.
+        earnings_info = self._earnings_info(symbol)
+        has_upcoming_earnings = earnings_info.get("within_blackout", False)
+        earnings_date = earnings_info.get("earnings_date")
+
+        # --- Compute readiness score (v2.1) --
+        # Pass the new momentum fields and earnings flag into readiness so the
+        # entry gate can require positive 20d/50d momentum and avoid earnings.
         readiness = compute_readiness(
             symbol=symbol,
             total_score=total,
@@ -1292,6 +1323,10 @@ class SignalEngine:
             momentum_5m_up=_5min_signals["momentum_5m_up"],
             volume_5m_surge=_5min_signals["volume_5m_surge"],
             price_above_5m_vwap=_5min_signals["price_above_5m_vwap"],
+            momentum_20d=momentum_20d,
+            momentum_50d=momentum_50d,
+            momentum_126d=momentum_126d,
+            has_upcoming_earnings=has_upcoming_earnings,
         )
 
         # v3 2026-08-08: hard confirmation requirement.  Enforce that all keys
@@ -1317,6 +1352,11 @@ class SignalEngine:
             vol_ratio = round(recent_vol / avg_vol_20 if avg_vol_20 > 0 else 0.0, 2)
         else:
             vol_ratio = 1.0
+
+        # Earnings blackout: fetch next earnings date from cache; block entry if within 10 days.
+        earnings_info = self._earnings_info(symbol)
+        has_upcoming_earnings = earnings_info.get("within_blackout", False)
+        earnings_date = earnings_info.get("earnings_date")
 
         # Above EMA20
         ema20 = self._ema_val(closes[-20:], 20) if len(closes) >= 20 else price
@@ -1347,6 +1387,7 @@ class SignalEngine:
             rsi14=round(rsi14, 2),
             momentum_20d=round(momentum_20d, 4),
             momentum_50d=round(momentum_50d, 4),
+            momentum_126d=round(momentum_126d, 4),
             volatility_20d=round(volatility_20d, 4),
             avg_volume=avg_volume,
             spy_corr_20d=round(spy_corr_20d, 3),
@@ -1397,13 +1438,35 @@ class SignalEngine:
             has_upcoming_merger=_has_merger,
             has_upcoming_spinoff=_has_spinoff,
             corporate_action_risk=_corporate_action_risk,
+            strategy_type="momentum",
+            sector_20d_roc=round(sector_20d_roc, 4),
+            has_upcoming_earnings=has_upcoming_earnings,
+            earnings_date=earnings_date,
         )
 
-    def _momentum_score(self, roc20: float, roc50: float, spy_corr: float) -> float:
+    def _momentum_score(self, roc20: float, roc50: float, roc126: float,
+                        sector_roc20: float, sector_roc50: float, sector_roc126: float,
+                        spy_corr: float) -> float:
+        """Blend absolute momentum with sector-relative persistence.
+
+        126-day (6-month) persistence is weighted highest because academic
+        momentum profits historically come from the 3-12 month window.
+        Sector-relative momentum reduces false signals from sector-beta rallies.
+        """
         score = 50.0
-        score += 25 * math.tanh(roc20 * 10)
-        score += 15 * math.tanh(roc50 * 5)
-        score -= 10 * abs(spy_corr)
+        # Absolute momentum: short, medium, and persistent long-term
+        score += 20 * math.tanh(roc20 * 10)
+        score += 12 * math.tanh(roc50 * 5)
+        score += 24 * math.tanh(roc126 * 3)  # 6-month persistence, weighted highest
+        # Sector-relative momentum: reward outperformance vs sector peers
+        rel20 = roc20 - sector_roc20
+        rel50 = roc50 - sector_roc50
+        rel126 = roc126 - sector_roc126
+        score += 10 * math.tanh(rel20 * 15)
+        score += 8 * math.tanh(rel50 * 10)
+        score += 12 * math.tanh(rel126 * 8)
+        # Penalty for being too correlated to SPY (low idiosyncratic alpha)
+        score -= 8 * abs(spy_corr)
         return max(0.0, min(100.0, score))
 
     def _quality_score(self, price: float, closes: List[float], volumes: List[float]) -> float:
@@ -1439,6 +1502,10 @@ class SignalEngine:
         volumes: List[float],
         momentum_20d: float,
         momentum_50d: float,
+        momentum_126d: float,
+        sector_20d_roc: float,
+        sector_50d_roc: float,
+        sector_126d_roc: float,
         volatility_20d: float,
         atr14: float,
         rsi14: float,
@@ -1467,7 +1534,8 @@ class SignalEngine:
 
         # --- Drivers: short, factual bullets ---
         drivers = []
-        drivers.append(f"Momentum (40%): 20d return {momentum_20d*100:.1f}%, 50d return {momentum_50d*100:.1f}%, score {momentum_score:.0f}/100")
+        drivers.append(f"Momentum (40%): 20d {momentum_20d*100:.1f}%, 50d {momentum_50d*100:.1f}%, 126d {momentum_126d*100:.1f}%, score {momentum_score:.0f}/100")
+        drivers.append(f"Sector rel: 20d {(momentum_20d-sector_20d_roc)*100:.1f}%, 126d {(momentum_126d-sector_126d_roc)*100:.1f}% vs {sector}")
         drivers.append(f"Quality (25%): price vs 20d/50d EMAs, volume support; score {quality_score:.0f}/100")
         drivers.append(f"Risk (20%): vol {volatility_20d*100:.1f}% annual, ATR {atr_pct:.1f}%, RSI {rsi14:.1f}; score {risk_score:.0f}/100")
         drivers.append(f"Macro (15%): 20d SPY correlation {spy_corr_20d:.2f}, regime score {regime_score:.0f}/100")
@@ -1514,6 +1582,12 @@ class SignalEngine:
             momentum_word = "soft"
         else:
             momentum_word = "negative"
+
+        # Add 126d persistence colour
+        if momentum_126d > 0.10:
+            momentum_word += ", persistent"
+        elif momentum_126d < -0.10:
+            momentum_word += ", no persistent trend"
 
         # Market regime context
         spy = regime_data.get("SPY", {}).get("closes", [])
@@ -1578,7 +1652,7 @@ class SignalEngine:
             rsi_phrase = " RSI is stretched; watch for a pullback."
 
         thesis = (
-            f"{symbol} is a {sector_phrase} with {momentum_word} 20-day momentum, scoring {momentum_score*0.4 + quality_score*0.25 + risk_score*0.2 + regime_score*0.15:.0f}/100 "
+            f"{symbol} is a {sector_phrase} with {momentum_word} 20-day momentum and a 126-day return of {momentum_126d*100:.1f}%, scoring {momentum_score*0.4 + quality_score*0.25 + risk_score*0.2 + regime_score*0.15:.0f}/100 "
             f"on the quality-momentum model. The setup is {trend_word} {macro_phrase}. "
             f"{evidence_sentence} {risk_sentence}{rsi_phrase}"
         )
@@ -1848,6 +1922,124 @@ class SignalEngine:
         for val in values[period:]:
             ema = (val - ema) * multiplier + ema
         return ema
+
+    @staticmethod
+    def _sector_peers(sector: str) -> List[str]:
+        """Return the canonical peer list for a sector."""
+        sectors = {
+            "AI/Growth": ["PLTR", "CRWD", "NET", "DDOG", "SNOW", "MDB", "ZS", "PATH", "PANW", "APP", "GTLB", "ELF", "DUOL", "ESTC", "CFLT", "S"],
+            "Semiconductors": ["AMD", "NVDA", "AVGO", "MU", "LRCX", "AMAT", "KLAC", "SNPS", "CDNS", "MRVL", "NXPI", "QCOM", "SWKS", "TER", "ON"],
+            "Tech Giants": ["AAPL", "MSFT", "GOOGL", "META", "AMZN", "NFLX", "NOW", "TEAM", "VEEV", "DOCN"],
+            "Fintech": ["HOOD", "COIN", "SQ", "UPST", "AFRM", "SOFI", "PAYO", "LMND", "RELY"],
+            "Payments": ["PYPL", "FIS"],
+            "Consumer/Platform": ["NFLX", "UBER", "DKNG", "SHOP", "ROKU", "TTD", "PINS", "SNAP", "ABNB", "EXPE", "SPOT", "CHWY", "ETSY"],
+            "EV/Mobility": ["TSLA", "RIVN", "LCID", "NIO", "XPEV"],
+            "Retail/Lifestyle": ["LULU", "NKE", "COST", "WMT", "HD", "CROX", "DECK", "ELF"],
+            "Cloud/Data": ["SNOW", "MDB", "GTLB", "CFLT", "ESTC", "PSTG", "DOCN", "VEEV", "TEAM", "NOW"],
+            "Healthcare": ["UNH", "LLY", "JNJ", "PFE", "ABBV", "MRK", "TMO", "VRTX", "BMY", "REGN", "GILD", "ISRG", "ZBH", "ILMN", "SGEN"],
+            "Energy": ["XOM", "CVX", "COP", "SLB", "EOG", "PSX", "MPC", "OXY"],
+            "Industrials": ["GE", "CAT", "UNP", "HON", "UPS", "RTX", "LMT", "DE"],
+            "Financials": ["JPM", "BAC", "WFC", "GS", "MS", "BLK", "SCHW", "V"],
+            "Communications": ["DIS", "CMCSA", "TMUS", "CHTR", "WBD", "PARA"],
+            "Tech Expansion": ["TXN", "IBM", "INTC", "CRM", "ORCL", "ADBE", "INTU", "FIS"],
+        }
+        return sectors.get(sector, [])
+
+    @staticmethod
+    def _sector_roc(all_bars: Dict[str, Dict], sector_symbols: List[str], window: int) -> float:
+        """Average window-day ROC for a sector's peer symbols."""
+        rocs = []
+        for s in sector_symbols:
+            bars = all_bars.get(s, {})
+            if not isinstance(bars, dict):
+                continue
+            c = bars.get("closes", [])
+            if len(c) >= window + 1:
+                rocs.append((c[-1] - c[-window - 1]) / c[-window - 1])
+        return sum(rocs) / len(rocs) if rocs else 0.0
+
+    def _earnings_info(self, symbol: str, blackout_days: int = 10) -> Dict:
+        """Fetch next earnings date from a local cache; fall back to yfinance if stale/missing.
+
+        Returns dict with keys 'earnings_date' (ISO str or None), 'within_blackout' (bool),
+        and 'days_to_earnings' (int or None).
+        """
+        from datetime import date, datetime
+        import yfinance as yf
+        import json
+        cache_path = Path(__file__).resolve().parent / "earnings_cache.json"
+        today = date.today()
+        cache = {}
+        if cache_path.exists():
+            try:
+                raw = json.loads(cache_path.read_text())
+                # Tolerate legacy schema that stored a top-level 'events' dict
+                if "earnings" in raw:
+                    cache = raw
+                elif isinstance(raw, dict):
+                    cache = raw
+            except Exception:
+                cache = {}
+        # Use cached value if fresh (same calendar day) and not missing.
+        cached = cache.get(symbol)
+        if cached and cached.get("cached_date") == str(today):
+            ed = cached.get("earnings_date") or cached.get("date")
+            if ed:
+                d = datetime.strptime(ed, "%Y-%m-%d").date()
+                days = (d - today).days
+                return {
+                    "earnings_date": ed,
+                    "within_blackout": 0 <= days <= blackout_days,
+                    "days_to_earnings": days,
+                }
+            return {"earnings_date": None, "within_blackout": False, "days_to_earnings": None}
+
+        # Try to read from the legacy batch cache first (fast, no network)
+        if isinstance(cache, dict):
+            legacy = cache.get("earnings", {}).get(symbol)
+            if legacy:
+                ed = legacy.get("date")
+                if ed:
+                    d = datetime.strptime(ed, "%Y-%m-%d").date()
+                    days = (d - today).days
+                    return {
+                        "earnings_date": ed,
+                        "within_blackout": 0 <= days <= blackout_days,
+                        "days_to_earnings": days,
+                    }
+
+        # Fetch from yfinance
+        try:
+            t = yf.Ticker(symbol)
+            cal = t.calendar
+            if isinstance(cal, dict) and "Earnings Date" in cal:
+                ed_value = cal["Earnings Date"]
+                if isinstance(ed_value, list) and ed_value:
+                    ed = ed_value[0]
+                else:
+                    ed = ed_value
+                if ed and hasattr(ed, "isoformat"):
+                    ed_str = ed.isoformat()
+                    days = (ed - today).days if hasattr(ed, "__sub__") else None
+                    cache[symbol] = {"earnings_date": ed_str, "cached_date": str(today)}
+                    try:
+                        cache_path.write_text(json.dumps(cache, indent=2))
+                    except Exception:
+                        pass
+                    return {
+                        "earnings_date": ed_str,
+                        "within_blackout": days is not None and 0 <= days <= blackout_days,
+                        "days_to_earnings": days,
+                    }
+        except Exception as e:
+            logger.debug(f"Failed to fetch earnings for {symbol}: {e}")
+        # Cache a None result for the day to avoid hammering yfinance
+        cache[symbol] = {"earnings_date": None, "cached_date": str(today)}
+        try:
+            cache_path.write_text(json.dumps(cache, indent=2))
+        except Exception:
+            pass
+        return {"earnings_date": None, "within_blackout": False, "days_to_earnings": None}
 
     @staticmethod
     def _sector(symbol: str) -> str:

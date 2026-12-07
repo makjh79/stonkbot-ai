@@ -671,6 +671,10 @@ def compute_readiness(
         "relvol_score": round(relvol_component, 1),
         "vwap_confirmed": vwap_confirmed,
         "vwap_score": round(vwap_component, 1),
+        "momentum_20d": kwargs.get("momentum_20d", 0.0),
+        "momentum_50d": kwargs.get("momentum_50d", 0.0),
+        "momentum_126d": kwargs.get("momentum_126d", 0.0),
+        "has_upcoming_earnings": kwargs.get("has_upcoming_earnings", False),
     }
 
     if USE_CANDIDATE_SCORE:
@@ -702,6 +706,11 @@ def compute_readiness(
         confirmation_count = compute_confirmation_count(confirmations)
 
         # Entry gate: strong trend + momentum + clean execution. No toxic hard keys.
+        # Require positive 20d AND 50d momentum to avoid entries on dead-cat bounces.
+        momentum_20d = kwargs.get("momentum_20d", 0.0)
+        momentum_50d = kwargs.get("momentum_50d", 0.0)
+        positive_momentum = momentum_20d > 0.0 and momentum_50d > 0.0
+
         entry_eligible = (
             readiness >= ENTRY_READINESS_MIN
             and above_ema
@@ -709,6 +718,8 @@ def compute_readiness(
             and not corporate_action_risk
             and signal_component >= 55
             and rsi_signal != "overbought"
+            and positive_momentum
+            and not kwargs.get("has_upcoming_earnings", False)
         )
 
         tier = compute_backend_tier(readiness)
