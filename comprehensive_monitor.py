@@ -122,15 +122,11 @@ def _send_alert(summary: str, details: List[str]) -> None:
         msg_parts.append(f"• {d}")
     if len(details) > 20:
         msg_parts.append(f"• ... and {len(details) - 20} more")
-    # Telegram alerts RE-ENABLED 2026-07-29 (audit: noise sources cleaned; the
-    # 'healthcheck handles criticals' offload target was never actually scheduled)
-    try:
-        _TELEGRAM.send(chr(10).join(msg_parts))
-    except Exception as _e:
-        print(f'[alert-fail] {type(_e).__name__}: {_e}', file=sys.stderr)
-
-_ALERT_STATE_PATH = os.path.join(BASE_DIR, 'run', 'monitor_alert_state.json')
-_ALERT_RESEND_SEC = 4 * 3600
+    # Telegram alerts DISABLED 2026-12-07 by owner directive. Monitor still
+    # runs and writes report JSON; failures are logged but not paged.
+    message = chr(10).join(msg_parts)
+    print(f'[ALERT-SUPPRESSED] {message}', file=sys.stderr)
+    # _TELEGRAM.send(message)
 
 
 def _send_alert_throttled(summary: str, issues: List[str]) -> None:
@@ -141,34 +137,11 @@ def _send_alert_throttled(summary: str, issues: List[str]) -> None:
     Warnings are deliberately log-only (narrative/popup drift checks compare
     pipelines on different cadences; instant-equality is expected skew).
     """
-    now = time.time()
-    try:
-        state = _load_json(_ALERT_STATE_PATH) or {}
-    except Exception:
-        state = {}
-    sent = state.get('sent', {})
-    fresh = {k: ts for k, ts in sent.items() if isinstance(ts, (int, float)) and now - ts < _ALERT_RESEND_SEC}
-    keys = {}
-    for i in issues:
-        k = re.sub(r'[\d.,]+', '', i)
-        keys[k] = i
-    new = [txt for k, txt in keys.items() if k not in fresh]
-    if not new:
+    # Same suppression: log only, no Telegram page.
+    if not issues:
         return
-    payload = list(new)
-    suppressed = len(keys) - len(new)
-    if suppressed > 0:
-        payload.append(f'+{suppressed} ongoing issue(s), suppressed (4h window)')
-    _send_alert(summary, payload)
-    for k in keys:
-        fresh[k] = now
-    try:
-        tmp = _ALERT_STATE_PATH + '.tmp'
-        with open(tmp, 'w') as fh:
-            json.dump({'sent': fresh}, fh)
-        os.replace(tmp, _ALERT_STATE_PATH)
-    except Exception:
-        pass
+    print(f'[ALERT-SUPPRESSED] {summary}: ' + ' | '.join(issues[:20]), file=sys.stderr)
+    return
 # ─── Helpers ──────────────────────────────────────────────────────────────
 ISSUES_TAGGED: List[Any] = []  # (check_name, msg, serious) triples for the persistence gate
 
