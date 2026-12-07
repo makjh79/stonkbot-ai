@@ -187,12 +187,19 @@ IMPLIED_MOVE_WINDOW_DAYS: tuple = (3, 7)
 REENTRY_COOLDOWN_DAYS: int = 7
 ATR_ENTRY_MAX_PCT: float = 0.07
 
+# --- DIP (beaten-down growth) sizing ------------------------------------------------
+# DIP names are contrarian bounces within an intact long-term trend. They should
+# receive a smaller target weight than PRIME/STRONG_NOW momentum names.
+DIP_WEIGHT_MULTIPLIER: float = 0.5   # DIP positions get 50% of a PRIME weight
+
 # =============================================================================
 # Validation
 # =============================================================================
 def validate() -> List[str]:
     """Check that all parameters are internally consistent. Returns list of issues."""
     issues = []
+    if not (0 < DIP_WEIGHT_MULTIPLIER <= 1):
+        issues.append(f"DIP_WEIGHT_MULTIPLIER ({DIP_WEIGHT_MULTIPLIER}) must be in (0, 1]")
     if HARD_STOP_MIN_PCT > HARD_STOP_MAX_PCT:
         issues.append(f"HARD_STOP_MIN_PCT ({HARD_STOP_MIN_PCT}) > HARD_STOP_MAX_PCT ({HARD_STOP_MAX_PCT})")
     if TRAILING_STOP_MIN_PCT > TRAILING_STOP_MAX_PCT:
