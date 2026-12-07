@@ -27,6 +27,29 @@ ETFS = ["QQQ","GLD","TLT","SHY"]
 ALL = STOCKS + ETFS
 LOOKBACK_DAYS = 320  # fetch window (covers 252-trading-day momentum)
 
+# Radar-aware graduated equity exposure
+# Low FGI = contrarian buy signal -> lean into stocks; high FGI -> get defensive.
+REGIME_STOCK_PCT = {
+    "accumulate": 1.00,
+    "hold": 0.90,
+    "reduce": 0.70,
+    "defend": 0.35,
+}
+# If FGI >= 80 we override to flat (Extreme Greed)
+EXTREME_GREED_FGI = 80.0
+EXTREME_GREED_STOCK_PCT = 0.00
+
+# Trend multiplier: don't block buys in bear trends, just size down.
+TREND_MULTIPLIER = {"bull": 1.0, "neutral": 0.8, "bear": 0.5}
+
+# Drawdown circuit breaker: if sleeve equity is down >=15% from era baseline,
+# override to fully defensive (SHY) regardless of radar.
+DRAWDOWN_CIRCUIT_BREAKER_PCT = -15.0
+CIRCUIT_BREAKER_GATE = "SHY"
+
+# Minimum stock sleeve size to bother with individual names.
+MIN_STOCK_PCT = 0.02
+
 
 def load_alpaca_config() -> dict[str, Any]:
     """Load Alpaca API credentials from the standard config file."""
@@ -266,6 +289,54 @@ def build_confirmations(ind):
     return confs
 
 
+def _load_market_regime():
+    try:
+        return json.load(open(os.path.join(BASE, "market_regime.json")))
+    except Exception:
+        return {}
+
+
+def _sleeve_drawdown_pct():
+    try:
+        st = load_state("sleeve")
+        baseline = st.get("era_baseline", 100000.0)
+        if baseline <= 0:
+            return 0.0
+        return (st.get("equity", baseline) / baseline - 1.0) * 100.0
+    except Exception:
+        return 0.0
+
+
+def compute_stock_pct(regime: dict, sleeve_drawdown_pct: float = 0.0) -> float:
+    """
+    Determine target stock allocation based on Market Radar regime and trend.
+    - FGI is contrarian: low FGI = buy more stocks, high FGI = get defensive.
+    - Trend multiplies but never kills the allocation.
+    - A large drawdown overrides everything and parks in the circuit-breaker gate.
+    """
+    if sleeve_drawdown_pct <= DRAWDOWN_CIRCUIT_BREAKER_PCT:
+        return 0.0
+
+    regime_label = (regime.get("regime") or regime.get("signal") or "hold").lower()
+    if regime_label not in REGIME_STOCK_PCT:
+        if regime_label == "buy":
+            regime_label = "accumulate"
+        elif regime_label == "sell":
+            regime_label = "defend"
+        else:
+            regime_label = "hold"
+
+    fgi = regime.get("fear_greed_index") or regime.get("risk_appetite_index", 50.0)
+    trend_regime = (regime.get("trend_regime") or "neutral").lower()
+    trend_mult = TREND_MULTIPLIER.get(trend_regime, 0.8)
+
+    base = REGIME_STOCK_PCT[regime_label]
+    if fgi >= EXTREME_GREED_FGI:
+        base = EXTREME_GREED_STOCK_PCT
+
+    return max(0.0, min(1.0, base * trend_mult))
+
+
 def dm_signal(ds, P, i):
     def r6(s):
         if i-126 < 0:
@@ -282,6 +353,24 @@ def dm_signal(ds, P, i):
     return "TLT" if r["TLT"] > r["SHY"] else "SHY"
 
 
+def defensive_gate(ds, P, i):
+    """Return the DM-6 defensive ETF chosen for today (not QQQ)."""
+    sel = dm_signal(ds, P, i)
+    return sel if sel != "QQQ" else "SHY"
+
+
+def _stock_cands(ds, P, i):
+    """Return sorted list of (symbol, 21d/252d momentum score) for the stock universe."""
+    cands = []
+    if i - 252 < 0:
+        return cands
+    for s in STOCKS:
+        a, b = P[s].get(ds[i-21]), P[s].get(ds[i-252])
+        if a is None or b is None or b == 0:
+            continue
+        cands.append((s, a/b - 1.0))
+    cands.sort(key=lambda x: -x[1])
+    return cands
 
 
 def apply_dual_threshold(cands, current_holdings, max_positions=10, exit_threshold=12, entry_threshold=8):
@@ -297,39 +386,53 @@ def apply_dual_threshold(cands, current_holdings, max_positions=10, exit_thresho
         combined.extend(fillers)
     return combined[:max_positions]
 
+
 def sleeve_target(ds, P, i, current_holdings=None):
-    sel = dm_signal(ds, P, i)
-    if sel != "QQQ":
-        return {sel: 1.0} if sel != "CASH" else {"CASH": 1.0}
-    cands = []
-    for s in STOCKS:
-        if i-252 < 0:
-            continue
-        a, b = P[s].get(ds[i-21]), P[s].get(ds[i-252])
-        if a is None or b is None or b == 0:
-            continue
-        cands.append((s, a/b - 1.0))
-    cands.sort(key=lambda x: -x[1])
-    target = apply_dual_threshold(cands, current_holdings)
-    return {s: 1.0/len(target) for s in target} if target else {"QQQ": 1.0}
+    """
+    Radar-aware stock + defensive sleeve target.
+    Allocates stock_pct to the top momentum stocks and the remainder to the
+    DM-6 defensive gate. Trend only scales, never kills, the stock allocation.
+    """
+    regime = _load_market_regime()
+    drawdown = _sleeve_drawdown_pct()
+    stock_pct = compute_stock_pct(regime, drawdown)
+
+    if stock_pct == 0.0:
+        gate = CIRCUIT_BREAKER_GATE
+        return {gate: 1.0}
+
+    gate = defensive_gate(ds, P, i)
+    cands = _stock_cands(ds, P, i)
+    stock_names = apply_dual_threshold(cands, current_holdings) if cands else []
+
+    if stock_pct < MIN_STOCK_PCT or not stock_names:
+        return {gate: 1.0}
+
+    target = {}
+    per_stock = stock_pct / len(stock_names)
+    for s in stock_names:
+        target[s] = per_stock
+    target[gate] = 1.0 - stock_pct
+    return target
 
 
 def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
-    """Return (top10_weights, watchlist, holdings_details) for the most recent trading day."""
-    sel = dm_signal(ds, P, i)
-    if sel != "QQQ":
-        return ({sel: 1.0} if sel != "CASH" else {"CASH": 1.0}, [], [])
-    cands = []
-    for s in STOCKS:
-        if i-252 < 0:
-            continue
-        a, b = P[s].get(ds[i-21]), P[s].get(ds[i-252])
-        if a is None or b is None or b == 0:
-            continue
-        cands.append((s, a/b - 1.0))
-    cands.sort(key=lambda x: -x[1])
-    top_symbols = [s for s,_ in cands[:top_n]]
-    weights = {s: 1.0/len(top_symbols) for s in top_symbols} if top_symbols else {"QQQ": 1.0}
+    """Return (top10_weights, watchlist, holdings_details, all_candidates) for the most recent trading day."""
+    regime = _load_market_regime()
+    drawdown = _sleeve_drawdown_pct()
+    stock_pct = compute_stock_pct(regime, drawdown)
+    gate = defensive_gate(ds, P, i)
+
+    cands = _stock_cands(ds, P, i)
+    top_symbols = [s for s, _ in cands[:top_n]] if cands else []
+
+    weights = {}
+    if stock_pct >= MIN_STOCK_PCT and top_symbols:
+        per_stock = stock_pct / len(top_symbols)
+        for s in top_symbols:
+            weights[s] = per_stock
+    weights[gate] = weights.get(gate, 0.0) + (1.0 - stock_pct)
+
     watchlist = []
     holdings_details = []
     cutoff = cands[top_n-1][1] if len(cands) >= top_n else (cands[-1][1] if cands else 0.0)
@@ -374,31 +477,34 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
 def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=15):
     """Export daily rebalance signal, watchlist, and top-10 holdings details."""
     weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n)
-    gate = dm_signal(ds, P, i)
+    gate = defensive_gate(ds, P, i)
     today = ds[i]
     if current_holdings:
         current_set = {s for s in current_holdings if s not in ("CASH",)}
     else:
         sleeve_st = load_state("sleeve")
         current_set = {s for s in sleeve_st.get("holdings", {}) if s not in ("CASH",)}
-    target_set = set(apply_dual_threshold(cands, current_set))
-    # buy_status must reflect ACTUAL holdings (a held name can sit at rank 11-12
-    # in the hold buffer; a scan-top-10 name may not be held yet).
+    target_set = set(weights.keys())
+    stock_pct = sum(w for s, w in weights.items() if s in STOCKS)
+    defensive_pct = 1.0 - stock_pct
+
     for d in watchlist:
         d["buy_status"] = "hold" if d.get("symbol") in current_set else "watch"
     for d in holdings_details:
         d["buy_status"] = "hold" if d.get("symbol") in current_set else "watch"
+
     incoming = sorted(target_set - current_set)
     outgoing = sorted(current_set - target_set)
-    signal = bool(incoming or outgoing or gate != "QQQ")
+    signal = bool(incoming or outgoing or abs(defensive_pct - 1.0) > 1e-9)
     reasons = []
     if incoming:
         reasons.append(f"incoming: {', '.join(incoming)}")
     if outgoing:
         reasons.append(f"outgoing: {', '.join(outgoing)}")
-    if gate != "QQQ":
-        reasons.append(f"DM-6 gate {gate}")
-    reason = "; ".join(reasons) if reasons else "no change"
+    reasons.append(f"DM-6 gate {gate} | stock {stock_pct*100:.0f}% / defensive {defensive_pct*100:.0f}%")
+    reason = "; ".join(reasons)
+
+    regime = _load_market_regime()
     sig_path = os.path.join(BASE, "sleeve_rebalance_signal.json")
     json.dump({
         "date": today,
@@ -408,61 +514,20 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         "incoming": incoming,
         "outgoing": outgoing,
         "current": sorted(current_set),
-        "target": sorted(target_set),
+        "target": sorted(s for s in target_set if s in STOCKS),
+        "weights": {k: round(v, 6) for k, v in sorted(weights.items())},
+        "stock_pct": round(stock_pct, 4),
+        "defensive_pct": round(defensive_pct, 4),
+        "radar": {
+            "regime": regime.get("regime"),
+            "signal": regime.get("signal"),
+            "trend_regime": regime.get("trend_regime"),
+            "fgi": regime.get("fear_greed_index"),
+            "drawdown_pct": round(_sleeve_drawdown_pct(), 2),
+            "circuit_breaker": _sleeve_drawdown_pct() <= DRAWDOWN_CIRCUIT_BREAKER_PCT,
+        },
     }, open(sig_path, "w"), indent=2)
     watch_path = os.path.join(BASE, "sleeve_watchlist.json")
-    prev_ranks = {}
-    prior_baseline = {}
-    try:
-        prev_watch = json.load(open(watch_path))
-        # Only adopt existing ranks as "previous" when they came from a PRIOR
-        # session. A same-session rerun (duplicate cron, manual run) must not
-        # reset the baseline, or day-over-day rank moves vanish.
-        if prev_watch.get("date") != today:
-            for it in prev_watch.get("watchlist", []):
-                if it.get("symbol") and it.get("rank"):
-                    prev_ranks[it["symbol"]] = it["rank"]
-        # Always carry forward existing prev_rank values for continuity.
-        for it in prev_watch.get("watchlist", []):
-            if it.get("symbol"):
-                prior_baseline[it["symbol"]] = it.get("prev_rank")
-    except Exception:
-        prev_ranks, prior_baseline = {}, {}
-    for d in watchlist:
-        if d["symbol"] in prev_ranks:
-            d["prev_rank"] = prev_ranks[d["symbol"]]
-        else:
-            d["prev_rank"] = prior_baseline.get(d["symbol"])
-    for d in holdings_details:
-        if d["symbol"] in prev_ranks:
-            d["prev_rank"] = prev_ranks[d["symbol"]]
-        else:
-            d["prev_rank"] = prior_baseline.get(d["symbol"])
-    json.dump({
-        "date": today,
-        "watchlist": watchlist,
-    }, open(watch_path, "w"), indent=2)
-    # Mirror to web root so the site sees updates without waiting for a git-push deploy.
-    try:
-        web_watch_path = "/var/www/hedge-fund-website/dm_paper/sleeve_watchlist.json"
-        os.makedirs(os.path.dirname(web_watch_path), exist_ok=True)
-        with open(web_watch_path, "w") as f_web:
-            json.dump({"date": today, "watchlist": watchlist}, f_web, indent=2)
-        os.chmod(web_watch_path, 0o644)
-    except Exception as e:
-        print(f"sleeve: warning: could not mirror watchlist to web root: {e}")
-    holdings_path = os.path.join(BASE, "sleeve_holdings.json")
-    json.dump({
-        "date": today,
-        "holdings": holdings_details,
-    }, open(holdings_path, "w"), indent=2)
-    print(f"sleeve: signal={signal} ({reason})")
-    if watchlist:
-        print(f"sleeve: watchlist exported with {len(watchlist)} candidates")
-    if holdings_details:
-        print(f"sleeve: holdings details exported with {len(holdings_details)} names")
-
-
 def ret_on(P, s, d0, d1):
     a, b = P[s].get(d0), P[s].get(d1)
     if a is None or b is None or a == 0:

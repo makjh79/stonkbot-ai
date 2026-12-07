@@ -14,6 +14,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+# Known stock universe (from dm_paper/dm_tracker.py) so we can distinguish
+# blended stock sleeves from single-asset defensive/cash sleeves.
+STOCKS = ["AAPL","MSFT","AMZN","GOOGL","META","NVDA","AVGO","NFLX","ADBE","CSCO",
+          "ORCL","QCOM","TXN","INTC","AMD","AMAT","MU","CRM","NOW","INTU",
+          "AMGN","GILD","BKNG","ISRG","ADP","PAYX","COST","PEP","SBUX","MDLZ",
+          "MNST","VRTX","REGN","ILMN","MRVL"]
+
+
 if os.geteuid() == 0:
     print("ERROR: rebalance_bot.py must not run as root.", file=sys.stderr)
     sys.exit(1)
@@ -270,6 +278,35 @@ def compute_rebalance_orders(
     return orders
 
 
+def get_target_basket(signal: dict, total_equity: float, reserve_cash: float) -> Dict[str, float]:
+    """Build the target basket from the sleeve signal.
+
+    If the signal contains explicit weights, use them. Otherwise fall back to
+    equal-weight across the target symbols (legacy single-asset sleeves).
+    """
+    weights = signal.get("weights") or {}
+    gate = signal.get("gate", "QQQ")
+    target_symbols = sorted(signal.get("target", []))
+
+    if signal.get("signal") is False:
+        return {}
+
+    if weights:
+        # Verify weights sum to ~1
+        total_w = sum(weights.values())
+        if 0.99 <= total_w <= 1.01:
+            return dict(weights)
+        # Normalize if slightly off
+        if total_w > 0:
+            return {s: w / total_w for s, w in weights.items()}
+
+    if not target_symbols and gate in ("CASH", "SHY", "TLT", "GLD", "QQQ"):
+        target_symbols = [gate]
+    if not target_symbols:
+        return {}
+    return {s: 1.0 / len(target_symbols) for s in target_symbols}
+
+
 def atomic_write(path: Path, content: str) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(content)
@@ -332,20 +369,13 @@ def main():
     signal = json.loads(SIGNAL_FILE.read_text())
     signal_date = signal.get("date")
     gate = signal.get("gate", "QQQ")
-    target_symbols = sorted(signal.get("target", []))
-    if signal.get("signal") is False:
-        print("\nNo rebalance needed: sleeve_rebalance_signal.json says signal=false.")
+    target_basket = get_target_basket(signal, total, reserve_cash)
+    if not target_basket:
+        print("\nNo rebalance needed: sleeve_rebalance_signal.json says signal=false or no target basket.")
         return
-    if not target_symbols and gate in ("CASH", "SHY", "TLT", "GLD", "QQQ"):
-        # DM-6 gate is defensive or cash; deploy into the gate ETF
-        target_symbols = [gate]
-    if not target_symbols:
-        print("\nABORT: no target symbols and no gate in sleeve_rebalance_signal.json.")
-        return
-    target_basket = {s: 1.0 / len(target_symbols) for s in target_symbols}
 
-    # Override radar reserve if DM-6 gate is defensive: go fully defensive
-    if gate in ("SHY", "TLT", "GLD"):
+    # Override radar reserve if DM-6 gate is fully defensive (legacy single-asset defensive sleeve)
+    if gate in ("SHY", "TLT", "GLD") and not any(s in STOCKS for s in target_basket):
         reserve_pct = 0.02
         reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
         radar_reason += f" | Gate {gate} overrides reserve to 2%"
