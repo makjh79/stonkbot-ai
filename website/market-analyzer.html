@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261206-radar-v65';
+            window.__RADAR_VERSION='20261207-radar-v66';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261206-radar-v65">
+    <meta name="stonkbot-cache-buster" content="20261207-radar-v66">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -508,8 +508,8 @@
             <h1 class="hero-title">Market Radar.</h1>
             <p class="hero-subtitle">
                 Live market intelligence that feeds the Bot. A rule-based contrarian read
-                of trend, breadth, credit, and options sentiment — so you know when the
-                machine is likely to lean in or step back.
+                of trend, breadth, credit, and options sentiment — which now also scales the Bot's
+                stock exposure from 0% to 100% depending on fear, trend, and a hard drawdown guard.
             </p>
         </header>
 
@@ -586,6 +586,17 @@
             <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
         </section>
 
+        <div class="section-title fade">Bot Allocation</div>
+        <section class="brief-card fade" id="allocation-card" style="background:linear-gradient(180deg, rgba(34,212,124,.06), rgba(13,17,23,.85)); border-color:rgba(34,212,124,.12);">
+            <div class="brief-label">How the radar sizes today's sleeve</div>
+            <div class="brief-text" id="allocation-text">Loading…</div>
+            <div class="vitals" style="margin-top:14px;grid-template-columns:repeat(3,1fr);">
+                <div class="vital"><div class="vital-label">Stock sleeve</div><div class="vital-value" id="alloc-stock">—</div></div>
+                <div class="vital"><div class="vital-label">Defensive sleeve</div><div class="vital-value" id="alloc-def">—</div></div>
+                <div class="vital"><div class="vital-label">Trend multiplier</div><div class="vital-value" id="alloc-mult">—</div></div>
+            </div>
+        </section>
+
         <div class="section-title fade">Market Brief</div>
         <section class="brief-card fade" id="brief-card">
             <div class="brief-label">Daily take</div>
@@ -620,7 +631,7 @@
                 <div class="modal-subtitle">The radar combines four lenses into a 0–100 contrarian score. Every component is rule-based; the formulas and weights are exposed in the JSON output. It is the research layer that informs whether the live Bot leans in or defends.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
-                    <strong>Signal logic:</strong> FGI ≤ 35 → Buy (guarded in bear trends); 36–70 → Hold; > 70 → Sell. Trend guard uses SPY vs its 150/200-day moving average.
+                    <strong>Signal & sizing logic:</strong> The Bot uses the radar as a dimmer switch, not an on/off switch. FGI ≤ 25 → 100% stocks; 26–40 → 90%; 41–60 → 70%; 61–80 → 35%; >80 → 0%. A bear trend multiplies the stock allocation by 0.5, neutral by 0.8, bull by 1.0. If the sleeve falls ≥15% from the Dec 6 baseline, a circuit breaker parks everything in SHY.
                 </div>
             </div>
         </div>
@@ -636,51 +647,51 @@
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar blends trend, breadth, credit, options, and volatility into one score. Low readings mean fear = better entry zones. High readings mean greed = time to be defensive.</div>
+                <div class="modal-subtitle">The radar blends trend, breadth, credit, options, and volatility into one score. Low readings mean fear = the Bot increases equity exposure. High readings mean greed = the Bot gets defensive. Trend only scales the speed, it does not kill the signal entirely.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">0–20 Fear</div>
-                            <div class="zone-desc">Panic selling. Contrarians look for entries here.</div>
+                            <div class="zone-title">0–25 Extreme Fear</div>
+                            <div class="zone-desc">Contrarian Accumulate zone. Bot targets 100% stocks.</div>
                         </div>
-                        <div class="zone-signal buy">Buy</div>
+                        <div class="zone-signal buy">100% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--cyan);background:var(--cyan)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">20–40 Caution</div>
-                            <div class="zone-desc">Nervous tape. Keep cash ready and wait.</div>
+                            <div class="zone-title">26–40 Fear</div>
+                            <div class="zone-desc">Nervous tape but better entry prices. Bot targets 90% stocks.</div>
                         </div>
-                        <div class="zone-signal">Hold</div>
+                        <div class="zone-signal buy">90% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">40–60 Neutral</div>
-                            <div class="zone-desc">No strong fear or greed. Stay balanced.</div>
+                            <div class="zone-title">41–60 Neutral / Caution</div>
+                            <div class="zone-desc">No strong fear or greed. Bot targets 70% stocks, 30% defensive.</div>
                         </div>
-                        <div class="zone-signal">Hold</div>
+                        <div class="zone-signal">70% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--orange);background:var(--orange)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">60–80 Optimism</div>
-                            <div class="zone-desc">Complacency building. Hold, but tighten stops.</div>
+                            <div class="zone-title">61–80 Greed</div>
+                            <div class="zone-desc">Complacency building. Bot trims to 35% stocks, 65% defensive.</div>
                         </div>
-                        <div class="zone-signal">Hold</div>
+                        <div class="zone-signal sell">35% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">80–100 Greed</div>
-                            <div class="zone-desc">Euphoria / FOMO. Raise cash and protect gains.</div>
+                            <div class="zone-title">80–100 Extreme Greed</div>
+                            <div class="zone-desc">Euphoria / FOMO. Bot raises cash, targets 0% stocks.</div>
                         </div>
-                        <div class="zone-signal sell">Sell</div>
+                        <div class="zone-signal sell">0% stocks</div>
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Trend guard:</strong> when the market is below its long-term moving average, extreme-fear “Buy” signals are labeled as “wait for trend repair” so the radar doesn’t catch falling knives.
+                    <strong>Trend multiplier:</strong> bull ×1.0, neutral ×0.8, bear ×0.5. So 70% stocks in a bear trend becomes 35% stocks + 65% defensive. This lets the Bot accumulate lower prices without catching falling knives.
                 </div>
             </div>
         </div>
@@ -690,6 +701,7 @@
         const DATA_BASE = window.location.hostname === 'localhost' ? '' : '/dm_paper';
         const REGIME_URL = `${DATA_BASE}/market_regime.json`;
         const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
+        const SIGNAL_URL = `${DATA_BASE}/sleeve_rebalance_signal.json`;
 
         const HISTORY_URL = `${DATA_BASE}/market_radar_history.json`;
 
@@ -720,10 +732,11 @@
             banner.style.display='none'; banner.textContent='';
             try{
                 const ts = Date.now();
-                const [rRes, sRes, hRes] = await Promise.all([
+                const [rRes, sRes, hRes, sigRes] = await Promise.all([
                     fetch(REGIME_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
                     fetch(SECTOR_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
-                    fetch(HISTORY_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null)
+                    fetch(HISTORY_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null),
+                    fetch(SIGNAL_URL + '?_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null)
                 ]);
                 if(!rRes.ok) throw new Error(`Regime HTTP ${rRes.status}`);
                 const regime = await rRes.json();
@@ -732,8 +745,12 @@
                 if(hRes && hRes.ok){
                     try { history = await hRes.json(); } catch(e){ history = []; }
                 }
+                let signal = null;
+                if(sigRes && sigRes.ok){
+                    try { signal = await sigRes.json(); } catch(e){ signal = null; }
+                }
                 renderHistory(history);
-                renderAll(regime, sectors);
+                renderAll(regime, sectors, signal);
             }catch(err){
                 console.error('[Radar] load failed:', err);
                 banner.innerHTML = 'Unable to load market data. ' +
@@ -743,9 +760,37 @@
             }
         }
 
-        function renderAll(regime, sectors){
+        function renderAllocation(signal){
+            const textEl = document.getElementById('allocation-text');
+            const stockEl = document.getElementById('alloc-stock');
+            const defEl = document.getElementById('alloc-def');
+            const multEl = document.getElementById('alloc-mult');
+            if(!textEl) return;
+            if(!signal || signal.signal === false){
+                textEl.textContent = 'No rebalance signal today. Sleeve is unchanged.';
+                stockEl.textContent = '—';
+                defEl.textContent = '—';
+                multEl.textContent = '—';
+                return;
+            }
+            const stockPct = signal.stock_pct;
+            const defPct = signal.defensive_pct;
+            const gate = signal.gate || 'SHY';
+            const radar = signal.radar || {};
+            const trendRegime = radar.trend_regime || 'neutral';
+            const mult = trendRegime === 'bull' ? 1.0 : (trendRegime === 'bear' ? 0.5 : 0.8);
+            const regimeName = (radar.regime || radar.signal || 'hold').toUpperCase();
+
+            textEl.textContent = `Today the radar reads ${regimeName} (FGI ${Math.round(radar.fgi || 50)}) with a ${trendRegime} trend. The Bot targets ${Math.round(stockPct*100)}% stocks + ${Math.round(defPct*100)}% ${gate}, keeping a cash reserve on top.`;
+            stockEl.textContent = `${Math.round(stockPct*100)}%`;
+            defEl.textContent = `${Math.round(defPct*100)}% ${gate}`;
+            multEl.textContent = `×${mult.toFixed(1)} ${trendRegime}`;
+        }
+
+        function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
+            renderAllocation(signal);
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
             const color = fgiColor(fgi);
             const signal = regime.signal || 'hold';
