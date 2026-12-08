@@ -699,7 +699,6 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
     counts = {k: {"above": 0, "total": 0} for k in windows}
 
     universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
-    ema50_history: List[float] = []
     for sym in universe:
         closes = [b["c"] for b in bars[sym] if b.get("c")]
         if len(closes) < 20:
@@ -714,11 +713,6 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
                 counts[name]["total"] += 1
                 if closes[-1] > ema:
                     counts[name]["above"] += 1
-        # Track 50-EMA participation for this symbol for history
-        if len(closes) >= 50:
-            ema50_today = _ema(closes, 50)
-            if ema50_today is not None:
-                ema50_history.append(1 if closes[-1] > ema50_today else 0)
 
     breadth = {}
     for name, c in counts.items():
@@ -742,6 +736,7 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
         except Exception:
             history = []
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # Upsert by trading date so multiple runs per day don't inflate the 5-day lookback.
         history = [h for h in history if h.get("date") != today]
         history.append({
             "date": today,
@@ -750,7 +745,9 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
         })
         history = history[-365:]
         try:
-            hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+            tmp_path = hist_path.with_suffix(".tmp")
+            tmp_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+            tmp_path.replace(hist_path)
         except Exception as e:
             logger.warning("Failed to write internal breadth history: %s", e)
         ema50_series = [h.get("ema50_pct") for h in history if h.get("ema50_pct") is not None]
@@ -1396,7 +1393,9 @@ def _load_regime_history(output_dir: Path) -> List[Dict]:
 def _save_regime_history(output_dir: Path, history: List[Dict]) -> None:
     path = output_dir / "regime_history.json"
     try:
-        path.write_text(json.dumps(history[-365:], indent=2), encoding="utf-8")
+        tmp_path = path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(history[-365:], indent=2), encoding="utf-8")
+        tmp_path.replace(path)
     except Exception as e:
         logger.warning("Failed to write regime history: %s", e)
 

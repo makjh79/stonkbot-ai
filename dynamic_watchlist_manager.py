@@ -122,11 +122,11 @@ def regime_buy_gate(regime: Dict, tier: str, readiness: float) -> Tuple[str, str
     if label == "Defensive":
         return "blocked", "Defensive regime: new buys paused"
 
-    # Recovery Thrust: PRIME/BUILDING at half sizing, but never larger than Caution
+    # Recovery Thrust: PRIME/CONVICTION at half sizing, but never larger than Caution
     if label == "Recovery Thrust":
-        if tier in ("PRIME", "STRONG_NOW", "BUILDING", "NOW"):
-            return "queued", f"{label}: selective PRIME/BUILDING at half size"
-        return "blocked", f"{label}: only PRIME/BUILDING allowed"
+        if tier in ("PRIME", "STRONG_NOW", "CONVICTION", "NOW"):
+            return "queued", f"{label}: selective PRIME/CONVICTION at half size"
+        return "blocked", f"{label}: only PRIME/CONVICTION allowed"
 
     # Caution / Chop: only PRIME / STRONG_NOW / highest-conviction, reduced size
     if label in ("Caution / Chop",):
@@ -935,6 +935,21 @@ def build_watchlist(signals: List[Dict], regime: Optional[Dict] = None) -> Dict:
             raw_hard_pct = max(min(atr_pct * hard_mult, 0.08), 0.03)
             raw_trail_pct = max(min(atr_pct * trail_mult, 0.10), 0.03)
             hard_stop = round(price * (1 - raw_hard_pct), 2)
+            # In Defensive, only apply a tighter trailing stop once a position
+            # is in profit (+1R or better). Otherwise leave the normal trailing
+            # stop in place so a gap-down crash-override doesn't liquidate an
+            # underwater entry at the worst print.
+            if label == "Defensive" and held_info:
+                entry_price = held_info.get("avg_entry_price")
+                if entry_price and entry_price > 0:
+                    r_pct = (entry_price - hard_stop) / entry_price if entry_price != hard_stop else raw_hard_pct
+                    unrealized_r = ((price - entry_price) / entry_price) / max(r_pct, 1e-6)
+                    if unrealized_r >= 1.0:
+                        raw_trail_pct = max(min(atr_pct * trail_mult, 0.10), 0.03)
+                    else:
+                        raw_trail_pct = max(min(atr_pct * 2.0, 0.10), 0.03)
+                else:
+                    raw_trail_pct = max(min(atr_pct * 2.0, 0.10), 0.03)
             trailing_stop = round(price * (1 - raw_trail_pct), 2)
 
         buy_candidates.append({
