@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261209-smart-money-fmp" content="20261209-smart-money-fmp">
-    <script>(function(){var v='20261209-smart-money-fmp';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261209-composite-tiers" content="20261209-composite-tiers">
+    <script>(function(){var v='20261209-composite-tiers';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -5166,6 +5166,10 @@ async function loadPnlAttribution() {
         .wl-chip.qualify { background: rgba(0, 230, 118, 0.12); color: #00e676; }
         .wl-chip.prime { background: rgba(0, 230, 118, 0.10); color: #00e676; }
         .wl-chip.dip { background: rgba(255, 193, 7, 0.14); color: #ffc107; }
+        .wl-chip.conviction { background: rgba(0, 217, 255, 0.12); color: #00d9ff; }
+        .wl-chip.setup { background: rgba(168, 85, 247, 0.12); color: #a855f7; }
+        .wl-chip.tracker { background: rgba(139, 146, 168, 0.12); color: #8b92a8; }
+        /* legacy aliases */
         .wl-chip.building { background: rgba(0, 217, 255, 0.12); color: #00d9ff; }
         .wl-chip.ready { background: rgba(168, 85, 247, 0.12); color: #a855f7; }
         .wl-chip.tracking { background: rgba(139, 146, 168, 0.12); color: #8b92a8; }
@@ -10023,7 +10027,7 @@ function updateDashboard(data, marketStatus) {
         }
 
         function buildWatchlistFactors(count, tierReason) {
-            const cleanReason = (tierReason || '').replace(/^(STRONG NOW|STRONG_NOW|NOW|WATCH|MONITOR|PRIME|BUILDING|WATCHING|TRACKING):\s*/i, '').replace(/readiness \d+\.?\d*\.?\s*/i, '').trim();
+            const cleanReason = (tierReason || '').replace(/^(STRONG NOW|STRONG_NOW|NOW|WATCH|MONITOR|PRIME|CONVICTION|SETUP|DIP|TRACKER|BUILDING|WATCHING|TRACKING):\s*/i, '').replace(/readiness \d+\.?\d*\.?\s*/i, '').trim();
             const parts = cleanReason.split(/\+|,|\band\b/).map(s => s.trim()).filter(s => s.length > 0 && s.length < 40);
             const factorMap = {
                 'volume': 'VOL', 'macd': 'MACD', 'ema': 'EMA', 'sector': 'SEC',
@@ -12080,7 +12084,7 @@ function updateDashboard(data, marketStatus) {
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
                 const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKING');
-                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
+                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
                 card += '    <div class="wl-card-tags">' + (qualifies ? '<span class="wl-chip qualify">Qualifies</span>' : '') + '<span class="wl-chip ' + tierCls + '">' + tier + '</span></div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
                 card += '  </div>';
