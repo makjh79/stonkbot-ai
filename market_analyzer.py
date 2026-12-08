@@ -686,16 +686,20 @@ def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[
     return breadth
 
 
-def compute_internal_breadth(bars: Dict[str, List[Dict]]) -> Dict:
+def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[Path] = None) -> Dict:
     """
     Internal breadth for the new regime engine: % of the ~494-stock universe
     trading above its 50-day and 200-day EMA. Tactical participation (50 EMA)
     and structural health (200 EMA) with no RSP equal-weight overlay.
+
+    If output_dir is provided, we read a persisted breadth history to compute
+    the 5-day change in 50-EMA participation for Recovery Thrust detection.
     """
     windows = {"ema50": 50, "ema200": 200}
     counts = {k: {"above": 0, "total": 0} for k in windows}
 
     universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
+    ema50_history: List[float] = []
     for sym in universe:
         closes = [b["c"] for b in bars[sym] if b.get("c")]
         if len(closes) < 20:
@@ -710,6 +714,11 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]]) -> Dict:
                 counts[name]["total"] += 1
                 if closes[-1] > ema:
                     counts[name]["above"] += 1
+        # Track 50-EMA participation for this symbol for history
+        if len(closes) >= 50:
+            ema50_today = _ema(closes, 50)
+            if ema50_today is not None:
+                ema50_history.append(1 if closes[-1] > ema50_today else 0)
 
     breadth = {}
     for name, c in counts.items():
@@ -720,6 +729,34 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]]) -> Dict:
             "pct": round(pct, 2),
             "score": round(pct, 2),
         }
+
+    # Add 5-day change in 50-EMA participation to power Recovery Thrust detection
+    current_ema50_pct = breadth.get("ema50", {}).get("pct", 0.0)
+    ema50_change_5d: Optional[float] = None
+    if output_dir is not None:
+        hist_path = output_dir / "internal_breadth_history.json"
+        try:
+            history = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
+            if not isinstance(history, list):
+                history = []
+        except Exception:
+            history = []
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        history = [h for h in history if h.get("date") != today]
+        history.append({
+            "date": today,
+            "ema50_pct": current_ema50_pct,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
+        history = history[-365:]
+        try:
+            hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+        except Exception as e:
+            logger.warning("Failed to write internal breadth history: %s", e)
+        ema50_series = [h.get("ema50_pct") for h in history if h.get("ema50_pct") is not None]
+        if len(ema50_series) >= 5:
+            ema50_change_5d = ema50_series[-1] - ema50_series[-5]
+    breadth["ema50"]["change_5d"] = round(ema50_change_5d, 2) if ema50_change_5d is not None else None
 
     # 50 EMA = tactical participation 60%, 200 EMA = structural health 40%
     total_w = 0.0
@@ -1226,12 +1263,14 @@ def compute_vol_credit_regime(
     vix_source = vol.get("vix_source", "fallback")
 
     # VIX term structure. Prefer FRED VIX/VIX3M, else VIXY/VIXM proxy.
+    # When the primary VIX is intraday/CBOE live, we avoid mixing stale or
+    # thin pre-market VIX3M ETF proxies; only use FRED VXVCLS if available.
     vix_term_ratio = None
     term_source = "unavailable"
     if fred_vix_term and fred_vix_term.get("vix") and fred_vix_term.get("vxv"):
         vix_term_ratio = fred_vix_term["vix"] / fred_vix_term["vxv"]
         term_source = "fred_vix_vxv"
-    elif VIX_PROXY_SYMBOL in bars and VIX3M_PROXY_SYMBOL in bars:
+    elif vix_source != "cboe_live" and VIX_PROXY_SYMBOL in bars and VIX3M_PROXY_SYMBOL in bars:
         vixy = [b["c"] for b in bars[VIX_PROXY_SYMBOL]][-1]
         vixm = [b["c"] for b in bars[VIX3M_PROXY_SYMBOL]][-1]
         if vixm > 0:
@@ -1367,7 +1406,7 @@ def apply_regime_hysteresis(
     new_raw_score: float,
     new_raw_label: str,
     vol_credit: Dict,
-    primary_trend: Dict,
+    internal_breadth: Dict,
 ) -> Tuple[str, float, Dict]:
     """
     Apply 3-day persistence + Friday-only upgrade + VIX crash override.
@@ -1404,8 +1443,15 @@ def apply_regime_hysteresis(
         "raw_score": new_raw_score,
         "raw_regime": new_raw_label,
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "ema50_pct": internal_breadth.get("ema50", {}).get("pct"),
     })
     _save_regime_history(output_dir, history)
+
+    # Compute 5-day change in 50-EMA participation from persisted history
+    ema50_series = [h.get("ema50_pct") for h in history if h.get("ema50_pct") is not None]
+    ema50_change_5d = None
+    if len(ema50_series) >= 5:
+        ema50_change_5d = ema50_series[-1] - ema50_series[-5]
 
     # Count consecutive days in each regime band (looking backward from today)
     band_counts: Dict[str, int] = {}
@@ -1454,7 +1500,7 @@ def apply_regime_hysteresis(
 
     exposure = REGIME_EXPOSURE_TARGETS.get(final_label, 0.50)
 
-    return final_label, round(final_score, 2), {
+    details = {
         "raw_regime": new_raw_label,
         "raw_score": new_raw_score,
         "persistence_days": days_in_band,
@@ -1465,6 +1511,10 @@ def apply_regime_hysteresis(
         "reason": reason,
         "exposure_target": exposure,
     }
+    if ema50_change_5d is not None:
+        details["ema50_change_5d"] = round(ema50_change_5d, 2)
+
+    return final_label, round(final_score, 2), details
 
 
 def refine_recovery_thrust(
@@ -1474,10 +1524,13 @@ def refine_recovery_thrust(
     details: Dict,
 ) -> Tuple[str, Dict]:
     """
-    A true Recovery Thrust needs either:
-      - 50-day EMA participation > 55% and rising, or
-      - SPY within -3% of its 200-day SMA (attempting to reclaim).
-    Otherwise fall back to Caution / Chop.
+    A true Recovery Thrust needs BOTH:
+      - 50-day EMA participation >= 50% (rising breadth), and
+      - SPY within -3% of its 200-day SMA (attempting to reclaim) OR a
+        5-day breadth thrust (50-EMA participation up >= 8 points).
+    Otherwise fall back to Caution / Chop. This screens out dead-cat bounces
+    in structural bear markets where price rallies to a declining 200 SMA but
+    internals remain weak.
     """
     if final_label != "Recovery Thrust":
         return final_label, details
@@ -1485,41 +1538,25 @@ def refine_recovery_thrust(
     ema50_pct = internal_breadth.get("ema50", {}).get("pct", 0.0)
     vs_200 = primary_trend.get("SPY", {}).get("price_vs_sma200_pct")
 
-    has_breadth_thrust = ema50_pct >= 55.0
+    has_breadth_floor = ema50_pct >= 50.0
     reclaiming_200 = vs_200 is not None and vs_200 >= -3.0
+    breadth_thrust_5d = (details.get("ema50_change_5d") or 0.0) >= 8.0
 
-    if has_breadth_thrust or reclaiming_200:
+    if has_breadth_floor and (reclaiming_200 or breadth_thrust_5d):
         details["recovery_thrust_confirmed"] = True
         details["recovery_thrust_reason"] = (
             f"50-EMA participation {ema50_pct:.1f}% "
-            + (f"& SPY vs 200 SMA {vs_200:.1f}%" if vs_200 is not None else "")
+            + (f"& SPY vs 200 SMA {vs_200:.1f}% " if vs_200 is not None else "")
+            + ("+ 5d breadth thrust" if breadth_thrust_5d else "")
         )
         return final_label, details
 
     details["recovery_thrust_confirmed"] = False
     details["recovery_thrust_reason"] = (
-        f"Score in recovery band but 50-EMA participation only {ema50_pct:.1f}% and no 200 SMA reclaim"
+        f"Score in recovery band but 50-EMA participation only {ema50_pct:.1f}% "
+        f"and no 200 SMA reclaim / breadth thrust"
     )
     return "Caution / Chop", details
-
-
-def compute_trend_regime(market_trend: Dict) -> str:
-    """
-    Classify the longer-term trend using SPY vs its longest available moving average
-    (200-day preferred, falls back to 150/120-day).
-    Used as a guard rail for contrarian signals so we don't buy into a structural bear.
-    """
-    spy = market_trend.get("SPY", {})
-    price = spy.get("price")
-    # Prefer official 200-DMA, fall back to longest available MA
-    long_ma = spy.get("sma200") or spy.get("long_term_ma")
-    if price is None or long_ma is None:
-        return "unknown"
-    if price >= long_ma * 1.03:
-        return "bull"
-    if price <= long_ma * 0.97:
-        return "bear"
-    return "neutral"
 
 
 def _regime_description(label: str) -> str:
@@ -1530,6 +1567,8 @@ def _regime_description(label: str) -> str:
         "Defensive": "High volatility, credit stress, or broken trend — preserve capital, pause new buys.",
     }.get(label, "")
 
+
+def compute_trend_regime(market_trend: Dict) -> str:
     """
     Classify the longer-term trend using SPY vs its longest available moving average
     (200-day preferred, falls back to 150/120-day).
@@ -2560,7 +2599,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Trend/volatility/breadth regime machine — primary macro filter.
     # ------------------------------------------------------------------
     primary_trend = compute_primary_trend(bars)
-    internal_breadth = compute_internal_breadth(bars)
+    internal_breadth = compute_internal_breadth(bars, output_dir)
     vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
 
     new_regime_score, new_regime_breakdown = compute_regime_score(
@@ -2568,8 +2607,12 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     )
     raw_new_regime = _raw_regime_label(new_regime_score)
     final_regime, final_regime_score, regime_details = apply_regime_hysteresis(
-        output_dir, new_regime_score, raw_new_regime, vol_credit, primary_trend
+        output_dir, new_regime_score, raw_new_regime, vol_credit, internal_breadth
     )
+    # Pass internal_breadth into the persistence details so recovery-thrust logic
+    # can compare today's 50-EMA participation to history.
+    if "ema50_change_5d" in regime_details and regime_details["ema50_change_5d"] is not None:
+        internal_breadth["ema50"]["change_5d"] = regime_details["ema50_change_5d"]
     final_regime, regime_details = refine_recovery_thrust(
         final_regime, internal_breadth, primary_trend, regime_details
     )

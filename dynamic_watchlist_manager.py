@@ -122,17 +122,17 @@ def regime_buy_gate(regime: Dict, tier: str, readiness: float) -> Tuple[str, str
     if label == "Defensive":
         return "blocked", "Defensive regime: new buys paused"
 
-    # Caution / Chop: only PRIME / STRONG_NOW / highest-conviction
-    if label in ("Caution / Chop",):
-        if tier in ("PRIME", "STRONG_NOW"):
-            return "queued", f"{label}: PRIME only entry"
-        return "blocked", f"{label}: only PRIME tier allowed"
-
-    # Recovery Thrust: PRIME/BUILDING at half sizing
+    # Recovery Thrust: PRIME/BUILDING at half sizing, but never larger than Caution
     if label == "Recovery Thrust":
         if tier in ("PRIME", "STRONG_NOW", "BUILDING", "NOW"):
             return "queued", f"{label}: selective PRIME/BUILDING at half size"
         return "blocked", f"{label}: only PRIME/BUILDING allowed"
+
+    # Caution / Chop: only PRIME / STRONG_NOW / highest-conviction, reduced size
+    if label in ("Caution / Chop",):
+        if tier in ("PRIME", "STRONG_NOW"):
+            return "queued", f"{label}: PRIME only entry"
+        return "blocked", f"{label}: only PRIME tier allowed"
 
     # Risk-On: all tiers eligible (existing behavior)
     return "queued", f"{label}: normal entry"
@@ -145,6 +145,7 @@ def regime_sizing_multiplier(regime: Dict, readiness: float) -> float:
     if label == "Risk-On":
         return base
     if label == "Recovery Thrust":
+        # Half-size vs Risk-On, and must not exceed Caution sizing
         return base * 0.5
     if label == "Caution / Chop":
         return base * 0.65
@@ -155,15 +156,20 @@ def regime_sizing_multiplier(regime: Dict, readiness: float) -> float:
 def regime_atr_multiplier(regime: Dict) -> Tuple[float, float]:
     """
     Return (hard_stop_mult, trailing_stop_mult) adjusted for regime.
-    Tighter in stress, looser in risk-on.
+
+    We keep ATR multiples stable across normal and defensive regimes; letting
+    position sizing carry the risk-off load avoids being systematically
+    stopped out by noise in choppy markets. In Risk-On we run slightly wider
+    stops to ride winners; in Caution/Recovery we keep normal width; only in
+    Defensive do we tighten as a profit-lock / panic guard, not on fresh entries.
     """
     label = regime.get("regime", "Caution / Chop")
     if label == "Risk-On":
-        return 1.5, 2.0
+        return 1.75, 2.25
     if label in ("Caution / Chop", "Recovery Thrust"):
-        return 1.25, 1.75
-    # Defensive
-    return 1.0, 1.5
+        return 1.50, 2.0
+    # Defensive: tighter trailing stop to lock profits; hard stop unchanged
+    return 1.50, 1.75
 
 
 # Config
