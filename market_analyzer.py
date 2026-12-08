@@ -118,7 +118,33 @@ REGIME_REDUCE_MAX = 70
 
 # VIX proxy: VIXY ETF (VIX index not available on Alpaca)
 VIX_PROXY_SYMBOL = "VIXY"
+VIX3M_PROXY_SYMBOL = "VIXM"  # mid-term VIX futures proxy
 CREDIT_PAIR = ("HYG", "LQD")
+
+# ---------------------------------------------------------------------------
+# New regime-engine configuration (2026-12-09)
+# Trend/volatility/breadth regime machine — replaces FGI as primary macro filter.
+# ---------------------------------------------------------------------------
+REGIME_WEIGHT_TREND = 0.50
+REGIME_WEIGHT_BREADTH = 0.20
+REGIME_WEIGHT_VOL_CREDIT = 0.25
+REGIME_WEIGHT_SENTIMENT = 0.10
+
+REGIME_THRESHOLD_RISK_ON = 70
+REGIME_THRESHOLD_CAUTION = 50
+REGIME_THRESHOLD_RECOVERY = 30
+
+REGIME_PERSISTENCE_DAYS = 3          # days score must hold in new band before switching
+REGIME_UPGRADE_ONLY_FRIDAY = True    # only allow upgrade to Risk-On on Friday close
+REGIME_CRASH_VIX_LEVEL = 30.0
+REGIME_CRASH_VIX_TERM_MAX = 1.05     # VIX / VIX3M
+
+REGIME_EXPOSURE_TARGETS = {
+    "Risk-On": 0.95,
+    "Caution / Chop": 0.65,
+    "Recovery Thrust": 0.55,
+    "Defensive": 0.20,
+}
 
 # Paths
 WORKSPACE = Path(__file__).parent.resolve()
@@ -379,6 +405,55 @@ def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[
     return breadth
 
 
+def compute_internal_breadth(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Internal breadth for the new regime engine: % of the ~494-stock universe
+    trading above its 50-day and 200-day EMA. Tactical participation (50 EMA)
+    and structural health (200 EMA) with no RSP equal-weight overlay.
+    """
+    windows = {"ema50": 50, "ema200": 200}
+    counts = {k: {"above": 0, "total": 0} for k in windows}
+
+    universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
+    for sym in universe:
+        closes = [b["c"] for b in bars[sym] if b.get("c")]
+        if len(closes) < 20:
+            continue
+        for name, window in windows.items():
+            if name == "ema200" and len(closes) < 120:
+                continue
+            if len(closes) >= window:
+                ema = _ema(closes, window)
+                if ema is None:
+                    continue
+                counts[name]["total"] += 1
+                if closes[-1] > ema:
+                    counts[name]["above"] += 1
+
+    breadth = {}
+    for name, c in counts.items():
+        pct = (c["above"] / c["total"] * 100) if c["total"] else 0.0
+        breadth[name] = {
+            "above": c["above"],
+            "total": c["total"],
+            "pct": round(pct, 2),
+            "score": round(pct, 2),
+        }
+
+    # 50 EMA = tactical participation 60%, 200 EMA = structural health 40%
+    total_w = 0.0
+    overall = 0.0
+    weights_map = {"ema50": 0.60, "ema200": 0.40}
+    for k, w in weights_map.items():
+        if breadth[k]["total"] > 0:
+            overall += breadth[k]["score"] * w
+            total_w += w
+    overall_score = overall / total_w if total_w else 50.0
+    breadth["overall_score"] = round(max(0, min(100, overall_score)), 2)
+    breadth["universe_size"] = len(universe)
+    return breadth
+
+
 def compute_watchlist_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
     """Legacy Bot-watchlist-only breadth (kept for diagnostics and Bot positioning context)."""
     ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
@@ -418,6 +493,124 @@ def compute_watchlist_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: Li
     breadth["universe_size"] = len(universe)
     breadth["universe_source"] = "bot_watchlist"
     return breadth
+
+
+def _ema(values: List[float], window: int) -> Optional[float]:
+    if len(values) < window:
+        return None
+    multiplier = 2 / (window + 1)
+    ema = values[0]
+    for v in values[1:]:
+        ema = (v - ema) * multiplier + ema
+    return ema
+
+
+def _slope(values: List[float], window: int) -> Optional[float]:
+    """Return the simple linear slope over the last `window` points."""
+    if len(values) < window:
+        return None
+    ys = values[-window:]
+    xs = list(range(window))
+    n = window
+    x_mean = sum(xs) / n
+    y_mean = sum(ys) / n
+    num = sum((xs[i] - x_mean) * (ys[i] - y_mean) for i in range(n))
+    den = sum((xs[i] - x_mean) ** 2 for i in range(n))
+    if den == 0:
+        return 0.0
+    return num / den
+
+
+def compute_primary_trend(bars: Dict[str, List[Dict]]) -> Dict:
+    """
+    Primary trend score for the new regime engine.
+
+    Inputs:
+      - SPY vs 200-day and 50-day simple moving averages
+      - 20-day slope of the 50-day SMA
+      - QQQ trend confirmation
+
+    Scoring:
+      - Price > 200 SMA (with +1.5% buffer) and > 50 SMA and 50 SMA rising:
+        strong uptrend -> 80-100
+      - Price > 50 SMA, 50-200 neutral: 50-70
+      - Price between 50/200 or weak slope: 30-50
+      - Price below 200 SMA (with -1.5% buffer): 0-30
+    """
+    out: Dict[str, Dict] = {}
+    for sym in ("SPY", "QQQ"):
+        series = bars.get(sym, [])
+        if len(series) < 50:
+            out[sym] = {
+                "price": None,
+                "sma50": None,
+                "sma200": None,
+                "slope_sma50_20d": None,
+                "price_vs_sma200_pct": None,
+                "score": 50.0,
+                "window": None,
+            }
+            continue
+        closes = [b["c"] for b in series]
+        price = closes[-1]
+
+        # Longest available long-term MA; prefer 200, fall back gracefully.
+        long_ma = None
+        long_window = None
+        for window in (200, 150, 120):
+            if len(closes) >= window:
+                long_ma = sma(closes, window)
+                long_window = window
+                break
+
+        sma50 = sma(closes, 50)
+        slope_sma50 = None
+        if sma50 is not None:
+            sma50_series = [sma(closes[: i + 1], 50) for i in range(49, len(closes))]
+            slope_sma50 = _slope(sma50_series, 20)
+
+        vs_200 = ((price / long_ma - 1) * 100) if long_ma else None
+        vs_50 = ((price / sma50 - 1) * 100) if sma50 else None
+
+        # Score around 200-day with ±1.5% hysteresis band
+        score = 50.0
+        if vs_200 is not None and vs_50 is not None:
+            if vs_200 > 1.5 and vs_50 > 0:
+                score = 80.0 if (slope_sma50 and slope_sma50 > 0) else 70.0
+            elif vs_200 > -1.5 and vs_50 > 0:
+                score = 65.0 if (slope_sma50 and slope_sma50 > 0) else 55.0
+            elif vs_200 > -1.5:
+                score = 45.0
+            elif vs_200 > -5.0:
+                score = 30.0
+            else:
+                score = 15.0
+        elif vs_50 is not None:
+            score = 70.0 if vs_50 > 0 else 30.0
+
+        # Add small slope modifier
+        if slope_sma50 is not None:
+            score += max(-10, min(10, slope_sma50 * 2.0))
+
+        score = max(0, min(100, score))
+
+        out[sym] = {
+            "price": round(price, 2),
+            "sma50": round(sma50, 2) if sma50 else None,
+            "sma200": round(long_ma, 2) if long_window == 200 else None,
+            "long_term_ma": round(long_ma, 2) if long_ma else None,
+            "long_term_ma_window": long_window,
+            "slope_sma50_20d": round(slope_sma50, 4) if slope_sma50 else None,
+            "price_vs_sma200_pct": round(vs_200, 2) if vs_200 is not None else None,
+            "price_vs_sma50_pct": round(vs_50, 2) if vs_50 is not None else None,
+            "score": round(score, 2),
+        }
+
+    # Composite: SPY is 70%, QQQ confirmation 30%
+    spy_score = out.get("SPY", {}).get("score", 50.0)
+    qqq_score = out.get("QQQ", {}).get("score", 50.0)
+    out["composite_score"] = round(0.70 * spy_score + 0.30 * qqq_score, 2)
+    return out
 
 
 def compute_market_trend(bars: Dict[str, List[Dict]]) -> Dict:
@@ -685,7 +878,6 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
     spy_realized_20d = None
     vix_value = None
     vix_source = "fallback"
-    spy_realized_20d = None
 
     if "SPY" in bars and len(bars["SPY"]) >= 21:
         scloses = [b["c"] for b in bars["SPY"]]
@@ -729,7 +921,334 @@ def compute_volatility(bars: Dict[str, List[Dict]], market_trend: Dict, fred_vix
     }
 
 
+def compute_vol_credit_regime(
+    bars: Dict[str, List[Dict]],
+    fred_vix: Optional[Dict] = None,
+    fred_vix_term: Optional[Dict] = None,
+    fred_credit: Optional[Dict] = None,
+) -> Dict:
+    """
+    Volatility + credit stress score for the new regime engine.
+
+    Inputs:
+      - VIX level (prefer CBOE live/FRED; fall back to realized vol)
+      - VIX term structure: VIX / VIX3M (or VIXY/VIXM proxy). Backwardation >1.05 = stress.
+      - HY OAS from FRED, or HYG/IEF high-yield credit ratio trend.
+
+    Scoring 0-100 where higher = safer (risk-on), lower = stress.
+    """
+    # Start from existing volatility function to avoid duplication
+    temp_trend = {"SPY": {"price": None, "sma50": None}, "QQQ": {"price": None, "sma50": None}}
+    vol = compute_volatility(bars, temp_trend, fred_vix)
+    score = vol.get("score", 50.0)
+    vix_value = vol.get("vix_value")
+    vix_source = vol.get("vix_source", "fallback")
+
+    # VIX term structure. Prefer FRED VIX/VIX3M, else VIXY/VIXM proxy.
+    vix_term_ratio = None
+    term_source = "unavailable"
+    if fred_vix_term and fred_vix_term.get("vix") and fred_vix_term.get("vxv"):
+        vix_term_ratio = fred_vix_term["vix"] / fred_vix_term["vxv"]
+        term_source = "fred_vix_vxv"
+    elif VIX_PROXY_SYMBOL in bars and VIX3M_PROXY_SYMBOL in bars:
+        vixy = [b["c"] for b in bars[VIX_PROXY_SYMBOL]][-1]
+        vixm = [b["c"] for b in bars[VIX3M_PROXY_SYMBOL]][-1]
+        if vixm > 0:
+            vix_term_ratio = vixy / vixm
+            term_source = "vixy_vixm_proxy"
+
+    if vix_term_ratio is not None:
+        # Risk-on when VIX/VIX3M < 1.0; stress when > 1.05; panic > 1.15
+        if vix_term_ratio <= 1.00:
+            term_score = 75.0
+        elif vix_term_ratio <= 1.05:
+            term_score = 55.0
+        elif vix_term_ratio <= 1.15:
+            term_score = 30.0
+        else:
+            term_score = 10.0
+        # Blend VIX level score (60%) and term structure score (40%)
+        score = 0.60 * score + 0.40 * term_score
+    else:
+        term_score = None
+
+    # Credit. Prefer FRED HY OAS; fall back to HYG / IEF ratio.
+    credit_score = 50.0
+    credit_detail: Dict = {"source": "unavailable", "score": 50.0}
+    if fred_credit:
+        credit_score = fred_credit["score"]
+        credit_detail = {
+            "spread_bp": fred_credit.get("spread_bp"),
+            "date": fred_credit.get("date"),
+            "source": fred_credit.get("source", "fred_hy_oas"),
+            "score": round(fred_credit["score"], 2),
+        }
+    else:
+        # HYG/IEF proxy. IEF is 7-10y Treasuries; HYG is high-yield corporates.
+        # HYG underperforming IEF = widening credit spreads = lower score.
+        if "HYG" in bars and "IEF" in bars and len(bars["HYG"]) >= 21 and len(bars["IEF"]) >= 21:
+            hyg_closes = [b["c"] for b in bars["HYG"]]
+            ief_closes = [b["c"] for b in bars["IEF"]]
+            hyg_ret = (hyg_closes[-1] / hyg_closes[-21] - 1) * 100
+            ief_ret = (ief_closes[-1] / ief_closes[-21] - 1) * 100
+            ratio = hyg_closes[-1] / ief_closes[-1]
+            spread = hyg_ret - ief_ret
+            # Spread > 2% (HYG beating IEF) = risk-on; spread < -2% = stress
+            credit_score = max(10, min(90, 50.0 + spread * 10.0))
+            credit_detail = {
+                "hyg_20d_return_pct": round(hyg_ret, 2),
+                "ief_20d_return_pct": round(ief_ret, 2),
+                "spread_pct": round(spread, 2),
+                "ratio": round(ratio, 4),
+                "source": "hyg_ief_proxy",
+                "score": round(credit_score, 2),
+            }
+
+    # Vol-credit composite: volatility 60%, credit 40%
+    composite_score = 0.60 * score + 0.40 * credit_score
+    composite_score = max(0, min(100, composite_score))
+
+    return {
+        "vix_value": vix_value,
+        "vix_source": vix_source,
+        "spy_realized_annual_pct": vol.get("spy_realized_annual_pct"),
+        "vix_term_ratio": round(vix_term_ratio, 4) if vix_term_ratio is not None else None,
+        "vix_term_source": term_source,
+        "vix_term_score": round(term_score, 2) if term_score is not None else None,
+        "credit": credit_detail,
+        "score": round(composite_score, 2),
+    }
+
+
+def compute_regime_score(
+    primary_trend: Dict,
+    internal_breadth: Dict,
+    vol_credit: Dict,
+    fgi: float,
+) -> Tuple[float, Dict[str, float]]:
+    """
+    Combine trend, breadth, volatility/credit, and demoted sentiment into a
+    0-100 regime score. Higher score = more favorable for momentum.
+    """
+    trend_score = primary_trend.get("composite_score", 50.0)
+    breadth_score = internal_breadth.get("overall_score", 50.0)
+    vol_credit_score = vol_credit.get("score", 50.0)
+    sentiment_score = fgi  # FGI is already 0-100 greed; we keep raw for the throttle
+
+    score = (
+        REGIME_WEIGHT_TREND * trend_score
+        + REGIME_WEIGHT_BREADTH * breadth_score
+        + REGIME_WEIGHT_VOL_CREDIT * vol_credit_score
+        + REGIME_WEIGHT_SENTIMENT * sentiment_score
+    )
+    score = max(0, min(100, score))
+
+    return round(score, 2), {
+        "trend": round(trend_score, 2),
+        "breadth": round(breadth_score, 2),
+        "vol_credit": round(vol_credit_score, 2),
+        "sentiment": round(sentiment_score, 2),
+    }
+
+
+def _raw_regime_label(score: float) -> str:
+    if score >= REGIME_THRESHOLD_RISK_ON:
+        return "Risk-On"
+    if score >= REGIME_THRESHOLD_CAUTION:
+        return "Caution / Chop"
+    if score >= REGIME_THRESHOLD_RECOVERY:
+        return "Recovery Thrust"
+    return "Defensive"
+
+
+def _load_regime_history(output_dir: Path) -> List[Dict]:
+    path = output_dir / "regime_history.json"
+    try:
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data[-60:]
+    except Exception:
+        pass
+    return []
+
+
+def _save_regime_history(output_dir: Path, history: List[Dict]) -> None:
+    path = output_dir / "regime_history.json"
+    try:
+        path.write_text(json.dumps(history[-365:], indent=2), encoding="utf-8")
+    except Exception as e:
+        logger.warning("Failed to write regime history: %s", e)
+
+
+def apply_regime_hysteresis(
+    output_dir: Path,
+    new_raw_score: float,
+    new_raw_label: str,
+    vol_credit: Dict,
+    primary_trend: Dict,
+) -> Tuple[str, float, Dict]:
+    """
+    Apply 3-day persistence + Friday-only upgrade + VIX crash override.
+
+    Returns (final_regime_label, final_regime_score, details_dict).
+    """
+    history = _load_regime_history(output_dir)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    is_friday = datetime.now(timezone.utc).weekday() == 4
+
+    # Crash override: instant Defensive if VIX > 30 and VIX/VIX3M > 1.05
+    vix_value = vol_credit.get("vix_value")
+    vix_term_ratio = vol_credit.get("vix_term_ratio")
+    crash_override = (
+        vix_value is not None
+        and vix_term_ratio is not None
+        and vix_value > REGIME_CRASH_VIX_LEVEL
+        and vix_term_ratio > REGIME_CRASH_VIX_TERM_MAX
+    )
+
+    if crash_override:
+        return "Defensive", 15.0, {
+            "raw_regime": new_raw_label,
+            "raw_score": new_raw_score,
+            "persistence_days": 0,
+            "crash_override": True,
+            "reason": f"VIX {vix_value:.2f} > {REGIME_CRASH_VIX_LEVEL} and term ratio {vix_term_ratio:.3f} > {REGIME_CRASH_VIX_TERM_MAX}",
+        }
+
+    # If we already recorded today, replace it; otherwise append.
+    history = [h for h in history if h.get("date") != today]
+    history.append({
+        "date": today,
+        "raw_score": new_raw_score,
+        "raw_regime": new_raw_label,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    _save_regime_history(output_dir, history)
+
+    # Count consecutive days in each regime band (looking backward from today)
+    band_counts: Dict[str, int] = {}
+    for h in reversed(history):
+        band = _raw_regime_label(h.get("raw_score", 50.0))
+        if band in band_counts:
+            band_counts[band] += 1
+        else:
+            band_counts[band] = 1
+
+    current_band = _raw_regime_label(new_raw_score)
+    days_in_band = band_counts.get(current_band, 1)
+
+    # Default: stay in current band until persistence is satisfied
+    final_label = current_band
+    final_score = new_raw_score
+    persistence_met = days_in_band >= REGIME_PERSISTENCE_DAYS
+    reason = f"Score {new_raw_score} in {current_band} for {days_in_band} day(s)"
+
+    # Downgrades (toward Defensive) happen immediately — risk-off first
+    if current_band in ("Caution / Chop", "Recovery Thrust", "Defensive"):
+        if persistence_met or days_in_band >= 1:
+            final_label = current_band
+        else:
+            # If not persisted, hold previous day's regime if known
+            if history and len(history) >= 2:
+                prev = history[-2]
+                final_label = prev.get("regime") or _raw_regime_label(prev.get("raw_score", 50.0))
+                final_score = prev.get("score", new_raw_score)
+                reason = f"Awaiting persistence; holding previous {final_label}"
+
+    # Upgrades to Risk-On require persistence and Friday-only rule (if enabled)
+    if current_band == "Risk-On":
+        if persistence_met and (not REGIME_UPGRADE_ONLY_FRIDAY or is_friday):
+            final_label = "Risk-On"
+        else:
+            if history and len(history) >= 2:
+                prev = history[-2]
+                final_label = prev.get("regime") or _raw_regime_label(prev.get("raw_score", 50.0))
+                final_score = prev.get("score", new_raw_score)
+            else:
+                final_label = "Caution / Chop"
+                final_score = max(new_raw_score, 60.0)
+            wait = "Friday close" if (REGIME_UPGRADE_ONLY_FRIDAY and not is_friday) else f"{REGIME_PERSISTENCE_DAYS}-day persistence"
+            reason = f"Upgrade to Risk-On pending {wait}"
+
+    exposure = REGIME_EXPOSURE_TARGETS.get(final_label, 0.50)
+
+    return final_label, round(final_score, 2), {
+        "raw_regime": new_raw_label,
+        "raw_score": new_raw_score,
+        "persistence_days": days_in_band,
+        "persistence_required": REGIME_PERSISTENCE_DAYS,
+        "persistence_met": persistence_met,
+        "is_friday": is_friday,
+        "crash_override": False,
+        "reason": reason,
+        "exposure_target": exposure,
+    }
+
+
+def refine_recovery_thrust(
+    final_label: str,
+    internal_breadth: Dict,
+    primary_trend: Dict,
+    details: Dict,
+) -> Tuple[str, Dict]:
+    """
+    A true Recovery Thrust needs either:
+      - 50-day EMA participation > 55% and rising, or
+      - SPY within -3% of its 200-day SMA (attempting to reclaim).
+    Otherwise fall back to Caution / Chop.
+    """
+    if final_label != "Recovery Thrust":
+        return final_label, details
+
+    ema50_pct = internal_breadth.get("ema50", {}).get("pct", 0.0)
+    vs_200 = primary_trend.get("SPY", {}).get("price_vs_sma200_pct")
+
+    has_breadth_thrust = ema50_pct >= 55.0
+    reclaiming_200 = vs_200 is not None and vs_200 >= -3.0
+
+    if has_breadth_thrust or reclaiming_200:
+        details["recovery_thrust_confirmed"] = True
+        details["recovery_thrust_reason"] = (
+            f"50-EMA participation {ema50_pct:.1f}% "
+            + (f"& SPY vs 200 SMA {vs_200:.1f}%" if vs_200 is not None else "")
+        )
+        return final_label, details
+
+    details["recovery_thrust_confirmed"] = False
+    details["recovery_thrust_reason"] = (
+        f"Score in recovery band but 50-EMA participation only {ema50_pct:.1f}% and no 200 SMA reclaim"
+    )
+    return "Caution / Chop", details
+
+
 def compute_trend_regime(market_trend: Dict) -> str:
+    """
+    Classify the longer-term trend using SPY vs its longest available moving average
+    (200-day preferred, falls back to 150/120-day).
+    Used as a guard rail for contrarian signals so we don't buy into a structural bear.
+    """
+    spy = market_trend.get("SPY", {})
+    price = spy.get("price")
+    # Prefer official 200-DMA, fall back to longest available MA
+    long_ma = spy.get("sma200") or spy.get("long_term_ma")
+    if price is None or long_ma is None:
+        return "unknown"
+    if price >= long_ma * 1.03:
+        return "bull"
+    if price <= long_ma * 0.97:
+        return "bear"
+    return "neutral"
+
+
+def _regime_description(label: str) -> str:
+    return {
+        "Risk-On": "Primary trend intact, volatility calm, breadth healthy — full momentum exposure.",
+        "Caution / Chop": "Trend uncertain or volatility elevated — reduce size, tighten stops, only highest conviction.",
+        "Recovery Thrust": "Breadth and volatility improving while SPY is below 200-day — selective accumulation.",
+        "Defensive": "High volatility, credit stress, or broken trend — preserve capital, pause new buys.",
+    }.get(label, "")
+
     """
     Classify the longer-term trend using SPY vs its longest available moving average
     (200-day preferred, falls back to 150/120-day).
@@ -1562,7 +2081,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             logger.warning("Failed to load watchlist symbols: %s", e)
 
     # Market data universe
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, "VIXM", "RSP"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, VIX3M_PROXY_SYMBOL, "RSP", "IEF"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
@@ -1734,6 +2253,63 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     llm_brief = generate_llm_brief(market_brief)
     final_brief = llm_brief if llm_brief else market_brief
 
+    # ------------------------------------------------------------------
+    # NEW Regime Engine (2026-12-09)
+    # Trend/volatility/breadth regime machine — primary macro filter.
+    # ------------------------------------------------------------------
+    primary_trend = compute_primary_trend(bars)
+    internal_breadth = compute_internal_breadth(bars)
+    vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
+
+    new_regime_score, new_regime_breakdown = compute_regime_score(
+        primary_trend, internal_breadth, vol_credit, fgi
+    )
+    raw_new_regime = _raw_regime_label(new_regime_score)
+    final_regime, final_regime_score, regime_details = apply_regime_hysteresis(
+        output_dir, new_regime_score, raw_new_regime, vol_credit, primary_trend
+    )
+    final_regime, regime_details = refine_recovery_thrust(
+        final_regime, internal_breadth, primary_trend, regime_details
+    )
+
+    # FGI tactical throttle: extreme fear inside Risk-On enables DIP buys;
+    # extreme greed inside Risk-On blocks extended breakouts.
+    fgi_throttle = {
+        "extreme_fear": fgi <= 20,
+        "extreme_greed": fgi >= 80,
+        "dip_buy_enabled": final_regime == "Risk-On" and fgi <= 25,
+        "breakout_block": final_regime == "Risk-On" and fgi >= 75,
+    }
+
+    regime_engine = {
+        "active": True,
+        "regime": final_regime,
+        "regime_score": final_regime_score,
+        "raw_regime": raw_new_regime,
+        "raw_score": new_regime_score,
+        "exposure_target": REGIME_EXPOSURE_TARGETS.get(final_regime, 0.50),
+        "description": _regime_description(final_regime),
+        "components": {
+            "primary_trend": primary_trend,
+            "internal_breadth": internal_breadth,
+            "vol_credit": vol_credit,
+        },
+        "breakdown": new_regime_breakdown,
+        "details": regime_details,
+        "fgi_throttle": fgi_throttle,
+        "weights": {
+            "trend": REGIME_WEIGHT_TREND,
+            "breadth": REGIME_WEIGHT_BREADTH,
+            "vol_credit": REGIME_WEIGHT_VOL_CREDIT,
+            "sentiment": REGIME_WEIGHT_SENTIMENT,
+        },
+        "thresholds": {
+            "risk_on": REGIME_THRESHOLD_RISK_ON,
+            "caution": REGIME_THRESHOLD_CAUTION,
+            "recovery": REGIME_THRESHOLD_RECOVERY,
+        },
+    }
+
     timestamp = datetime.now(timezone.utc).isoformat()
 
     market_regime = {
@@ -1767,6 +2343,8 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "hold_max": REGIME_HOLD_MAX,
             "reduce_max": REGIME_REDUCE_MAX,
         },
+        # New regime engine (live as of 2026-12-09)
+        "regime_engine": regime_engine,
     }
 
     sector_data = {

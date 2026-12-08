@@ -94,10 +94,86 @@ def load_high_beta_symbols() -> set:
 
 # Paths
 SIGNALS_FILE = Path("/opt/stonk-ai/signals.json")
+MARKET_REGIME_FILE = Path("/opt/stonk-ai/dm_paper/market_regime.json")
 WATCHLIST_CHANGES_FILE = Path("/var/www/hedge-fund-website/watchlist_changes.json")
 LIVE_WATCHLIST_FILE = Path("/var/www/hedge-fund-website/ai_watchlist_live.json")
 WATCHLIST_META_FILE = Path("/var/www/hedge-fund-website/watchlist_meta.json")
 TIER_HISTORY_FILE = Path("/opt/stonk-ai/tier_history.json")
+
+
+# ---------------------------------------------------------------------------
+# Regime-aware trading rules
+# ---------------------------------------------------------------------------
+def load_market_regime() -> Dict:
+    """Load the new regime engine output."""
+    if not MARKET_REGIME_FILE.exists():
+        return {}
+    try:
+        data = json.loads(MARKET_REGIME_FILE.read_text(encoding="utf-8"))
+        return data.get("regime_engine", {})
+    except Exception as e:
+        logger.warning(f"Could not load market regime: {type(e).__name__}: {e}")
+        return {}
+
+
+def regime_buy_gate(regime: Dict, tier: str, readiness: float) -> Tuple[str, str]:
+    """
+    Return (status, reason) for a candidate given the current market regime.
+
+    Status:
+      queued   - allowed to enter
+      add      - held and allowed to add
+      blocked  - regime gate blocked
+    """
+    label = regime.get("regime", "Caution / Chop")
+
+    # Defensive: pause new buys entirely
+    if label == "Defensive":
+        return "blocked", "Defensive regime: new buys paused"
+
+    # Caution / Chop: only PRIME / STRONG_NOW / highest-conviction
+    if label in ("Caution / Chop",):
+        if tier in ("PRIME", "STRONG_NOW"):
+            return "queued", f"{label}: PRIME only entry"
+        return "blocked", f"{label}: only PRIME tier allowed"
+
+    # Recovery Thrust: PRIME/BUILDING at half sizing
+    if label == "Recovery Thrust":
+        if tier in ("PRIME", "STRONG_NOW", "BUILDING", "NOW"):
+            return "queued", f"{label}: selective PRIME/BUILDING at half size"
+        return "blocked", f"{label}: only PRIME/BUILDING allowed"
+
+    # Risk-On: all tiers eligible (existing behavior)
+    return "queued", f"{label}: normal entry"
+
+
+def regime_sizing_multiplier(regime: Dict, readiness: float) -> float:
+    """Scale target position size by regime."""
+    label = regime.get("regime", "Caution / Chop")
+    base = _readiness_sizing_multiplier(readiness)
+    if label == "Risk-On":
+        return base
+    if label == "Recovery Thrust":
+        return base * 0.5
+    if label == "Caution / Chop":
+        return base * 0.65
+    # Defensive
+    return 0.0
+
+
+def regime_atr_multiplier(regime: Dict) -> Tuple[float, float]:
+    """
+    Return (hard_stop_mult, trailing_stop_mult) adjusted for regime.
+    Tighter in stress, looser in risk-on.
+    """
+    label = regime.get("regime", "Caution / Chop")
+    if label == "Risk-On":
+        return 1.5, 2.0
+    if label in ("Caution / Chop", "Recovery Thrust"):
+        return 1.25, 1.75
+    # Defensive
+    return 1.0, 1.5
+
 
 # Config
 MAX_WATCHLIST_SIZE = 30
@@ -160,6 +236,7 @@ def _compute_target_sizing(
     current_weight_pct: float,
     portfolio_value: float,
     is_add: bool,
+    regime: Optional[Dict] = None,
 ) -> dict:
     """Compute display-only target position size for queued/add candidates.
 
@@ -170,7 +247,7 @@ def _compute_target_sizing(
         return {"target_pct": 0.0, "target_notional": 0.0, "target_shares": 0}
 
     cap = _tier_position_cap(tier)
-    multiplier = _readiness_sizing_multiplier(readiness)
+    multiplier = regime_sizing_multiplier(regime or {}, readiness)
     raw_target_pct = min(cap * multiplier, 0.12)  # global 12% hard ceiling
 
     if is_add:
@@ -283,11 +360,12 @@ def detect_tier_changes(
     return changes
 
 
-def build_watchlist(signals: List[Dict]) -> Dict:
+def build_watchlist(signals: List[Dict], regime: Optional[Dict] = None) -> Dict:
 
     """Build the watchlist update payload from ranked signals.
     Always fills to MAX_WATCHLIST_SIZE by backfilling from the universe."""
     from signal_engine import SignalEngine, DEFAULT_UNIVERSE, COMPANY_NAMES
+    regime = regime or {}
 
     # Reserve slots for beaten-down growth dip candidates so the watchlist isn't
     # entirely defensive/quality momentum when the market is choppy. PRIME still
@@ -769,6 +847,7 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     high_beta_over_cap = high_beta_pct > MAX_HIGH_BETA_DEPLOYED_PCT
 
     buy_candidates = []
+    regime = load_market_regime()
     for symbol, pdata in prices.items():
         tier = pdata.get("signal_tier", "TRACKING")
         entry_eligible = pdata.get("entry_eligible", False)
@@ -787,8 +866,14 @@ def build_watchlist(signals: List[Dict]) -> Dict:
                 pdata["signal"] = tier
                 pdata["display_tier"] = TIER_DISPLAY_MAP.get(tier, tier)
             if entry_eligible and held_info.get("weight", 0) < ADD_WEIGHT_THRESHOLD:
-                status = "add"
-                reason = f"Held, underweight ({held_info['weight']:.1f}%) and still eligible"
+                # Held adds still subject to regime gate
+                gate_status, gate_reason = regime_buy_gate(regime, tier, readiness)
+                if gate_status in ("queued", "add"):
+                    status = "add"
+                    reason = f"Held, underweight ({held_info['weight']:.1f}%) and still eligible — {gate_reason}"
+                else:
+                    status = "hold"
+                    reason = f"Held, underweight but {gate_reason}"
             elif is_high_beta and high_beta_over_cap:
                 status = "hold"
                 reason = f"Held at {held_info['weight']:.1f}% — high-beta basket over cap ({high_beta_pct:.1%})"
@@ -806,15 +891,17 @@ def build_watchlist(signals: List[Dict]) -> Dict:
         elif not entry_eligible:
             status = "not_ready"
             reason = f"Readiness {readiness:.1f} / {pdata.get('confirmation_count', 0)} confirmations"
-        elif tier not in ("PRIME",):
-            status = "tier_too_low"
-            reason = f"Tier {tier} below entry gate"
-        elif not price or price <= 0:
-            status = "no_price"
-            reason = "No live price"
         else:
-            status = "queued"
-            reason = "Queued for next cycle"
+            gate_status, gate_reason = regime_buy_gate(regime, tier, readiness)
+            if gate_status == "blocked":
+                status = "regime_blocked"
+                reason = gate_reason
+            elif not price or price <= 0:
+                status = "no_price"
+                reason = "No live price"
+            else:
+                status = "queued"
+                reason = gate_reason
         target_sizing = {}
         plan_price = None
         hard_stop = None
@@ -827,13 +914,15 @@ def build_watchlist(signals: List[Dict]) -> Dict:
                 current_weight_pct=held_info.get("weight", 0) if held_info else 0,
                 portfolio_value=portfolio_value,
                 is_add=(status == "add"),
+                regime=regime,
             )
             # ATR-based trading plan for Orders tab (mirrors risk_engine.py stop logic)
             atr14 = pdata.get("atr14") or pdata.get("atr_14", 0)
             atr_pct = (atr14 / price) if atr14 and price > 0 else 0.0
             plan_price = round(price, 2)
-            raw_hard_pct = max(min(atr_pct * 1.5, 0.08), 0.03)
-            raw_trail_pct = max(min(atr_pct * 2.0, 0.10), 0.03)
+            hard_mult, trail_mult = regime_atr_multiplier(regime)
+            raw_hard_pct = max(min(atr_pct * hard_mult, 0.08), 0.03)
+            raw_trail_pct = max(min(atr_pct * trail_mult, 0.10), 0.03)
             hard_stop = round(price * (1 - raw_hard_pct), 2)
             trailing_stop = round(price * (1 - raw_trail_pct), 2)
 
@@ -871,6 +960,9 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     update_log = {
         "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "source": "signals.json",
+        "regime": regime.get("regime", "Caution / Chop"),
+        "regime_score": regime.get("regime_score"),
+        "exposure_target": regime.get("exposure_target"),
         "added": [{"symbol": a, "reason": "Top readiness score"} for a in added],
         "removed": [{"symbol": r, "reason": "Fell out of top readiness"} for r in removed],
         "new_watchlist": current_symbols,
@@ -888,6 +980,7 @@ def build_watchlist(signals: List[Dict]) -> Dict:
             "tier_changes_count": len(tier_changes),
             "queued_count": sum(1 for c in buy_candidates if c["status"] == "queued"),
             "held_count": sum(1 for c in buy_candidates if c["status"] == "held"),
+            "regime_blocked_count": sum(1 for c in buy_candidates if c["status"] == "regime_blocked"),
         },
     }
 
@@ -896,6 +989,7 @@ def build_watchlist(signals: List[Dict]) -> Dict:
         "prices": prices,
         "buy_candidates": buy_candidates,
         "signals_source": str(SIGNALS_FILE),
+        "regime": regime,
     }
 
     return {
@@ -975,7 +1069,13 @@ def update_watchlist(dry_run: bool = False):
         print("⚠️ No signals found. Skipping watchlist update.")
         return
 
-    payload = build_watchlist(signals)
+    regime = load_market_regime()
+    if regime:
+        print(f"🌦️ Market regime: {regime.get('regime')} (score {regime.get('regime_score')}, exposure {regime.get('exposure_target', 0):.0%})")
+    else:
+        print("🌦️ Market regime: unavailable (defaulting to cautious)")
+
+    payload = build_watchlist(signals, regime=regime)
     write_outputs(payload, dry_run=dry_run)
 
     wc = payload["watchlist_changes"]
@@ -984,6 +1084,7 @@ def update_watchlist(dry_run: bool = False):
     print(f"  🔥 BUILDING ({len(wc['tiers']['BUILDING'])}): {', '.join(wc['tiers']['BUILDING']) if wc['tiers']['BUILDING'] else 'None'}")
     print(f"  💧 DIP ({len(wc['tiers']['DIP'])}): {', '.join(wc['tiers']['DIP']) if wc['tiers']['DIP'] else 'None'}")
     print(f"  🔍 TRACKING ({len(wc['tiers']['TRACKING'])}): {', '.join(wc['tiers']['TRACKING']) if wc['tiers']['TRACKING'] else 'None'}")
+    print(f"  ⏸️ Regime-blocked: {wc['summary'].get('regime_blocked_count', 0)}")
     if wc["added"]:
         print(f"  ➕ Added: {', '.join(a['symbol'] for a in wc['added'])}")
     if wc["removed"]:

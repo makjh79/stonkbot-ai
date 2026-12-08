@@ -32,6 +32,7 @@ from typing import Dict, List, Optional, Tuple
 logger = logging.getLogger(__name__)
 
 MARKET_INDICES_FILE = Path("/opt/stonk-ai/market_indices.json")
+MARKET_REGIME_FILE = Path("/opt/stonk-ai/dm_paper/market_regime.json")
 REGIME_STATUS_FILE = Path("/var/www/hedge-fund-website/regime_status.json")
 
 # Regime thresholds
@@ -40,6 +41,20 @@ CREDIT_SPREAD_CRISIS = 1.60
 VIXY_CHANGE_RISK_OFF = 5.0
 VIXY_CHANGE_CRISIS = 15.0
 EMA_PERIOD = 50
+
+
+def _load_market_regime() -> Optional[Dict]:
+    """Load the new 4-state regime engine output if available."""
+    try:
+        if MARKET_REGIME_FILE.exists():
+            with open(MARKET_REGIME_FILE) as f:
+                data = json.load(f)
+            engine = data.get("regime_engine")
+            if engine and engine.get("active"):
+                return engine
+    except Exception as e:
+        logger.warning("Could not load market_regime.json: %s", e)
+    return None
 
 
 def _load_market_indices() -> Dict:
@@ -147,6 +162,26 @@ def _regime_params(banner):
     }[banner]
 
 
+def _bridge_new_regime(new_regime: str) -> Tuple[str, str]:
+    """
+    Map the new 4-state regime engine to the legacy 3-state banner.
+
+      Risk-On          -> RISK_ON
+      Caution / Chop   -> RISK_OFF
+      Recovery Thrust  -> RISK_OFF (defensive until trend reconfirms)
+      Defensive        -> CRISIS
+    """
+    mapping = {
+        "Risk-On": "RISK_ON",
+        "Caution / Chop": "RISK_OFF",
+        "Recovery Thrust": "RISK_OFF",
+        "Defensive": "CRISIS",
+    }
+    banner = mapping.get(new_regime, "RISK_OFF")
+    reason = f"New regime engine: {new_regime}"
+    return banner, reason
+
+
 def _write_regime_status(regime: str, triggers: List[str], indicators: Dict):
     """Write regime_status.json for website display."""
     params = _regime_params(regime)
@@ -166,13 +201,16 @@ def _write_regime_status(regime: str, triggers: List[str], indicators: Dict):
         with open(REGIME_STATUS_FILE, "w") as f:
             json.dump(status, f, indent=2)
     except Exception as e:
-        logger.warning(f"Could not write regime_status.json: {e}")
+        logger.warning("Could not write regime_status.json: %s", e)
     return status
 
 
 def get_regime() -> Dict:
     """
     Determine current market regime.
+
+    First, try the new 4-state regime engine output. If unavailable,
+    fall back to the legacy market_indices.json rules.
 
     Returns dict:
       {
@@ -183,7 +221,38 @@ def get_regime() -> Dict:
         "timestamp": "...",
       }
     """
-    # Try disk first, fall back to fresh fetch
+    # Prefer new regime engine
+    new_regime = _load_market_regime()
+    if new_regime:
+        banner, reason = _bridge_new_regime(new_regime.get("regime", "Caution / Chop"))
+        triggers = [reason]
+        if new_regime.get("details", {}).get("crash_override"):
+            triggers.append("VIX crash override triggered")
+        indicators = {
+            "regime_score": new_regime.get("regime_score"),
+            "raw_regime": new_regime.get("raw_regime"),
+            "exposure_target": new_regime.get("exposure_target"),
+            "primary_trend_score": new_regime.get("breakdown", {}).get("trend"),
+            "internal_breadth_score": new_regime.get("breakdown", {}).get("breadth"),
+            "vol_credit_score": new_regime.get("breakdown", {}).get("vol_credit"),
+            "fgi_throttle": new_regime.get("fgi_throttle"),
+        }
+        params = _regime_params(banner)
+        status = _write_regime_status(banner, triggers, indicators)
+        return {
+            "regime": banner,
+            "new_regime": new_regime.get("regime"),
+            "triggers": triggers,
+            "indicators": indicators,
+            "params": {
+                "max_position_pct": params["max_position_pct"],
+                "cash_floor_pct": params["cash_floor_pct"],
+                "min_tier_for_entry": params["min_tier_for_entry"],
+            },
+            "timestamp": status["timestamp"],
+        }
+
+    # Legacy fallback
     market_data = _load_market_indices()
     regime_data = market_data.get("regime", {})
     if not regime_data:

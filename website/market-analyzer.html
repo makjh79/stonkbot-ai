@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261207-radar-v68';
+            window.__RADAR_VERSION='20261209-radar-v69';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261207-radar-v68">
+    <meta name="stonkbot-cache-buster" content="20261209-radar-v69">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -507,9 +507,9 @@
         <header class="hero fade">
             <h1 class="hero-title">Market Radar.</h1>
             <p class="hero-subtitle">
-                Live market intelligence that feeds the Bot. A rule-based contrarian read
-                of trend, breadth, credit, and options sentiment — which now also scales the Bot's
-                stock exposure from 0% to 100% depending on fear, trend, and a hard drawdown guard.
+                Live market intelligence that feeds the Bot. A trend-and-volatility regime engine
+                built from price trend, market breadth, credit stress, and volatility — with legacy
+                Fear & Greed retained as a tactical throttle.
             </p>
         </header>
 
@@ -518,60 +518,58 @@
             <div class="card-help" id="method-btn" title="Methodology & weights" style="right:48px;font-size:11px;font-weight:800;">M</div>
 
             <div class="gauge-wrap">
-                <div class="gauge-bar">
+                <div class="gauge-bar" style="background:linear-gradient(90deg,var(--red) 0%,var(--red) 30%,var(--amber) 30%,var(--amber) 50%,var(--cyan) 50%,var(--cyan) 70%,var(--green) 70%,var(--green) 100%);">
                     <div class="gauge-zones">
-                        <span>Fear</span>
+                        <span>Defensive</span>
+                        <span>Recovery</span>
                         <span>Caution</span>
-                        <span>Neutral</span>
-                        <span>Optimism</span>
-                        <span>Greed</span>
+                        <span>Risk-On</span>
                     </div>
-                    <div class="gauge-marker" id="fgi-marker"></div>
+                    <div class="gauge-marker" id="regime-marker"></div>
                 </div>
                 <div class="gauge-ticks">
                     <span>0</span>
-                    <span>20</span>
-                    <span>40</span>
-                    <span>60</span>
-                    <span>80</span>
+                    <span>30</span>
+                    <span>50</span>
+                    <span>70</span>
                     <span>100</span>
                 </div>
             </div>
 
             <div class="fgi-reading">
-                <div class="fgi-number" id="fgi-value">—</div>
+                <div class="fgi-number" id="regime-score">—</div>
                 <div class="fgi-meta">
-                    <div class="fgi-feeling" id="fgi-feeling">—</div>
-                    <div class="fgi-signal" id="fgi-signal-text">—</div>
+                    <div class="fgi-feeling" id="regime-name">—</div>
+                    <div class="fgi-signal" id="regime-exposure">—</div>
                 </div>
             </div>
         </section>
 
         <section class="vitals fade-3" id="vitals">
             <div class="vital">
-                <div class="vital-label">VIX</div>
-                <div class="vital-value" id="vital-vix">—</div>
-                <div class="vital-sub" id="vital-vix-sub">Real-time CBOE / EOD FRED</div>
+                <div class="vital-label">Regime</div>
+                <div class="vital-value" id="vital-regime">—</div>
+                <div class="vital-sub" id="vital-regime-sub">Trend + Vol + Breadth</div>
             </div>
             <div class="vital">
-                <div class="vital-label">S&amp;P 500 Breadth</div>
+                <div class="vital-label">Trend Score</div>
+                <div class="vital-value" id="vital-trend">—</div>
+                <div class="vital-sub" id="vital-trend-sub">SPY/QQQ vs 50/200 SMA</div>
+            </div>
+            <div class="vital">
+                <div class="vital-label">Breadth Score</div>
                 <div class="vital-value" id="vital-breadth">—</div>
-                <div class="vital-sub" id="vital-breadth-sub">% above 50-day MA · — stocks</div>
+                <div class="vital-sub" id="vital-breadth-sub">% above 50/200 EMA</div>
             </div>
             <div class="vital">
-                <div class="vital-label">Options P/C Ratio</div>
-                <div class="vital-value" id="vital-pcr">—</div>
-                <div class="vital-sub" id="vital-pcr-sub">SPY+QQQ+IWM · 5-day SMA</div>
+                <div class="vital-label">VIX / VIX3M</div>
+                <div class="vital-value" id="vital-vix">—</div>
+                <div class="vital-sub" id="vital-vix-sub">Term structure stress</div>
             </div>
             <div class="vital">
-                <div class="vital-label">HY Credit Spread</div>
-                <div class="vital-value" id="vital-hy">—</div>
-                <div class="vital-sub" id="vital-hy-sub">HY OAS / HYG-LQD proxy</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Yield Curve</div>
-                <div class="vital-value" id="vital-yield">—</div>
-                <div class="vital-sub" id="vital-yield-sub">10Y-2Y · FRED T+1</div>
+                <div class="vital-label">Legacy FGI</div>
+                <div class="vital-value" id="vital-fgi">—</div>
+                <div class="vital-sub" id="vital-fgi-sub">Tactical throttle only</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Last updated</div>
@@ -619,10 +617,15 @@
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar combines four lenses into a 0–100 contrarian score. Every component is rule-based; the formulas and weights are exposed in the JSON output. It is the research layer that informs whether the live Bot leans in or defends.</div>
+                <div class="modal-subtitle">The radar is now a trend-and-volatility regime engine. It combines four non-overlapping pillars into a 0–100 regime score that drives portfolio exposure. Legacy Fear & Greed is retained only as a tactical throttle.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
-                    <strong>Signal & sizing logic:</strong> The Bot uses the radar as a dimmer switch, not an on/off switch. FGI ≤ 25 → 100% stocks; 26–40 → 90%; 41–60 → 70%; 61–80 → 35%; >80 → 0%. A bear trend multiplies the stock allocation by 0.5, neutral by 0.8, bull by 1.0. If the sleeve falls ≥15% from the Dec 6 baseline, a circuit breaker parks everything in SHY.
+                    <strong>Regime & exposure logic:</strong>
+                    <br>• Risk-On (≥70): target 95% equity exposure, all tiers may enter.
+                    <br>• Caution / Chop (50–69): target 65% exposure, PRIME-only entries.
+                    <br>• Recovery Thrust (30–49): target 55% exposure, selective PRIME/BUILDING at half size.
+                    <br>• Defensive (&lt;30): target 20% exposure, new buys paused.
+                    <br>Upgrades require 3 days persistence (Risk-On upgrades only on Friday close). Crash override: VIX &gt;30 and VIX/VIX3M &gt;1.05 drops straight to Defensive.
                 </div>
             </div>
         </div>
@@ -633,56 +636,48 @@
             <div class="modal-head">
                 <div class="modal-title">
                     How to read the radar
-                    <small>A contrarian 0–100 market sentiment gauge</small>
+                    <small>Trend + breadth + volatility + credit regime</small>
                 </div>
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar blends trend, breadth, credit, options, and volatility into one score. Low readings mean fear = the Bot increases equity exposure. High readings mean greed = the Bot gets defensive. Trend only scales the speed, it does not kill the signal entirely.</div>
+                <div class="modal-subtitle">The score measures whether momentum has a tailwind. High scores mean trend is intact, volatility is calm, breadth is broad, and credit is quiet — good conditions for momentum. Low scores mean the opposite: reduce exposure, tighten stops, protect capital.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">0–25 Extreme Fear</div>
-                            <div class="zone-desc">Contrarian Accumulate zone. Bot targets 100% stocks.</div>
+                            <div class="zone-title">Risk-On (70–100)</div>
+                            <div class="zone-desc">Favorable macro backdrop. Bot targets 95% stocks and normal entry rules.</div>
                         </div>
-                        <div class="zone-signal buy">100% stocks</div>
-                    </div>
-                    <div class="zone-row">
-                        <div class="zone-dot" style="color:var(--cyan);background:var(--cyan)"></div>
-                        <div class="zone-info">
-                            <div class="zone-title">26–40 Fear</div>
-                            <div class="zone-desc">Nervous tape but better entry prices. Bot targets 90% stocks.</div>
-                        </div>
-                        <div class="zone-signal buy">90% stocks</div>
+                        <div class="zone-signal buy">95% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">41–60 Neutral / Caution</div>
-                            <div class="zone-desc">No strong fear or greed. Bot targets 70% stocks, 30% defensive.</div>
+                            <div class="zone-title">Caution / Chop (50–69)</div>
+                            <div class="zone-desc">Trend uncertain or volatility rising. Bot trims to 65%, only PRIME entries.</div>
                         </div>
-                        <div class="zone-signal">70% stocks</div>
+                        <div class="zone-signal">65% stocks</div>
                     </div>
                     <div class="zone-row">
-                        <div class="zone-dot" style="color:var(--orange);background:var(--orange)"></div>
+                        <div class="zone-dot" style="color:var(--cyan);background:var(--cyan)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">61–80 Greed</div>
-                            <div class="zone-desc">Complacency building. Bot trims to 35% stocks, 65% defensive.</div>
+                            <div class="zone-title">Recovery Thrust (30–49)</div>
+                            <div class="zone-desc">Breadth and volatility improving while SPY is below 200-day. Selective accumulation at half size.</div>
                         </div>
-                        <div class="zone-signal sell">35% stocks</div>
+                        <div class="zone-signal">55% stocks</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">80–100 Extreme Greed</div>
-                            <div class="zone-desc">Euphoria / FOMO. Bot raises cash, targets 0% stocks.</div>
+                            <div class="zone-title">Defensive (0–29)</div>
+                            <div class="zone-desc">High volatility, credit stress, or broken trend. Preserve capital, pause new buys.</div>
                         </div>
-                        <div class="zone-signal sell">0% stocks</div>
+                        <div class="zone-signal sell">20% stocks</div>
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Trend multiplier:</strong> bull ×1.0, neutral ×0.8, bear ×0.5. So 70% stocks in a bear trend becomes 35% stocks + 65% defensive. This lets the Bot accumulate lower prices without catching falling knives.
+                    <strong>Legacy Fear & Greed:</strong> now acts only as a tactical throttle. Extreme fear inside Risk-On can enable DIP buys; extreme greed inside Risk-On can block extended breakouts. It never overrides the macro trend.
                 </div>
             </div>
         </div>
@@ -693,7 +688,6 @@
         const REGIME_URL = `${DATA_BASE}/market_regime.json`;
         const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
         const SIGNAL_URL = `${DATA_BASE}/sleeve_rebalance_signal.json`;
-
         const HISTORY_URL = `${DATA_BASE}/market_radar_history.json`;
 
         const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',sell:'#ff4d5e'};
@@ -704,10 +698,13 @@
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
         function scoreColor(s){
-            if(s <= 30) return '#22d47c';
-            if(s <= 45) return '#00d9ff';
-            if(s <= 70) return '#ffbe46';
+            if(s >= 70) return '#22d47c';
+            if(s >= 50) return '#00d9ff';
+            if(s >= 30) return '#ffbe46';
             return '#ff4d5e';
+        }
+        function regimeColor(label){
+            return { 'Risk-On':'#22d47c', 'Caution / Chop':'#ffbe46', 'Recovery Thrust':'#00d9ff', 'Defensive':'#ff4d5e' }[label] || '#8b95a7';
         }
         function fgiColor(fgi){
             if(fgi <= 30) return '#22d47c';
@@ -754,84 +751,94 @@
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
+
+            const re = regime.regime_engine || {};
+            const regimeScore = re.regime_score ?? 50;
+            const regimeName = re.regime ?? regime.regime ?? '—';
+            const regimeColorVal = regimeColor(regimeName);
+            const exposure = re.exposure_target != null ? Math.round(re.exposure_target * 100) : '—';
+
+            // New regime gauge
+            document.getElementById('regime-score').textContent = fmt(regimeScore, 0);
+            document.getElementById('regime-score').style.color = scoreColor(regimeScore);
+            document.getElementById('regime-marker').style.left = `${Math.max(2, Math.min(98, regimeScore))}%`;
+            document.getElementById('regime-name').textContent = regimeName;
+            document.getElementById('regime-name').style.color = regimeColorVal;
+            document.getElementById('regime-exposure').textContent = `Target exposure ${exposure}%`;
+            document.getElementById('regime-exposure').style.color = regimeColorVal;
+
+            // Vitals - regime engine
+            document.getElementById('vital-regime').textContent = regimeName;
+            document.getElementById('vital-regime').style.color = regimeColorVal;
+            document.getElementById('vital-regime-sub').textContent = re.raw_regime && re.raw_regime !== regimeName ? `Raw: ${re.raw_regime}` : 'Trend + Vol + Breadth';
+
+            const comp = re.components || {};
+            const trendComp = comp.primary_trend || {};
+            document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
+            document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
+            const spy200 = trendComp.SPY?.price_vs_sma200_pct;
+            document.getElementById('vital-trend-sub').textContent = spy200 != null ? `SPY vs 200 SMA ${fmtPct(spy200)}` : 'SPY/QQQ vs 50/200 SMA';
+
+            const breadthComp = comp.internal_breadth || {};
+            document.getElementById('vital-breadth').textContent = breadthComp.overall_score != null ? fmt(breadthComp.overall_score, 0) : '—';
+            document.getElementById('vital-breadth').style.color = scoreColor(breadthComp.overall_score ?? 50);
+            const ema50pct = breadthComp.ema50?.pct;
+            document.getElementById('vital-breadth-sub').textContent = ema50pct != null ? `${fmt(ema50pct)}% above 50 EMA` : '% above 50/200 EMA';
+
+            const volComp = comp.vol_credit || {};
+            const vixVal = volComp.vix_value;
+            const vixTerm = volComp.vix_term_ratio;
+            document.getElementById('vital-vix').textContent = vixVal != null ? `${fmt(vixVal, 1)} / ${vixTerm != null ? fmt(vixTerm, 2) : '—'}` : '—';
+            document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
+            document.getElementById('vital-vix-sub').textContent = volComp.vix_term_source || 'Term structure stress';
+
+            // Legacy FGI as throttle
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
-            const color = fgiColor(fgi);
-            const sig = regime.signal || 'hold';
-            const sigColor = SIGNAL_COLORS[sig] || '#8b95a7';
-            const c = regime.components || {};
-            const lenses = regime.lenses || {};
-
-            // Gauge
-            const badge = document.getElementById('gauge-badge');
-            if (badge) {
-                badge.style.background = hexToRgba(sigColor, 0.12);
-                badge.style.color = sigColor;
-                badge.style.border = `1px solid ${hexToRgba(sigColor, 0.35)}`;
-                badge.textContent = (regime.signal_label || sig).toUpperCase();
-            }
-
-
-
-            document.getElementById('fgi-value').textContent = Math.round(fgi);
-            document.getElementById('fgi-value').style.color = color;
-            document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
-            document.getElementById('fgi-feeling').textContent = regime.fear_greed_label || '—';
-            document.getElementById('fgi-feeling').style.color = color;
-            document.getElementById('fgi-signal-text').textContent = (regime.signal_label || sig).toUpperCase();
-            document.getElementById('fgi-signal-text').style.color = sigColor;
-
-            // Vitals
-            const vixVal = c.volatility?.vix_value ?? null;
-            document.getElementById('vital-vix').textContent = vixVal != null ? fmt(vixVal,2) : '—';
-
-            const br = c.breadth || {};
-            const s50 = br.sma50 || {};
-            document.getElementById('vital-breadth').textContent = s50.total ? fmt(s50.pct,1)+'%' : '—';
-            document.getElementById('vital-breadth-sub').textContent = br.universe_size ? `% above 50-day MA · ${br.universe_size} stocks` : '—';
-
-            const pcr = c.options_fear?.ratio ?? null;
-            const pcrDays = c.options_fear?.smoothed_days ?? null;
-            document.getElementById('vital-pcr').textContent = pcr != null ? fmt(pcr,2) : '—';
-            document.getElementById('vital-pcr-sub').textContent = `SPY+QQQ+IWM · ${pcrDays != null ? pcrDays + '-day SMA' : 'daily'}`;
-
-            const cr = c.credit || {};
-            const hy = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? fmt(cr.ratio,4) : '—');
-            document.getElementById('vital-hy').textContent = hy;
-            document.getElementById('vital-hy-sub').textContent = cr.note || (cr.source === 'fred_hy_oas' ? 'HY OAS · FRED T+1' : 'HY OAS proxy · HYG/LQD');
-
-            const sh = c.safe_haven || {};
-            document.getElementById('vital-yield').textContent = sh.t10y2y_pct != null ? fmt(sh.t10y2y_pct,2)+'%' : '—';
-            document.getElementById('vital-yield-sub').textContent = '10Y-2Y · ' + (sh.freshness || 'EOD T+1');
-
-            const volFresh = c.volatility?.freshness || 'EOD T+1';
-            document.getElementById('vital-vix-sub').textContent = 'CBOE live / FRED VIXCLS · ' + volFresh;
+            const fgiLabel = regime.fear_greed_label || '—';
+            document.getElementById('vital-fgi').textContent = `${Math.round(fgi)}`;
+            document.getElementById('vital-fgi').style.color = fgiColor(fgi);
+            const throttle = re.fgi_throttle || {};
+            let throttleText = 'Tactical throttle only';
+            if (throttle.dip_buy_enabled) throttleText = 'DIP buy enabled (extreme fear)';
+            else if (throttle.breakout_block) throttleText = 'Breakout block (extreme greed)';
+            document.getElementById('vital-fgi-sub').textContent = throttleText;
 
             document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
 
             // Brief
-            document.getElementById('brief-text').textContent = regime.market_brief || regime.narrative || '';
+            const briefEl = document.getElementById('brief-text');
+            if (re.description) {
+                briefEl.textContent = `${regimeName} — ${re.description} ${regime.market_brief || ''}`;
+            } else {
+                briefEl.textContent = regime.market_brief || regime.narrative || '';
+            }
 
-            // Lenses
+            // Lenses: now show new engine components + legacy lenses
             const container = document.getElementById('lenses');
             container.innerHTML = '';
-            const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
-            order.forEach(key => {
-                const l = lenses[key];
-                if(!l) return;
+
+            const engineLenses = [
+                { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
+                { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 universe above 50/200 EMA.', detail: breadthDetail(breadthComp) },
+                { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX level, VIX/VIX3M term structure, HY OAS/credit ratio.', detail: volCreditDetail(volComp) },
+                { key: 'sentiment', name: 'Sentiment Throttle (FGI)', score: fgi, summary: 'Legacy Fear & Greed — contrarian tactical modifier only.', detail: `FGI ${Math.round(fgi)} · ${fgiLabel}` },
+            ];
+
+            engineLenses.forEach(l => {
                 const col = scoreColor(l.score);
                 const div = document.createElement('div');
                 div.className = 'lens';
                 div.innerHTML = `
                     <div class="lens-top">
                         <div class="lens-name">${l.name}</div>
-                        <div class="lens-status" style="background:${hexToRgba(col,0.12)};color:${col};border:1px solid ${hexToRgba(col,0.3)}"><span style="background:${col}"></span>${l.label}</div>
+                        <div class="lens-status" style="background:${hexToRgba(col,0.12)};color:${col};border:1px solid ${hexToRgba(col,0.3)}"><span style="background:${col}"></span>${l.score >= 70 ? 'Favorable' : l.score >= 50 ? 'Neutral' : l.score >= 30 ? 'Caution' : 'Stress'}</div>
                     </div>
                     <div class="lens-body">
                         <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>
                         <div class="lens-right">
                             <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
                             <div class="lens-summary">${l.summary}</div>
-                            <div class="lens-detail">${lensDetail(key, c)}</div>
+                            <div class="lens-detail">${l.detail}</div>
                         </div>
                     </div>
                 `;
@@ -869,6 +876,22 @@
             } else {
                 secContainer.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Sector rotation data unavailable</div>';
             }
+        }
+
+        function trendDetail(t) {
+            const spy = t.SPY || {};
+            const qqq = t.QQQ || {};
+            return `SPY ${spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : '—'} vs 50 SMA · QQQ score ${qqq.score != null ? fmt(qqq.score,0) : '—'}`;
+        }
+        function breadthDetail(b) {
+            const ema50 = b.ema50 || {};
+            const ema200 = b.ema200 || {};
+            return `${fmt(ema50.pct)}% >50 EMA · ${fmt(ema200.pct)}% >200 EMA · ${ema50.total || 0} stocks`;
+        }
+        function volCreditDetail(v) {
+            const credit = v.credit || {};
+            const spread = credit.spread_bp != null ? `${fmt(credit.spread_bp,0)}bp` : (credit.ratio != null ? `ratio ${fmt(credit.ratio,3)}` : '—');
+            return `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'} · term ${v.vix_term_ratio != null ? fmt(v.vix_term_ratio,2) : '—'} · HY ${spread}`;
         }
 
         function lensDetail(key, c){
@@ -944,8 +967,9 @@
             const pad = {top: 20, right: 16, bottom: 28, left: 28};
             const innerW = w - pad.left - pad.right;
             const innerH = h - pad.top - pad.bottom;
-            const minFgi = Math.min(...data.map(d => d.fgi ?? d.risk_appetite_index ?? 50));
-            const maxFgi = Math.max(...data.map(d => d.fgi ?? d.risk_appetite_index ?? 50));
+            const values = data.map(d => d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50);
+            const minFgi = Math.min(...values);
+            const maxFgi = Math.max(...values);
             const yMin = Math.max(0, Math.floor(minFgi / 10) * 10 - 5);
             const yMax = Math.min(100, Math.ceil(maxFgi / 10) * 10 + 5);
             const yRange = yMax - yMin || 1;
@@ -957,7 +981,7 @@
             let areaD = `M${xScale(0)},${pad.top + innerH} `;
             data.forEach((d, i) => {
                 const x = xScale(i);
-                const y = yScale(d.fgi ?? d.risk_appetite_index ?? 50);
+                const y = yScale(d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50);
                 pathD += (i === 0 ? 'M' : 'L') + `${x},${y} `;
                 areaD += `L${x},${y} `;
             });
@@ -1021,8 +1045,10 @@
             container.appendChild(svg);
 
             if(legend){
+                const first = data[0].regime_score ?? data[0].fgi ?? data[0].risk_appetite_index ?? 50;
+                const last = data[data.length - 1].regime_score ?? data[data.length - 1].fgi ?? data[data.length - 1].risk_appetite_index ?? 50;
                 legend.innerHTML = `
-                    <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#00d9ff;"></span>FGI ${data[0].fgi ?? data[0].risk_appetite_index} → ${data[data.length - 1].fgi ?? data[data.length - 1].risk_appetite_index}</span>
+                    <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#00d9ff;"></span>Regime score ${Math.round(first)} → ${Math.round(last)}</span>
                     <span style="color:var(--muted);">${data.length} days</span>
                 `;
             }
@@ -1031,81 +1057,59 @@
         function renderMethodology(){
             const container = document.getElementById('method-lenses');
             if(!container) return;
-            if(!lastRegime || !lastRegime.weights){
+            if(!lastRegime || !lastRegime.regime_engine){
                 container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
                 return;
             }
-            const weights = lastRegime.weights || {};
-            const lenses = lastRegime.lenses || {};
-            const c = lastRegime.components || {};
+            const re = lastRegime.regime_engine;
+            const weights = re.weights || {};
+            const comp = re.components || {};
 
-            const lensWeights = {
-                trend_stress: weights.trend_stress ?? ((weights.volatility || 0) + (weights.market_stress || 0)),
-                breadth: weights.breadth ?? (weights.breadth || 0),
-                credit_rates: weights.credit_rates ?? ((weights.credit || 0) + (weights.safe_haven || 0)),
-                options_sentiment: weights.options_sentiment ?? (weights.options_fear || 0)
-            };
-
-            const formula = (key) => {
-                switch(key){
-                    case 'trend_stress':{
-                        const volSrc = c.volatility?.vix_source || 'cboe_live';
-                        const vixLabel = volSrc === 'cboe_live' ? 'live CBOE VIX' : (volSrc === 'fred_vixcls' ? 'FRED VIXCLS' : 'realized vol');
-                        return `SPY 20-day drawdown + ${vixLabel} + price trend vs 20/50/${c.market_trend?.SPY?.long_term_ma_window || '150'}-day MAs`;
-                    }
-                    case 'breadth':{
-                        const has20 = (c.breadth?.sma20?.total || 0) > 0;
-                        const has50 = (c.breadth?.sma50?.total || 0) > 0;
-                        const has200 = (c.breadth?.sma200?.total || 0) > 0;
-                        const mals = [has20 && '20', has50 && '50', has200 && '200'].filter(Boolean).join('/') || '50';
-                        return `% S&P 500 stocks above ${mals}-day MAs + RSP vs SPY 20-day return spread`;
-                    }
-                    case 'credit_rates':{
-                        const cr = c.credit || {};
-                        const sh = c.safe_haven || {};
-                        const hy = cr.source === 'fred_hy_oas' ? `FRED HY OAS (${cr.spread_bp}bp)` : 'HYG/LQD proxy';
-                        const curve = sh.t10y2y_pct != null ? `10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '10Y-2Y yield curve (FRED)';
-                        return `${hy} + ${curve}`;
-                    }
-                    case 'options_sentiment':{
-                        const days = c.options_fear?.smoothed_days ?? 1;
-                        return `${days}-day SMA of SPY+QQQ+IWM options put/call volume ratio`;
-                    }
+            const items = [
+                {
+                    key: 'primary_trend',
+                    name: 'Primary Trend',
+                    weight: weights.trend,
+                    score: comp.primary_trend?.composite_score,
+                    formula: 'SPY vs 50/200 SMA (±1.5% buffer) + 20-day slope of 50 SMA, with QQQ confirmation.',
+                    freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'internal_breadth',
+                    name: 'Internal Breadth',
+                    weight: weights.breadth,
+                    score: comp.internal_breadth?.overall_score,
+                    formula: '% of ~494-stock universe above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
+                    freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'vol_credit',
+                    name: 'Volatility & Credit',
+                    weight: weights.vol_credit,
+                    score: comp.vol_credit?.score,
+                    formula: 'VIX level + VIX/VIX3M term structure + HY OAS (or HYG/IEF proxy).',
+                    freshness: 'CBOE live / FRED T+1 · Alpaca SIP proxy fallback'
+                },
+                {
+                    key: 'sentiment',
+                    name: 'Sentiment Throttle (FGI)',
+                    weight: weights.sentiment,
+                    score: lastRegime.fear_greed_index,
+                    formula: 'Legacy Fear & Greed Index. Demoted to tactical throttle only.',
+                    freshness: 'Daily close'
                 }
-                return '';
-            };
+            ];
 
-            const freshness = (key) => {
-                switch(key){
-                    case 'trend_stress': return c.volatility?.freshness === 'intraday' ? 'Live · CBOE + Alpaca SIP' : 'Daily close · Alpaca SIP';
-                    case 'breadth': return 'Daily close · Alpaca SIP';
-                    case 'credit_rates':{
-                        const cr = c.credit || {};
-                        const sh = c.safe_haven || {};
-                        const parts = [];
-                        if(cr.source === 'fred_hy_oas') parts.push('EOD T+1 · FRED HY OAS');
-                        else parts.push('Daily close · Alpaca SIP proxy');
-                        if(sh.freshness || sh.t10y2y_pct != null) parts.push('EOD T+1 · FRED T10Y2Y');
-                        return parts.join(' + ');
-                    }
-                    case 'options_sentiment': return 'Daily close · Alpaca SIP';
-                }
-                return 'Daily close';
-            };
-
-            const order = ['trend_stress','breadth','credit_rates','options_sentiment'];
-            container.innerHTML = order.map(key => {
-                const l = lenses[key] || {};
-                const w = lensWeights[key] || 0;
-                const col = scoreColor(l.score || 50);
+            container.innerHTML = items.map(item => {
+                const col = scoreColor(item.score || 50);
                 return `
                     <div class="zone-row">
                         <div class="zone-dot" style="color:${col};background:${col}"></div>
                         <div class="zone-info">
-                            <div class="zone-title">${l.name || key}</div>
-                            <div class="zone-desc" style="margin-top:1px;">Weight: ${Math.round(w*100)}% · Score: ${Math.round(l.score || 0)}/100</div>
-                            <div class="zone-desc">${formula(key)}</div>
-                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">${freshness(key)}</div>
+                            <div class="zone-title">${item.name}</div>
+                            <div class="zone-desc" style="margin-top:1px;">Weight: ${Math.round(item.weight*100)}% · Score: ${Math.round(item.score || 0)}/100</div>
+                            <div class="zone-desc">${item.formula}</div>
+                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">${item.freshness}</div>
                         </div>
                     </div>
                 `;
