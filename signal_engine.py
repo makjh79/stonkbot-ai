@@ -722,10 +722,11 @@ QUALITY_WEIGHT = 0.25
 RISK_WEIGHT = 0.20
 REGIME_WEIGHT = 0.15
 
-# v3 smart-money mode: replace legacy momentum total_score with smart-money composite.
-# Disabled by default in the hot path; smart-money score is applied offline via
-# apply_smart_money_to_signals.py to avoid blocking the daily signal pipeline.
+# v3 smart-money mode: blend smart-money composite with legacy momentum total_score.
+# Disabled in the hot path because smart-money scoring can be slow for 500 symbols.
+# Run apply_smart_money_to_signals.py offline to overlay smart-money scores.
 USE_SMART_MONEY = False
+SMART_MONEY_BLEND = 0.40
 
 
 def _compute_5min_signals(intraday_bars: List[Dict]) -> Dict:
@@ -1221,7 +1222,7 @@ class SignalEngine:
                     raise TimeoutError("Smart-money score took too long")
 
                 old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
-                signal.alarm(3)  # max 3 seconds per symbol
+                signal.alarm(5)  # max 5 seconds per symbol
                 try:
                     smart_money_data = compute_smart_money_score(
                         symbol=symbol,
@@ -1247,16 +1248,19 @@ class SignalEngine:
                 logger.warning("Smart-money score failed for %s: %s", symbol, e)
                 smart_money_data = {"smart_money_score": 0.0, "factor_breakdown": {}, "tags": []}
 
+        legacy_total = (
+            MOMENTUM_WEIGHT * momentum_score
+            + QUALITY_WEIGHT * quality_score
+            + RISK_WEIGHT * risk_score
+            + REGIME_WEIGHT * regime_score
+        )
+
         if USE_SMART_MONEY and smart_money_data.get("smart_money_score", 0) > 0:
-            total = smart_money_data["smart_money_score"]
-            total_score_label = "smart_money"
+            sm = smart_money_data["smart_money_score"]
+            total = SMART_MONEY_BLEND * sm + (1.0 - SMART_MONEY_BLEND) * legacy_total
+            total_score_label = "smart_money_blend"
         else:
-            total = (
-                MOMENTUM_WEIGHT * momentum_score
-                + QUALITY_WEIGHT * quality_score
-                + RISK_WEIGHT * risk_score
-                + REGIME_WEIGHT * regime_score
-            )
+            total = legacy_total
             total_score_label = "legacy"
 
         e = enrichment.get(symbol, {}) if enrichment else {}

@@ -4,23 +4,27 @@ STONK.AI Smart Money Factor Engine
 A professional-investor style scoring layer that sits on top of raw price data.
 
 Pillars (what hedge funds / smart money actually weight):
-  1. Earnings momentum       25%  EPS/revenue beats, estimate revisions, guidance trend
-  2. Quality / FCF            20%  ROIC, FCF yield, margin expansion, balance-sheet health
-  3. Relative trend strength  20%  sector-relative 20d/50d/126d trend + SPY relative strength
-  4. Volume / flow signature  15%  volume accumulation signature + options bullish skew
-  5. Risk / execution         20%  vol, ATR, spread, correlation, short interest
+  1. Earnings momentum       25%  EPS/revenue growth, estimate revisions
+  2. Quality / FCF           20%  ROIC, FCF yield, margin expansion, balance-sheet health
+  3. Relative trend strength 20%  sector-relative 20d/50d/126d trend + SPY relative strength
+  4. Volume / flow signature 15%  volume accumulation signature + options bullish skew
+  5. Risk / execution        20%  vol, ATR, spread, correlation
 
 Outputs:
   - smart_money_score      : 0-100 composite
   - factor_breakdown       : per-pillar scores + raw inputs
-  - smart_money_tags       : human-readable tags like "earnings_beater", "fcf_yield", etc.
+  - smart_money_tags       : human-readable tags
+
+Data sources (in order of preference):
+  1. FMP (Financial Modeling Prep) via fmp_data.py — fundamentals, growth, estimates
+  2. yfinance as fallback — kept for price-only fallback if FMP cache is cold
 
 Design notes:
-  - All external data is fetched through yfinance with a per-symbol daily cache in
-    data/yf_smart_cache.json so we don't hammer Yahoo on every run.
-  - If a data field is missing the factor falls back to neutral (50/100) instead of failing.
-  - The module is intentionally separate from signal_engine.py so it can be unit-tested,
-    enabled/disabled, or replaced without touching the core pipeline.
+  - FMP data is cached locally in data/fmp_cache.json with TTLs so the hot signal
+    engine never blocks on the network.
+  - Missing data causes a factor to fall back to neutral (50/100) instead of failing.
+  - The module is separate from signal_engine.py so it can be enabled/disabled or
+    replaced without touching the core pipeline.
 """
 
 import json
@@ -31,11 +35,13 @@ import threading
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import fmp_data
+
 logger = logging.getLogger(__name__)
 
+# yfinance cache kept only as a fallback path
 CACHE_PATH = Path(os.environ.get("STONK_SMART_CACHE", str(Path(__file__).resolve().parent / "data" / "yf_smart_cache.json")))
 CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-CACHE_TTL_DAYS = 1
 
 _lock = threading.Lock()
 
@@ -45,6 +51,8 @@ WEIGHT_QUALITY = 0.20
 WEIGHT_TREND = 0.20
 WEIGHT_FLOW = 0.15
 WEIGHT_RISK = 0.20
+
+USE_FMP = True
 
 
 def _load_cache() -> Dict:
@@ -141,7 +149,9 @@ def _df_to_records(df) -> Optional[List[Dict]]:
 
 
 def _fetch_yf_insider(symbol: str) -> Dict:
-    """Fetch insider purchase summary from yfinance."""
+    """yfinance fallback only."""
+    if USE_FMP:
+        return {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
     from datetime import date
     cache = _load_cache()
     today = str(date.today())
@@ -186,14 +196,186 @@ def _to_float(v) -> Optional[float]:
         return None
 
 
-def _earnings_momentum_score(symbol: str, info: Dict, estimates: Dict) -> Tuple[float, Dict]:
+def _gather_fmp_data(symbol: str) -> Dict:
+    """Load all FMP data for a symbol from the local cache."""
+    return {
+        "profile": fmp_data.get_profile(symbol),
+        "metrics": fmp_data.get_key_metrics_ttm(symbol),
+        "income": fmp_data.get_income_statement(symbol, period="quarter", limit=4),
+        "growth": fmp_data.get_financial_growth(symbol, period="quarter", limit=4),
+        "cashflow": fmp_data.get_cash_flow_statement(symbol, period="quarter", limit=1),
+        "balance": fmp_data.get_balance_sheet_statement(symbol, period="quarter", limit=1),
+        "estimates": fmp_data.get_analyst_estimates(symbol),
+    }
+
+
+def _normalize_fmp_data(data: Dict) -> Dict:
+    """Turn FMP cache blobs into the same keys the old yfinance info used."""
+    profile = data.get("profile") or {}
+    metrics = data.get("metrics") or {}
+    income = data.get("income") or []
+    growth = data.get("growth") or []
+    cashflow = data.get("cashflow") or []
+    balance = data.get("balance") or []
+    estimates = data.get("estimates") or {}
+
+    latest_income = income[0] if income else {}
+    prior_income = income[1] if len(income) > 1 else {}
+    latest_growth = growth[0] if growth else {}
+    latest_cf = cashflow[0] if cashflow else {}
+    latest_bs = balance[0] if balance else {}
+
+    revenue = _to_float(latest_income.get("revenue"))
+    prior_revenue = _to_float(prior_income.get("revenue"))
+    revenue_growth = _to_float(latest_growth.get("revenueGrowth"))
+    if revenue_growth is None and revenue and prior_revenue and prior_revenue > 0:
+        revenue_growth = (revenue - prior_revenue) / prior_revenue
+
+    net_income = _to_float(latest_income.get("netIncome"))
+    prior_net_income = _to_float(prior_income.get("netIncome"))
+    earnings_growth = _to_float(latest_growth.get("netIncomeGrowth"))
+    if earnings_growth is None and net_income and prior_net_income and prior_net_income != 0:
+        earnings_growth = (net_income - prior_net_income) / abs(prior_net_income)
+
+    market_cap = _to_float(profile.get("marketCap") or metrics.get("marketCap"))
+    fcf = _to_float(latest_cf.get("freeCashFlow"))
+    total_debt = _to_float(latest_bs.get("totalDebt"))
+    total_equity = _to_float(latest_bs.get("totalStockholdersEquity"))
+
+    roe = _to_float(metrics.get("roeTTM") or metrics.get("returnOnEquityTTM") or latest_growth.get("roeGrowth"))
+    roa = _to_float(metrics.get("returnOnAssetsTTM") or latest_growth.get("returnOnAssetsGrowth"))
+    gross_margin = _to_float(
+        metrics.get("grossProfitMarginTTM") or latest_growth.get("grossProfitGrowth")
+    )
+    operating_margin = _to_float(
+        metrics.get("operatingProfitMarginTTM") or latest_growth.get("operatingIncomeGrowth")
+    )
+    profit_margin = _to_float(metrics.get("netProfitMarginTTM"))
+
+    debt_to_equity = _to_float(metrics.get("debtToEquityTTM"))
+    if debt_to_equity is None and total_debt and total_equity and total_equity > 0:
+        debt_to_equity = (total_debt / total_equity) * 100
+
+    current_ratio = _to_float(metrics.get("currentRatioTTM"))
+    forward_revenue_avg = _to_float(estimates.get("revenueAvg"))
+
+    return {
+        "earningsGrowth": earnings_growth,
+        "revenueGrowth": revenue_growth,
+        "forwardEps": _to_float(estimates.get("epsAvg")),
+        "trailingEps": _to_float(profile.get("eps")),
+        "peg": _to_float(profile.get("pegRatio")),
+        "returnOnEquity": roe,
+        "returnOnAssets": roa,
+        "grossMargins": gross_margin,
+        "operatingMargins": operating_margin,
+        "profitMargins": profit_margin,
+        "freeCashflow": fcf,
+        "marketCap": market_cap,
+        "debtToEquity": debt_to_equity,
+        "currentRatio": current_ratio,
+        "forwardRevenueAvg": forward_revenue_avg,
+        "totalDebt": total_debt,
+        "totalEquity": total_equity,
+    }
+
+
+def _gather_fmp_data(symbol: str) -> Dict:
+    """Load all FMP data for a symbol from the local cache."""
+    return {
+        "profile": fmp_data.get_profile(symbol),
+        "metrics": fmp_data.get_key_metrics_ttm(symbol),
+        "income": fmp_data.get_income_statement(symbol, period="quarter", limit=4),
+        "growth": fmp_data.get_financial_growth(symbol, period="quarter", limit=4),
+        "cashflow": fmp_data.get_cash_flow_statement(symbol, period="quarter", limit=1),
+        "balance": fmp_data.get_balance_sheet_statement(symbol, period="quarter", limit=1),
+        "estimates": fmp_data.get_analyst_estimates(symbol),
+    }
+
+
+def _normalize_fmp_data(data: Dict) -> Dict:
+    """Turn FMP cache blobs into the same keys the old yfinance info used."""
+    profile = data.get("profile") or {}
+    metrics = data.get("metrics") or {}
+    income = data.get("income") or []
+    growth = data.get("growth") or []
+    cashflow = data.get("cashflow") or []
+    balance = data.get("balance") or []
+    estimates = data.get("estimates") or {}
+
+    latest_income = income[0] if income else {}
+    prior_income = income[1] if len(income) > 1 else {}
+    latest_growth = growth[0] if growth else {}
+    latest_cf = cashflow[0] if cashflow else {}
+    latest_bs = balance[0] if balance else {}
+
+    # Prefer FMP TTM ratios; fall back to quarter-over-quarter calculations
+    revenue = _to_float(latest_income.get("revenue"))
+    prior_revenue = _to_float(prior_income.get("revenue"))
+    revenue_growth = _to_float(latest_growth.get("revenueGrowth"))
+    if revenue_growth is None and revenue and prior_revenue and prior_revenue > 0:
+        revenue_growth = (revenue - prior_revenue) / prior_revenue
+
+    net_income = _to_float(latest_income.get("netIncome"))
+    prior_net_income = _to_float(prior_income.get("netIncome"))
+    earnings_growth = _to_float(latest_growth.get("netIncomeGrowth"))
+    if earnings_growth is None and net_income and prior_net_income and prior_net_income != 0:
+        earnings_growth = (net_income - prior_net_income) / abs(prior_net_income)
+
+    market_cap = _to_float(profile.get("marketCap") or metrics.get("marketCap"))
+    fcf = _to_float(latest_cf.get("freeCashFlow"))
+    total_debt = _to_float(latest_bs.get("totalDebt"))
+    total_equity = _to_float(latest_bs.get("totalStockholdersEquity"))
+
+    roe = _to_float(metrics.get("roeTTM") or metrics.get("returnOnEquityTTM") or latest_growth.get("roeGrowth"))
+    roa = _to_float(metrics.get("returnOnAssetsTTM") or latest_growth.get("returnOnAssetsGrowth"))
+    gross_margin = _to_float(
+        metrics.get("grossProfitMarginTTM") or latest_growth.get("grossProfitGrowth")
+    )
+    operating_margin = _to_float(
+        metrics.get("operatingProfitMarginTTM") or latest_growth.get("operatingIncomeGrowth")
+    )
+    profit_margin = _to_float(metrics.get("netProfitMarginTTM"))
+
+    debt_to_equity = _to_float(metrics.get("debtToEquityTTM"))
+    if debt_to_equity is None and total_debt and total_equity and total_equity > 0:
+        debt_to_equity = (total_debt / total_equity) * 100  # FMP metric is %
+
+    current_ratio = _to_float(metrics.get("currentRatioTTM"))
+
+    # Analyst estimate revision: compare farthest future year to current-ish year
+    forward_revenue_avg = _to_float(estimates.get("revenueAvg"))
+
+    return {
+        "earningsGrowth": earnings_growth,
+        "revenueGrowth": revenue_growth,
+        "forwardEps": _to_float(estimates.get("epsAvg")),
+        "trailingEps": _to_float(profile.get("eps")),
+        "peg": _to_float(profile.get("pegRatio")),
+        "returnOnEquity": roe,
+        "returnOnAssets": roa,
+        "grossMargins": gross_margin,
+        "operatingMargins": operating_margin,
+        "profitMargins": profit_margin,
+        "freeCashflow": fcf,
+        "marketCap": market_cap,
+        "debtToEquity": debt_to_equity,
+        "currentRatio": current_ratio,
+        "forwardRevenueAvg": forward_revenue_avg,
+        "totalDebt": total_debt,
+        "totalEquity": total_equity,
+    }
+
+
+def _earnings_momentum_score(symbol: str, info: Dict, estimates: Dict, fmp: Optional[Dict] = None) -> Tuple[float, Dict]:
     """Score 0-100 for earnings momentum: estimate revisions, growth, surprise direction."""
     raw = {
-        "eps_growth": info.get("earningsGrowth"),
-        "revenue_growth": info.get("revenueGrowth"),
-        "forward_eps": info.get("forwardEps"),
-        "trailing_eps": info.get("trailingEps"),
-        "peg": info.get("pegRatio"),
+        "eps_growth": fmp.get("earningsGrowth") if fmp else info.get("earningsGrowth"),
+        "revenue_growth": fmp.get("revenueGrowth") if fmp else info.get("revenueGrowth"),
+        "forward_eps": fmp.get("forwardEps") if fmp else info.get("forwardEps"),
+        "trailing_eps": fmp.get("trailingEps") if fmp else info.get("trailingEps"),
+        "peg": fmp.get("peg") if fmp else info.get("pegRatio"),
+        "forward_revenue_avg": fmp.get("forwardRevenueAvg") if fmp else None,
     }
     score = 50.0
 
@@ -255,18 +437,18 @@ def _earnings_momentum_score(symbol: str, info: Dict, estimates: Dict) -> Tuple[
     return score, raw
 
 
-def _quality_score(symbol: str, info: Dict, price: float) -> Tuple[float, Dict]:
+def _quality_score(symbol: str, info: Dict, price: float, fmp: Optional[Dict] = None) -> Tuple[float, Dict]:
     """Score 0-100 for quality / capital efficiency / FCF yield."""
     raw = {
-        "roe": info.get("returnOnEquity"),
-        "roa": info.get("returnOnAssets"),
-        "gross_margin": info.get("grossMargins"),
-        "operating_margin": info.get("operatingMargins"),
-        "profit_margin": info.get("profitMargins"),
-        "fcf": info.get("freeCashflow"),
-        "market_cap": info.get("marketCap"),
-        "debt_to_equity": info.get("debtToEquity"),
-        "current_ratio": info.get("currentRatio"),
+        "roe": fmp.get("returnOnEquity") if fmp else info.get("returnOnEquity"),
+        "roa": fmp.get("returnOnAssets") if fmp else info.get("returnOnAssets"),
+        "gross_margin": fmp.get("grossMargins") if fmp else info.get("grossMargins"),
+        "operating_margin": fmp.get("operatingMargins") if fmp else info.get("operatingMargins"),
+        "profit_margin": fmp.get("profitMargins") if fmp else info.get("profitMargins"),
+        "fcf": fmp.get("freeCashflow") if fmp else info.get("freeCashflow"),
+        "market_cap": fmp.get("marketCap") if fmp else info.get("marketCap"),
+        "debt_to_equity": fmp.get("debtToEquity") if fmp else info.get("debtToEquity"),
+        "current_ratio": fmp.get("currentRatio") if fmp else info.get("currentRatio"),
     }
     score = 50.0
 
@@ -514,18 +696,28 @@ def compute_smart_money_score(
     spread_ok: bool = True,
 ) -> Dict:
     """Compute the full smart-money score and factor breakdown for a symbol."""
-    info = _fetch_yf_info(symbol)
+    # Fast FMP-first path
+    fmp_blob = _gather_fmp_data(symbol) if USE_FMP else {}
+    fmp = _normalize_fmp_data(fmp_blob) if USE_FMP else None
+    if USE_FMP and fmp is None:
+        # No FMP data for this symbol: return neutral so we don't block on yfinance.
+        logger.debug("No FMP data for %s, returning neutral smart-money score", symbol)
+        return {
+            "smart_money_score": 50.0,
+            "factor_breakdown": {},
+            "tags": [],
+        }
+
+    info = _fetch_yf_info(symbol) if not USE_FMP else {}
     if info is None:
-        # Fall back to pure price/volume model if yfinance fails
-        logger.debug("No yfinance data for %s, using price-only smart-money fallback", symbol)
         info = {}
 
-    estimates = _fetch_yf_estimates(symbol)
-    insider = _fetch_yf_insider(symbol)
+    estimates = _fetch_yf_estimates(symbol) if not USE_FMP else {}
+    insider = _fetch_yf_insider(symbol) if not USE_FMP else {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
     short_pct = info.get("sharesPercentSharesOut")
 
-    earnings_score, earnings_raw = _earnings_momentum_score(symbol, info, estimates)
-    quality_score, quality_raw = _quality_score(symbol, info, price)
+    earnings_score, earnings_raw = _earnings_momentum_score(symbol, info, estimates, fmp)
+    quality_score, quality_raw = _quality_score(symbol, info, price, fmp)
     trend_score, trend_raw = _trend_strength_score(
         symbol, momentum_20d, momentum_50d, momentum_126d,
         sector_20d_roc, sector_50d_roc, sector_126d_roc, spy_corr_20d,
