@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261209-watchlist-clean" content="20261209-watchlist-clean">
-    <script>(function(){var v='20261209-watchlist-clean';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261209-no-tier-chips" content="20261209-no-tier-chips">
+    <script>(function(){var v='20261209-no-tier-chips';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -5151,7 +5151,7 @@ async function loadPnlAttribution() {
         .wl-rank-delta.new { color: #22d3ee; }
         .wl-symbol { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.25px; color: var(--text-primary); line-height: 1.2; }
         .wl-name { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
-        .wl-card-spark { flex: 0 0 90px; height: 32px; display: flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.2s ease; }
+        .wl-card-spark { flex: 0 0 100px; height: 32px; display: flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.2s ease; }
         .wl-card:hover .wl-card-spark { opacity: 0.85; }
         .wl-card-spark .wl-spark { width: 100%; height: 100%; }
         .wl-card-right { flex: 0 0 auto; min-width: 110px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 0.15rem; text-align: right; }
@@ -12068,14 +12068,14 @@ function updateDashboard(data, marketStatus) {
                 card += '    <div class="wl-symbol">' + stock.symbol + '</div>';
                 card += '    <div class="wl-name">' + stock.company + '</div>';
                 card += '  </div>';
-                card += '  <div class="wl-card-spark" style="flex:0 0 90px;" data-spark="' + (stock.symbol) + '">' + spark + '</div>';
+                card += '  <div class="wl-card-spark" style="flex:0 0 100px;" data-spark="' + (stock.symbol) + '">' + spark + '</div>';
                 card += '  <div class="wl-card-right" style="min-width:110px;align-items:flex-end;">';
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
                 const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKING');
                 const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
                 const compositeLabel = stock.compositeScore != null ? '<span style="font-size:0.65rem;color:var(--text-muted);">C ' + stock.compositeScore.toFixed(1) + '</span>' : '';
-                card += '    <div class="wl-card-tags">' + '<span class="wl-chip ' + tierCls + '">' + tier + '</span>' + compositeLabel + '</div>';
+                card += '    <div class="wl-card-tags">' + compositeLabel + '</div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
                 card += '  </div>';
                 card += '</div>';
