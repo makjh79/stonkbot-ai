@@ -12051,6 +12051,8 @@ function updateDashboard(data, marketStatus) {
                 const chartData = !isNoPrice ? generateDynamicChartData(stock) : null;
                 const spark = chartData ? sparklinePath(chartData.prices, stock.changePct >= 0) : '<svg class="wl-spark" viewBox="0 0 72 28" preserveAspectRatio="none"><line x1="0" y1="14" x2="72" y2="14" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>';
                 const ruler = rankRuler(stock);
+                const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKER');
+                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
                 let card = '<div class="wl-card' + (qualifies ? ' wl-top10' : '') + ' wl-tier-' + tierCls + '" onclick="showStockDetail(\'' + stock.symbol + '\')">';
                 card += '  <div class="wl-card-left">';
                 let rankDelta = '';
@@ -12069,8 +12071,6 @@ function updateDashboard(data, marketStatus) {
                 card += '  <div class="wl-card-right" style="min-width:96px;align-items:flex-end;">';
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
-                const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKING');
-                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
                 const compositeLabel = stock.compositeScore != null ? '<span style="font-size:0.65rem;color:var(--text-muted);">C ' + stock.compositeScore.toFixed(1) + '</span>' : '';
                 card += '    <div class="wl-card-tags">' + compositeLabel + '</div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
