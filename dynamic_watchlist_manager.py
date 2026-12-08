@@ -335,10 +335,15 @@ def build_watchlist(signals: List[Dict]) -> Dict:
     non_dip.sort(key=_rank_key, reverse=True)
     non_dip_picks = non_dip[:MAX_WATCHLIST_SIZE - len(selected_dips)]
 
-    # Combine and re-rank by readiness for consistent ordering.
+    # Combine and re-rank: tier order first, then composite score within tier.
+    tier_order = {"PRIME": 0, "CONVICTION": 1, "SETUP": 2, "DIP": 3, "TRACKER": 4}
     combined = list(selected_dips) + list(non_dip_picks)
-    combined.sort(key=_rank_key, reverse=True)
+    combined.sort(key=lambda s: (tier_order.get(s.get("tier", "TRACKER"), 99), -s.get("composite_score", 0)))
     top = combined
+
+    # Assign rank after final sort so every watchlist member has a numeric rank.
+    for i, s in enumerate(top, start=1):
+        s["rank"] = i
 
     current_symbols = [s["symbol"] for s in top]
 
@@ -864,6 +869,9 @@ def build_watchlist(signals: List[Dict]) -> Dict:
         pdata["plan_price"] = cdata.get("plan_price")
         pdata["hard_stop"] = cdata.get("hard_stop")
         pdata["trailing_stop"] = cdata.get("trailing_stop")
+        # Preserve the rank assigned earlier in top; fallback to 0 if missing.
+        if pdata.get("rank") is None or pdata.get("rank", 0) == 0:
+            pdata["rank"] = next((s.get("rank", 0) for s in top if s["symbol"] == symbol), 0)
 
     update_log = {
         "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
