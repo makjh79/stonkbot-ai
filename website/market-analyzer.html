@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261207-radar-v68';
+            window.__RADAR_VERSION='20261208-radar-v69-dip-thresholds';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261207-radar-v68">
+    <meta name="stonkbot-cache-buster" content="20261208-radar-v69-dip-thresholds">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -675,7 +675,7 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">80–100 Extreme Greed</div>
+                            <div class="zone-title">81–100 Extreme Greed</div>
                             <div class="zone-desc">Euphoria / FOMO. Bot raises cash, targets 0% stocks.</div>
                         </div>
                         <div class="zone-signal sell">0% stocks</div>
@@ -704,15 +704,17 @@
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
         function scoreColor(s){
-            if(s <= 30) return '#22d47c';
-            if(s <= 45) return '#00d9ff';
-            if(s <= 70) return '#ffbe46';
+            if(s <= 25) return '#22d47c';
+            if(s <= 40) return '#00d9ff';
+            if(s <= 60) return '#ffbe46';
+            if(s <= 80) return '#ff8f46';
             return '#ff4d5e';
         }
         function fgiColor(fgi){
-            if(fgi <= 30) return '#22d47c';
-            if(fgi <= 45) return '#00d9ff';
-            if(fgi <= 70) return '#ffbe46';
+            if(fgi <= 25) return '#22d47c';
+            if(fgi <= 40) return '#00d9ff';
+            if(fgi <= 60) return '#ffbe46';
+            if(fgi <= 80) return '#ff8f46';
             return '#ff4d5e';
         }
 

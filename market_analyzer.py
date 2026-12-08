@@ -112,9 +112,12 @@ BROAD_OPTIONS_SYMBOLS = ["SPY", "QQQ", "IWM"]  # macro equity ETFs, avoid sector
 
 # Regime thresholds on 0-100 Fear & Greed Index (contrarian mapping)
 # Low FGI = extreme fear -> Accumulate; high FGI = extreme greed -> Defend
+# Regime thresholds aligned to the gauge zones shown on the site.
+# 0-25 Extreme Fear / 26-40 Fear / 41-60 Neutral/Caution / 61-80 Greed / 81-100 Extreme Greed.
 REGIME_ACCUMULATE_MAX = 25
-REGIME_HOLD_MAX = 45
-REGIME_REDUCE_MAX = 70
+REGIME_HOLD_MAX = 40
+REGIME_REDUCE_MAX = 60
+REGIME_DEFEND_MAX = 80
 
 # VIX proxy: VIXY ETF (VIX index not available on Alpaca)
 VIX_PROXY_SYMBOL = "VIXY"
@@ -1369,16 +1372,21 @@ def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
 
 
 def fear_greed_label(fgi: float) -> str:
-    """Human-readable Fear & Greed intensity label."""
+    """Human-readable Fear & Greed intensity label.
+
+    Aligned to the Market Radar gauge zones / methodology:
+      0-25 Extreme Fear, 26-40 Fear, 41-60 Neutral/Caution,
+      61-80 Greed, 81-100 Extreme Greed.
+    """
     if fgi >= 85:
         return "Extreme Greed"
     if fgi >= 70:
         return "Greed"
     if fgi >= 55:
         return "Optimism"
-    if fgi >= 45:
-        return "Neutral"
-    if fgi >= 30:
+    if fgi >= 41:
+        return "Neutral / Caution"
+    if fgi >= 26:
         return "Fear"
     if fgi >= 15:
         return "High Fear"
@@ -1396,7 +1404,7 @@ def derive_signal(fgi: float, confidence: float, trend_regime: str = "unknown") 
         if trend_regime == "bear":
             return "hold", "Hold (wait for trend repair)", "high" if fgi <= 20 else "medium"
         return "buy", "Buy", "high" if fgi <= 20 else "medium"
-    if fgi <= 70:
+    if fgi <= 60:
         return "hold", "Hold", "medium"
     return "sell", "Sell", "high"
 
@@ -1427,17 +1435,17 @@ def compose_market_brief(
     pcr = opt.get("ratio")
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
 
-    if fgi <= 30:
+    if fgi <= 25:
         if trend_regime == "bear":
             headline = "Fear is running hot, but the trend is still damaged."
             hook = "Wait for the trend to stabilize before treating the washout as a buy."
         else:
             headline = "Fear is running hot — the market is washing out weak hands."
             hook = "That's usually when the best entry prices appear before the crowd feels safe again."
-    elif fgi <= 45:
+    elif fgi <= 40:
         headline = "The tape is shaky, but it isn't broken."
         hook = "This is the wait-and-see zone: keep cash ready and don't force trades."
-    elif fgi <= 70:
+    elif fgi <= 60:
         if trend_regime == "bear":
             headline = "Sentiment looks neutral, but the bigger trend is under pressure."
             hook = "Don't confuse a quiet tape with safety — rallies are still suspect."
@@ -1451,24 +1459,24 @@ def compose_market_brief(
     # Find one conflicting signal that sharpens the story
     conflict = None
     if vix_val is not None:
-        if vix_val >= 25 and fgi > 45:
+        if vix_val >= 25 and fgi > 55:
             conflict = "Volatility is warning of real fear beneath the surface."
-        elif vix_val < 18 and fgi <= 45:
+        elif vix_val < 18 and fgi <= 40:
             conflict = "Yet volatility is asleep, so panic isn't pricing in."
     if not conflict and breadth_pct is not None:
         if breadth_pct < 45 and fgi > 55:
             conflict = "Beneath the calm, breadth is thinning fast."
-        elif breadth_pct >= 65 and fgi < 45:
+        elif breadth_pct >= 65 and fgi <= 40:
             conflict = "Under the surface, participation is actually broadening."
     if not conflict and pcr is not None:
         if pcr >= 1.1 and fgi > 55:
             conflict = "Options traders are hedging aggressively despite the calm."
-        elif pcr <= 0.7 and fgi <= 45:
+        elif pcr <= 0.7 and fgi <= 40:
             conflict = "Yet options flow is oddly bullish, a contrarian hint."
     if not conflict and hy_oas is not None and isinstance(hy_oas, (int, float)):
         if hy_oas >= 400 and fgi > 55:
             conflict = "Credit markets are pricing stress that equities ignore."
-        elif hy_oas < 330 and fgi <= 45:
+        elif hy_oas < 330 and fgi <= 40:
             conflict = "Credit spreads are tight, so the bond market isn't panicking."
 
     leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
