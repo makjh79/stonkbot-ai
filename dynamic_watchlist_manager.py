@@ -814,13 +814,16 @@ def build_watchlist(signals: List[Dict]) -> Dict:
             if tier == "PRIME" and readiness >= TIER_STRONG_NOW_MIN and high_beta_pct <= OPPORTUNISTIC_HIGH_BETA_CAP:
                 status = "queued"
                 reason = f"Queued (opportunistic high-beta, basket {high_beta_pct:.1%})"
+            elif tier == "BUILDING":
+                status = "queued"
+                reason = f"Queued (BUILDING-tier growth name)"
             else:
                 status = "high_beta_blocked"
                 reason = f"High-beta basket at {high_beta_pct:.1%} (cap {MAX_HIGH_BETA_DEPLOYED_PCT:.1%})"
         elif not entry_eligible:
             status = "not_ready"
             reason = f"Readiness {readiness:.1f} / {pdata.get('confirmation_count', 0)} confirmations"
-        elif tier not in ("PRIME",):
+        elif tier not in ("PRIME", "BUILDING", "DIP"):
             status = "tier_too_low"
             reason = f"Tier {tier} below entry gate"
         elif not price or price <= 0:
