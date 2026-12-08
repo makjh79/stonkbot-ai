@@ -479,6 +479,10 @@ def fetch_daily_bars(
     Always fetches SPY, QQQ, VIXY and credit pair regardless of input list.
     Returns {symbol: [bar, ...]} sorted ascending by timestamp.
     Retries missing core symbols individually to handle Alpaca batch flakiness.
+
+    The analyzer is designed to run on finalized daily closes. We drop any bar
+    whose timestamp matches the current incomplete trading day so live
+    pre-market or intraday reruns cannot contaminate the regime calculation.
     """
     if not symbols:
         return {}
@@ -492,6 +496,8 @@ def fetch_daily_bars(
     # Anchor symbols must always be present
     anchor_symbols = {"SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1]}
     symbols = list(set(symbols) | anchor_symbols)
+
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     def fetch_batch(batch: List[str]) -> Dict[str, List[Dict]]:
         params = {
@@ -513,7 +519,10 @@ def fetch_daily_bars(
             out = {}
             for sym, series in bars.items():
                 if isinstance(series, list) and series:
-                    out[sym] = sorted(series, key=lambda b: b.get("t", ""))
+                    # Drop today's incomplete bar if market is still open.
+                    finalized = [b for b in series if not b.get("t", "").startswith(today_str)]
+                    if finalized:
+                        out[sym] = sorted(finalized, key=lambda b: b.get("t", ""))
             return out
         except Exception as e:
             logger.warning("Daily bars batch error: %s", e)
@@ -1595,14 +1604,53 @@ def compute_credit(
     Compute credit stress. Prefer FRED ICE BofA HY OAS when available.
     Fall back to HYG/LQD ETF ratio only when OAS is unavailable.
 
-    Scoring uses fixed long-term historical thresholds (not a rolling window)
-    to avoid the FRED 3-year lookback trap: HY OAS >700bp = stress,
-    500-700bp = cautious, 380-500bp = neutral, 300-380bp = calm, <300bp = greed.
+    Scoring is normalized so both feeds map to the same 0-100 band, preventing
+    a temporary FRED API lag from causing a phantom regime shift.
+
+    OAS to score mapping (calibrated to long-term HY market history):
+        > 700 bp  -> score 20 (severe stress)
+        500-700   -> score 35 (caution)
+        380-500   -> score 50 (neutral)
+        300-380   -> score 70 (calm)
+        < 300     -> score 85 (greed)
     Higher score = risk-on (greed); lower = risk-off (fear).
+
+    HYG/LQD proxy mapping targets the same score range using observed
+    20-day relative performance. During credit stress HYG underperforms LQD
+    by ~-2% to -5%; during calm it outperforms slightly. We scale so a -2%
+    spread maps to score ~35 and a +1% spread maps to score ~70.
     """
     freshness = "EOD T+1"
+
+    def _oas_to_score(spread_bp: float) -> float:
+        if spread_bp >= 700:
+            return 20.0
+        if spread_bp >= 500:
+            return 35.0 + (500 - spread_bp) / 200 * 15.0
+        if spread_bp >= 380:
+            return 50.0 + (500 - spread_bp) / 120 * 20.0
+        if spread_bp >= 300:
+            return 70.0 + (380 - spread_bp) / 80 * 15.0
+        return 85.0
+
+    def _hyg_lqd_to_score(spread_pct: float) -> float:
+        # spread_pct = HYG 20d return - LQD 20d return
+        # -5% -> 15, -2% -> 35, +0% -> 50, +1% -> 70, +2% -> 85
+        if spread_pct <= -5.0:
+            return 15.0
+        if spread_pct <= -2.0:
+            return 15.0 + (spread_pct + 5.0) / 3.0 * 20.0
+        if spread_pct <= 0.0:
+            return 35.0 + (spread_pct + 2.0) / 2.0 * 15.0
+        if spread_pct <= 1.0:
+            return 50.0 + spread_pct * 20.0
+        if spread_pct <= 2.0:
+            return 70.0 + (spread_pct - 1.0) * 15.0
+        return 85.0
+
     if fred_credit:
-        # Maintain local OAS history so we can eventually report percentile
+        spread_bp = fred_credit.get("spread_bp")
+        score = _oas_to_score(spread_bp) if spread_bp is not None else 50.0
         if output_dir:
             hist_path = output_dir / "hy_oas_history.json"
             try:
@@ -1611,25 +1659,27 @@ def compute_credit(
                     history = []
             except Exception:
                 history = []
-            entry = {"date": fred_credit["date"], "spread_bp": fred_credit["spread_bp"]}
-            # keep unique by date, append latest
+            entry = {"date": fred_credit.get("date"), "spread_bp": spread_bp, "score": score}
             history = [h for h in history if h.get("date") != entry["date"]]
             history.append(entry)
             history = history[-365:]
             try:
-                hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+                tmp_path = hist_path.with_suffix(".tmp")
+                tmp_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+                tmp_path.replace(hist_path)
             except Exception as e:
                 logger.warning("Failed to write HY OAS history: %s", e)
         else:
             history = []
 
         return {
-            "score": fred_credit["score"],
-            "spread_bp": fred_credit["spread_bp"],
-            "date": fred_credit["date"],
-            "source": fred_credit["source"],
+            "score": round(score, 2),
+            "spread_bp": spread_bp,
+            "date": fred_credit.get("date"),
+            "source": fred_credit.get("source", "fred"),
             "freshness": freshness,
             "history_days": len(history),
+            "score_method": "oas_normalized",
         }
 
     hyg_sym, lqd_sym = CREDIT_PAIR
@@ -1642,6 +1692,7 @@ def compute_credit(
             "source": "unavailable",
             "freshness": "daily close",
             "note": "HY OAS unavailable; using HYG/LQD proxy",
+            "score_method": "none",
         }
 
     hyg = [b["c"] for b in bars[hyg_sym]]
@@ -1655,15 +1706,14 @@ def compute_credit(
             "source": "unavailable",
             "freshness": "daily close",
             "note": "HY OAS unavailable; using HYG/LQD proxy",
+            "score_method": "none",
         }
 
     ratio = hyg[-1] / lqd[-1]
     hyg_20 = (hyg[-1] / hyg[-21] - 1) * 100
     lqd_20 = (lqd[-1] / lqd[-21] - 1) * 100
-
     spread = hyg_20 - lqd_20
-    score = 50.0 + spread * 8
-    score = max(0, min(100, score))
+    score = _hyg_lqd_to_score(spread)
 
     return {
         "ratio": round(ratio, 4),
@@ -1674,6 +1724,7 @@ def compute_credit(
         "source": "hyg_lqd_proxy",
         "freshness": "daily close",
         "note": "HY OAS unavailable; HYG/LQD ratio used as proxy",
+        "score_method": "hyg_lqd_normalized",
     }
 
 
