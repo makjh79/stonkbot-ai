@@ -14,6 +14,8 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from strategy_config import DIP_WEIGHT_MULTIPLIER
+
 # Known stock universe (from dm_paper/dm_tracker.py) so we can distinguish
 # blended stock sleeves from single-asset defensive/cash sleeves.
 STOCKS = ["AAPL","MSFT","AMZN","GOOGL","META","NVDA","AVGO","NFLX","ADBE","CSCO",
@@ -369,6 +371,9 @@ def get_target_basket(signal: dict, total_equity: float, reserve_cash: float) ->
 
     If the signal contains explicit weights, use them. Otherwise fall back to
     equal-weight across the target symbols (legacy single-asset sleeves).
+
+    Applies strategy_config.DIP_WEIGHT_MULTIPLIER to any symbol whose watchlist
+    tier is DIP, then re-normalizes so the stock sleeve still sums to its target.
     """
     weights = signal.get("weights") or {}
     gate = signal.get("gate", "QQQ")
@@ -377,20 +382,48 @@ def get_target_basket(signal: dict, total_equity: float, reserve_cash: float) ->
     if signal.get("signal") is False:
         return {}
 
+    # Load watchlist tier mapping if available (dynamic_watchlist_manager writes this)
+    tier_map: Dict[str, str] = {}
+    try:
+        watchlist_path = BASE / "ai_watchlist_live.json"
+        if watchlist_path.exists():
+            wl = json.loads(watchlist_path.read_text())
+            for item in wl.get("watchlist", []):
+                sym = item.get("symbol")
+                if sym:
+                    tier_map[sym] = (
+                        item.get("display_tier")
+                        or item.get("signal_tier")
+                        or item.get("backend_tier")
+                        or ""
+                    )
+    except Exception:
+        tier_map = {}
+
+    def apply_tier_weight(sym: str, w: float) -> float:
+        if tier_map.get(sym) == "DIP":
+            return w * DIP_WEIGHT_MULTIPLIER
+        return w
+
     if weights:
-        # Verify weights sum to ~1
-        total_w = sum(weights.values())
+        adjusted = {s: apply_tier_weight(s, w) for s, w in weights.items()}
+        total_w = sum(adjusted.values())
         if 0.99 <= total_w <= 1.01:
-            return dict(weights)
-        # Normalize if slightly off
+            return adjusted
         if total_w > 0:
-            return {s: w / total_w for s, w in weights.items()}
+            return {s: w / total_w for s, w in adjusted.items()}
+        return adjusted
 
     if not target_symbols and gate in ("CASH", "SHY", "TLT", "GLD", "QQQ"):
         target_symbols = [gate]
     if not target_symbols:
         return {}
-    return {s: 1.0 / len(target_symbols) for s in target_symbols}
+    eq_w = 1.0 / len(target_symbols)
+    adjusted = {s: apply_tier_weight(s, eq_w) for s in target_symbols}
+    total_w = sum(adjusted.values())
+    if total_w > 0:
+        return {s: w / total_w for s, w in adjusted.items()}
+    return adjusted
 
 
 def atomic_write(path: Path, content: str) -> None:

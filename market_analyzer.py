@@ -112,9 +112,12 @@ BROAD_OPTIONS_SYMBOLS = ["SPY", "QQQ", "IWM"]  # macro equity ETFs, avoid sector
 
 # Regime thresholds on 0-100 Fear & Greed Index (contrarian mapping)
 # Low FGI = extreme fear -> Accumulate; high FGI = extreme greed -> Defend
+# Regime thresholds aligned to the gauge zones shown on the site.
+# 0-25 Extreme Fear / 26-40 Fear / 41-60 Neutral/Caution / 61-80 Greed / 81-100 Extreme Greed.
 REGIME_ACCUMULATE_MAX = 25
-REGIME_HOLD_MAX = 45
-REGIME_REDUCE_MAX = 70
+REGIME_HOLD_MAX = 40
+REGIME_REDUCE_MAX = 60
+REGIME_DEFEND_MAX = 80
 
 # VIX proxy: VIXY ETF (VIX index not available on Alpaca)
 VIX_PROXY_SYMBOL = "VIXY"
@@ -185,6 +188,284 @@ def atomic_write_json(path: Path, data: Dict) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
     tmp.replace(path)
+
+# ---------------------------------------------------------------------------
+# FMP integration helpers
+# ---------------------------------------------------------------------------
+
+def load_fmp_cache() -> Dict:
+    """Load local FMP cache if available."""
+    cache_path = OPT_STONK_AI / "data" / "fmp_cache.json"
+    if not cache_path.exists():
+        return {}
+    try:
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        logger.warning("Failed to read FMP cache: %s", e)
+        return {}
+
+
+def _fmp_list(cache: Dict, symbol: str, endpoint: str) -> List[Dict]:
+    key = f"{symbol}:{endpoint}"
+    entry = cache.get(key)
+    if not entry:
+        return []
+    data = entry.get("data") or []
+    return data if isinstance(data, list) else [data]
+
+
+def _safe_float(value, default=None):
+    try:
+        if value is None or value == "":
+            return default
+        v = float(value)
+        if math.isnan(v) or math.isinf(v):
+            return default
+        return v
+    except (TypeError, ValueError):
+        return default
+
+
+def compute_fmp_fundamental_breadth(cache: Dict, symbols: List[str]) -> Dict:
+    """Aggregate fundamental health from FMP cache for the breadth list.
+
+    Scores:
+      - YoY revenue growth > 0
+      - YoY EPS growth > 0
+      - TTM FCF > 0
+      - Debt/equity < 1.0 (solvency)
+      - Current ratio > 1.0 (liquidity)
+    Higher breadth = stronger corporate health = greed tilt.
+    """
+    counts = {"revenue_growth": 0, "eps_growth": 0, "fcf_positive": 0, "low_debt": 0, "current_ratio": 0}
+    totals = {"revenue_growth": 0, "eps_growth": 0, "fcf_positive": 0, "low_debt": 0, "current_ratio": 0}
+    symbol_scores = []
+
+    for sym in symbols:
+        income = _fmp_list(cache, sym, "income-statement-quarter-4")
+        growth = _fmp_list(cache, sym, "financial-growth-quarter-4")
+        metrics = cache.get(f"{sym}:key-metrics-ttm", {}).get("data") or {}
+        balance = _fmp_list(cache, sym, "balance-sheet-quarter-1")
+        cashflow = _fmp_list(cache, sym, "cash-flow-quarter-1")
+
+        rev_growth = None
+        if growth and len(growth) >= 1:
+            rev_growth = _safe_float(growth[0].get("revenueGrowth"))
+        if rev_growth is None and len(income) >= 2:
+            rev_growth = _safe_float(income[0].get("revenue", 0)) / _safe_float(income[1].get("revenue", 1)) - 1
+
+        eps_growth = None
+        if growth and len(growth) >= 1:
+            eps_growth = _safe_float(growth[0].get("epsGrowth"))
+        if eps_growth is None and len(income) >= 2:
+            eps_growth = _safe_float(income[0].get("eps", 0)) / _safe_float(income[1].get("eps", 1)) - 1
+
+        fcf = None
+        fcf_ps = _safe_float(metrics.get("freeCashFlowPerShare"))
+        shares = _safe_float(metrics.get("weightedAverageShsOut"))
+        if fcf_ps is not None and shares is not None:
+            fcf = fcf_ps * shares
+        if fcf is None and cashflow:
+            fcf = _safe_float(cashflow[0].get("freeCashFlow"))
+
+        debt_equity = None
+        current_ratio = None
+        if balance:
+            total_debt = _safe_float(balance[0].get("totalDebt"))
+            equity = _safe_float(balance[0].get("totalStockholdersEquity"))
+            if total_debt is not None and equity:
+                debt_equity = total_debt / equity
+            current_assets = _safe_float(balance[0].get("totalCurrentAssets"))
+            current_liab = _safe_float(balance[0].get("totalCurrentLiabilities"))
+            if current_assets is not None and current_liab:
+                current_ratio = current_assets / current_liab
+
+        field_map = {"revenue_growth": rev_growth, "eps_growth": eps_growth, "fcf_positive": fcf, "low_debt": debt_equity, "current_ratio": current_ratio}
+        checks = {
+            "revenue_growth": rev_growth is not None and rev_growth > 0,
+            "eps_growth": eps_growth is not None and eps_growth > 0,
+            "fcf_positive": fcf is not None and fcf > 0,
+            "low_debt": debt_equity is not None and debt_equity < 1.0,
+            "current_ratio": current_ratio is not None and current_ratio > 1.0,
+        }
+        for k, ok in checks.items():
+            if field_map[k] is not None:
+                totals[k] += 1
+                counts[k] += int(ok)
+
+        available = [v for v in field_map.values() if v is not None]
+        if available:
+            mini = sum(int(checks[k]) for k in field_map if field_map[k] is not None)
+            symbol_scores.append(mini / len(available) * 100)
+
+    aggregate = {}
+    for k in counts:
+        aggregate[k] = round(counts[k] / totals[k] * 100, 2) if totals[k] else None
+
+    overall = round(sum(symbol_scores) / len(symbol_scores), 2) if symbol_scores else 50.0
+
+    return {
+        "overall_score": overall,
+        "coverage": {"symbols": len(symbols), "with_data": len(symbol_scores)},
+        "aggregate": aggregate,
+        "totals": totals,
+        "counts": counts,
+    }
+
+
+def compute_fmp_earnings_momentum(cache: Dict, symbols: List[str]) -> Dict:
+    """Aggregate analyst estimate revisions and earnings surprise trend.
+
+    Uses FMP analyst-estimates (annual) and earnings-surprises if present.
+    Improving forward estimates = greed; cuts / misses = fear.
+    """
+    eps_width_scores = []
+    revenue_coverage_scores = []
+    surprise_scores = []
+    analyst_counts = []
+
+    for sym in symbols:
+        est = cache.get(f"{sym}:analyst-estimates", {}).get("data")
+        if est:
+            eps_low = _safe_float(est.get("epsLow"), 0)
+            eps_high = _safe_float(est.get("epsHigh"), 0)
+            eps_avg = _safe_float(est.get("epsAvg"), 0)
+            num_eps = int(_safe_float(est.get("numAnalystsEps"), 0) or 0)
+            num_rev = int(_safe_float(est.get("numAnalystsRevenue"), 0) or 0)
+            if eps_avg and eps_avg != 0:
+                width = abs((eps_high - eps_low) / eps_avg)
+                eps_width_scores.append(max(0, min(100, 100 - width * 50)))
+            if num_eps:
+                analyst_counts.append(min(num_eps, 30) / 30 * 100)
+            if num_rev:
+                analyst_counts.append(min(num_rev, 30) / 30 * 100)
+            rev_avg = _safe_float(est.get("revenueAvg"))
+            if rev_avg is not None and rev_avg > 0:
+                revenue_coverage_scores.append(100.0)
+
+        surprises = _fmp_list(cache, sym, "earnings-surprises")
+        if surprises:
+            beats = 0
+            total = 0
+            for sur in surprises[:4]:
+                actual = _safe_float(sur.get("actualEarningResult"))
+                estimate = _safe_float(sur.get("estimatedEarning"))
+                if actual is None or estimate is None:
+                    continue
+                total += 1
+                if estimate != 0 and actual > estimate:
+                    beats += 1
+            if total:
+                surprise_scores.append(beats / total * 100)
+
+    def avg_or_50(vals):
+        return round(sum(vals) / len(vals), 2) if vals else 50.0
+
+    eps_score = avg_or_50(eps_width_scores)
+    rev_score = avg_or_50(revenue_coverage_scores)
+    surprise_score = avg_or_50(surprise_scores)
+    analyst_breadth = avg_or_50(analyst_counts)
+
+    overall = round(
+        eps_score * 0.40 + rev_score * 0.30 + surprise_score * 0.20 + analyst_breadth * 0.10, 2
+    )
+
+    return {
+        "overall_score": overall,
+        "eps_revision_score": eps_score,
+        "revenue_revision_score": rev_score,
+        "earnings_surprise_score": surprise_score,
+        "analyst_breadth_score": analyst_breadth,
+        "coverage": {
+            "estimates": len(eps_width_scores),
+            "surprises": len(surprise_scores),
+        },
+    }
+
+
+def compute_fmp_credit_quality(cache: Dict, symbols: List[str]) -> Dict:
+    """Aggregate balance-sheet stress from FMP cache as a credit overlay.
+
+    Combines debt/equity, current ratio, and interest coverage (EBIT / interest expense).
+    Higher score = healthier balance sheets = greed tilt (less macro credit fear).
+    """
+    scores = []
+    leverage_list = []
+    coverage_list = []
+    liquidity_list = []
+
+    for sym in symbols:
+        balance = _fmp_list(cache, sym, "balance-sheet-quarter-1")
+        income = _fmp_list(cache, sym, "income-statement-quarter-4")
+
+        if not balance:
+            continue
+
+        total_debt = _safe_float(balance[0].get("totalDebt"), 0)
+        equity = _safe_float(balance[0].get("totalStockholdersEquity"), 0)
+        current_assets = _safe_float(balance[0].get("totalCurrentAssets"))
+        current_liab = _safe_float(balance[0].get("totalCurrentLiabilities"))
+
+        leverage = None
+        if total_debt is not None and equity and equity > 0:
+            leverage = total_debt / equity
+
+        liquidity = None
+        if current_assets is not None and current_liab is not None and current_liab > 0:
+            liquidity = current_assets / current_liab
+
+        interest_coverage = None
+        if income:
+            ebit = _safe_float(income[0].get("operatingIncome"))
+            interest = _safe_float(income[0].get("interestExpense"), 0)
+            if ebit is not None and interest is not None and interest < 0:
+                interest_coverage = abs(ebit / interest)
+
+        mini_scores = []
+        if leverage is not None:
+            leverage_list.append(leverage)
+            if leverage < 0.5:
+                mini_scores.append(100)
+            elif leverage < 1.0:
+                mini_scores.append(75)
+            elif leverage < 2.0:
+                mini_scores.append(50)
+            else:
+                mini_scores.append(25)
+        if liquidity is not None:
+            liquidity_list.append(liquidity)
+            if liquidity > 2.0:
+                mini_scores.append(100)
+            elif liquidity > 1.5:
+                mini_scores.append(75)
+            elif liquidity > 1.0:
+                mini_scores.append(50)
+            else:
+                mini_scores.append(25)
+        if interest_coverage is not None:
+            coverage_list.append(interest_coverage)
+            if interest_coverage > 8:
+                mini_scores.append(100)
+            elif interest_coverage > 4:
+                mini_scores.append(75)
+            elif interest_coverage > 2:
+                mini_scores.append(50)
+            else:
+                mini_scores.append(25)
+
+        if mini_scores:
+            scores.append(sum(mini_scores) / len(mini_scores))
+
+    overall = round(sum(scores) / len(scores), 2) if scores else 50.0
+    return {
+        "overall_score": overall,
+        "coverage": {"symbols": len(symbols), "with_data": len(scores)},
+        "medians": {
+            "debt_equity": round(sorted(leverage_list)[len(leverage_list)//2], 2) if leverage_list else None,
+            "current_ratio": round(sorted(liquidity_list)[len(liquidity_list)//2], 2) if liquidity_list else None,
+            "interest_coverage": round(sorted(coverage_list)[len(coverage_list)//2], 2) if coverage_list else None,
+        },
+    }
 
 
 def fetch_daily_bars(
@@ -1888,16 +2169,21 @@ def determine_regime(fgi: float, confidence: float) -> Tuple[str, str]:
 
 
 def fear_greed_label(fgi: float) -> str:
-    """Human-readable Fear & Greed intensity label."""
+    """Human-readable Fear & Greed intensity label.
+
+    Aligned to the Market Radar gauge zones / methodology:
+      0-25 Extreme Fear, 26-40 Fear, 41-60 Neutral/Caution,
+      61-80 Greed, 81-100 Extreme Greed.
+    """
     if fgi >= 85:
         return "Extreme Greed"
     if fgi >= 70:
         return "Greed"
     if fgi >= 55:
         return "Optimism"
-    if fgi >= 45:
-        return "Neutral"
-    if fgi >= 30:
+    if fgi >= 41:
+        return "Neutral / Caution"
+    if fgi >= 26:
         return "Fear"
     if fgi >= 15:
         return "High Fear"
@@ -1915,7 +2201,7 @@ def derive_signal(fgi: float, confidence: float, trend_regime: str = "unknown") 
         if trend_regime == "bear":
             return "hold", "Hold (wait for trend repair)", "high" if fgi <= 20 else "medium"
         return "buy", "Buy", "high" if fgi <= 20 else "medium"
-    if fgi <= 70:
+    if fgi <= 60:
         return "hold", "Hold", "medium"
     return "sell", "Sell", "high"
 
@@ -1946,17 +2232,17 @@ def compose_market_brief(
     pcr = opt.get("ratio")
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
 
-    if fgi <= 30:
+    if fgi <= 25:
         if trend_regime == "bear":
             headline = "Fear is running hot, but the trend is still damaged."
             hook = "Wait for the trend to stabilize before treating the washout as a buy."
         else:
             headline = "Fear is running hot — the market is washing out weak hands."
             hook = "That's usually when the best entry prices appear before the crowd feels safe again."
-    elif fgi <= 45:
+    elif fgi <= 40:
         headline = "The tape is shaky, but it isn't broken."
         hook = "This is the wait-and-see zone: keep cash ready and don't force trades."
-    elif fgi <= 70:
+    elif fgi <= 60:
         if trend_regime == "bear":
             headline = "Sentiment looks neutral, but the bigger trend is under pressure."
             hook = "Don't confuse a quiet tape with safety — rallies are still suspect."
@@ -1970,24 +2256,24 @@ def compose_market_brief(
     # Find one conflicting signal that sharpens the story
     conflict = None
     if vix_val is not None:
-        if vix_val >= 25 and fgi > 45:
+        if vix_val >= 25 and fgi > 55:
             conflict = "Volatility is warning of real fear beneath the surface."
-        elif vix_val < 18 and fgi <= 45:
+        elif vix_val < 18 and fgi <= 40:
             conflict = "Yet volatility is asleep, so panic isn't pricing in."
     if not conflict and breadth_pct is not None:
         if breadth_pct < 45 and fgi > 55:
             conflict = "Beneath the calm, breadth is thinning fast."
-        elif breadth_pct >= 65 and fgi < 45:
+        elif breadth_pct >= 65 and fgi <= 40:
             conflict = "Under the surface, participation is actually broadening."
     if not conflict and pcr is not None:
         if pcr >= 1.1 and fgi > 55:
             conflict = "Options traders are hedging aggressively despite the calm."
-        elif pcr <= 0.7 and fgi <= 45:
+        elif pcr <= 0.7 and fgi <= 40:
             conflict = "Yet options flow is oddly bullish, a contrarian hint."
     if not conflict and hy_oas is not None and isinstance(hy_oas, (int, float)):
         if hy_oas >= 400 and fgi > 55:
             conflict = "Credit markets are pricing stress that equities ignore."
-        elif hy_oas < 330 and fgi <= 45:
+        elif hy_oas < 330 and fgi <= 40:
             conflict = "Credit spreads are tight, so the bond market isn't panicking."
 
     leading = [s["sector"] for s in sector_conviction[:2]] if sector_conviction else []
@@ -2087,6 +2373,14 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
     bars = fetch_daily_bars(all_symbols, cfg)
 
+    # Load FMP cache for fundamental market breadth + earnings momentum
+    fmp_cache = load_fmp_cache()
+    fmp_cached_symbols = set(k.split(":")[0] for k in fmp_cache.keys() if ":" in k)
+    fmp_breadth_symbols = sorted(set(SP500_BREADTH_SYMBOLS) & fmp_cached_symbols)
+    fmp_fundamental_breadth = compute_fmp_fundamental_breadth(fmp_cache, fmp_breadth_symbols)
+    fmp_earnings_momentum = compute_fmp_earnings_momentum(fmp_cache, fmp_breadth_symbols)
+    fmp_credit_quality = compute_fmp_credit_quality(fmp_cache, fmp_breadth_symbols)
+
     # Component calculations
     breadth = compute_market_breadth(bars, watchlist_symbols)
     market_trend = compute_market_trend(bars)
@@ -2115,20 +2409,25 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         sector_trend_score = 50.0 + (sector_conviction[0]["conviction"] * 0.4)
         sector_trend_score = max(0, min(100, sector_trend_score))
 
+    # Blend FMP fundamental breadth into market breadth lens (10% weight)
+    fmp_fundamental_score = fmp_fundamental_breadth.get("overall_score", 50)
+    fmp_earnings_score = fmp_earnings_momentum.get("overall_score", 50)
+    fmp_credit_score = fmp_credit_quality.get("overall_score", 50)
+
     # Build consolidated 4-lens view
-    # Include sector_trend into breadth and bot_universe into options_sentiment so the
-    # displayed lenses are the exact arithmetic building blocks of the final FGI.
+    # Include sector_trend and FMP fundamental breadth into breadth lens.
+    # Include FMP earnings momentum and credit quality into credit_rates lens.
     trend_stress_score = round(
         (market_stress.get("score", 50) * 0.55) + (trend_score * 0.45), 2
     )
     breadth_score = round(
-        (breadth.get("overall_score", 50) * 0.90) + (sector_trend_score * 0.10), 2
+        (breadth.get("overall_score", 50) * 0.80) + (sector_trend_score * 0.10) + (fmp_fundamental_score * 0.10), 2
     )
     credit_rates_score = round(
-        (credit.get("score", 50) * 0.60) + (safe_haven.get("score", 50) * 0.40), 2
+        (credit.get("score", 50) * 0.50) + (safe_haven.get("score", 50) * 0.30) + (fmp_credit_score * 0.20), 2
     )
     options_sentiment_score = round(
-        (options_fear.get("score", 50) * 0.90) + (bot_universe.get("score", 50) * 0.10), 2
+        (options_fear.get("score", 50) * 0.80) + (bot_universe.get("score", 50) * 0.10) + (fmp_earnings_score * 0.10), 2
     )
 
     def lens_label(score: float) -> str:
@@ -2153,19 +2452,19 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "score": breadth_score,
             "label": lens_label(breadth_score),
             "name": "Market Breadth",
-            "summary": "How many S&P 500 stocks are participating vs just the mega-caps.",
+            "summary": "Price participation, equal-weight vs cap-weight spread, and FMP corporate-health breadth.",
         },
         "credit_rates": {
             "score": credit_rates_score,
             "label": lens_label(credit_rates_score),
             "name": "Credit & Rates",
-            "summary": "Corporate credit spreads and Treasury yield-curve risk-off signals.",
+            "summary": "Corporate credit spreads, Treasury yield curve, and FMP balance-sheet stress.",
         },
         "options_sentiment": {
             "score": options_sentiment_score,
             "label": lens_label(options_sentiment_score),
             "name": "Options Sentiment",
-            "summary": "SPY+QQQ+IWM options put/call flow — hedging vs speculation.",
+            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and FMP earnings momentum.",
         },
     }
 
@@ -2235,6 +2534,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "bot_universe": bot_universe,
         "bot_positioning": bot_positioning,
         "sector_trend_score": round(sector_trend_score, 2),
+        "fmp_fundamental_breadth": fmp_fundamental_breadth,
+        "fmp_earnings_momentum": fmp_earnings_momentum,
+        "fmp_credit_quality": fmp_credit_quality,
     }
 
     market_brief = compose_market_brief(

@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Live quotes poller — tier-2 real-time layer for the public site.
 
-Every POLL_SEC during US market hours (09:30-16:00 ET, Mon-Fri, ex-holidays):
+Polls every POLL_SEC during US extended-hours window (04:00-20:00 ET,
+Mon-Fri, ex-holidays) so pre-market and after-hours prices are always live:
   1. Reads canonical positions + cash from the bot-written portfolio_data.json
      (read-only — the bot stays the single writer of canonical state).
   2. Batch-fetches SIP snapshots for held symbols + SPY via the Alpaca hub
-     (one HTTP request per cycle).
+     (one HTTP request per cycle). Uses latestTrade, so pre/after-hours
+     prints show immediately instead of yesterday's daily close.
   3. Computes live portfolio value, day change, and per-position unrealized P&L.
   4. Atomically writes live_quotes.json to the web root.
 
 The site polls that file every 10s and only uses it when <60s old, so any
 failure here silently falls back to the standard 5-minute pipeline.
 
-Added 2026-07-22. Run manually with --once to print a single payload.
+Added 2026-07-22. Extended-hours mode 2026-12-08.
+Run manually with --once to print a single payload.
 """
 
 import json
@@ -23,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from alpaca_data import get_data_hub
-from fetch_data_simple import is_market_open
+from fetch_data_simple import is_market_open, is_extended_hours
 from stonk_utils import atomic_write_json
 
 PORTFOLIO_FILE = Path('/var/www/hedge-fund-website/portfolio_data.json')
@@ -33,7 +36,7 @@ LOG_FILE = Path('/opt/stonk-ai/logs/live_quotes.log')
 SPY_RESET_PRICE = 728.08   # Dec 6, 2026 $100k reset baseline (SPY close)
 ERA_BASELINE = 100000.0    # Dec 6, 2026 reset equity
 POLL_SEC = 15
-IDLE_SEC = 300
+EXTENDED_IDLE_SEC = 300
 
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
@@ -91,7 +94,8 @@ def build_payload(hub) -> dict:
     total_unrealized_pl = round(sum(lp['unrealized_pl'] for lp in live_positions.values() if lp.get('unrealized_pl') is not None), 2)
     return {
         'timestamp': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-        'market_open': True,
+        'market_open': is_market_open(),
+        'extended_hours': is_extended_hours(),
         'source': 'alpaca-sip',
         'portfolio_value': round(pv, 2),
         'cash': round(cash, 2),
@@ -117,7 +121,7 @@ def run_once(hub) -> dict:
 
 
 def main() -> None:
-    logger.info('live quotes poller starting (15s during market hours)')
+    logger.info('live quotes poller starting (15s during US extended hours 04:00-20:00 ET)')
     hub = get_data_hub()
 
     if '--once' in sys.argv:
@@ -127,12 +131,12 @@ def main() -> None:
 
     while True:
         try:
-            if is_market_open():
+            if is_market_open() or is_extended_hours():
                 run_once(hub)
                 time.sleep(POLL_SEC)
             else:
-                logger.debug('market closed - idle')
-                time.sleep(IDLE_SEC)
+                logger.debug('outside extended hours - idle')
+                time.sleep(EXTENDED_IDLE_SEC)
         except KeyboardInterrupt:
             raise
         except Exception as e:

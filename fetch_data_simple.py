@@ -429,19 +429,50 @@ def is_market_open():
     5-second cadence 24h/day, hammering the Alpaca API and ballooning
     portfolio_history.json. Now also requires 09:30-16:00 ET.
     """
-    try:
-        from zoneinfo import ZoneInfo
-        now = datetime.now(ZoneInfo("America/New_York"))
-    except Exception:
-        # Fallback if tzdata is missing: EDT approximation (UTC-4).
-        from datetime import timedelta as _td
-        now = datetime.now(timezone.utc) - _td(hours=4)
+    now = _ny_now()
 
     # Weekend
     if now.weekday() >= 5:  # Saturday=5, Sunday=6
         return False
 
-    # US market holidays for 2026
+    if _is_us_holiday(now):
+        return False
+
+    # Regular session: 09:30-16:00 ET
+    mins = now.hour * 60 + now.minute
+    return 570 <= mins < 960
+
+
+def is_extended_hours():
+    """Return True during US pre-market/regular/after-hours window (04:00-20:00 ET).
+
+    Used by live quotes poller so holdings prices stay live outside the 09:30-16:00
+    regular session. Alpaca SIP extended-hours data is available for many symbols.
+    """
+    now = _ny_now()
+
+    if now.weekday() >= 5:
+        return False
+
+    if _is_us_holiday(now):
+        return False
+
+    mins = now.hour * 60 + now.minute
+    return 240 <= mins < 1200
+
+
+def _ny_now():
+    """Current time in America/New_York."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("America/New_York"))
+    except Exception:
+        from datetime import timedelta as _td
+        return datetime.now(timezone.utc) - _td(hours=4)
+
+
+def _is_us_holiday(now):
+    """Hard-coded 2026 US equity market holidays."""
     market_holidays_2026 = [
         (1, 1),   # New Year's Day
         (1, 19),  # Martin Luther King Jr. Day
@@ -456,12 +487,7 @@ def is_market_open():
         (11, 26), # Thanksgiving
         (12, 25), # Christmas
     ]
-    if (now.month, now.day) in market_holidays_2026:
-        return False
-
-    # Regular session: 09:30-16:00 ET
-    mins = now.hour * 60 + now.minute
-    return 570 <= mins < 960
+    return (now.month, now.day) in market_holidays_2026
 
 
 if __name__ == "__main__":
@@ -472,9 +498,10 @@ if __name__ == "__main__":
     except Exception as e:
         logger.error(f"Initial fetch failed: {e}")
     while True:
-        if is_market_open():
+        # Keep refreshing during extended hours so live prices stay current
+        if is_market_open() or is_extended_hours():
             fetch_and_save()
-            time.sleep(5)   # Refresh every 5 seconds during market hours
+            time.sleep(5)   # Refresh every 5 seconds during market/extended hours
         else:
-            logger.debug("Markets closed - sleeping 5 minutes")
-            time.sleep(300)  # Check every 5 minutes when closed
+            logger.debug("Outside extended hours - sleeping 5 minutes")
+            time.sleep(300)  # Check every 5 minutes outside window

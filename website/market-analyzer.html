@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261209-radar-v69';
+            window.__RADAR_VERSION='20261209-radar-v70-regime-plus-fmp';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261209-radar-v69">
+    <meta name="stonkbot-cache-buster" content="20261209-radar-v70-regime-plus-fmp">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -670,8 +670,8 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Defensive (0–29)</div>
-                            <div class="zone-desc">High volatility, credit stress, or broken trend. Preserve capital, pause new buys.</div>
+                            <div class="zone-title">Defensive (0–29) / FGI Extreme Greed (81–100)</div>
+                            <div class="zone-desc">High volatility, credit stress, broken trend, or euphoric FOMO. Preserve capital, raise cash, pause new buys.</div>
                         </div>
                         <div class="zone-signal sell">20% stocks</div>
                     </div>
@@ -698,6 +698,7 @@
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
         function scoreColor(s){
+            // For macro composite 0-100 regime score: higher = risk-on (green), lower = defensive (red)
             if(s >= 70) return '#22d47c';
             if(s >= 50) return '#00d9ff';
             if(s >= 30) return '#ffbe46';
@@ -707,9 +708,11 @@
             return { 'Risk-On':'#22d47c', 'Caution / Chop':'#ffbe46', 'Recovery Thrust':'#00d9ff', 'Defensive':'#ff4d5e' }[label] || '#8b95a7';
         }
         function fgiColor(fgi){
-            if(fgi <= 30) return '#22d47c';
-            if(fgi <= 45) return '#00d9ff';
-            if(fgi <= 70) return '#ffbe46';
+            // For traditional Fear & Greed Index: lower = fear/cheap (green), higher = greed/expensive (red)
+            if(fgi <= 25) return '#22d47c';
+            if(fgi <= 40) return '#00d9ff';
+            if(fgi <= 60) return '#ffbe46';
+            if(fgi <= 80) return '#ff8f46';
             return '#ff4d5e';
         }
 

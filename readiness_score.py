@@ -725,6 +725,18 @@ def compute_readiness(
             and not kwargs.get("has_upcoming_earnings", False)
         )
 
+        # v3 2026-12-08: hard confirmation microsignals (volume spike, VWAP bounce,
+        # FVG gap) are too brittle for the current data feed and cause almost every
+        # top-tier symbol to fail entry.  They are applied as a bonus, not a hard
+        # requirement, until the data feed produces them reliably.
+        HARD_CONFIRMATION_BONUS_THRESHOLD = 1
+        hard_hits = sum(bool(confirmations.get(k)) for k in HARD_CONFIRMATION_KEYS)
+        if hard_hits >= HARD_CONFIRMATION_BONUS_THRESHOLD:
+            readiness = min(100.0, readiness + 3.0)
+            # Refresh tier after bonus
+            tier = compute_backend_tier(readiness)
+            tier_reason = _build_tier_reason(tier, readiness, confirmations, confirmation_count)
+
         tier = compute_backend_tier(readiness)
         tier_reason = _build_tier_reason(
             tier, readiness, confirmations, confirmation_count,

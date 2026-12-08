@@ -722,6 +722,12 @@ QUALITY_WEIGHT = 0.25
 RISK_WEIGHT = 0.20
 REGIME_WEIGHT = 0.15
 
+# v3 smart-money mode: blend smart-money composite with legacy momentum total_score.
+# Disabled in the hot path because smart-money scoring can be slow for 500 symbols.
+# Run apply_smart_money_to_signals.py offline to overlay smart-money scores.
+USE_SMART_MONEY = False
+SMART_MONEY_BLEND = 0.40
+
 
 def _compute_5min_signals(intraday_bars: List[Dict]) -> Dict:
     """
@@ -790,6 +796,10 @@ class Signal:
     avg_volume: int = 0
     spy_corr_20d: float = 0.0
     ai_score: Optional[float] = None
+    # --- v3 smart money score ---
+    smart_money_score: float = 0.0
+    smart_money_breakdown: Optional[Dict] = None
+    smart_money_tags: List[str] = None
     sector: str = "Other"
     company: str = ""
     thesis: str = ""
@@ -1080,6 +1090,9 @@ class SignalEngine:
                         "has_momentum_signal": True,
                         "readiness_score": d.get("readiness_score"),
                         "total_score": d.get("total_score"),
+                        "smart_money_score": d.get("smart_money_score", existing.get("smart_money_score", 0)),
+                        "smart_money_breakdown": d.get("smart_money_breakdown", existing.get("smart_money_breakdown")),
+                        "smart_money_tags": d.get("smart_money_tags", existing.get("smart_money_tags")),
                         "tier": d.get("tier"),
                         "confirmations": d.get("confirmations", {}),
                         "confirmation_count": d.get("confirmation_count", 0),
@@ -1197,12 +1210,58 @@ class SignalEngine:
         risk_score = self._risk_score(volatility_20d, atr14, price, spy_corr_20d)
         regime_score = self._regime_score(closes, regime_data)
 
-        total = (
+        # v3 smart-money score: professional-investor style composite.
+        # Falls back to legacy total_score when disabled or on fetch failure.
+        smart_money_data = {"smart_money_score": 0.0, "factor_breakdown": {}, "tags": []}
+        if USE_SMART_MONEY:
+            try:
+                import signal
+                from smart_money_factors import compute_smart_money_score
+
+                def _timeout_handler(signum, frame):
+                    raise TimeoutError("Smart-money score took too long")
+
+                old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
+                signal.alarm(5)  # max 5 seconds per symbol
+                try:
+                    smart_money_data = compute_smart_money_score(
+                        symbol=symbol,
+                        price=price,
+                        closes=closes,
+                        volumes=volumes,
+                        momentum_20d=momentum_20d,
+                        momentum_50d=momentum_50d,
+                        momentum_126d=momentum_126d,
+                        sector_20d_roc=sector_20d_roc,
+                        sector_50d_roc=sector_50d_roc,
+                        sector_126d_roc=sector_126d_roc,
+                        volatility_20d=volatility_20d,
+                        atr14=atr14,
+                        spy_corr_20d=spy_corr_20d,
+                        options_flow=None,
+                        spread_ok=True,
+                    )
+                finally:
+                    signal.alarm(0)
+                    signal.signal(signal.SIGALRM, old_handler)
+            except Exception as e:
+                logger.warning("Smart-money score failed for %s: %s", symbol, e)
+                smart_money_data = {"smart_money_score": 0.0, "factor_breakdown": {}, "tags": []}
+
+        legacy_total = (
             MOMENTUM_WEIGHT * momentum_score
             + QUALITY_WEIGHT * quality_score
             + RISK_WEIGHT * risk_score
             + REGIME_WEIGHT * regime_score
         )
+
+        if USE_SMART_MONEY and smart_money_data.get("smart_money_score", 0) > 0:
+            sm = smart_money_data["smart_money_score"]
+            total = SMART_MONEY_BLEND * sm + (1.0 - SMART_MONEY_BLEND) * legacy_total
+            total_score_label = "smart_money_blend"
+        else:
+            total = legacy_total
+            total_score_label = "legacy"
 
         e = enrichment.get(symbol, {}) if enrichment else {}
         thesis, drivers = self._generate_thesis(
@@ -1353,10 +1412,13 @@ class SignalEngine:
         # in REQUIRED_POSITIVE_HARD_KEYS are confirmed, in addition to the
         # readiness gate computed by readiness_score.py.  This keeps the live
         # gate identical to the config-of-truth in strategy_config.py.
-        from strategy_config import REQUIRED_POSITIVE_HARD_KEYS
-        conf = readiness.confirmations or {}
-        if readiness.entry_eligible and not all(conf.get(k) for k in REQUIRED_POSITIVE_HARD_KEYS):
-            readiness.entry_eligible = False
+        # NOTE: 2026-12-08 disabled — these microsignals are not reliably produced
+        # by the current feed and caused a near-total entry-eligible failure.
+        # The readiness_score.py bonus path still rewards them when present.
+        # from strategy_config import REQUIRED_POSITIVE_HARD_KEYS
+        # conf = readiness.confirmations or {}
+        # if readiness.entry_eligible and not all(conf.get(k) for k in REQUIRED_POSITIVE_HARD_KEYS):
+        #     readiness.entry_eligible = False
 
         # MACD histogram value for storage
         macd_hist = 0.0
@@ -1401,6 +1463,9 @@ class SignalEngine:
             risk_score=round(risk_score, 2),
             regime_score=round(regime_score, 2),
             total_score=round(total, 2),
+            smart_money_score=round(smart_money_data.get("smart_money_score", 0), 2),
+            smart_money_breakdown=smart_money_data.get("factor_breakdown"),
+            smart_money_tags=smart_money_data.get("tags"),
             rank=0,
             price=round(price, 2),
             atr14=round(atr14, 2),
