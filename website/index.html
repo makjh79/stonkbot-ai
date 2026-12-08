@@ -4004,18 +4004,20 @@
 
         <!-- TAB PANEL: Watchlist -->
         <div id="tab-watchlist" class="tab-panel">
-        <div id="watchlist" class="section-anchor"></div>
-        <div class="section">
-            <div id="watchlist-tab-content" style="min-height: 200px;">
-                <div class="wl-section">
-                    <div class="wl-empty">
-                        <svg class="wl-empty-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:pulse 1.5s infinite;"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-                        <div style="font-size: var(--text-base); font-weight: 600; margin-bottom: 4px;">Scanning the universe...</div>
-                        <div style="font-size: var(--text-sm); opacity: 0.7;">Fetching live prices from Alpaca. Usually takes a few seconds.</div>
+            <div id="watchlist" class="section-anchor"></div>
+            <div class="section">
+                <div id="watchlist-tab-content" style="min-height: 200px;">
+                    <div class="wl-section">
+                        <div class="wl-header"><div class="wl-updated">Loading watchlist...</div></div>
+                        <div class="wl-explainer">Composite ranking from Alpaca technicals + FMP fundamentals + flow + risk. Tiers: PRIME, CONVICTION, SETUP, DIP, TRACKER.</div>
+                        <div class="wl-empty">
+                            <svg class="wl-empty-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:pulse 1.5s infinite;"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                            <div style="font-size: var(--text-base); font-weight: 600; margin-bottom: 4px;">Scanning the universe...</div>
+                            <div style="font-size: var(--text-sm); opacity: 0.7;">Fetching live prices from Alpaca. Usually takes a few seconds.</div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         </div>
 
         <!-- Orders tab removed: Bot trades on rank-trigger signals; no staged orders -->
@@ -5149,14 +5151,14 @@ async function loadPnlAttribution() {
         .wl-rank-delta.new { color: #22d3ee; }
         .wl-symbol { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.25px; color: var(--text-primary); line-height: 1.2; }
         .wl-name { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; white-space: normal; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 96px; line-height: 1.2; }
-        .wl-card-spark { flex: 1 1 auto; min-width: 70px; max-width: 120px; height: 28px; display: flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.2s ease; }
+        .wl-card-spark { flex: 0 0 72px; height: 28px; display: flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.2s ease; }
         .wl-card:hover .wl-card-spark { opacity: 0.85; }
-        .wl-card-spark .wl-spark { width: 100%; height: 100%; max-width: 120px; }
-        .wl-card-right { flex: 0 0 96px; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 0.2rem; text-align: right; }
+        .wl-card-spark .wl-spark { width: 100%; height: 100%; }
+        .wl-card-right { flex: 0 0 104px; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 0.2rem; text-align: right; }
         .wl-price { text-align: right; }
         .wl-price-val { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.9rem; font-weight: 600; letter-spacing: -0.2px; color: var(--text-primary); line-height: 1.2; }
         .wl-change { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.82rem; font-weight: 700; letter-spacing: -0.1px; line-height: 1.2; }
-        .wl-card-tags { margin-top: 0; }
+        .wl-card-tags { margin-top: 0; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
         .wl-status { font-size: 0.7rem; font-weight: 600; margin-top: 0; line-height: 1.2; }
         .wl-card-mid { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
         .wl-spark { width: 100%; height: 100%; }
@@ -11758,6 +11760,11 @@ function updateDashboard(data, marketStatus) {
                     premarket_volume: data.premarket_volume != null ? data.premarket_volume : null,
                     afterhours_change_pct: data.afterhours_change_pct != null ? data.afterhours_change_pct : null,
                     afterhours_volume: data.afterhours_volume != null ? data.afterhours_volume : null,
+                    compositeScore: data.composite_score || null,
+                    technicalScore: data.technical_score || null,
+                    fundamentalScore: data.fundamental_score || null,
+                    flowScore: data.flow_score || null,
+                    riskScore: data.risk_score || null,
                     // Pass through Strategy membership status
                     buy_status: data.buy_status || null,
                     target_pct: data.target_pct || null,
@@ -11870,7 +11877,7 @@ function updateDashboard(data, marketStatus) {
                         ${watchlistChanges.added?.length > 0 ? `<div>➕ <strong>Added:</strong> ${watchlistChanges.added.map(a => a.symbol).join(', ')}</div>` : ''}
                     </div>
                     <div style="margin-top: 8px; font-size: var(--text-xs); color: var(--text-muted);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:text-bottom;margin-right:4px;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Stocks auto-replace when they hit thresholds (RSI >75, daily move +15%, etc.)
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:text-bottom;margin-right:4px;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Tiers refresh with live Alpaca + FMP data.
                     </div>
                 </div>
             ` : '';
@@ -11882,7 +11889,7 @@ function updateDashboard(data, marketStatus) {
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <div>
                                 <div style="font-size: 0.85rem; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.04em; text-transform: uppercase;">Watchlist</div>
-                                <div style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px;">Momentum tracker · ranked by 252-day RS vs. S&amp;P 500</div>
+                                <div style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px;">Composite score ranks · technical + fundamentals + flow + risk</div>
                                 <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: 4px;">
                                     ${liveIndicator}
                                 </div>
@@ -11942,25 +11949,6 @@ function updateDashboard(data, marketStatus) {
                 }
             }, 30000);
 
-            // Auto-refresh every 30 seconds while modal is open
-            if (watchlistPopupRefreshInterval) clearInterval(watchlistPopupRefreshInterval);
-            watchlistPopupRefreshInterval = setInterval(() => {
-                if (document.getElementById('watchlist-modal')) {
-                    fetchWatchlistPrices().then(() => {
-                        renderWatchlistContent();
-                        // Update live indicator
-                        const indicator = document.querySelector('#watchlist-modal span[style*="animation: pulse"]');
-                        if (indicator) {
-                            const now = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-                            indicator.parentElement.innerHTML = `<span style="color: #22c55e; animation: pulse 2s infinite;">●</span> LIVE · Updated ${now}`;
-                        }
-                    });
-                } else {
-                    clearInterval(watchlistPopupRefreshInterval);
-                    watchlistPopupRefreshInterval = null;
-                }
-            }, 300000);
-
             // Show loading state initially, then refresh when data loads
             const container = document.getElementById('watchlist-content');
             if (container && aiWatchlist.length === 0) {
@@ -12014,8 +12002,9 @@ function updateDashboard(data, marketStatus) {
                 : 'Loading...';
 
             let html = '<div class="wl-section">';
-            html += '<div class="wl-header"><div class="wl-updated">Updated: ' + updateTime + '</div></div>';
-            html += '<div style="font-size: 0.7rem; color: var(--text-muted); margin: 2px 0 10px; line-height: 1.5;">Candidates only — names we don’t own. Ranks refresh after every US close. We buy when a name reaches <strong style="color:var(--text-secondary);">rank 8 or stronger</strong>; holdings are kept until they fall <strong style="color:var(--text-secondary);">past rank 12</strong>.</div>';
+            html += '<div class="wl-header"><div class="wl-updated">Updated: ' + updateTime + '</div><div class="wl-count">' + candidateStocks.length + ' candidates</div></div>';
+            html += '<div class="wl-explainer" style="display:flex;justify-content:space-between;align-items:center;">Composite ranking from Alpaca technicals + FMP fundamentals + flow + risk.<span style="cursor:pointer;text-decoration:underline;color:var(--text-secondary);" onclick="showTierExplainer(event)">Tier guide →</span></div>';
+            html += '<div style="font-size: 0.7rem; color: var(--text-muted); margin: 2px 0 10px; line-height: 1.5;">Candidates only — names we don’t own. PRIME / CONVICTION / SETUP are the highest-conviction ranks. We buy when a name reaches <strong style="color:var(--text-secondary);">rank 8 or stronger</strong>; holdings are kept until they fall <strong style="color:var(--text-secondary);">past rank 12</strong>.</div>';
 
 
             // Rebalance countdown banner
@@ -12079,13 +12068,14 @@ function updateDashboard(data, marketStatus) {
                 card += '    <div class="wl-symbol">' + stock.symbol + '</div>';
                 card += '    <div class="wl-name">' + stock.company + '</div>';
                 card += '  </div>';
-                card += '  <div class="wl-card-spark">' + spark + '</div>';
-                card += '  <div class="wl-card-right">';
+                card += '  <div class="wl-card-spark" style="flex:0 0 72px;" data-spark="' + (stock.symbol) + '">' + spark + '</div>';
+                card += '  <div class="wl-card-right" style="min-width:104px;align-items:flex-end;">';
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
                 const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKING');
                 const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
-                card += '    <div class="wl-card-tags">' + (qualifies ? '<span class="wl-chip qualify">Qualifies</span>' : '') + '<span class="wl-chip ' + tierCls + '">' + tier + '</span></div>';
+                const compositeLabel = stock.compositeScore != null ? '<span style="font-size:0.65rem;color:var(--text-muted);">C ' + stock.compositeScore.toFixed(1) + '</span>' : '';
+                card += '    <div class="wl-card-tags">' + (qualifies ? '<span class="wl-chip qualify">Qualifies</span>' : '') + '<span class="wl-chip ' + tierCls + '">' + tier + '</span>' + compositeLabel + '</div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
                 card += '  </div>';
                 card += '</div>';
@@ -12228,19 +12218,31 @@ function updateDashboard(data, marketStatus) {
             `;
 
             tooltip.innerHTML = `
-                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px; font-size: 0.82rem;">Watchlist</div>
+                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px; font-size: 0.82rem;">Watchlist Tiers</div>
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                     <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #06b6d4; font-weight: 700; min-width: 72px;">HELD</span>
-                        <span style="color: var(--text-muted);">Currently in the strategy portfolio.</span>
+                        <span style="color: #00e676; font-weight: 700; min-width: 90px;">PRIME</span>
+                        <span style="color: var(--text-muted);">Top composite score across technicals, fundamentals, flow and risk.</span>
                     </div>
                     <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #9ca3af; font-weight: 700; min-width: 72px;">CANDIDATE</span>
-                        <span style="color: var(--text-muted);">New entries must break into the top 8; current holdings are kept while ranked in the top 12.</span>
+                        <span style="color: #00d9ff; font-weight: 700; min-width: 90px;">CONVICTION</span>
+                        <span style="color: var(--text-muted);">Strong composite; high-confidence setup.</span>
+                    </div>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <span style="color: #a855f7; font-weight: 700; min-width: 90px;">SETUP</span>
+                        <span style="color: var(--text-muted);">Promising; waiting for trigger or momentum confirmation.</span>
+                    </div>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <span style="color: #ffc107; font-weight: 700; min-width: 90px;">DIP</span>
+                        <span style="color: var(--text-muted);">Quality pullback with intact fundamentals — size smaller.</span>
+                    </div>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <span style="color: #8b92a8; font-weight: 700; min-width: 90px;">TRACKER</span>
+                        <span style="color: var(--text-muted);">Below setup threshold; monitoring for improvement.</span>
                     </div>
                 </div>
                 <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.68rem; color: var(--text-muted);">
-                    Updated daily from Alpaca data.
+                    C = composite score. Tiers refresh from Alpaca + FMP data.
                 </div>
             `;
 
