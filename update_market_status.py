@@ -9,8 +9,16 @@ import requests
 
 BASE = Path('/opt/stonk-ai')
 WEB = Path('/var/www/hedge-fund-website')
-STONKAI_UID = 1001
-STONKAI_GID = 1001
+import pwd
+
+# Resolve dynamically: stonkai's uid/gid changed when the account was recreated
+# (was hardcoded 1001, actual is now 999:988) -> root cron chowned output files to a
+# deleted uid every minute and the stonkai-side writer hit EACCES.
+try:
+    _pw = pwd.getpwnam("stonkai")
+    STONKAI_UID, STONKAI_GID = _pw.pw_uid, _pw.pw_gid
+except KeyError:
+    STONKAI_UID = STONKAI_GID = 1001  # last-resort fallback
 
 with open(BASE / 'alpaca_config.json') as f:
     cfg = json.load(f)
