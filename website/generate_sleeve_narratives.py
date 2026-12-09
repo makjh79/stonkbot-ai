@@ -401,10 +401,10 @@ def _pick_trend_facts(symbol: str, data: dict) -> list[tuple[str, float]]:
 
 def _trend_clause(label: str, value: float) -> str:
     if value >= 0.005:
-        return f"up {_fmt_pct(value)} over the past {label}"
+        return f"+{_fmt_pct(value)} over {label}"
     if value <= -0.005:
-        return f"down {_fmt_pct(abs(value))} over the past {label}"
-    return f"roughly flat over the past {label}"
+        return f"down {_fmt_pct(abs(value))} over {label}"
+    return f"roughly flat over {label}"
 
 
 def _trend_sentence(facts: list[tuple[str, float]]) -> str:
@@ -414,29 +414,28 @@ def _trend_sentence(facts: list[tuple[str, float]]) -> str:
     if len(facts) == 1:
         value = facts[0][1]
         if value >= 0.005:
-            return f"The price trend shows strength: {clauses[0]}."
+            return f"The chart does the talking: {clauses[0]}."
         if value <= -0.005:
-            return f"The price trend shows recent weakness: {clauses[0]}."
-        return f"The price trend is roughly flat: {clauses[0]}."
+            return f"The chart is still weak: {clauses[0]}."
+        return f"The chart is roughly flat: {clauses[0]}."
 
     values = [value for _, value in facts]
     if all(v >= 0 for v in values):
         joined = f"{clauses[0]} and {clauses[1]}"
         if max(values) >= 0.10:
-            return f"The stock shows sustained strength: {joined}."
-        return f"The stock shows more modest gains: {joined}."
+            return f"The chart does the talking: {joined}."
+        return f"Steady, not spectacular: {joined}."
     if all(v < 0 for v in values):
-        return f"The stock's trend is still weak: {clauses[0]} and {clauses[1]}."
-    return f"The trend picture is mixed: {clauses[0]} but {clauses[1]}."
+        return f"The chart is still weak: {clauses[0]} and {clauses[1]}."
+    return f"This isn't a clean trend: {clauses[0]} but {clauses[1]}."
 
 
 def _fmp_growth_clause(label: str, value: float) -> str:
     if value >= 0.0005:
-        verb = "grew" if label == "revenue" else "rose"
-        return f"{label} {verb} {_fmt_pct(value)}"
+        return f"{label} up {_fmt_pct(value)}"
     if value <= -0.0005:
-        return f"{label} fell {_fmt_pct(abs(value))}"
-    return f"{label} was roughly flat"
+        return f"{label} down {_fmt_pct(abs(value))}"
+    return f"{label} roughly flat"
 
 
 def _pick_fundamental_facts(data: dict) -> list[str]:
@@ -449,7 +448,7 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
     # Upstream calls this eps_growth, but the FMP mapping is netIncomeGrowth.
     growth = []
     for label, value in (
-        ("net profits", _safe_pct(earnings.get("eps_growth"))),
+        ("profits", _safe_pct(earnings.get("eps_growth"))),
         ("revenue", _safe_pct(earnings.get("revenue_growth"))),
     ):
         if value is not None:
@@ -460,13 +459,13 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
         has_positive = any(value >= 0.0005 for _, value in growth)
         has_negative = any(value <= -0.0005 for _, value in growth)
         if has_positive and has_negative:
-            facts.append(f"The latest business figures are mixed: {clauses[0]} while {clauses[1]}.")
+            facts.append(f"The business picture is more mixed: {clauses[0]} while {clauses[1]}.")
         elif has_positive:
-            facts.append(f"The latest business figures support the ranking: {' and '.join(clauses)}.")
+            facts.append(f"The business backs the move: {' and '.join(clauses)}.")
         elif has_negative:
-            facts.append(f"The latest business figures are a caution: {' and '.join(clauses)}.")
+            facts.append(f"The weak spot is the business: {' and '.join(clauses)}.")
         else:
-            facts.append(f"The latest business figures show little growth: {' and '.join(clauses)}.")
+            facts.append(f"The business is roughly flat: {' and '.join(clauses)}.")
     else:
         roe = _plausible_margin(quality.get("roe"))
         if roe is not None and roe >= 0.10:
@@ -480,9 +479,9 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
     rv = _first_number(data.get("relative_volume"), (data.get("indicators") or {}).get("relative_volume"))
     if rv is not None:
         if rv >= 1.3:
-            facts.append("Trading volume is above normal, adding confirmation to the price signal.")
+            facts.append("Above-normal volume gives the move a little more credibility.")
         elif rv <= 0.7:
-            facts.append("Trading volume is lighter than normal, so the price signal has less confirmation.")
+            facts.append("Light volume means the move needs a little more caution.")
     return facts
 
 
@@ -494,7 +493,7 @@ def _watchlist_why_text(symbol: str, data: dict) -> str:
     sents: list[str] = []
 
     if rank:
-        rank_line = f"{symbol} ranks #{rank} on today's strength watchlist"
+        rank_line = f"{symbol} is #{rank} on today's strength list"
         if prev_rank and prev_rank != rank:
             if prev_rank > rank:
                 rank_line += f", up from #{prev_rank} at the previous review"
@@ -512,7 +511,7 @@ def _watchlist_why_text(symbol: str, data: dict) -> str:
         sents.extend(fundamental_facts)
     else:
         sents.append(
-            "Detailed fundamental data is unavailable, so this is a price-strength signal, "
+            "With business figures unavailable, this is a chart-led call, "
             "not a business-quality endorsement."
         )
     return " ".join(sents)
@@ -544,124 +543,122 @@ def _defensive_gate_label(gate: str) -> str:
 
 
 def _watchlist_trigger_rules(symbol: str, data: dict, watchlist: list[dict], state: dict | None = None) -> str:
-    """Explain the real sleeve entry/holding rules without promising a trade."""
+    """The actual entry/holding rule, phrased as a clear next step."""
     rank = data.get("rank") or 0
     held = data.get("buy_status") == "hold"
     gate = str((state or {}).get("gate") or "UNKNOWN").upper()
     gate_open = gate == "QQQ"
     gate_known_defensive = gate in {"SHY", "TLT", "GLD", "CASH"}
     gate8_sym, gap = _rank8_gap(symbol, data, watchlist)
+    gate8_text = f"{gate8_sym} holds #8 today." if gate8_sym else ""
+    gap_text = f"The score gap is {gap:.1f} points." if gap is not None and gap > 0 else ""
 
     if held:
         if gate_known_defensive:
             return (
-                f"{symbol} is held, but the sleeve is defensive in {_defensive_gate_label(gate)}. "
-                "The next target is the defensive asset rather than individual stocks, so the usual "
-                "top-12 holding buffer does not override the market gate."
+                f"{symbol} may be held, but defense mode trumps the usual top-12 buffer. "
+                f"With the strategy in {_defensive_gate_label(gate)}, individual rankings do not "
+                "override the move into the defensive asset."
             )
         return (
-            f"{symbol} is already held. It can keep its roughly 10% slot while it stays #12 or better "
-            "at the next after-close review. A weaker rank or a risk exit can remove it; new names "
-            "must meet the stricter top-8 test."
+            f"{symbol} is already in the portfolio, so the bar is lower: stay #12 or better at the "
+            "next after-close check and it keeps its roughly 10% slot. Slip further or hit a risk "
+            "exit, and it can be replaced."
         )
 
     if gate_known_defensive:
         if rank and rank <= 8:
             return (
-                f"{symbol} already passes the rank test at #{rank}. The blocker is market mode: the "
-                f"sleeve is defensive in {_defensive_gate_label(gate)}, so no new stock buys are allowed. "
-                "If the stock-buying gate reopens and it remains #8 or better at the next after-close "
-                "review, it becomes a candidate for one of ten roughly equal-weight positions."
+                f"{symbol} has done the hard part at #{rank}. But the strategy is playing defense in "
+                f"{_defensive_gate_label(gate)}, so this is a watch, not a buy—yet. If risk-on returns "
+                "and it stays in the top 8 at the next after-close check, it becomes a buy candidate "
+                "for a roughly 10% slot."
             )
         parts = []
-        if rank:
-            parts.append(f"{symbol} is #{rank}, outside the top-8 buy zone.")
+        if rank and rank <= 12:
+            parts.append(f"{symbol} is close at #{rank}, but close is not a buy.")
+        elif rank:
+            parts.append(f"{symbol} has work to do at #{rank}.")
         else:
-            parts.append(f"{symbol} is outside the top-8 buy zone.")
+            parts.append(f"{symbol} still needs to reach the top 8.")
+        parts.append("It needs a top-8 rank at an after-close check, plus a switch back to risk-on.")
+        if gate8_text:
+            parts.append(gate8_text)
         parts.append(
-            f"The sleeve is also defensive in {_defensive_gate_label(gate)}, so no new stock buys are allowed."
-        )
-        if gate8_sym:
-            parts.append(f"{gate8_sym} currently holds #8.")
-        parts.append(
-            "A purchase requires both an open stock-buying gate and a top-8 rank at a future after-close review."
+            f"While the strategy is parked in {_defensive_gate_label(gate)}, new stock buys are off the table."
         )
         return " ".join(parts)
 
-    gate_clause = (
-        "while the market gate stays open to stocks (QQQ)"
-        if gate_open else "if the market gate is open to stocks (QQQ)"
-    )
+    gate_clause = "with risk-on mode still on" if gate_open else "if risk-on mode is on"
     if rank and rank <= 8:
         return (
-            f"{symbol} is in the buy zone at #{rank}. It must stay #8 or better at the next after-close "
-            f"review, {gate_clause}. If both conditions hold, it becomes a candidate for one of ten "
-            "roughly equal-weight positions; a slide to #9 or a defensive market flip keeps it out."
-        )
-
-    gap_sentence = None
-    if gap is not None and gap > 0:
-        gap_sentence = (
-            f"The gap is {gap:.1f} points in the blended one- and twelve-month strength score."
+            f"{symbol} has already cleared the bar at #{rank}. Stay in the top 8 at the next "
+            f"after-close check {gate_clause}, and it becomes a buy candidate for one of ten "
+            "equal-weight slots. Slip to #9 and it waits."
         )
 
     if rank and rank <= 12:
         parts = [
-            f"{symbol} is just outside the buy zone at #{rank}.",
-            f"It must reach #8 or better at the next after-close review, {gate_clause}.",
+            f"{symbol} is knocking on the door at #{rank}.",
+            f"The next step is simple: reach the top 8 at the next after-close check {gate_clause}.",
         ]
-        if gate8_sym:
-            parts.append(f"{gate8_sym} currently holds #8.")
-        if gap_sentence:
-            parts.append(gap_sentence)
-        parts.append("Current holdings get more room: they can stay through #12.")
+        if gate8_text:
+            parts.append(gate8_text)
+        if gap_text:
+            parts.append(gap_text)
+        parts.append("Current holdings can stay through #12, so newcomers need a little more strength.")
         return " ".join(parts)
 
     if rank:
         parts = [
-            f"{symbol} is #{rank}, outside the top-8 buy zone.",
-            f"To become a candidate, it must reach #8 or better at the next after-close review, {gate_clause}.",
+            f"{symbol} has work to do at #{rank}.",
+            f"The trigger is much stronger price leadership: a top-8 rank at the next after-close check {gate_clause}.",
         ]
-        if gate8_sym:
-            parts.append(f"{gate8_sym} currently holds #8.")
-        if gap_sentence:
-            parts.append(gap_sentence)
-        parts.append("Until then it stays a tracking name, not a portfolio position.")
+        if gate8_text:
+            parts.append(gate8_text)
+        if gap_text:
+            parts.append(gap_text)
+        parts.append("Better business numbers alone will not get it bought.")
         return " ".join(parts)
 
     return (
-        f"To become a buy candidate, {symbol} must reach #8 or better at the next after-close review, "
-        f"{gate_clause}. Until then it stays a tracking name, not a portfolio position."
+        f"The target for {symbol} is simple: a top-8 rank at the next after-close check {gate_clause}. "
+        "Until then, it is a watch, not a position."
     )
 
 
 def _trigger_data_snapshot(data: dict) -> str:
-    """A compact, data-led setup for the buy narrative, without provider names."""
-    sentences: list[str] = []
-
-    trend = _pick_trend_facts(data.get("symbol", ""), data)
+    """A punchy data-led setup for the buy narrative, without provider names."""
+    parts: list[str] = []
+    trend = _pick_trend_facts(data.get("symbol", ""), data)[:1]
     if trend:
         clauses = [_trend_clause(label, value) for label, value in trend]
         joiner = " but " if len(trend) == 2 and trend[0][1] * trend[1][1] < 0 else " and "
-        sentences.append(f"Current price setup: {joiner.join(clauses)}.")
+        parts.append(joiner.join(clauses))
 
     smb = data.get("smart_money_breakdown") or {}
     earnings = (smb.get("earnings") or {}).get("raw", {}) or {}
     growth = []
     for label, value in (
-        ("net profits", _safe_pct(earnings.get("eps_growth"))),
+        ("profits", _safe_pct(earnings.get("eps_growth"))),
         ("revenue", _safe_pct(earnings.get("revenue_growth"))),
     ):
         if value is not None:
             growth.append((label, value))
+    has_growth = bool(growth)
     if growth:
         clauses = [_fmp_growth_clause(label, value) for label, value in growth]
         has_positive = any(value >= 0.0005 for _, value in growth)
         has_negative = any(value <= -0.0005 for _, value in growth)
         joiner = " while " if has_positive and has_negative else " and "
-        sentences.append(f"Business backdrop: {joiner.join(clauses)}.")
-        sentences.append("Those business figures add context, but they are not a buy signal by themselves.")
-    return " ".join(sentences)
+        parts.append(joiner.join(clauses))
+
+    if not parts:
+        return ""
+    snapshot = f"The numbers: {'; '.join(parts)}."
+    if has_growth:
+        snapshot += " The rank still makes the call."
+    return snapshot
 
 
 def _watchlist_trigger_text(symbol: str, data: dict, watchlist: list[dict], state: dict | None = None) -> str:

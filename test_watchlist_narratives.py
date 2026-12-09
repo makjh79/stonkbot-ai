@@ -195,14 +195,14 @@ class TestSafeFormatting(unittest.TestCase):
 class TestWhyOnWatchlist(unittest.TestCase):
     def test_rich_top8_mentions_rank_and_trend_and_fundamentals(self):
         text = _watchlist_why_text("PTC", _TestData.rich_top8())
-        self.assertIn("PTC ranks #3", text)
+        self.assertIn("PTC is #3", text)
         self.assertIn("up from #5", text)
         # Should cite the two strongest verified trend windows (126d and 50d).
         self.assertTrue("44.5%" in text or "42.4%" in text)
-        self.assertIn("net profits rose 32.4%", text)
-        self.assertIn("revenue grew 12.2%", text)
+        self.assertIn("profits up 32.4%", text)
+        self.assertIn("revenue up 12.2%", text)
         # Volume caveat because relative_volume is 0.43.
-        self.assertIn("lighter than normal", text)
+        self.assertIn("Light volume", text)
         # No made-up year-long claims or jargon.
         self.assertNotIn("252-day", text)
         self.assertNotIn("EMA", text)
@@ -210,52 +210,52 @@ class TestWhyOnWatchlist(unittest.TestCase):
 
     def test_missing_fmp_falls_back_to_price_strength(self):
         text = _watchlist_why_text("PLTR", _TestData.missing_fmp())
-        self.assertIn("PLTR ranks #25", text)
-        self.assertIn("price-strength", text)
+        self.assertIn("PLTR is #25", text)
+        self.assertIn("chart-led", text)
         # Must not invent fundamentals.
-        self.assertIn("Detailed fundamental data is unavailable", text)
-        self.assertNotIn("net profits", text)
-        self.assertNotIn("revenue grew", text)
+        self.assertIn("business figures unavailable", text)
+        self.assertNotIn("profits", text)
+        self.assertNotIn("revenue up", text)
 
     def test_implausible_margin_is_skipped(self):
         text = _watchlist_why_text("MO", _TestData.held_rank11())
         # ROE of -2.80 is outside the plausible margin window and must be ignored.
         self.assertNotIn("-280%", text)
         # But valid growth facts should still appear.
-        self.assertIn("net profits rose 9.6%", text)
+        self.assertIn("profits up 9.6%", text)
 
 
 class TestWhatTriggersBuy(unittest.TestCase):
     def test_top8_buy_zone(self):
         watchlist = [_TestData.rich_top8(), _TestData.rank8_gate()]
         text = _watchlist_trigger_text("PTC", _TestData.rich_top8(), watchlist, {"gate": "QQQ"})
-        self.assertIn("buy zone", text)
+        self.assertIn("cleared the bar", text)
         self.assertIn("#3", text)
-        self.assertIn("next after-close review", text)
-        self.assertIn("ten roughly equal-weight", text)
+        self.assertIn("next after-close check", text)
+        self.assertIn("ten equal-weight", text)
         self.assertIn("44.5%", text)
-        self.assertIn("net profits rose 32.4%", text)
-        self.assertIn("revenue grew 12.2%", text)
-        self.assertIn("not a buy signal by themselves", text)
+        self.assertIn("profits up 32.4%", text)
+        self.assertIn("revenue up 12.2%", text)
+        self.assertIn("The rank still makes the call", text)
         self.assertNotIn("monthly", text)
         self.assertNotIn("guaranteed", text)
 
     def test_bubble_rank9_shows_gap_to_number8(self):
         watchlist = [_TestData.rank8_gate(), _TestData.bubble_rank9()]
         text = _watchlist_trigger_text("GD", _TestData.bubble_rank9(), watchlist, {"gate": "QQQ"})
-        self.assertIn("just outside the buy zone", text)
+        self.assertIn("knocking on the door", text)
         self.assertIn("#9", text)
-        self.assertIn("REGN currently holds #8", text)
+        self.assertIn("REGN holds #8 today", text)
         # Gap is (0.138 - 0.122) * 100 = 1.6 blended-momentum points.
-        self.assertIn("1.6 points in the blended", text)
-        self.assertIn("Current holdings get more room", text)
+        self.assertIn("The score gap is 1.6 points", text)
+        self.assertIn("Current holdings can stay through #12", text)
         self.assertIn("12.2%", text)
-        self.assertIn("net profits rose 5.9%", text)
+        self.assertIn("profits up 5.9%", text)
 
     def test_held_name_retention(self):
         watchlist = [_TestData.rank8_gate(), _TestData.held_rank11()]
         text = _watchlist_trigger_text("MO", _TestData.held_rank11(), watchlist, {"gate": "QQQ"})
-        self.assertIn("already held", text)
+        self.assertIn("already in the portfolio", text)
         self.assertIn("#12 or better", text)
         self.assertIn("risk exit", text)
         self.assertNotIn("monthly", text)
@@ -263,19 +263,19 @@ class TestWhatTriggersBuy(unittest.TestCase):
     def test_defensive_gate_blocks_new_entries(self):
         watchlist = [_TestData.rank8_gate(), _TestData.bubble_rank9()]
         text = _watchlist_trigger_text("GD", _TestData.bubble_rank9(), watchlist, {"gate": "SHY"})
-        self.assertIn("defensive", text)
+        self.assertIn("parked in SHY", text)
         self.assertIn("SHY", text)
-        self.assertIn("no new stock buys", text)
-        self.assertIn("open stock-buying gate", text)
+        self.assertIn("new stock buys are off the table", text)
+        self.assertIn("switch back to risk-on", text)
         # It should not promise a buy even though rank is close.
-        self.assertNotIn("is in the buy zone", text)
+        self.assertNotIn("has already cleared the bar", text)
 
     def test_rank_outside_bubble(self):
         watchlist = [_TestData.rank8_gate(), _TestData.missing_fmp()]
         text = _watchlist_trigger_text("PLTR", _TestData.missing_fmp(), watchlist, {"gate": "QQQ"})
         self.assertIn("#25", text)
-        self.assertIn("tracking name", text)
-        self.assertIn("not a portfolio position", text)
+        self.assertIn("has work to do", text)
+        self.assertIn("Better business numbers alone will not get it bought", text)
 
 
 class TestReviewedEdgeCases(unittest.TestCase):
@@ -287,20 +287,22 @@ class TestReviewedEdgeCases(unittest.TestCase):
         text = _watchlist_why_text("META", data)
         self.assertIn("down 13.3%", text)
         self.assertNotIn("down -13.3%", text)
-        self.assertIn("net profits fell 37.8%", text)
-        self.assertIn("revenue grew 12.2%", text)
+        self.assertIn("profits down 37.8%", text)
+        self.assertIn("revenue up 12.2%", text)
         self.assertIn("mixed", text)
 
     def test_buy_narrative_also_uses_natural_mixed_data(self):
         data = _TestData.rich_top8()
+        data["momentum_126d"] = 0.02
+        data["smart_money_breakdown"]["trend"]["raw"]["momentum_126d"] = 0.02
         data["momentum_50d"] = -0.133
         data["smart_money_breakdown"]["trend"]["raw"]["momentum_50d"] = -0.133
         data["smart_money_breakdown"]["earnings"]["raw"]["eps_growth"] = -0.378
         text = _watchlist_trigger_text("META", data, [data, _TestData.rank8_gate()], {"gate": "QQQ"})
-        self.assertIn("Current price setup", text)
+        self.assertIn("The numbers", text)
         self.assertIn("down 13.3%", text)
-        self.assertIn("net profits fell 37.8%", text)
-        self.assertIn("revenue grew 12.2%", text)
+        self.assertIn("profits down 37.8%", text)
+        self.assertIn("revenue up 12.2%", text)
 
     def test_composite_score_is_not_used_as_buy_gap(self):
         candidate = _TestData.bubble_rank9()
@@ -308,23 +310,23 @@ class TestReviewedEdgeCases(unittest.TestCase):
         candidate.pop("score")
         gate.pop("score")
         text = _watchlist_trigger_text("GD", candidate, [candidate, gate], {"gate": "QQQ"})
-        self.assertIn("REGN currently holds #8", text)
-        self.assertNotIn("points in the blended", text)
+        self.assertIn("REGN holds #8 today", text)
+        self.assertNotIn("The score gap is", text)
 
     def test_defensive_top8_name_already_passes_rank_test(self):
         text = _watchlist_trigger_text(
             "PTC", _TestData.rich_top8(), [_TestData.rich_top8(), _TestData.rank8_gate()], {"gate": "SHY"}
         )
-        self.assertIn("already passes the rank test at #3", text)
+        self.assertIn("has done the hard part at #3", text)
         self.assertIn("cash-like Treasury ETF", text)
-        self.assertIn("no new stock buys", text)
+        self.assertIn("not a buy", text)
 
     def test_defensive_gate_overrides_holding_buffer(self):
         text = _watchlist_trigger_text(
             "MO", _TestData.held_rank11(), [_TestData.held_rank11(), _TestData.rank8_gate()], {"gate": "SHY"}
         )
         self.assertIn("held", text)
-        self.assertIn("does not override the market gate", text)
+        self.assertIn("defense mode trumps the usual top-12 buffer", text)
 
 
 class TestIntegrationBuild(unittest.TestCase):

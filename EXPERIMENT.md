@@ -369,3 +369,5 @@ Owner request: Howie, Telegram 16:46 HKT. No ranking, signal, position-sizing, o
 Follow-up 2026-12-09 17:50 HKT (owner request): visible popup narratives no longer name data providers. Source labels remain internal metadata only; the LLM validator also rejects provider names in catalyst/risk prose. No strategy or data changes.
 
 Follow-up 2026-12-09 17:55 HKT (owner request): buy-trigger narratives now lead with the same plain-English price/business dataset snapshot as the watchlist rationale, followed by the exact remaining rank/market-gate condition. Business figures are explicitly context, not a standalone buy signal. No provider names or strategy changes.
+
+Follow-up 2026-12-09 18:05 HKT (owner request): watchlist why/buy copy tightened into a punchier analyst-to-retail voice. Shorter data-led sentences, plain chart/business interpretation, direct next steps, and less strategy jargon. No data, rules, or execution changes.
