@@ -34,6 +34,7 @@ BATCH_SIZE = 5
 BANNED_TOKENS = [
     "rsi", "macd", "vwap", "ema", "moving average", "relative strength",
     "histogram", "overbought", "oversold", "dm-6", "readiness", "confirmation",
+    "alpaca", "fmp",
 ]
 
 HOLDING_FIELDS = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk"]

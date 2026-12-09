@@ -409,25 +409,25 @@ def _trend_clause(label: str, value: float) -> str:
 
 def _trend_sentence(facts: list[tuple[str, float]]) -> str:
     if not facts:
-        return "Alpaca trend data is limited, so this rank has less supporting evidence."
+        return "Trend data is limited, so this rank has less supporting evidence."
     clauses = [_trend_clause(label, value) for label, value in facts]
     if len(facts) == 1:
         value = facts[0][1]
         if value >= 0.005:
-            return f"Alpaca's price data shows strength: {clauses[0]}."
+            return f"The price trend shows strength: {clauses[0]}."
         if value <= -0.005:
-            return f"Alpaca's price data shows recent weakness: {clauses[0]}."
-        return f"Alpaca's price data shows a flat trend: {clauses[0]}."
+            return f"The price trend shows recent weakness: {clauses[0]}."
+        return f"The price trend is roughly flat: {clauses[0]}."
 
     values = [value for _, value in facts]
     if all(v >= 0 for v in values):
         joined = f"{clauses[0]} and {clauses[1]}"
         if max(values) >= 0.10:
-            return f"Alpaca's price data shows sustained strength: {joined}."
-        return f"Alpaca's price data shows more modest gains: {joined}."
+            return f"The stock shows sustained strength: {joined}."
+        return f"The stock shows more modest gains: {joined}."
     if all(v < 0 for v in values):
-        return f"Alpaca's price data shows a weak trend: {clauses[0]} and {clauses[1]}."
-    return f"The Alpaca trend picture is mixed: {clauses[0]} but {clauses[1]}."
+        return f"The stock's trend is still weak: {clauses[0]} and {clauses[1]}."
+    return f"The trend picture is mixed: {clauses[0]} but {clauses[1]}."
 
 
 def _fmp_growth_clause(label: str, value: float) -> str:
@@ -460,18 +460,18 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
         has_positive = any(value >= 0.0005 for _, value in growth)
         has_negative = any(value <= -0.0005 for _, value in growth)
         if has_positive and has_negative:
-            facts.append(f"FMP's latest figures are mixed: {clauses[0]} while {clauses[1]}.")
+            facts.append(f"The latest business figures are mixed: {clauses[0]} while {clauses[1]}.")
         elif has_positive:
-            facts.append(f"FMP's latest figures support the ranking: {' and '.join(clauses)}.")
+            facts.append(f"The latest business figures support the ranking: {' and '.join(clauses)}.")
         elif has_negative:
-            facts.append(f"FMP's latest figures are a caution: {' and '.join(clauses)}.")
+            facts.append(f"The latest business figures are a caution: {' and '.join(clauses)}.")
         else:
-            facts.append(f"FMP's latest figures show little growth: {' and '.join(clauses)}.")
+            facts.append(f"The latest business figures show little growth: {' and '.join(clauses)}.")
     else:
         roe = _plausible_margin(quality.get("roe"))
         if roe is not None and roe >= 0.10:
             facts.append(
-                f"FMP shows a healthy return on equity of {_fmt_pct(roe)}, "
+                f"The business earns a healthy return on equity of {_fmt_pct(roe)}, "
                 "which points to an efficient business."
             )
 
@@ -512,7 +512,7 @@ def _watchlist_why_text(symbol: str, data: dict) -> str:
         sents.extend(fundamental_facts)
     else:
         sents.append(
-            "FMP fundamentals are unavailable, so this is a price-strength signal, "
+            "Detailed fundamental data is unavailable, so this is a price-strength signal, "
             "not a business-quality endorsement."
         )
     return " ".join(sents)

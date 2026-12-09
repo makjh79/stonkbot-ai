@@ -211,9 +211,9 @@ class TestWhyOnWatchlist(unittest.TestCase):
     def test_missing_fmp_falls_back_to_price_strength(self):
         text = _watchlist_why_text("PLTR", _TestData.missing_fmp())
         self.assertIn("PLTR ranks #25", text)
-        self.assertIn("Alpaca", text)
+        self.assertIn("price-strength", text)
         # Must not invent fundamentals.
-        self.assertIn("FMP fundamentals are unavailable", text)
+        self.assertIn("Detailed fundamental data is unavailable", text)
         self.assertNotIn("net profits", text)
         self.assertNotIn("revenue grew", text)
 
@@ -317,6 +317,11 @@ class TestIntegrationBuild(unittest.TestCase):
         narrative = build_watchlist_narrative(
             "PTC", _TestData.rich_top8(), {}, None, {"gate": "QQQ"}, []
         )
+        # Visible narratives explain the data without naming vendors.
+        for field in ("whyOnWatchlist", "whatTriggersBuy"):
+            self.assertNotIn("Alpaca", narrative[field])
+            self.assertNotIn("FMP", narrative[field])
+        # Source labels remain only as internal metadata.
         sources = narrative["sources"]
         self.assertEqual(
             sources["whyOnWatchlist"],
