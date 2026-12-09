@@ -357,3 +357,11 @@ Operator: Einstein (OpenClaw)
 - Window: deploy → 2026-01-13 (~5 review checkpoints).
 - **Keep:** `sma200` non-null for SPY/QQQ; breadth ema200 total = universe size; analyzer runtime < 3 min; regime score moves < ±10 points vs pre-change same-day run.
 - **Kill/rollback:** restore `/opt/stonk-ai/backups/market_analyzer.py.pre-amendment3`, redeploy, log outcome here.
+
+# Display-only change log — watchlist popup narratives (2026-12-09 17:10 HKT)
+
+Owner request: Howie, Telegram 16:46 HKT. No ranking, signal, position-sizing, or execution logic changed.
+
+- `website/generate_sleeve_narratives.py`: `whyOnWatchlist` now explains verified Alpaca 1/3/6-month price trends with FMP net-profit/revenue growth (ROE fallback), including explicit missing-data and mixed/negative-data wording. `whatTriggersBuy` now matches the live sleeve rules: next after-close review, top-8 new-entry threshold, top-12 holding buffer, ten roughly equal-weight slots, and the QQQ/defensive market gate. Composite scores are never substituted for the true sleeve score when calculating a gap.
+- `website/generate_sleeve_narratives_llm.py`: LLM pass is restricted to catalyst/risk for watchlist names; it cannot overwrite the two deterministic numeric fields. Removed stale monthly-review wording from its fact pack.
+- Validation: 16 unit tests pass; 30 live watchlist records generated with zero missing/invalid narrative checks. Production JSON and pre-change sources backed up under `/opt/stonk-ai/backups/watchlist-narratives-20261209/`.

@@ -37,7 +37,7 @@ BANNED_TOKENS = [
 ]
 
 HOLDING_FIELDS = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk"]
-WATCHLIST_FIELDS = ["whyOnWatchlist", "whatTriggersBuy", "catalyst", "risk"]
+WATCHLIST_FIELDS = ["catalyst", "risk"]
 
 
 def load_json(path: Path, default):
@@ -164,7 +164,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
         "stop_loss": base.get("hardStop"),
         "profit_target_1": base.get("profit25"),
         "profit_target_2": base.get("profit50"),
-        "buy_zone_rule": "bot buys only stocks ranked 8 or stronger at the monthly review; holdings keep their seat while ranked 12 or better",
+        "buy_zone_rule": "new entries require a top-8 rank and an open QQQ stock gate at the next after-close review; current holdings retain their seat through rank 12",
         "news_headline": base.get("alpacaNewsHeadline"),
         "bot_stance": "defensive (parked in bonds/gold)" if (state or {}).get("gate") == "DM6" else "nearly fully invested in the 10-stock basket",
     }
