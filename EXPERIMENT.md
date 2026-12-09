@@ -304,3 +304,31 @@ This addendum was written and committed BEFORE the code changes.  It is paper-on
 no real-money logic was touched.  Measurement continues via existing
 `factor_attribution.py` cron (3x daily), `entry_factor_snapshots.json` (15-min), and
 `trade_quality_report.py`.
+
+---
+
+# Amendment 2 — Regime crash-override VIX threshold 30 → 25 (pre-registered before code change)
+
+Registered: 2026-12-09 09:01 HKT · Owner approval: Howie, Telegram 08:58 HKT ("Yes do both now")
+Operator: Einstein (OpenClaw)
+
+## Evidence (regime_tuning_sweep.py replay, 2018–2024, 1,761 trading days, production-parity math)
+- **base (VIX 30):** CAGR 9.39, maxDD −18.5, Sharpe 0.85; COVID crash entry 2020-02-27 at −12.0% off peak.
+- **fast_crash (VIX 25):** CAGR 10.01, maxDD −18.5, Sharpe **0.91**; COVID entry 2020-02-24 at −4.7% off peak; cost = +1 regime switch over 7 years.
+- Recovery lag is structural (composite score rebuild to ≥70), unaffected by hysteresis knobs. Risk-On threshold cuts to 65/67 worsen maxDD (−19.6) and Sharpe (0.82) — rejected.
+- Full table: `analysis/regime_tuning_sweep.md` (commit 2ed8c7c).
+
+## Change (single line)
+- `market_analyzer.py`: `REGIME_CRASH_VIX_LEVEL = 30.0 → 25.0`. Backwardation guard (VIX/VXV > 1.05) unchanged — both conditions still required for the instant Defensive override.
+
+## Window & keep/kill
+- Window: deploy → 2026-01-31 (~35 trading days).
+- **Keep:** regime-switch churn stays within +20% of the ~29 switches/yr replay baseline; no cluster of ≥3 crash overrides in any 20-trading-day span that lacks a coincident ≥5% SPY drawdown.
+- **Kill/rollback:** revert to 30.0, redeploy, log outcome here.
+
+## Risks
+- More Defensive overrides on moderate VIX 25–30 backwardation spikes (2024-08-05 style). Accepted: in-sample cost ~1 switch per 7 years; benefit is ~7pts less peak-to-entry damage in fast crashes.
+- Deploy note: the `/opt/stonk-ai` production checkout was found mid-merge (`UU market_analyzer.py`, SyntaxError since ~06:44 HKT; last good analyzer run 05:30). Deploy resets `/opt` to `origin/master`, which also activates `fd8f3d4` and `628232f` (pushed earlier today).
+
+## Rollback
+`git revert <sha>` in workspace + push; `cd /opt/stonk-ai && git fetch origin && git reset --hard origin/master`.

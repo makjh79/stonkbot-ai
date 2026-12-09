@@ -139,7 +139,7 @@ REGIME_THRESHOLD_RECOVERY = 30
 
 REGIME_PERSISTENCE_DAYS = 3          # days score must hold in new band before switching
 REGIME_UPGRADE_ONLY_FRIDAY = True    # only allow upgrade to Risk-On on Friday close
-REGIME_CRASH_VIX_LEVEL = 30.0
+REGIME_CRASH_VIX_LEVEL = 25.0  # was 30.0; lowered per tuning sweep (EXPERIMENT.md Amendment 2, 2026-12-09)
 REGIME_CRASH_VIX_TERM_MAX = 1.05     # VIX / VIX3M
 
 REGIME_EXPOSURE_TARGETS = {
