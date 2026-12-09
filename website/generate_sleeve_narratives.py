@@ -543,7 +543,7 @@ def _defensive_gate_label(gate: str) -> str:
     }.get(gate, gate)
 
 
-def _watchlist_trigger_text(symbol: str, data: dict, watchlist: list[dict], state: dict | None = None) -> str:
+def _watchlist_trigger_rules(symbol: str, data: dict, watchlist: list[dict], state: dict | None = None) -> str:
     """Explain the real sleeve entry/holding rules without promising a trade."""
     rank = data.get("rank") or 0
     held = data.get("buy_status") == "hold"
@@ -633,6 +633,42 @@ def _watchlist_trigger_text(symbol: str, data: dict, watchlist: list[dict], stat
         f"To become a buy candidate, {symbol} must reach #8 or better at the next after-close review, "
         f"{gate_clause}. Until then it stays a tracking name, not a portfolio position."
     )
+
+
+def _trigger_data_snapshot(data: dict) -> str:
+    """A compact, data-led setup for the buy narrative, without provider names."""
+    sentences: list[str] = []
+
+    trend = _pick_trend_facts(data.get("symbol", ""), data)
+    if trend:
+        clauses = [_trend_clause(label, value) for label, value in trend]
+        joiner = " but " if len(trend) == 2 and trend[0][1] * trend[1][1] < 0 else " and "
+        sentences.append(f"Current price setup: {joiner.join(clauses)}.")
+
+    smb = data.get("smart_money_breakdown") or {}
+    earnings = (smb.get("earnings") or {}).get("raw", {}) or {}
+    growth = []
+    for label, value in (
+        ("net profits", _safe_pct(earnings.get("eps_growth"))),
+        ("revenue", _safe_pct(earnings.get("revenue_growth"))),
+    ):
+        if value is not None:
+            growth.append((label, value))
+    if growth:
+        clauses = [_fmp_growth_clause(label, value) for label, value in growth]
+        has_positive = any(value >= 0.0005 for _, value in growth)
+        has_negative = any(value <= -0.0005 for _, value in growth)
+        joiner = " while " if has_positive and has_negative else " and "
+        sentences.append(f"Business backdrop: {joiner.join(clauses)}.")
+        sentences.append("Those business figures add context, but they are not a buy signal by themselves.")
+    return " ".join(sentences)
+
+
+def _watchlist_trigger_text(symbol: str, data: dict, watchlist: list[dict], state: dict | None = None) -> str:
+    """Data-led buy narrative: current setup first, exact remaining rule second."""
+    snapshot = _trigger_data_snapshot(data)
+    rules = _watchlist_trigger_rules(symbol, data, watchlist, state)
+    return f"{snapshot} {rules}" if snapshot else rules
 
 
 def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline: dict | None, state: dict | None = None, watchlist: list[dict] | None = None) -> dict:

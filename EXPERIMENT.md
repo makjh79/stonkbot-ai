@@ -367,3 +367,5 @@ Owner request: Howie, Telegram 16:46 HKT. No ranking, signal, position-sizing, o
 - Validation: 16 unit tests pass; 30 live watchlist records generated with zero missing/invalid narrative checks. Production JSON and pre-change sources backed up under `/opt/stonk-ai/backups/watchlist-narratives-20261209/`.
 
 Follow-up 2026-12-09 17:50 HKT (owner request): visible popup narratives no longer name data providers. Source labels remain internal metadata only; the LLM validator also rejects provider names in catalyst/risk prose. No strategy or data changes.
+
+Follow-up 2026-12-09 17:55 HKT (owner request): buy-trigger narratives now lead with the same plain-English price/business dataset snapshot as the watchlist rationale, followed by the exact remaining rank/market-gate condition. Business figures are explicitly context, not a standalone buy signal. No provider names or strategy changes.

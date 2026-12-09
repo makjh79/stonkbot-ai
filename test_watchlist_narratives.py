@@ -233,6 +233,10 @@ class TestWhatTriggersBuy(unittest.TestCase):
         self.assertIn("#3", text)
         self.assertIn("next after-close review", text)
         self.assertIn("ten roughly equal-weight", text)
+        self.assertIn("44.5%", text)
+        self.assertIn("net profits rose 32.4%", text)
+        self.assertIn("revenue grew 12.2%", text)
+        self.assertIn("not a buy signal by themselves", text)
         self.assertNotIn("monthly", text)
         self.assertNotIn("guaranteed", text)
 
@@ -245,6 +249,8 @@ class TestWhatTriggersBuy(unittest.TestCase):
         # Gap is (0.138 - 0.122) * 100 = 1.6 blended-momentum points.
         self.assertIn("1.6 points in the blended", text)
         self.assertIn("Current holdings get more room", text)
+        self.assertIn("12.2%", text)
+        self.assertIn("net profits rose 5.9%", text)
 
     def test_held_name_retention(self):
         watchlist = [_TestData.rank8_gate(), _TestData.held_rank11()]
@@ -284,6 +290,17 @@ class TestReviewedEdgeCases(unittest.TestCase):
         self.assertIn("net profits fell 37.8%", text)
         self.assertIn("revenue grew 12.2%", text)
         self.assertIn("mixed", text)
+
+    def test_buy_narrative_also_uses_natural_mixed_data(self):
+        data = _TestData.rich_top8()
+        data["momentum_50d"] = -0.133
+        data["smart_money_breakdown"]["trend"]["raw"]["momentum_50d"] = -0.133
+        data["smart_money_breakdown"]["earnings"]["raw"]["eps_growth"] = -0.378
+        text = _watchlist_trigger_text("META", data, [data, _TestData.rank8_gate()], {"gate": "QQQ"})
+        self.assertIn("Current price setup", text)
+        self.assertIn("down 13.3%", text)
+        self.assertIn("net profits fell 37.8%", text)
+        self.assertIn("revenue grew 12.2%", text)
 
     def test_composite_score_is_not_used_as_buy_gap(self):
         candidate = _TestData.bubble_rank9()
