@@ -1,9 +1,9 @@
-# STONK.AI Cron Jobs — CANONICAL SCHEDULE (cron.d format; every job runs as stonkai)
-# Consolidated 2026-12-09 per CRON_AUDIT.md. Owner-approved defaults:
-#   - rebalance_bot: 22:35 Mon-Fri + 02:35 Tue-Sat ONLY (dead root 06:15 entry not re-added)
-#   - sync_bot_state: */15 continuous (root 08:00/08:30 fossil entries dropped)
-#   - dm_tracker: both weekday variants kept (Tue-Sat dm log + Mon-Fri sleeve log)
-# History: replaces root + stonkai user crontabs (snapshots in /opt/stonk-ai/backups/cron-audit-20261209/).
+# STONK.AI — CANONICAL SCHEDULE (cron.d format; every job as stonkai)
+# Phase 3 cutover 2026-12-09 ~13:50 HKT per CRON_AUDIT.md. Trading jobs pending Phase 4.
+# Retired (dead scripts / prior owner decisions): generate_history, thinking_journal,
+# generate_thinking_explainers (retired 29601e0); outcome_tracker (disabled 2026-10-01,
+# retired intraday pipeline, no live consumer); root 06:15 rebalance (root-guarded);
+# root sync_bot_state 08:00/08:30 (fossils, */15 superset).
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
@@ -14,17 +14,17 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 * * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_market_status.py >> /opt/stonk-ai/logs/market_status.log 2>&1
 */5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dynamic_watchlist_manager.py >> /opt/stonk-ai/logs/watchlist_rotation.log 2>&1
 */5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_alpaca_trades.py >> /opt/stonk-ai/logs/sync_alpaca_trades.log 2>&1
-*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
-*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 outcome_tracker.py >> /opt/stonk-ai/logs/outcome_tracker.log 2>&1
 */15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 entry_factor_snapshots.py >> /opt/stonk-ai/logs/entry_factor_snapshots.log 2>&1
-* 16-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
-* 0-8 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
 */15 21-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
 */15 0-5 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
+* 16-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+* 0-8 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
 
 # --- Monitoring / recovery ---
 */5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 health_check.py >> /opt/stonk-ai/logs/stonk_health.log 2>&1
 */10 * * * * stonkai PYTHONDONTWRITEBYTECODE=1 python3 /opt/stonk-ai/auto_recovery.py
+# DISABLED 2026-10-01 (retired intraday pipeline, no live consumer):
+# */15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 outcome_tracker.py >> /opt/stonk-ai/logs/outcome_tracker.log 2>&1
 
 # --- Signal generation / narratives ---
 30 5 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
@@ -32,16 +32,10 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 0 22,1,4 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
 30 12,20 * * 0,6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
 13 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 generate_thinking_sleeve.py >> /opt/stonk-ai/logs/thinking_sleeve.log 2>&1
-5 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/dm_tracker.log 2>&1
-5 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/sleeve_tracker.log 2>&1
 10 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py >> /opt/stonk-ai/logs/watchlist_enrich.log 2>&1
 11 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1
 15 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 website/generate_sleeve_narratives_llm.py >> /opt/stonk-ai/logs/sleeve_narratives_llm.log 2>&1
 40 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 website/generate_sleeve_narratives_llm.py >> /opt/stonk-ai/logs/sleeve_narratives_llm.log 2>&1
-
-# --- Trading execution (paper) ---
-35 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
-35 2 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
 
 # --- Analysis / reporting / maintenance ---
 5 7,13,21 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 risk_stats.py >> /opt/stonk-ai/logs/risk_stats.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 factor_attribution.py >> /opt/stonk-ai/logs/factor_attribution.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 pnl_attribution.py >> /opt/stonk-ai/logs/pnl_attribution.log 2>&1
@@ -49,3 +43,10 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 30 6,13 * * * stonkai /usr/bin/python3 /opt/stonk-ai/earnings_calendar.py >> /opt/stonk-ai/logs/earnings_calendar.log 2>&1
 0 23 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_sparkline_history.py >> /opt/stonk-ai/logs/sparkline_history.log 2>&1
 0 2 * * * stonkai /opt/stonk-ai/backup.sh >> /opt/stonk-ai/logs/stonk_backup.log 2>&1
+
+# PHASE-4 (pending trading cutover — do NOT uncomment until user crontabs drop their copies):
+# */15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
+# 35 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+# 35 2 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+# 5 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/dm_tracker.log 2>&1
+# 5 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/sleeve_tracker.log 2>&1
