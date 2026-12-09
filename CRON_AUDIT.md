@@ -54,6 +54,17 @@ live_price_updater (2 windows).
    analyzer outputs flip-flopped root/stonkai ownership (12:00 root-owned regime JSON).
 4. **Inert cron.d trap**: 25 jobs that look live but never run.
 5. **Module crash invisible for ~6h**: DWM `Tuple` NameError (fixed f91b1a6).
+6. **Dead-script cron entries ×3** (added during Phase 1 validation): `thinking_journal.py` */5min,
+   `generate_thinking_explainers.py` */5min (both retired in 29601e0, Oct 2), and `generate_history.py`
+   daily — all erroring every run for months; entries never cleaned. Dropped from the consolidated schedule.
+7. **market_status EACCES root cause found**: `update_market_status.py` hardcoded `STONKAI_UID/GID = 1001`
+   (stonkai was uid 1001 before the account was recreated as 999:988). Root's minute job chowned the file
+   to the orphan uid every minute; stonkai's copy then failed. Fixed by resolving uid/gid dynamically
+   (`pwd.getpwnam`), commit 1b5033b; verified file now stays stonkai-owned with zero EACCES.
+
+**Phase status:** Phase 0 (snapshots in `/opt/stonk-ai/backups/cron-audit-20261209/`) and Phase 1
+(staged `/etc/cron.d/stonkai.new`, 33 jobs, field/user/script validation clean) complete 2026-12-09 13:35 HKT.
+The `.new` extension makes the file invisible to cron — nothing is live until cutover.
 
 ## 5. Proposed target state
 
@@ -81,7 +92,8 @@ Per-job disposition (all → cron.d/stonkai as `stonkai`):
 | sleeve_narratives | 06:11 + 22:40 (+llm) | root 06:11 |
 | sync_bot_state | */15 (superset) | root 08:00/08:30 — **confirm Q2** |
 | rebalance_bot | stonkai 22:35 Mon–Fri + 02:35 Tue–Sat | root 06:15 (dead) — **confirm Q1** |
-| signal_enricher ×4, thinking_journal, explainers, risk chain, outcome_tracker, entry_factor_snapshots, trade_quality, earnings, generate_history, DWM */5, live_price_updater ×2, thinking_sleeve | unchanged schedules | — |
+| signal_enricher ×4, risk chain, outcome_tracker, entry_factor_snapshots, trade_quality, earnings, DWM */5, live_price_updater ×2, thinking_sleeve, sleeve_narratives_llm, watchlist prices-only ×2 | unchanged schedules | — |
+| generate_history, thinking_journal, generate_thinking_explainers | — | **dropped** (scripts retired Oct 2, commit 29601e0) |
 
 ## 6. systemd inventory (no changes proposed)
 

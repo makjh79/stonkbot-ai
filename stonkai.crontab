@@ -1,72 +1,51 @@
-# !!! WARNING - THIS FILE IS INERT (broken cron.d format) !!!
-# /etc/cron.d entries REQUIRE a user field after the schedule; these lines have none,
-# so cron silently discards every job below. The LIVE schedule currently runs from
-# root's user crontab (`crontab -l` as root). Consolidation to this file is pending
-# owner decision (2026-12-09 incident: analyzer ran without FRED_API_KEY from the
-# root crontab copy; env fix applied there). Do NOT assume edits here take effect.
+# STONK.AI Cron Jobs — CANONICAL SCHEDULE (cron.d format; every job runs as stonkai)
+# Consolidated 2026-12-09 per CRON_AUDIT.md. Owner-approved defaults:
+#   - rebalance_bot: 22:35 Mon-Fri + 02:35 Tue-Sat ONLY (dead root 06:15 entry not re-added)
+#   - sync_bot_state: */15 continuous (root 08:00/08:30 fossil entries dropped)
+#   - dm_tracker: both weekday variants kept (Tue-Sat dm log + Mon-Fri sleeve log)
+# History: replaces root + stonkai user crontabs (snapshots in /opt/stonk-ai/backups/cron-audit-20261209/).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-# STONK.AI Cron Jobs - Updated 2026-12-07
-# Account reset to $100k on 2026-12-06 (new sleeve era).
-# All logs redirected to /opt/stonk-ai/logs (stonkai-owned) to prevent permission silent failures
+# --- Market data pipeline ---
+30 5 * * * stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 9-20 * * 1-5 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+*/5 0-9,16-23 * * 1-5 stonkai cd /opt/stonk-ai && bash sync_market_analyzer.sh >> /opt/stonk-ai/logs/sync_market_analyzer.log 2>&1
+* * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_market_status.py >> /opt/stonk-ai/logs/market_status.log 2>&1
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dynamic_watchlist_manager.py >> /opt/stonk-ai/logs/watchlist_rotation.log 2>&1
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_alpaca_trades.py >> /opt/stonk-ai/logs/sync_alpaca_trades.log 2>&1
+*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
+*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 outcome_tracker.py >> /opt/stonk-ai/logs/outcome_tracker.log 2>&1
+*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 entry_factor_snapshots.py >> /opt/stonk-ai/logs/entry_factor_snapshots.log 2>&1
+* 16-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+* 0-8 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+*/15 21-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
+*/15 0-5 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
 
-# Sync radar + sleeve data files to web root every 5 minutes during US trading day
-*/5 0-9,16-23 * * 1-5 cd /opt/stonk-ai && bash sync_market_analyzer.sh >> /opt/stonk-ai/logs/sync_market_analyzer.log 2>&1
+# --- Monitoring / recovery ---
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 health_check.py >> /opt/stonk-ai/logs/stonk_health.log 2>&1
+*/10 * * * * stonkai PYTHONDONTWRITEBYTECODE=1 python3 /opt/stonk-ai/auto_recovery.py
 
-# Market Analyzer — daily after US close + hourly refresh during market hours
-# IMPORTANT: source .env inside the same subshell (no semicolon before export) so
-# FRED_API_KEY is actually available to market_analyzer.py.
-30 5 * * * cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1
-0 9-20 * * 1-5 cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1
+# --- Signal generation / narratives ---
+30 5 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+0 21 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+0 22,1,4 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+30 12,20 * * 0,6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+13 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 generate_thinking_sleeve.py >> /opt/stonk-ai/logs/thinking_sleeve.log 2>&1
+5 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/dm_tracker.log 2>&1
+5 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/sleeve_tracker.log 2>&1
+10 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py >> /opt/stonk-ai/logs/watchlist_enrich.log 2>&1
+11 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1
+15 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 website/generate_sleeve_narratives_llm.py >> /opt/stonk-ai/logs/sleeve_narratives_llm.log 2>&1
+40 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 website/generate_sleeve_narratives_llm.py >> /opt/stonk-ai/logs/sleeve_narratives_llm.log 2>&1
 
-# Live price updater during US market hours (ET 04:00-20:00)
-*/2 0-8,17-23 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+# --- Trading execution (paper) ---
+35 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+35 2 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
 
-# Health check every 5 minutes
-*/5 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 health_check.py >> /opt/stonk-ai/logs/stonk_health.log 2>&1
-
-# Signal tracking every 15 minutes
-*/15 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 outcome_tracker.py >> /opt/stonk-ai/logs/outcome_tracker.log 2>&1
-
-# Backup daily at 2 AM
-0 2 * * * /opt/stonk-ai/backup.sh >> /opt/stonk-ai/logs/stonk_backup.log 2>&1
-
-# Sync Alpaca trades every 5 minutes
-*/5 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_alpaca_trades.py >> /opt/stonk-ai/logs/sync_alpaca_trades.log 2>&1
-
-# Update market status every minute
-* * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_market_status.py >> /opt/stonk-ai/logs/market_status.log 2>&1
-
-# Watchlist rotation every 5 minutes (logs to stonkai-owned path)
-*/5 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dynamic_watchlist_manager.py >> /opt/stonk-ai/logs/watchlist_rotation.log 2>&1
-
-# Auto-recovery every 10 minutes — skips trading_bot.py when BOT_STRATEGY_ACTIVE exists
-*/10 * * * * PYTHONDONTWRITEBYTECODE=1 python3 /opt/stonk-ai/auto_recovery.py
-
-# Portfolio snapshot is performed live by sync_bot_state.py below.
-
-# Update sparkline history daily at 7:00 AM HKT after US market close
-0 23 * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_sparkline_history.py >> /opt/stonk-ai/logs/sparkline_history.log 2>&1
-*/15 * * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 entry_factor_snapshots.py >> /opt/stonk-ai/logs/entry_factor_snapshots.log 2>&1
-5 7,13,21 * * * cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 risk_stats.py >> /opt/stonk-ai/logs/risk_stats.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 factor_attribution.py >> /opt/stonk-ai/logs/factor_attribution.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 pnl_attribution.py >> /opt/stonk-ai/logs/pnl_attribution.log 2>&1
-30 5 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
-0 21 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
-0 22,1,4 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
-30 12,20 * * 0,6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
-
-# X sentiment for holding popups, weekdays 08:30 HKT / 00:30 UTC (site content only)
-
-# DM paper trackers (Experiments 2+3): daily mark-to-market after US close
-5 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/dm_tracker.log 2>&1
-
-# Sleeve execution: daily after dm_tracker.py finishes scoring
-5 6 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_paper/dm_tracker.py >> /opt/stonk-ai/logs/sleeve_tracker.log 2>&1
-10 6 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py >> /opt/stonk-ai/logs/watchlist_enrich.log 2>&1
-# Sleeve narratives: generate popup/watchlist content from sleeve state + Alpaca news
-11 6 * * 1-5 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 generate_sleeve_narratives.py >> /opt/stonk-ai/logs/sleeve_narratives.log 2>&1
-
-# Bot rebalance — runs after dm_tracker.py signal generation; trades in regular, extended, or overnight sessions
-15 6 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --extended-hours >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
-
-# Sync Bot state from Alpaca paper account after US close (08:00 and 08:30 HKT)
-0 8 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
-30 8 * * 2-6 cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
+# --- Analysis / reporting / maintenance ---
+5 7,13,21 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 risk_stats.py >> /opt/stonk-ai/logs/risk_stats.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 factor_attribution.py >> /opt/stonk-ai/logs/factor_attribution.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 pnl_attribution.py >> /opt/stonk-ai/logs/pnl_attribution.log 2>&1
+20 7,13,21 * * * stonkai /usr/bin/python3 /opt/stonk-ai/trade_quality_report.py >> /opt/stonk-ai/logs/trade_quality.log 2>&1
+30 6,13 * * * stonkai /usr/bin/python3 /opt/stonk-ai/earnings_calendar.py >> /opt/stonk-ai/logs/earnings_calendar.log 2>&1
+0 23 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_sparkline_history.py >> /opt/stonk-ai/logs/sparkline_history.log 2>&1
+0 2 * * * stonkai /opt/stonk-ai/backup.sh >> /opt/stonk-ai/logs/stonk_backup.log 2>&1
