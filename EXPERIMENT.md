@@ -371,3 +371,5 @@ Follow-up 2026-12-09 17:50 HKT (owner request): visible popup narratives no long
 Follow-up 2026-12-09 17:55 HKT (owner request): buy-trigger narratives now lead with the same plain-English price/business dataset snapshot as the watchlist rationale, followed by the exact remaining rank/market-gate condition. Business figures are explicitly context, not a standalone buy signal. No provider names or strategy changes.
 
 Follow-up 2026-12-09 18:05 HKT (owner request): watchlist why/buy copy tightened into a punchier analyst-to-retail voice. Shorter data-led sentences, plain chart/business interpretation, direct next steps, and less strategy jargon. No data, rules, or execution changes.
+
+Follow-up 2026-12-09 18:20 HKT (owner request): watchlist why/buy fields are LLM-written again, using verified trend/business/rank/market-mode fact packs and a punchy analyst-to-retail brief. Strict validation rejects unverified percentages, provider names, missing after-close/top-8/top-12 conditions, and defensive-mode omissions. Deterministic copy remains fallback only; source metadata is updated per successfully validated field. Display-only.

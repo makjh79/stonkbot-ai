@@ -354,5 +354,58 @@ class TestIntegrationBuild(unittest.TestCase):
         self.assertEqual(sources["catalyst"], "Alpaca news API + Alpaca bars")
 
 
+class TestLLMNarrativePass(unittest.TestCase):
+    def setUp(self):
+        from website import generate_sleeve_narratives_llm as llm
+        self.llm = llm
+        self.data = _TestData.rich_top8()
+        self.watchlist = [self.data, _TestData.rank8_gate()]
+        self.pack = llm.build_fact_pack(
+            "PTC", self.data, None, {"gate": "SHY", "holdings": {}},
+            {"PTC": {"note": "PTC makes engineering software.", "risk": "Enterprise spending risk."}},
+            watchlist=self.watchlist,
+        )
+
+    def test_llm_now_writes_why_and_buy_fields(self):
+        self.assertIn("whyOnWatchlist", self.llm.WATCHLIST_FIELDS)
+        self.assertIn("whatTriggersBuy", self.llm.WATCHLIST_FIELDS)
+
+    def test_fact_pack_contains_verified_data_and_real_gate(self):
+        self.assertEqual(self.pack["rank8_symbol"], "REGN")
+        self.assertIsNone(self.pack["true_score_gap_to_rank8_points"])
+        bubble = _TestData.bubble_rank9()
+        bubble_pack = self.llm.build_fact_pack(
+            "GD", bubble, None, {"gate": "QQQ", "holdings": {}},
+            {"GD": {"note": "General Dynamics is a defense contractor.", "risk": "Program risk."}},
+            watchlist=[_TestData.rank8_gate(), bubble],
+        )
+        self.assertEqual(bubble_pack["true_score_gap_to_rank8_points"], 1.6)
+        self.assertEqual(self.pack["market_mode"], "DEFENSIVE (SHY)")
+        self.assertTrue({44.5, 42.4, 32.4, 12.2}.issubset(set(self.pack["allowed_percentages"])))
+
+    def test_valid_punchy_buy_text_passes(self):
+        text = (
+            "PTC has done the hard part at #3: +44.5% over six months, with profits up 32.4%. "
+            "But new buys need risk-on while the strategy is defensive in SHY. Keep a top 8 rank "
+            "at the next after-close check and it becomes a buy candidate."
+        )
+        self.assertTrue(self.llm.validate_field(text, "PTC", 3, 5, "whatTriggersBuy", self.pack))
+
+    def test_invented_percentage_is_rejected(self):
+        text = "PTC is #3 because the stock has gained +99.9% over six months."
+        self.assertFalse(self.llm.validate_field(text, "PTC", 3, 5, "whyOnWatchlist", self.pack))
+
+    def test_defensive_buy_text_must_acknowledge_risk_on(self):
+        text = (
+            "PTC is #3 with +44.5% over six months. It can become a buy candidate if it keeps "
+            "a top 8 rank at the next after-close check."
+        )
+        self.assertFalse(self.llm.validate_field(text, "PTC", 3, 5, "whatTriggersBuy", self.pack))
+
+    def test_provider_name_is_rejected(self):
+        text = "PTC is #3 with +44.5% over six months, according to Alpaca data."
+        self.assertFalse(self.llm.validate_field(text, "PTC", 3, 5, "whyOnWatchlist", self.pack))
+
+
 if __name__ == "__main__":
     unittest.main()
