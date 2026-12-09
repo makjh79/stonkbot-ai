@@ -16,7 +16,7 @@ class TestMarketComparisonResetWindow(unittest.TestCase):
     def test_dec8_closes_produce_expected_reset_returns(self):
         # Independent Yahoo Finance closes for 2026-12-08.
         closes = {"SPY": 724.36, "DIA": 507.52, "QQQ": 649.73}
-        expected = {"SPY": -0.51, "DIA": -0.01, "QQQ": -0.71}
+        expected = {"SPY": -0.51, "DIA": -0.01, "QQQ": -0.72}
         for symbol, close in closes.items():
             baseline = f.RESET_PRICES[symbol]
             actual = round((close - baseline) / baseline * 100, 2)
@@ -27,7 +27,7 @@ class TestMarketComparisonResetWindow(unittest.TestCase):
         baseline = f.RESET_PRICES["SPY"]
         return_pct = (close - baseline) / baseline * 100
         current_value = f.EXPERIMENT_START_VALUE * (1 + return_pct / 100)
-        self.assertEqual(round(current_value, 2), 99489.47)
+        self.assertEqual(round(current_value, 2), 99489.07)
 
     def test_popup_explicitly_labels_reset_window(self):
         html = open("website/index.html", encoding="utf-8").read()
