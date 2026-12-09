@@ -332,3 +332,6 @@ Operator: Einstein (OpenClaw)
 
 ## Rollback
 `git revert <sha>` in workspace + push; `cd /opt/stonk-ai && git fetch origin && git reset --hard origin/master`.
+
+## Change log (post-Amendment 2)
+- 2026-12-09 09:10 HKT — validate_strategy_consistency.py: fixed false positive when REQUIRED_POSITIVE_HARD_KEYS is intentionally empty (positive-edge gate disabled since c867db4). Empty set made every And-expression match the "hardcoded gate" check; now only legacy positive-edge keys (vwap/options/volume/relvol_confirmed) count as hardcoded gates while the gate is disabled, and module-wiring checks are skipped until the gate is re-enabled. Monitoring/lint only; no trading logic touched.
