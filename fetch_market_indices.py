@@ -20,23 +20,19 @@ logger = logging.getLogger(__name__)
 # Alpaca config
 ALPACA_CONFIG_FILE = Path(__file__).parent / "alpaca_config.json"
 
-# Sep 29, 2026 sleeve-era closes — ONE window for the whole site (2026-10-03,
-# owner call: option A). The Bot sleeve took over the Alpaca account at the
-# Sep 28-29 migration; comparisons measure from the first full sleeve-era
-# close so the dead intraday era's losses don't contaminate the current
-# strategy's track record. Bot pv baseline is the Sep 29 close ($87,708.12).
-# Earlier baselines: Jul 7 reset (99,866.86 / SPY 747.71), Jun 4 launch.
+# Dec 6, 2026 $100k paper-account reset — ONE comparison window for the site.
+# Dec 6 was a Sunday, so benchmark returns use the last prior market close
+# (Friday Dec 4). The Bot return uses $100,000 from the Dec 6 reset.
+RESET_PRICE_DATE = '2026-12-04'
 RESET_PRICES = {
-    'SPY': 764.20,       # S&P 500 ETF (Alpaca, Sep 29 2026 close)
-    'DIA': 512.88,       # SPDR Dow Jones ETF (Alpaca, Sep 29 2026 close)
-    'QQQ': 737.93        # Invesco QQQ NASDAQ ETF (Alpaca, Sep 29 2026 close)
+    'SPY': 728.08,       # S&P 500 ETF (Dec 4 2026 close)
+    'DIA': 507.56,       # SPDR Dow Jones ETF (Dec 4 2026 close)
+    'QQQ': 654.41        # Invesco QQQ NASDAQ ETF (Dec 4 2026 close)
 }
 
-# Index "current_value" = what the Bot's Sep 29 sleeve-era stake ($87,708.12,
-# matching the frontend SLEEVE_ERA_BASELINE) would be worth had it tracked the
-# index. Same dollar baseline on both sides of the race card so the $ and %
-# comparisons tell the same story (owner feedback 2026-10-03).
-EXPERIMENT_START_VALUE = 87708.12
+# Index "current_value" = what the Bot's $100k reset stake would be worth had
+# it tracked the index over the same window. Same dollar baseline on both sides.
+EXPERIMENT_START_VALUE = 100000.0
 
 def _get_hub():
     """Return Alpaca data hub, importing lazily to avoid hard dependency at import time."""
@@ -225,7 +221,7 @@ HISTORY_TTL_SEC = 6 * 3600  # daily bars; refresh 4x/day is plenty
 
 
 def maybe_write_index_history():
-    """Daily closes since the Jul 7 reset for SPY/DIA/QQQ.
+    """Daily closes since the last market close before the Dec 6 reset.
 
     Single source for the site's performance-chart benchmark lines, so the
     chart plots REAL index history on the same window as the bot line
@@ -243,12 +239,12 @@ def maybe_write_index_history():
             ts, closes = d.get('timestamps', []), d.get('closes', [])
             pts = [{'d': str(t)[:10], 'c': round(float(c), 2)}
                    for t, c in zip(ts, closes)
-                   if str(t)[:10] >= '2026-09-29' and c]
+                   if str(t)[:10] >= RESET_PRICE_DATE and c]
             if pts:
                 series[sym] = pts
         if not series:
             return
-        out = {'start_date': '2026-09-29', 'generated_at': datetime.now().isoformat(), 'series': series}
+        out = {'start_date': RESET_PRICE_DATE, 'generated_at': datetime.now().isoformat(), 'series': series}
         tmp = HISTORY_STATE.with_suffix('.tmp')
         with open(tmp, 'w') as f:
             json.dump(out, f)
@@ -258,7 +254,7 @@ def maybe_write_index_history():
             os.chown(HISTORY_STATE, 999, 988)  # stonkai:stonkai
         except Exception:
             pass
-        logger.info(f"Index history written: {len(series.get('SPY', []))} SPY points since Jul 7")
+        logger.info(f"Index history written: {len(series.get('SPY', []))} SPY points since {RESET_PRICE_DATE}")
     except Exception as e:
         logger.warning(f"index history write failed: {e}")
 
@@ -267,7 +263,7 @@ def main():
     """Main loop - fetch every 30 seconds"""
     logger.info("Market Indices Fetcher Starting")
     logger.info("SPY source: Alpaca")
-    logger.info(f"Jul 7 reset baselines: SPY=${RESET_PRICES['SPY']}, DIA=${RESET_PRICES['DIA']}, QQQ=${RESET_PRICES['QQQ']}")
+    logger.info(f"Dec 6 reset baselines (Dec 4 closes): SPY=${RESET_PRICES['SPY']}, DIA=${RESET_PRICES['DIA']}, QQQ=${RESET_PRICES['QQQ']}")
     
     while True:
         data = fetch_market_data()
