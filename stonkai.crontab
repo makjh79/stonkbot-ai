@@ -1,3 +1,10 @@
+# !!! WARNING - THIS FILE IS INERT (broken cron.d format) !!!
+# /etc/cron.d entries REQUIRE a user field after the schedule; these lines have none,
+# so cron silently discards every job below. The LIVE schedule currently runs from
+# root's user crontab (`crontab -l` as root). Consolidation to this file is pending
+# owner decision (2026-12-09 incident: analyzer ran without FRED_API_KEY from the
+# root crontab copy; env fix applied there). Do NOT assume edits here take effect.
+
 # STONK.AI Cron Jobs - Updated 2026-12-07
 # Account reset to $100k on 2026-12-06 (new sleeve era).
 # All logs redirected to /opt/stonk-ai/logs (stonkai-owned) to prevent permission silent failures

@@ -357,6 +357,61 @@ def check_sentiment_freshness():
     return issues
 
 
+def check_credit_feed():
+    """Guard against silent FRED feed failure (2026-12-09 incident).
+
+    The regime engine and FGI credit legs prefer FRED HY OAS; on FRED failure they
+    fall back to HYG/LQD or HYG/IEF ETF proxies. The proxy path is survivable (scores
+    are normalized to the same band) but must never go unnoticed. Also flags VIX term
+    structure going dark (FRED VXVCLS) since the crash override depends on it.
+
+    Returns (issues, info): issues degrade health status; info is advisory only.
+    """
+    issues, info = [], []
+    path = f'{BOT_DIR}/dm_paper/market_regime.json'
+    try:
+        with open(path) as f:
+            d = json.load(f)
+    except Exception as e:
+        return [f"market_regime.json unreadable: {e}"], info
+
+    ts = d.get('timestamp')
+    if ts:
+        try:
+            age_h = (now() - datetime.fromisoformat(ts.replace('Z', '+00:00'))).total_seconds() / 3600
+            if age_h > 26:
+                info.append(f"market_regime.json is {age_h:.0f}h old (analyzer may not be running)")
+        except Exception:
+            pass
+
+    vc = d.get('regime_engine', {}).get('components', {}).get('vol_credit', {})
+    cred = vc.get('credit', {})
+    src = cred.get('source') or 'unknown'
+    if src != 'fred_hy_oas':
+        issues.append(
+            f"Regime credit leg NOT on FRED HY OAS (source={src}) - "
+            f"check FRED_API_KEY availability in the analyzer cron env / FRED feed health"
+        )
+    else:
+        oas_date = cred.get('date')
+        if oas_date:
+            try:
+                age_d = (now().date() - datetime.fromisoformat(oas_date).date()).days
+                if age_d > 5:
+                    info.append(f"FRED HY OAS observation is {age_d}d old ({oas_date}) - FRED lagging")
+            except Exception:
+                pass
+
+    fgi_src = d.get('components', {}).get('credit', {}).get('source') or 'unknown'
+    if not fgi_src.startswith('fred'):
+        issues.append(f"FGI credit leg on proxy/fallback (source={fgi_src})")
+
+    if vc.get('vix_term_source') == 'unavailable':
+        info.append("VIX term structure unavailable (FRED VIXCLS/VXVCLS) - crash override guard degraded")
+
+    return issues, info
+
+
 def check_crowd_sentiment():
     if not os.path.exists(CROWD_SENTIMENT_FILE):
         return "Crowd sentiment: crowd_sentiment.json missing"
@@ -440,6 +495,14 @@ def generate_report():
     crowd_issue = check_crowd_sentiment()
     if crowd_issue:
         report['info'].append(crowd_issue)
+
+    # 10b. FRED credit/vol feed guard (credit source flip = real issue, term = info)
+    credit_issues, credit_info = check_credit_feed()
+    if credit_issues:
+        report['status'] = 'DEGRADED'
+        report['issues'].extend(credit_issues)
+    if credit_info:
+        report['info'].extend(credit_info)
 
     # 11. Disk
     disk_issue = check_disk_space()
