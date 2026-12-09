@@ -179,6 +179,9 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
     }
 
     if wl_item is not None:
+        # Watchlist entries are not holdings: do not invite entry/stop/target prose.
+        for key in ("sleeve_weight_pct", "avg_entry", "stop_loss", "profit_target_1", "profit_target_2"):
+            pack.pop(key, None)
         verified_trend = []
         allowed_pcts = set()
         for label, value in _pick_trend_facts(sym, item):
@@ -220,6 +223,17 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
     return pack
 
 
+def _has_banned_token(text: str) -> bool:
+    """Match acronyms as whole words so 'EMA' does not reject 'demand' or 'remain'."""
+    for token in BANNED_TOKENS:
+        if re.fullmatch(r"[a-z0-9]+", token):
+            if re.search(rf"\b{re.escape(token)}\b", text):
+                return True
+        elif token in text:
+            return True
+    return False
+
+
 def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = None, pack: dict | None = None) -> bool:
     if not isinstance(text, str):
         return False
@@ -227,7 +241,7 @@ def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = Non
     if not (30 <= len(t) <= 700):
         return False
     low = t.lower()
-    if any(tok in low for tok in BANNED_TOKENS):
+    if _has_banned_token(low):
         return False
     for m in re.finditer(r"#(\d+)", t):
         n = int(m.group(1))

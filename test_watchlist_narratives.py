@@ -406,6 +406,18 @@ class TestLLMNarrativePass(unittest.TestCase):
         text = "PTC is #3 with +44.5% over six months, according to Alpaca data."
         self.assertFalse(self.llm.validate_field(text, "PTC", 3, 5, "whyOnWatchlist", self.pack))
 
+    def test_normal_words_do_not_trigger_ema_filter(self):
+        text = "PTC is #3 with +44.5% over six months, and demand remains firm."
+        self.assertTrue(self.llm.validate_field(text, "PTC", 3, 5, "whyOnWatchlist", self.pack))
+
+    def test_actual_indicator_acronym_is_rejected(self):
+        text = "PTC is #3 with +44.5% over six months, and the EMA is supportive."
+        self.assertFalse(self.llm.validate_field(text, "PTC", 3, 5, "whyOnWatchlist", self.pack))
+
+    def test_watchlist_pack_has_no_holding_profit_targets(self):
+        for key in ("avg_entry", "stop_loss", "profit_target_1", "profit_target_2"):
+            self.assertNotIn(key, self.pack)
+
 
 if __name__ == "__main__":
     unittest.main()
