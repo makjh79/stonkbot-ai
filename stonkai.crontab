@@ -10,6 +10,8 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # --- Market data pipeline ---
 30 5 * * * stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
 0 9-20 * * 1-5 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 22-23 * * 1-5 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 0-5 * * 2-6 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
 */5 0-9,16-23 * * 1-5 stonkai cd /opt/stonk-ai && bash sync_market_analyzer.sh >> /opt/stonk-ai/logs/sync_market_analyzer.log 2>&1
 * * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_market_status.py >> /opt/stonk-ai/logs/market_status.log 2>&1
 */5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dynamic_watchlist_manager.py >> /opt/stonk-ai/logs/watchlist_rotation.log 2>&1
