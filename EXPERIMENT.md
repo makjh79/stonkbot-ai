@@ -336,3 +336,24 @@ Operator: Einstein (OpenClaw)
 ## Change log (post-Amendment 2)
 - 2026-12-09 09:10 HKT — validate_strategy_consistency.py: fixed false positive when REQUIRED_POSITIVE_HARD_KEYS is intentionally empty (positive-edge gate disabled since c867db4). Empty set made every And-expression match the "hardcoded gate" check; now only legacy positive-edge keys (vwap/options/volume/relvol_confirmed) count as hardcoded gates while the gate is disabled, and module-wiring checks are skipped until the gate is re-enabled. Monitoring/lint only; no trading logic touched.
 - 2026-12-09 12:50 HKT — Ops/monitoring: root crontab's two market_analyzer.py jobs never sourced /opt/stonk-ai/.env, so FRED_API_KEY was missing and the credit leg silently ran on ETF proxy + VIX term unavailable (found via fresh JSON showing hyg_lqd_proxy while FRED was healthy). Added .env sourcing to both lines; backed up prior crontab to /opt/stonk-ai/backups/root-crontab-20261209.bak. Marked /etc/cron.d/stonkai (and repo stonkai.crontab) as INERT — cron.d entries lack the required user field and never executed. Added check_credit_feed() to health_check.py: flags DEGRADED when regime/FGI credit legs leave fred_hy_oas, plus VIX-term availability and OAS staleness as info. Monitoring/infra only; no trading logic touched.
+
+# Amendment 3 — Restore true 200-day trend/breadth inputs (pre-registered before code change)
+
+Registered: 2026-12-09 16:40 HKT · Owner approval: Howie, Telegram 16:32 HKT ("Yes")
+Operator: Einstein (OpenClaw)
+
+## Evidence (live fact-check vs Yahoo Finance / FRED, 2026-12-09 16:25 HKT)
+- 11/13 quantitative analyzer readings matched external sources to the decimal (SPY/QQQ closes, SMA20/50, 20d/60d changes, VIX, VIX/VXV, HY OAS, RSP spread, realized vol).
+- **Finding A:** `long_term_ma` = 751.28 is exactly SPY's adjusted **150-day** MA; fields named `sma200` / `price_vs_sma200_pct` report −3.58% while true distance to adjusted 200dma = **−1.16%**. Root cause: `fetch_daily_bars(days=260)` yields ~192 trading days; the `(200, 150, 120)` fallback chain engages the 150 window.
+- **Finding B:** 200-day breadth participation computes as 0/0 (same cause) — the recovery-thrust check references a 200-SMA reclaim that cannot be evaluated.
+
+## Change (single default)
+- `market_analyzer.py`: `fetch_daily_bars(..., days=260 → 330)` (~340 calendar days ≈ 235 trading days ≥ 200-window requirement). No other logic touched; the existing 200→150→120 fallback still protects short-history symbols.
+
+## Expected effect
+- `sma200`, `price_vs_sma200_pct`, and 200-day EMA breadth populate with true 200-day values. Trend lens reads truer (SPY is −1.16% vs 200dma, not −3.58%); breadth lens gains its 0.40-weighted 200-EMA leg (may pull breadth score down in a downtrend — direction is an outcome, not a goal).
+
+## Window & keep/kill
+- Window: deploy → 2026-01-13 (~5 review checkpoints).
+- **Keep:** `sma200` non-null for SPY/QQQ; breadth ema200 total = universe size; analyzer runtime < 3 min; regime score moves < ±10 points vs pre-change same-day run.
+- **Kill/rollback:** restore `/opt/stonk-ai/backups/market_analyzer.py.pre-amendment3`, redeploy, log outcome here.

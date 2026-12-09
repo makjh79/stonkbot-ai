@@ -471,7 +471,7 @@ def compute_fmp_credit_quality(cache: Dict, symbols: List[str]) -> Dict:
 def fetch_daily_bars(
     symbols: List[str],
     cfg: Dict,
-    days: int = 260,
+    days: int = 330,
     max_retries: int = 2,
 ) -> Dict[str, List[Dict]]:
     """
