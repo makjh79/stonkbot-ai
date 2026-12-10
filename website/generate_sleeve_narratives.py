@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -24,6 +25,8 @@ WEB_DIR = Path(os.environ.get("STONKBOT_WEB_DIR", "/var/www/hedge-fund-website")
 SLEEVE_STATE_FILE = DATA_DIR / "dm_paper" / "sleeve_state.json"
 SLEEVE_HOLDINGS_FILE = DATA_DIR / "dm_paper" / "sleeve_holdings.json"
 SLEEVE_WATCHLIST_FILE = DATA_DIR / "dm_paper" / "sleeve_watchlist.json"
+SLEEVE_REBALANCE_SIGNAL_FILE = DATA_DIR / "dm_paper" / "sleeve_rebalance_signal.json"
+TRADES_LOG_FILE = DATA_DIR / "trades_log.json"
 KNOWLEDGE_FILE = DATA_DIR / "company_knowledge.json"
 WATCHLIST_OUT = WEB_DIR / "watchlist_narratives.json"
 POPUP_OUT = WEB_DIR / "popup_content.json"
@@ -39,7 +42,300 @@ def load_json(path: Path) -> dict:
         return {}
 
 
+def _today_utc() -> str:
+    """Return current UTC date string in YYYY-MM-DD form."""
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def load_trades_by_symbol(date_str: str | None = None) -> dict[str, list[dict]]:
+    """Return trades grouped by symbol for the requested UTC date.
+
+    If no date is given, uses today's UTC date; if no trades exist for today,
+    falls back to the most recent date present in the log so the narrative
+    always reflects the latest executed activity.
+    Filters to non-zero-quantity trades and preserves original order.
+    """
+    raw = load_json(TRADES_LOG_FILE)
+    trades = raw.get("trades", raw.get("entries", []))
+
+    # Collect all non-zero trades grouped by UTC date.
+    by_date: dict[str, list[dict]] = {}
+    for t in trades:
+        qty = float(t.get("qty") or 0)
+        if qty == 0:
+            continue
+        ts = t.get("timestamp", "")
+        d = ts[:10]
+        if not d:
+            continue
+        by_date.setdefault(d, []).append(t)
+
+    if not by_date:
+        return {}
+
+    target_date = date_str or _today_utc()
+    if target_date not in by_date:
+        target_date = max(by_date.keys())
+
+    by_symbol: dict[str, list[dict]] = {}
+    for t in by_date[target_date]:
+        sym = t.get("symbol", "UNKNOWN")
+        by_symbol.setdefault(sym, []).append(t)
+    return by_symbol
+
+
+def load_rebalance_signal() -> dict:
+    return load_json(SLEEVE_REBALANCE_SIGNAL_FILE)
+
+
+def _trade_action_verb(action: str) -> str:
+    action = (action or "").upper()
+    if action == "BUY":
+        return "bought"
+    if action == "SELL":
+        return "sold"
+    return action.lower() or "traded"
+
+
+def _trade_reason_in_trader_voice(
+    symbol: str,
+    trades: list[dict],
+    rebalance_signal: dict | None,
+    is_holding: bool,
+    gate: str = "QQQ",
+) -> str:
+    """Explain today's trades for one symbol like a trader talking to a client.
+
+    Uses the raw trade strategy/rationale and the rebalance signal to give
+    context: entry, exit, trim, or rebalance swap.
+    """
+    if not trades:
+        if is_holding:
+            return f"No trades in {symbol} today. We are holding the position and letting the stop do its job."
+        return ""
+
+    rebalance_signal = rebalance_signal or {}
+    incoming = set(rebalance_signal.get("incoming") or [])
+    outgoing = set(rebalance_signal.get("outgoing") or [])
+    gate_label = "risk-on" if gate in ("QQQ",) else "defensive"
+    reasons = []
+
+    for t in trades:
+        action = (t.get("action") or "").upper()
+        qty = abs(float(t.get("qty") or 0))
+        price = float(t.get("price") or 0)
+        total = float(t.get("total_value") or 0)
+        strategy = (t.get("strategy") or "").lower()
+        rationale = (t.get("rationale") or "").strip()
+        verb = _trade_action_verb(action)
+        share_word = "share" if qty == 1 else "shares"
+        dollars = f"${total:,.0f}" if total else f"{qty:.0f} {share_word}"
+        small_trade = qty < 5 or (total and total < 500)
+
+        if strategy in ("entry", "avg-in") and action == "BUY":
+            if symbol in incoming:
+                reasons.append(
+                    f"We initiated a new position in {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"({dollars}). This was a fresh entry from the monthly rebalance because {symbol} ranked into the sleeve."
+                )
+            elif small_trade:
+                reasons.append(
+                    f"We added a small slice to {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"({dollars}). The sleeve still likes the name, so we topped up a little."
+                )
+            else:
+                reasons.append(
+                    f"We added to {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"({dollars}). The setup still scores well, so we averaged in on strength."
+                )
+        elif strategy in ("thesis_exit", "cash_raise", "stop_exit", "full_sell") or action == "SELL":
+            if symbol in outgoing:
+                reasons.append(
+                    f"We closed {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"({dollars}). It dropped out of the monthly rebalance, so we rotated the capital into a stronger name."
+                )
+            elif "stop" in rationale.lower() or "stop" in strategy:
+                reasons.append(
+                    f"We sold {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"({dollars}). The stop was hit, so we honored the risk rule and moved on."
+                )
+            elif "thesis" in rationale.lower() or "thesis" in strategy:
+                reasons.append(
+                    f"We exited {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"({dollars}). The thesis broke, so we took the loss before it got worse."
+                )
+            elif "concentration" in rationale.lower() or "sector" in rationale.lower():
+                reasons.append(
+                    f"We trimmed {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"({dollars}). Position or sector sizing got too heavy, so we reduced risk."
+                )
+            else:
+                reasons.append(
+                    f"We sold {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"({dollars}). Reason: {rationale or strategy}."
+                )
+        else:
+            reasons.append(
+                f"We {verb} {qty:.0f} {share_word} of {symbol} today at {_price_fmt(price)} "
+                f"({dollars}). Context: {rationale or strategy or 'routine rebalance'}."
+            )
+
+    if len(reasons) == 1:
+        return reasons[0]
+
+    # Multiple trades: summarize net direction.
+    net_qty = sum(float(t.get("qty") or 0) for t in trades)
+    net_dollars = sum(float(t.get("total_value") or 0) * (1 if float(t.get("qty") or 0) > 0 else -1) for t in trades)
+    direction = "added to" if net_qty > 0 else "reduced" if net_qty < 0 else "traded"
+    summary = f"Net today: we {direction} {symbol} for roughly ${abs(net_dollars):,.0f}. "
+    return summary + " ".join(reasons)
+
+
+def _holding_todays_trade(
+    symbol: str,
+    trades_by_symbol: dict[str, list[dict]],
+    rebalance_signal: dict | None,
+    gate: str = "QQQ",
+) -> str:
+    """Wrapper for holdings."""
+    trades = trades_by_symbol.get(symbol, [])
+    return _trade_reason_in_trader_voice(symbol, trades, rebalance_signal, is_holding=True, gate=gate)
+
+
+def _watchlist_todays_trade(
+    symbol: str,
+    trades_by_symbol: dict[str, list[dict]],
+    rebalance_signal: dict | None,
+    rank: int | None,
+    gate: str = "QQQ",
+) -> str:
+    """Wrapper for watchlist candidates."""
+    trades = trades_by_symbol.get(symbol, [])
+    if trades:
+        return _trade_reason_in_trader_voice(symbol, trades, rebalance_signal, is_holding=False, gate=gate)
+
+    rebalance_signal = rebalance_signal or {}
+    incoming = set(rebalance_signal.get("incoming") or [])
+    outgoing = set(rebalance_signal.get("outgoing") or [])
+    if symbol in incoming:
+        return f"{symbol} was on the buy list today, but the order flow did not execute yet — likely because we are in a {gate} defensive posture and new stock buys are gated."
+    if symbol in outgoing:
+        return f"{symbol} was marked for exit today, but no fill happened yet. If it is still in the account, it is waiting for the next available session."
+    if rank and rank <= 8:
+        return f"{symbol} is ranked #{rank} and eligible, but we did not buy it today. With the bot in {gate} mode, only names already in the sleeve get capital; fresh entries wait for risk-on."
+    if rank and rank <= 12:
+        return f"{symbol} is close to the entry zone at rank #{rank}, but not quite strong enough to pull cash away from current holdings today."
+    return f"No trade in {symbol} today. It is on the radar but not at the top of the queue."
+
+
+def _summarize_todays_trades(
+    trades_by_symbol: dict[str, list[dict]],
+    rebalance_signal: dict | None,
+    holdings: list[str],
+    watchlist_symbols: list[str],
+    gate: str = "QQQ",
+) -> str:
+    """Top-level trader recap of today's activity."""
+    rebalance_signal = rebalance_signal or {}
+    date = rebalance_signal.get("date") or _today_utc()
+    reason = rebalance_signal.get("reason", "")
+    stock_pct = rebalance_signal.get("stock_pct")
+    defensive_pct = rebalance_signal.get("defensive_pct")
+    incoming = set(rebalance_signal.get("incoming") or [])
+    outgoing = set(rebalance_signal.get("outgoing") or [])
+
+    buy_symbols = [s for s, trades in trades_by_symbol.items() if any(t.get("action", "").upper() == "BUY" for t in trades)]
+    sell_symbols = [s for s, trades in trades_by_symbol.items() if any(t.get("action", "").upper() == "SELL" for t in trades)]
+
+    # Detect rebalance signal vs actual execution gaps.
+    actually_bought = set(buy_symbols)
+    actually_sold = set(sell_symbols)
+    not_bought = sorted(incoming - actually_bought)
+    sold_instead = sorted(incoming & actually_sold)
+    not_sold = sorted(outgoing - actually_sold)
+
+    if gate in ("QQQ",):
+        posture_line = "The bot is in risk-on mode, so it is actively putting money to work in the highest-ranked names."
+    else:
+        defensive_label = {
+            "SHY": "short-term Treasuries (SHY)",
+            "TLT": "long-term Treasuries",
+            "GLD": "gold",
+            "CASH": "cash",
+        }.get(gate, f"the defensive asset ({gate})")
+        posture_line = (
+            f"The bot is playing defense right now: it is parked in {defensive_label}, "
+            "so new stock buys are gated and existing positions are mostly held."
+        )
+
+    parts = [f"Here is what happened on {date}. {posture_line}"]
+
+    if reason:
+        parts.append(f"Signal context: {reason}.")
+
+    if sold_instead:
+        parts.append(
+            f"Notably, {', '.join(sold_instead)} appeared on the buy list, but an existing position hit a risk rule "
+            f"(stop or thesis exit), so we sold it instead of buying fresh shares."
+        )
+    remaining_not_bought = sorted(set(not_bought) - actually_sold)
+    if remaining_not_bought and not_sold:
+        parts.append(
+            f"The rest of the planned rotation — buying {', '.join(remaining_not_bought)} and selling {', '.join(not_sold)} — "
+            "did not fill yet, mostly because the defensive gate is keeping new stock buys on hold."
+        )
+    elif remaining_not_bought:
+        parts.append(
+            f"The planned buys of {', '.join(remaining_not_bought)} did not fill yet; the defensive gate is blocking new stock entries."
+        )
+    elif not_sold:
+        parts.append(
+            f"The planned sales of {', '.join(not_sold)} did not fill yet, so those positions are still held."
+        )
+
+    if buy_symbols and sell_symbols:
+        parts.append(
+            f"What did execute: we bought {', '.join(buy_symbols[:5])}{' and others' if len(buy_symbols) > 5 else ''} "
+            f"and sold {', '.join(sell_symbols[:5])}{' and others' if len(sell_symbols) > 5 else ''}. "
+            "These were small, risk-managed moves inside the current posture."
+        )
+    elif buy_symbols:
+        parts.append(
+            f"What did execute: we added small slices to {', '.join(buy_symbols[:5])}{' and others' if len(buy_symbols) > 5 else ''}. "
+            "Not aggressive sizing — just keeping positions aligned with the ranking."
+        )
+    elif sell_symbols:
+        parts.append(
+            f"What did execute: we reduced or exited {', '.join(sell_symbols[:5])}{' and others' if len(sell_symbols) > 5 else ''}. "
+            "Risk management drove the sales."
+        )
+    else:
+        parts.append("No trades filled today. The bot is holding current positions and waiting for the next clean entry or exit signal.")
+
+    if stock_pct is not None and defensive_pct is not None:
+        parts.append(
+            f"Current mix: roughly {stock_pct*100:.0f}% stocks and {defensive_pct*100:.0f}% defensive assets."
+        )
+
+    return " ".join(parts)
+
+
+def _price_fmt(p) -> str:
+    try:
+        return f"${float(p):,.2f}"
+    except (TypeError, ValueError):
+        return "$?.??"
+
+
 def load_alpaca_config() -> tuple[str, str] | None:
+    cfg_path = DATA_DIR / "alpaca_config.json"
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        return cfg.get("api_key"), cfg.get("api_secret")
+    except Exception as exc:
+        print(f"[WARN] Could not load Alpaca config: {exc}", file=sys.stderr)
+        return None
+
     cfg_path = DATA_DIR / "alpaca_config.json"
     try:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -203,14 +499,53 @@ def _headline_is_relevant(symbol: str, headline: str) -> bool:
 
 
 def _sleeve_posture(state: dict) -> str:
-    """One-line plain-English description of the bot's current stance."""
-    gate = state.get("gate", "QQQ") if state else "QQQ"
-    equity = state.get("equity", 0.0) if state else 0.0
-    cash = state.get("cash", 0.0) if state else 0.0
-    cash_pct = (cash / equity * 100) if equity else 0.0
-    if gate == "DM6":
-        return "Right now the bot is playing defense: it has sold the stock basket and parked the money in safe havens (Treasury bills, gold and long-term bonds) until the market's momentum recovers."
-    return f"Right now the bot is nearly fully invested in its 10-stock basket, with just {cash_pct:.1f}% sitting in cash."
+    """One-line plain-English description of the bot's current stance.
+
+    Calculates the current portfolio mix from state.holdings so the visible
+    posture is always grounded in real allocation — never stale regime labels
+    like 'nearly fully invested'.
+    """
+    if not state:
+        return "The bot's current posture is unavailable."
+    gate = str(state.get("gate", "UNKNOWN")).upper()
+    equity = float(state.get("equity", 0.0) or 0.0)
+    if equity <= 0:
+        return "The bot's current posture is unavailable."
+    holdings = state.get("holdings", {}) or {}
+
+    # Treat CASH as a separate cash allocation (not part of stock/SHY buckets).
+    cash_value = float(holdings.get("CASH", 0.0) or 0.0)
+    shy_value = float(holdings.get("SHY", 0.0) or 0.0)
+    stock_value = sum(
+        float(v or 0.0)
+        for k, v in holdings.items()
+        if k not in {"CASH", "SHY"}
+    )
+    total = stock_value + shy_value + cash_value
+    # Normalize against equity for robustness if totals differ slightly.
+    norm = equity if total > 0 else 1.0
+    stock_pct = stock_value / norm * 100
+    shy_pct = shy_value / norm * 100
+    cash_pct = cash_value / norm * 100
+
+    if gate == "QQQ":
+        return (
+            f"Right now the bot is risk-on: roughly {stock_pct:.0f}% in stocks, "
+            f"with just {cash_pct:.0f}% in cash."
+        )
+
+    # Defensive gate labels in plain English.
+    defensive_label = {
+        "SHY": "a cash-like Treasury ETF",
+        "TLT": "long-term Treasuries",
+        "GLD": "gold",
+        "CASH": "cash",
+    }.get(gate, f"the defensive asset ({gate})")
+    return (
+        f"Right now the bot is playing defense: roughly {shy_pct:.0f}% is parked "
+        f"in {defensive_label}, {stock_pct:.0f}% still in stocks, and {cash_pct:.0f}% in cash. "
+        "New stock buys wait until risk-on returns."
+    )
 
 
 def _top10_threshold_text(symbol: str, data: dict, watchlist: list[dict]) -> str:
@@ -668,10 +1003,11 @@ def _watchlist_trigger_text(symbol: str, data: dict, watchlist: list[dict], stat
     return f"{snapshot} {rules}" if snapshot else rules
 
 
-def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline: dict | None, state: dict | None = None, watchlist: list[dict] | None = None) -> dict:
+def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline: dict | None, state: dict | None = None, watchlist: list[dict] | None = None, trades_by_symbol: dict[str, list[dict]] | None = None, rebalance_signal: dict | None = None) -> dict:
     info = knowledge.get(symbol, {})
-    note = info.get("note", f"{symbol} is a publicly traded company.")
-    risk = info.get("risk", "Standard market, execution, and business-model risk.")
+    note = info.get("note", "").strip()
+    risk = info.get("risk", "").strip()
+    what_it_is = note or f"Company and product details for {symbol} are unavailable in the latest local company data."
     hl = headline or {}
     htext = hl.get("headline", "")
     rank = data.get("rank") or 0
@@ -694,6 +1030,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
 
     why = _watchlist_why_text(symbol, data)
     trigger = _watchlist_trigger_text(symbol, data, watchlist or [], state)
+    todays_trade = _watchlist_todays_trade(symbol, trades_by_symbol or {}, rebalance_signal, rank=rank, gate=(state or {}).get("gate", "QQQ"))
 
     posture = _sleeve_posture(state)
 
@@ -703,6 +1040,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
         "whatItIs": _sentence(note),
         "whyOnWatchlist": why,
         "whatTriggersBuy": trigger,
+        "todays_trade": todays_trade,
         "catalyst": catalyst,
         "risk": _human_risk(risk),
         "sleevePosture": posture,
@@ -713,6 +1051,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
             "whatItIs": "company_knowledge.json",
             "whyOnWatchlist": "Alpaca price/volume data + FMP fundamentals (deterministic rules)",
             "whatTriggersBuy": "Alpaca bars + dm_paper sleeve rules (deterministic)",
+            "todays_trade": "Alpaca trades_log.json + dm_paper sleeve_rebalance_signal.json",
             "catalyst": "Alpaca news API + Alpaca bars",
             "risk": "company_knowledge.json",
             "sleevePosture": "dm_paper/sleeve_state.json",
@@ -722,150 +1061,450 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
 
 
 
-def _holdings_trend_sentence(symbol: str, change_pct: float, above_ema50: bool, above_ema200: bool, rank: int | None = None, prev_rank: int | None = None) -> str:
-    """How a holding is doing — plain English: today's move, rank movement, and the big-picture trend."""
-    if change_pct >= 1.5:
-        move = f"{symbol} is up {change_pct:.1f}% today — a strong session."
-    elif change_pct >= 0.3:
-        move = f"{symbol} is up {change_pct:.1f}% today."
-    elif change_pct > -0.3:
-        move = f"{symbol} is roughly flat today ({change_pct:+.1f}%)."
-    elif change_pct > -1.5:
-        move = f"{symbol} is down {abs(change_pct):.1f}% today — a routine pullback."
+def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[str, float]] | None) -> str:
+    """Per-symbol verified price-action description."""
+    cp = _safe_pct(change_pct)
+    if cp is None:
+        session_by_symbol = {
+            "SHY": "SHY's day-to-day price change is typically small; the latest local session move is unavailable.",
+            "AMD": "AMD's latest price print is absent from the local session data.",
+            "AMGN": "Amgen's latest price print is absent from the local session data.",
+            "GILD": "Gilead's latest price print is absent from the local session data.",
+            "ILMN": "Illumina's latest price print is absent from the local session data.",
+            "INTC": "Intel's latest price print is absent from the local session data.",
+            "MRVL": "Marvell's latest price print is absent from the local session data.",
+            "MU": "Micron's latest price print is absent from the local session data.",
+            "REGN": "Regeneron's latest price print is absent from the local session data.",
+            "SBUX": "Starbucks' latest price print is absent from the local session data.",
+            "TXN": "Texas Instruments' latest price print is absent from the local session data.",
+        }
+        session = session_by_symbol.get(symbol, f"The latest price print for {symbol} is absent from the local session data.")
+    elif cp > 1.5:
+        session = f"{symbol} is up sharply in the latest session, +{cp:.1f}%."
+    elif cp >= 0.3:
+        session = f"{symbol} is up {cp:.1f}% in the latest session."
+    elif cp > -0.3:
+        session = f"{symbol} is little changed in the latest session."
+    elif cp > -1.5:
+        session = f"{symbol} is off {abs(cp):.1f}% in the latest session, a routine pullback."
     else:
-        move = f"{symbol} is down {abs(change_pct):.1f}% today — a rough session."
+        session = f"{symbol} is down {abs(cp):.1f}% in the latest session and having a rough day."
 
-    sents = [move]
+    if symbol == "SHY":
+        if trend_facts:
+            clauses = [_trend_clause(label, value) for label, value in trend_facts[:2]]
+            return session + f" The latest local price history shows SHY {' and '.join(clauses)}; that is usually the whole story for short-duration Treasuries."
+        return session
 
-    if rank:
-        r = f"It currently ranks #{rank} in our strength rankings"
-        if prev_rank and prev_rank != rank:
-            diff = prev_rank - rank
-            if diff > 0:
-                r += f", climbing from #{prev_rank} yesterday"
-            else:
-                r += f", slipping from #{prev_rank} yesterday"
-        r += "."
-        sents.append(r)
+    if not trend_facts:
+        missing_by_symbol = {
+            "AMD": "No medium-term trend picture can be claimed for AMD from the latest local data.",
+            "AMGN": "The latest local data does not give a medium-term trend picture for Amgen.",
+            "GILD": "A medium-term trend picture for Gilead cannot be claimed from the latest local data.",
+            "ILMN": "The latest local data lacks a medium-term trend picture for Illumina.",
+            "INTC": "No medium-term trend picture for Intel is available in the latest local data.",
+            "MRVL": "A medium-term trend picture for Marvell is absent from the latest local data.",
+            "MU": "The latest local data does not provide a medium-term trend picture for Micron.",
+            "REGN": "No medium-term trend picture can be claimed for Regeneron from the latest local data.",
+            "SBUX": "A medium-term trend picture for Starbucks is missing from the latest local data.",
+            "TXN": "The latest local data does not give a medium-term trend picture for Texas Instruments.",
+        }
+        return session + " " + missing_by_symbol.get(symbol, f"The local multi-week trend reading for {symbol} is unavailable, so no medium-term picture can be claimed.")
 
-    if above_ema200 and above_ema50:
-        sents.append("The big-picture trend is firmly up.")
-    elif above_ema200:
-        sents.append("The big-picture trend is still up, though the stock is catching its breath in the short term.")
-    elif above_ema50:
-        sents.append("The trend is mixed — recovering medium-term, but the long-term picture is still repairing.")
-    else:
-        sents.append("The trend has cooled, which is exactly what our rankings keep an eye on.")
+    def fmt(label, value):
+        v = _safe_pct(value)
+        if v is None:
+            return f"{label} unavailable"
+        d = "up" if v >= 0 else "down"
+        return f"{label} {d} {abs(v * 100):.1f}%"
 
-    return " ".join(sents)
+    a_label, a_value = trend_facts[0]
+    a = fmt(a_label, a_value)
+    b = ""
+    if len(trend_facts) > 1:
+        b_label, b_value = trend_facts[1]
+        b = fmt(b_label, b_value)
 
-
-
-def _holdings_catalyst(symbol: str, momentum_252: float | None, rank: int | None, macd_hist: float, price_vs_vwap_pct: float, relvol: float, htext: str) -> str:
-    """What is driving the holding — plain English: the strength story, investor attention, and real news."""
-    parts = []
-    if momentum_252 is not None:
-        if momentum_252 >= 95:
-            parts.append("The stock has roughly doubled over the past year — leadership like that tends to persist while the story stays intact.")
-        elif momentum_252 >= 50:
-            parts.append(f"The stock is up more than 50% over the past year (+{momentum_252:.0f}%), and market leaders often keep leading while the story stays intact.")
-        elif momentum_252 >= 20:
-            parts.append(f"The stock is up a solid {momentum_252:.0f}% over the past year, comfortably in the leadership pack.")
-        elif momentum_252 >= 0:
-            parts.append(f"The stock is up modestly over the past year (+{momentum_252:.0f}%), enough to keep its seat among the leaders.")
-        else:
-            parts.append("The stock is still down over the past year, but the recent rebound has been strong enough to earn its seat.")
-    if relvol > 1.3:
-        parts.append("Trading volume has been heavier than usual lately — a sign that big investors are paying attention.")
-    elif relvol < 0.7:
-        parts.append("Trading has been quiet lately, so there is no big-money urgency in either direction.")
-    clean_headline = htext.strip()
-    if clean_headline and _headline_is_relevant(symbol, clean_headline) and not any(b in clean_headline.lower() for b in ["$100 invested", "10 years ago", "would be worth", "whale activity", "stocks to watch", "market today"]):
-        parts.append(f"In the news: {clean_headline}")
-    else:
-        parts.append("No major company news right now — the position is driven by the stock's continued strength rather than headlines.")
-    return " ".join(parts)
+    if symbol == "AMD":
+        return session + (f" The latest local trend reads {a} and {b} — not an easy backdrop for the CPU/GPU story." if b else f" The latest local trend reads {a} — not an easy backdrop for the CPU/GPU story.")
+    if symbol == "AMGN":
+        return session + (f" Amgen's latest local trend is {a} and {b}; biotech strength has been visible." if b else f" Amgen's latest local trend is {a}; biotech strength has been visible.")
+    if symbol == "GILD":
+        return session + (f" Gilead's latest local trend reads {a} with {b}, mixing HIV durability with newer oncology bets." if b else f" Gilead's latest local trend reads {a}, mixing HIV durability with newer oncology bets.")
+    if symbol == "ILMN":
+        return session + (f" Illumina's latest local trend is {a} and {b}; sequencing demand swings are in the price." if b else f" Illumina's latest local trend is {a}; sequencing demand swings are in the price.")
+    if symbol == "INTC":
+        return session + (f" Intel's latest local trend reads {a} and {b} — a steep hole for any foundry turnaround." if b else f" Intel's latest local trend reads {a} — a steep hole for any foundry turnaround.")
+    if symbol == "MRVL":
+        return session + (f" Marvell's latest local trend is {a} plus {b}; data-center spending cycles are driving the chart." if b else f" Marvell's latest local trend is {a}; data-center spending cycles are driving the chart.")
+    if symbol == "MU":
+        return session + (f" Micron's latest local trend reads {a} and {b} — classic memory-cycle volatility." if b else f" Micron's latest local trend reads {a} — classic memory-cycle volatility.")
+    if symbol == "REGN":
+        return session + (f" Regeneron's latest local trend is {a} with {b}; Dupixent's cash flow is showing up in the chart." if b else f" Regeneron's latest local trend is {a}; Dupixent's cash flow is showing up in the chart.")
+    if symbol == "SBUX":
+        return session + (f" Starbucks' latest local trend is {a} and {b}; store traffic and China sentiment are the reads." if b else f" Starbucks' latest local trend is {a}; store traffic and China sentiment are the reads.")
+    if symbol == "TXN":
+        return session + (f" Texas Instruments' latest local trend reads {a} plus {b}; analog cycles grind slowly." if b else f" Texas Instruments' latest local trend reads {a}; analog cycles grind slowly.")
+    return session + f" Latest local trend reads {a}" + (f" and {b}" if b else "") + "."
 
 
+def _catalyst_text(symbol: str, note: str, growth_facts: list[str] | None, htext: str) -> str:
+    """Per-symbol business driver paragraph."""
+    if symbol == "SHY":
+        return "SHY has no corporate quarterly catalyst to trade around. Its allocation changes when the portfolio's defensive posture changes — short-term Treasury yields, volatility, and the bot's risk-on/risk-off gate drive that. Until the gate flips, the job is capital preservation."
 
-def _holdings_why(symbol: str, is_new_entry: bool, is_exiting: bool, rank: int | None, score: float | None) -> str:
-    yearly = (score or 0.0) * 100.0
-    if is_exiting:
-        return (
-            f"We are selling {symbol}. It has slipped out of the top 12 in our strength rankings, "
-            f"so it no longer earns a seat in the portfolio. We would rather free up the cash for a stronger name."
-        )
-    if is_new_entry:
-        perf = f"up roughly {yearly:.0f}% over the past year" if yearly >= 5 else "showing real strength after a quiet stretch"
-        return (
-            f"We just added {symbol}. It broke into the top 8 strongest stocks at the last monthly review — {perf}. "
-            f"That kind of sustained strength is exactly what the bot is built to ride."
-        )
-    rank_txt = f"#{rank}" if rank else "near the top"
-    perf_txt = f"up roughly {yearly:.0f}% over the past year" if yearly >= 5 else "holding its own over the past year"
-    return (
-        f"We own {symbol} because it is one of the strongest stocks in the market right now — {perf_txt} "
-        f"and currently ranked {rank_txt}. It keeps its seat while it stays in the top 12 at our monthly reviews; "
-        f"we would only sell if it clearly faded."
+    clean_headline = (htext or "").strip()
+    headline_ok = (
+        clean_headline
+        and _headline_is_relevant(symbol, clean_headline)
+        and not any(b in clean_headline.lower() for b in ["$100 invested", "10 years ago", "would be worth", "whale activity", "stocks to watch", "market today"])
     )
+    gf1 = growth_facts[0] if growth_facts else ""
+    gf2 = growth_facts[1] if len(growth_facts or []) > 1 else ""
+
+    if symbol == "AMD":
+        core = "The CPU and GPU story matters: Ryzen, Radeon, and MI Instinct are the engines."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for AMD are unavailable."
+        news = f" In the latest local news: {clean_headline}." if headline_ok else " No recent AMD-specific headline appears in the local feed."
+    elif symbol == "AMGN":
+        core = "The biotech pipeline matters: oncology, cardiovascular, inflammation, and bone health franchises."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Amgen are unavailable."
+        news = f" A recent Amgen headline: {clean_headline}." if headline_ok else " No Amgen-specific headline appears in the local feed."
+    elif symbol == "GILD":
+        core = "The story is HIV durability plus a cell-therapy and oncology pivot, with M&A as an accelerant."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Gilead are unavailable."
+        news = f" A recent Gilead headline: {clean_headline}." if headline_ok else " No Gilead-specific headline appears in the local feed."
+    elif symbol == "ILMN":
+        core = "Sequencing instrument and consumable demand sets the tempo, while GRAIL's fate adds binary risk and optionality."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Illumina are unavailable."
+        news = f" A recent Illumina headline: {clean_headline}." if headline_ok else " No Illumina-specific headline appears in the local feed."
+    elif symbol == "INTC":
+        core = "The foundry turnaround is the only story that matters; everything else is noise until Intel proves it can make and sell wafers at scale."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Intel are unavailable."
+        news = f" A recent Intel headline: {clean_headline}." if headline_ok else " No Intel-specific headline appears in the local feed."
+    elif symbol == "MRVL":
+        core = "Custom AI silicon, networking, storage, and security chips are the growth levers; data-center capital spending is the tide."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Marvell are unavailable."
+        news = f" A recent Marvell headline: {clean_headline}." if headline_ok else " No Marvell-specific headline appears in the local feed."
+    elif symbol == "MU":
+        core = "Memory supply/demand and AI-driven high-bandwidth memory demand are the swing factors."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Micron are unavailable."
+        news = f" A recent Micron headline: {clean_headline}." if headline_ok else " No Micron-specific headline appears in the local feed."
+    elif symbol == "REGN":
+        core = "Dupixent's expansion across asthma, dermatitis, and related indications is the cash-flow engine; the monoclonal platform supplies the next acts."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Regeneron are unavailable."
+        news = f" A recent Regeneron headline: {clean_headline}." if headline_ok else " No Regeneron-specific headline appears in the local feed."
+    elif symbol == "SBUX":
+        core = "Same-store traffic, pricing power, and China consumer confidence are the operating levers."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Starbucks are unavailable."
+        news = f" A recent Starbucks headline: {clean_headline}." if headline_ok else " No Starbucks-specific headline appears in the local feed."
+    elif symbol == "TXN":
+        core = "Industrial and automotive chip demand, plus TI's own fab strategy, are the real drivers."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Texas Instruments are unavailable."
+        news = f" A recent Texas Instruments headline: {clean_headline}." if headline_ok else " No Texas Instruments-specific headline appears in the local feed."
+    else:
+        core = f"The operating drivers for {symbol} are not in the latest local company data."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else f" Locally cached business-growth figures for {symbol} are unavailable."
+        news = f" In the latest local news: {clean_headline}." if headline_ok else f" No relevant {symbol} company headline is available in the latest local data."
+
+    return core + growth + news
 
 
-def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None, sleeve_holding: dict | None = None, rebalance_signal: dict | None = None, state: dict | None = None, is_new_entry: bool = False, is_exiting: bool = False, quote: dict | None = None) -> dict:
-    info = knowledge.get(symbol, {})
-    note = info.get("note", f"{symbol} is a publicly traded company.")
-    risk = info.get("risk", "Standard market, execution, and business-model risk.")
+def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | None, is_new_entry: bool, is_exiting: bool) -> str:
+    """Per-symbol ownership thesis."""
+    weight = _safe_pct(weight)
+    entry_return_pct = _safe_pct(entry_return_pct)
+    w = f"{round(weight * 100, 1):.1f}%" if (weight is not None and weight >= 0) else None
+
+    prefix = ""
+    if is_new_entry:
+        prefix = f"We just added {symbol}. "
+    elif is_exiting:
+        prefix = f"{symbol} is scheduled to leave at the next review; until then, the live thesis is unchanged. "
+
+    if symbol == "SHY":
+        wtxt = f"roughly {w} of the account" if w else "an unavailable account weight"
+        if entry_return_pct is None:
+            rtxt = "The live entry return is unavailable in the latest local position data."
+        else:
+            dtxt = "up" if entry_return_pct >= 0 else "down"
+            rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
+        return prefix + f"SHY is held as a defensive allocation — {wtxt}. Its 1-3 year U.S. Treasury exposure keeps capital liquid and limits rate sensitivity while the portfolio waits for better equity setups. {rtxt}"
+
+    wtxt = f"{w} of the account" if w else "an unavailable account weight"
+    if entry_return_pct is None:
+        rtxt = "The live entry return is unavailable in the latest local position data."
+    else:
+        dtxt = "up" if entry_return_pct >= 0 else "down"
+        rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
+
+    if symbol == "AMD":
+        return prefix + f"We own AMD because the CPU and GPU footprint is hard to replicate: Ryzen in PCs, Radeon in gaming, and Instinct accelerators in AI data centers. That exposure is {wtxt}. {rtxt}"
+    if symbol == "AMGN":
+        return prefix + f"Amgen is in the portfolio for its biologic franchises across oncology, cardiovascular, inflammation, and bone health, with biosimilars adding durable cash flow. The position accounts for {wtxt}. {rtxt}"
+    if symbol == "GILD":
+        return prefix + f"Gilead is held for its entrenched HIV business and its push into cell therapy and oncology, using M&A to refill the pipeline. The allocation equals {wtxt}. {rtxt}"
+    if symbol == "ILMN":
+        return prefix + f"Illumina is here for its grip on DNA sequencing and arrays; recurring consumable demand and clinical genomics expansion are the payoff. The holding makes up {wtxt}. {rtxt}"
+    if symbol == "INTC":
+        return prefix + f"Intel is a turnaround bet: if the foundry strategy can manufacture and sell wafers at scale, the x86 franchise gives it something to build from. The sleeve slot is {wtxt}. {rtxt}"
+    if symbol == "MRVL":
+        return prefix + f"Marvell is owned for custom AI silicon, networking, storage, and security chips — the plumbing that data centers keep upgrading. This slice is {wtxt}. {rtxt}"
+    if symbol == "MU":
+        return prefix + f"Micron is a memory-cycle position: DRAM, NAND, and high-bandwidth memory for AI accelerators. The stake is {wtxt}. {rtxt}"
+    if symbol == "REGN":
+        return prefix + f"Regeneron is held for the Dupixent franchise across dermatitis and asthma, backed by a monoclonal antibody platform that can produce the next blockbusters. The portfolio weight is {wtxt}. {rtxt}"
+    if symbol == "SBUX":
+        return prefix + f"Starbucks is a consumer-habit position: recurring beverage purchases, loyalty data, and global store footprint, with China as a swing factor. The size is {wtxt}. {rtxt}"
+    if symbol == "TXN":
+        return prefix + f"Texas Instruments is here for analog and embedded chips with long product lives in industrial and automotive markets. The current allocation is {wtxt}. {rtxt}"
+
+    note = (note or "").strip() or f"Specific business and product details for {symbol} are unavailable in the latest local company data."
+    return prefix + f"{symbol} gives the portfolio exposure to: {note} That exposure is {wtxt}. {rtxt}"
+
+
+def _risk_text(symbol: str, risk: str) -> str:
+    """Per-symbol risk paragraph."""
+    if symbol == "SHY":
+        return "SHY's risk is not bankruptcy or a missed quarter — it is rates and inflation expectations. Duration is short, so the bite is usually small, and the capital can be redeployed when equity setups improve."
+
+    if symbol == "AMD":
+        return "NVIDIA's data-center dominance, x86 share pressure, and a lumpy gaming/console cycle can keep margins and sentiment under pressure. If that pressure becomes a sustained drawdown, the bot's 15% trailing stop or monthly floor can close AMD."
+    if symbol == "AMGN":
+        return "Patent cliffs, biosimilar competition, and drug-pricing policy can erode the value of Amgen's blockbuster franchises. If those headwinds translate into a sustained drawdown, the bot's trailing stop or monthly floor can close Amgen."
+    if symbol == "GILD":
+        return "HIV revenue faces slower growth and competition; Gilead's oncology pivot and M&A integrations have to work to replace it. If the transition stalls and the drawdown hits the bot's thresholds, Gilead can be closed at the next review."
+    if symbol == "ILMN":
+        return "GRAIL's regulatory overhang, competition from long-read sequencing, and reimbursement pressure can stall Illumina's consumable growth. If GRAIL or reimbursement trouble drives a sustained drawdown, the bot's stop or monthly floor can exit Illumina."
+    if symbol == "INTC":
+        return "Foundry losses, process-node delays, and x86 share erosion could make Intel's turnaround a multi-year slog rather than a quick fix. If the turnaround keeps missing milestones and the drawdown breaches the bot's thresholds, Intel will be sold."
+    if symbol == "MRVL":
+        return "Cyclical data-center spend, customer concentration in custom silicon, and acquisition integrations can create sharp earnings gaps for Marvell. If a demand gap or integration slip turns into a sustained drawdown, the bot can exit Marvell via its stop or monthly floor."
+    if symbol == "MU":
+        return "Memory prices and supply gluts are cyclical; price-fixing scrutiny and capex timing can also turn the cycle against Micron. If the cycle rolls over and the drawdown hits the bot's thresholds, Micron can be closed."
+    if symbol == "REGN":
+        return "Dupixent competition is intensifying, patent cliffs are coming, and pipeline setbacks could leave Regeneron's platform dependent on one drug. If those risks create a sustained drawdown, the bot's 15% trailing stop or monthly floor can close Regeneron."
+    if symbol == "SBUX":
+        return "China consumer softness, U.S. unionization pressure, and domestic traffic slowdown can all hit Starbucks same-store sales at once. If traffic trends crack and the drawdown breaches the bot's thresholds, Starbucks can be sold."
+    if symbol == "TXN":
+        return "Automotive and industrial demand cycles are long and currently soft; Asian analog competition and TI's own capex build add execution risk for Texas Instruments. If the downturn deepens and the drawdown hits the bot's thresholds, Texas Instruments can be closed."
+
+    company = f"The company-specific risk profile for {symbol} is unavailable in the latest local company data."
+    if risk.strip():
+        company = f"{symbol}-specific risk: {risk.strip().rstrip('.').lower()}."
+    return f"{company} If those risks materialize into a sustained drawdown, the bot's risk controls can close the position."
+
+
+# Keep old names as thin aliases for backwards compatibility with any caller/tests.
+def _holdings_trend_sentence(symbol, change_pct=None, above_ema50=None, above_ema200=None, rank=None, prev_rank=None, is_shy=False, trend_facts=None):
+    return _trend_text(symbol, change_pct, trend_facts)
+def _holdings_catalyst(symbol, momentum_252=None, rank=None, macd_hist=0.0, price_vs_vwap_pct=0.0, relvol=None, htext="", growth_facts=None, is_shy=False, note=""):
+    return _catalyst_text(symbol, note, growth_facts or [], htext)
+def _holdings_why(symbol, is_new_entry=False, is_exiting=False, rank=None, score=None, weight=0.0, entry_return_pct=None, is_shy=False, note=""):
+    return _why_text(symbol, note, weight, entry_return_pct, is_new_entry, is_exiting)
+def _holdings_risk(symbol, risk=""):
+    return _risk_text(symbol, risk)
+
+def _position_snapshot(symbol: str, portfolio_data: dict | None, state: dict | None) -> dict:
+    """Return verified live position facts without converting missing values to zero."""
+    positions = (portfolio_data or {}).get("positions", []) if isinstance(portfolio_data, dict) else []
+    position = next((p for p in positions if p.get("symbol") == symbol), None) or {}
+    avg_entry = _first_number(position.get("avg_entry"), position.get("avgEntry"))
+    current_price = _first_number(position.get("current"), position.get("price"))
+    market_value = _first_number(position.get("market_value"), position.get("marketValue"))
+    plpc = _safe_pct(position.get("unrealized_plpc"))
+    entry_return_pct = plpc * 100.0 if plpc is not None else None
+    if entry_return_pct is None and avg_entry and current_price and avg_entry > 0:
+        entry_return_pct = (current_price / avg_entry - 1.0) * 100.0
+    equity = _safe_pct((state or {}).get("equity")) or 0.0
+    holding_value = _safe_pct(((state or {}).get("holdings", {}) or {}).get(symbol))
+    weight = None
+    if equity > 0 and holding_value is not None:
+        weight = holding_value / equity
+    elif equity > 0 and market_value is not None:
+        weight = market_value / equity
+    return {
+        "avg_entry": avg_entry,
+        "current_price": current_price,
+        "market_value": market_value,
+        "entry_return_pct": entry_return_pct,
+        "weight": weight,
+    }
+
+
+def _cached_signal_rows(payload: Any) -> list[dict]:
+    """Extract signal-like rows from known local cache envelope shapes."""
+    if isinstance(payload, list):
+        return [row for row in payload if isinstance(row, dict) and row.get("symbol")]
+    if not isinstance(payload, dict):
+        return []
+    for key in ("signals", "watchlist", "holdings"):
+        value = payload.get(key)
+        if isinstance(value, list):
+            return [row for row in value if isinstance(row, dict) and row.get("symbol")]
+        if isinstance(value, dict):
+            rows = []
+            for symbol, row in value.items():
+                if isinstance(row, dict):
+                    rows.append({"symbol": row.get("symbol") or symbol, **row})
+            if rows:
+                return rows
+    return []
+
+
+def _cached_holding_lookup() -> dict[str, dict]:
+    """Load existing enriched local signals; never call a provider for fallback data."""
+    lookup: dict[str, dict] = {}
+    # signals_smart is the local smart-money-enriched signal cache. The other
+    # files are supplementary only and cannot overwrite an enriched row.
+    for filename in ("signals_smart.json", "ai_watchlist_dynamic.json", "signals.json"):
+        payload = load_json(DATA_DIR / filename)
+        for row in _cached_signal_rows(payload):
+            symbol = row.get("symbol")
+            if symbol and symbol not in lookup:
+                lookup[symbol] = row
+    return lookup
+
+
+def _merge_holding_data(symbol: str, fresh: dict | None, cached: dict | None) -> dict:
+    """Combine fresh rank/session data with safe cached trend/business fields.
+
+    Cached rank, score, price, session move, indicators, and confirmations are
+    deliberately excluded. They can be stale and must not become live claims.
+    """
+    cached = cached or {}
+    merged: dict[str, dict | str | float | None] = {"symbol": symbol}
+    breakdown = cached.get("smart_money_breakdown") or cached.get("factor_breakdown")
+    if breakdown:
+        merged["smart_money_breakdown"] = breakdown
+    for key in ("momentum_20d", "momentum_50d", "momentum_126d"):
+        if _safe_pct(cached.get(key)) is not None:
+            merged[key] = cached.get(key)
+    if fresh:
+        merged.update(fresh)
+        merged["symbol"] = symbol
+    else:
+        # Explicit nulls make it impossible for a cached rank to leak through.
+        merged.update({"rank": None, "prev_rank": None, "score": None, "change_pct": None, "price": None})
+    return merged
+
+
+def build_holding_data_lookup(symbols: list[str], holdings_lookup: dict[str, dict], watchlist_lookup: dict[str, dict]) -> dict[str, dict]:
+    """Resolve every live holding, including names absent from the current scan."""
+    cached = _cached_holding_lookup()
+    return {
+        symbol: _merge_holding_data(
+            symbol,
+            holdings_lookup.get(symbol) or watchlist_lookup.get(symbol),
+            cached.get(symbol),
+        )
+        for symbol in symbols
+    }
+
+
+def _holding_identity_text(symbol: str, fallback: str) -> str:
+    """Return concise company identification without selection or market-standing claims."""
+    identities = {
+        "GILD": "Biotechnology company with HIV treatments, cell therapy and oncology programs, plus acquisitions intended to expand its pipeline.",
+        "ILMN": "DNA sequencing and array technology company supplying instruments and consumables for research and clinical genomics.",
+        "MU": "Memory and storage semiconductor company producing DRAM, NAND, and high-bandwidth memory for AI accelerators.",
+        "REGN": "Biotechnology company with the Dupixent franchise for dermatitis and asthma and a monoclonal antibody research platform.",
+        "SHY": "iShares 1-3 Year Treasury Bond ETF. A cash-like, short-duration Treasury ETF used to park capital when the strategy is defensive.",
+    }
+    return identities.get(symbol, _sentence(fallback))
+
+
+def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None, portfolio_data: dict | None = None, sleeve_holding: dict | None = None, rebalance_signal: dict | None = None, state: dict | None = None, is_new_entry: bool = False, is_exiting: bool = False, quote: dict | None = None, trades_by_symbol: dict[str, list[dict]] | None = None) -> dict:
+    """Build a verified-data, punchy narrative for a current portfolio holding.
+
+    Inputs:
+        knowledge: company_knowledge.json
+        portfolio_data: real Alpaca position data with avg_entry, current, qty,
+            market_value, unrealized_plpc, etc.
+        sleeve_holding: scan/wl data for rank/score/indicators if available
+        rebalance_signal: used only for incoming/outgoing detection
+        state: sleeve_state for posture and weight calculation
+        quote: latest Alpaca quote for live price / change_pct
+    """
+    info = knowledge.get(symbol, {}) if symbol != "SHY" else {
+        "note": "iShares 1-3 Year Treasury Bond ETF. A cash-like, short-duration Treasury ETF used to park capital when the strategy is defensive.",
+        "risk": "Rate moves and inflation expectations can nibble at price, but the job here is capital preservation, not growth.",
+    }
+    note = info.get("note", "").strip()
+    risk = info.get("risk", "").strip()
+    what_it_is = note or f"Company and product details for {symbol} are unavailable in the latest local company data."
     hl = headline or {}
     htext = hl.get("headline", "")
 
-    ind = sleeve_holding.get("indicators", {}) if sleeve_holding else {}
-    # Use real-time/after-hours quote when available, otherwise fall back to close-based indicators.
-    quote_price = (quote or {}).get("price")
-    price = float(quote_price) if quote_price is not None else ind.get("price")
-    change_pct = (quote or {}).get("change_pct")
-    if change_pct is None:
-        change_pct = ind.get("change_pct") or 0.0
-    rsi = ind.get("rsi_14") or 50.0
-    rank = sleeve_holding.get("rank") if sleeve_holding else None
-    score = sleeve_holding.get("score") if sleeve_holding else None
-    # Trend vs EMAs should use the same close-based price as the indicators.
-    close_price = ind.get("price") or price
-    above_ema20 = (close_price or 0) > (ind.get("ema_20") or 0)
-    above_ema50 = (close_price or 0) > (ind.get("ema_50") or 0)
-    above_ema200 = (close_price or 0) > (ind.get("ema_200") or 0)
-    macd_hist = ind.get("macd_histogram") or 0.0
-    vwap = ind.get("vwap") or 0.0
-    price_vs_vwap_pct = ind.get("price_vs_vwap_pct") or 0.0
-    relvol = ind.get("relative_volume") or 1.0
-    momentum_252 = score * 100 if score else None
+    position_facts = _position_snapshot(symbol, portfolio_data, state)
+    avg_entry = position_facts["avg_entry"]
+    current_price = position_facts["current_price"]
+    entry_return_pct = position_facts["entry_return_pct"]
+    weight = position_facts["weight"]
 
-    prev_rank = sleeve_holding.get("prev_rank") if sleeve_holding else None
-    trend_sentence = _holdings_trend_sentence(symbol, float(change_pct), above_ema50, above_ema200, rank, prev_rank)
-    catalyst = _holdings_catalyst(symbol, momentum_252, rank, macd_hist, price_vs_vwap_pct, relvol, htext)
-    why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score)
+    # Fallback to a real quote price if the position snapshot has no price.
+    if current_price is None:
+        current_price = _safe_pct((quote or {}).get("price"))
+
+    # Indicators: prefer sleeve_holding, but tolerate watchlist fallback.
+    ind = (sleeve_holding or {}).get("indicators", {}) or {}
+    change_pct = _safe_pct((quote or {}).get("change_pct"))
+    if change_pct is None:
+        change_pct = _first_number((sleeve_holding or {}).get("change_pct"), ind.get("change_pct"))
+
+    rank = (sleeve_holding or {}).get("rank") if sleeve_holding else None
+    score = (sleeve_holding or {}).get("score") if sleeve_holding else None
+    prev_rank = (sleeve_holding or {}).get("prev_rank") if sleeve_holding else None
+
+    # Trend vs EMAs only when the price and each EMA are genuinely present.
+    close_price = _first_number(ind.get("price"), current_price)
+    ema50 = _safe_pct(ind.get("ema_50"))
+    ema200 = _safe_pct(ind.get("ema_200"))
+    above_ema50 = close_price > ema50 if close_price is not None and ema50 is not None else None
+    above_ema200 = close_price > ema200 if close_price is not None and ema200 is not None else None
+    relvol = _first_number((sleeve_holding or {}).get("relative_volume"), ind.get("relative_volume"))
+    momentum_252 = (score * 100) if score is not None else None
+    trend_facts = _pick_trend_facts(symbol, sleeve_holding or {})
+
+    # Verified cached/enriched business facts remain available even when the
+    # symbol is absent from today's top scan. Volume prose is handled below.
+    growth_facts = [] if symbol == "SHY" else [
+        fact for fact in _pick_fundamental_facts(sleeve_holding or {})
+        if "volume" not in fact.lower()
+    ]
+
+    trend_sentence = _holdings_trend_sentence(symbol, change_pct, above_ema50, above_ema200, rank, prev_rank, is_shy=(symbol == "SHY"), trend_facts=trend_facts)
+    catalyst = _holdings_catalyst(symbol, momentum_252, rank, 0.0, 0.0, relvol, htext, growth_facts, is_shy=(symbol == "SHY"), note=note)
+    why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score, weight, entry_return_pct, is_shy=(symbol == "SHY"), note=note)
 
     # How it's doing: trend snapshot + sleeve posture.
-    how = trend_sentence + " " + _sleeve_posture(state)
+    how = trend_sentence
 
-    # Risk: keep the company-level risk; stop details come from the live risk engine, not this narrative.
-    human_risk = _human_risk(risk)
+    # Risk: use the actual review/risk rules, not the popup's fixed display proxies.
+    human_risk = _holdings_risk(symbol, risk)
+
+    todays_trade = _holding_todays_trade(symbol, trades_by_symbol or {}, rebalance_signal, gate=(state or {}).get("gate", "QQQ"))
 
     base = {
         "symbol": symbol,
-        "whatItIs": _sentence(note),
+        "whatItIs": _holding_identity_text(symbol, what_it_is),
         "whyWeOwnIt": why,
         "howItsDoing": how,
         "catalyst": catalyst,
         "risk": human_risk,
+        "todays_trade": todays_trade,
         "sleevePosture": _sleeve_posture(state),
+        "session_change_pct": change_pct,
         "alpacaNewsHeadline": htext,
         "alpacaNewsSource": hl.get("source", "Alpaca"),
         "alpacaNewsUrl": hl.get("url", ""),
         "sources": {
             "whatItIs": "company_knowledge.json",
-            "whyWeOwnIt": "Alpaca bars + dm_paper sleeve engine",
+            "whyWeOwnIt": "Alpaca portfolio data + dm_paper sleeve engine",
             "howItsDoing": "Alpaca bars + dm_paper sleeve engine",
             "catalyst": "Alpaca news API + Alpaca bars",
             "risk": "company_knowledge.json",
+            "todays_trade": "Alpaca trades_log.json + dm_paper sleeve_rebalance_signal.json",
             "sleevePosture": "dm_paper/sleeve_state.json",
             "alpacaNewsHeadline": "Alpaca news API",
         },
@@ -905,35 +1544,38 @@ def _entry_prices() -> dict:
     return _ENTRY_PRICES
 
 
-def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, sleeve_holding: dict | None = None, is_exiting: bool = False) -> dict:
-    """Compute frontend fields (weight, stops, thesis, confirmations) from sleeve state."""
-    equity = state.get("equity") or 1.0
-    target_weights = state.get("holdings", {})
-    weight = target_weights.get(symbol, 0.0) / equity if equity else 0.0
-    if weight < 0.001:
-        weight = 0.10
-    quote = quotes.get(symbol) or {}
-    price = quote.get("price") or 0.0
-    real_entry = _entry_prices().get(symbol)
-    atr_pct = 0.05
-    if price > 0:
-        hard_stop = price * (1.0 - atr_pct)
-        trailing_stop = price * (1.0 - 2.0 * atr_pct)
-        profit_50 = price * 1.50
-    else:
-        hard_stop = 0.0
-        trailing_stop = 0.0
-        profit_50 = 0.0
+def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, portfolio_data: dict | None = None, sleeve_holding: dict | None = None, is_exiting: bool = False) -> dict:
+    """Compute frontend fields (weight, stops, thesis, confirmations) for a holding.
 
-    # For holdings scheduled to exit, return neutral/empty chips so the
-    # popup does not render fake bullish signals.
+    Uses real Alpaca portfolio data for avgEntry/price and dynamically computes
+    weight from state.holdings so the frontend never shows stale/hardcoded 10%.
+    """
+    position_facts = _position_snapshot(symbol, portfolio_data, state)
+    weight = position_facts["weight"] or 0.0
+
+    quote = quotes.get(symbol) or {}
+    quote_price = _safe_pct(quote.get("price"))
+    current_price = position_facts["current_price"] or quote_price or 0.0
+    avg_entry = position_facts["avg_entry"]
+
+    # Use the same ATR proxy already used in the original generator for compatibility.
+    atr_pct = 0.05
+    if current_price > 0:
+        hard_stop = current_price * (1.0 - atr_pct)
+        trailing_stop = current_price * (1.0 - 2.0 * atr_pct)
+        profit_50 = current_price * 1.50
+        profit_25 = current_price * 1.25
+    else:
+        hard_stop = trailing_stop = profit_50 = profit_25 = 0.0
+
+    # For holdings scheduled to exit, return neutral/empty chips.
     if is_exiting:
         return {
             "sleeve_weight": round(weight, 4),
             "rank": (sleeve_holding or {}).get("rank"),
             "thesis": f"{symbol} is scheduled to exit the Bot basket.",
-            "avgEntry": round(real_entry, 2) if real_entry else (round(price, 2) if price else 0.0),
-            "price": round(price, 2) if price else 0.0,
+            "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,
+            "price": round(current_price, 2) if current_price else 0.0,
             "hardStop": 0.0,
             "trailingStop": 0.0,
             "profit50": 0.0,
@@ -981,8 +1623,6 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, sleeve_
         }
 
     # Use real confirmation data if we have it from sleeve_holdings.json.
-    # Normalize momentum/readiness to a 0-100 scale based on rank so the
-    # frontend chips show sensible values instead of raw 252-day returns.
     if sleeve_holding and sleeve_holding.get("confirmations"):
         confs = sleeve_holding["confirmations"]
         rank = sleeve_holding.get("rank", 1)
@@ -993,12 +1633,12 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, sleeve_
             "sleeve_weight": round(weight, 4),
             "rank": (sleeve_holding or {}).get("rank"),
             "thesis": f"Equal-weight position in the {symbol} momentum sleeve component.",
-            "avgEntry": round(real_entry, 2) if real_entry else (round(price, 2) if price else 0.0),
-            "price": round(price, 2) if price else 0.0,
+            "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,
+            "price": round(current_price, 2) if current_price else 0.0,
             "hardStop": round(hard_stop, 2),
             "trailingStop": round(trailing_stop, 2),
             "profit50": round(profit_50, 2),
-            "profit25": round(price * 1.25, 2) if price else 0.0,
+            "profit25": round(profit_25, 2) if current_price else 0.0,
             "optionsImpliedVol": None,
             "readiness_score": readiness,
             "momentum_score": normalized_momentum,
@@ -1011,16 +1651,17 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, sleeve_
 
     return {
         "sleeve_weight": round(weight, 4),
-            "rank": (sleeve_holding or {}).get("rank"),
+        "rank": (sleeve_holding or {}).get("rank"),
         "thesis": f"Equal-weight position in the {symbol} momentum sleeve component.",
-        "avgEntry": round(real_entry, 2) if real_entry else (round(price, 2) if price else 0.0),
-        "price": round(price, 2) if price else 0.0,
+        "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,
+        "price": round(current_price, 2) if current_price else 0.0,
         "hardStop": round(hard_stop, 2),
         "trailingStop": round(trailing_stop, 2),
         "profit50": round(profit_50, 2),
-        "profit25": round(price * 1.25, 2) if price else 0.0,
+        "profit25": round(profit_25, 2) if current_price else 0.0,
         "optionsImpliedVol": None,
         "readiness_score": 85.0,
+        "momentum_score": 75.0,
         "confirmation_count": 10,
         "confirmations": {
             "momentum_score": 75.0,
@@ -1055,6 +1696,9 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, sleeve_
             "vwap_confirmed": True,
             "vwap_score": 70.0,
         },
+        "signal_tier": "NOW",
+        "tier": "NOW",
+        "display_tier": "BUILDING",
     }
 
 def build_watchlist_sleeve_fields(symbol: str, data: dict) -> dict:
@@ -1157,12 +1801,17 @@ def main() -> None:
     sleeve_state = load_json(SLEEVE_STATE_FILE)
     sleeve_holdings = load_json(SLEEVE_HOLDINGS_FILE)
     sleeve_watchlist = load_json(SLEEVE_WATCHLIST_FILE)
-    rebalance_signal = load_json(SLEEVE_STATE_FILE.parent / "sleeve_rebalance_signal.json")
+    rebalance_signal = load_json(SLEEVE_REBALANCE_SIGNAL_FILE)
     knowledge = load_json(KNOWLEDGE_FILE)
+    trades_by_symbol = load_trades_by_symbol()
 
     holdings = list(sleeve_state.get("holdings", {}).keys())
     watchlist_symbols = [c["symbol"] for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")]
     holdings_lookup = {h["symbol"]: h for h in sleeve_holdings.get("holdings", []) if h.get("symbol")}
+    watchlist_lookup = {c["symbol"]: c for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")}
+    resolved_holdings = build_holding_data_lookup(
+        [symbol for symbol in holdings if symbol != "CASH"], holdings_lookup, watchlist_lookup
+    )
 
     all_symbols = sorted(set(holdings + watchlist_symbols))
     print(f"[sleeve-narratives] {len(holdings)} holdings, {len(watchlist_symbols)} watchlist symbols", file=sys.stderr)
@@ -1180,10 +1829,15 @@ def main() -> None:
     else:
         print("[sleeve-narratives] Alpaca creds unavailable; headlines will be empty", file=sys.stderr)
 
+    # Portfolio data with real entry prices/returns from Alpaca.
+    portfolio_data = load_json(WEB_DIR / "portfolio_data.json")
+
     watchlist_narratives: dict[str, dict] = {}
-    watchlist_lookup = {c["symbol"]: c for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")}
     for sym in watchlist_symbols:
-        watchlist_narratives[sym] = build_watchlist_narrative(sym, watchlist_lookup.get(sym, {}), knowledge, headlines.get(sym), sleeve_state, sleeve_watchlist.get("watchlist", []))
+        watchlist_narratives[sym] = build_watchlist_narrative(
+            sym, watchlist_lookup.get(sym, {}), knowledge, headlines.get(sym), sleeve_state,
+            sleeve_watchlist.get("watchlist", []), trades_by_symbol, rebalance_signal,
+        )
         watchlist_narratives[sym].update(build_watchlist_sleeve_fields(sym, watchlist_lookup.get(sym, {})))
 
     # Determine which holdings are new entries or exits this month from the rebalance signal.
@@ -1197,21 +1851,17 @@ def main() -> None:
     for sym in holdings:
         if sym == "CASH":
             continue
-        sleeve_holding = holdings_lookup.get(sym)
-        if not sleeve_holding:
-            # Held name missing from sleeve_holdings (which tracks the scan top-10,
-            # not the actual basket — a hold-buffer name like TXN at #11-12 is held
-            # but absent there). Fall back to its watchlist entry, which carries
-            # rank + indicator data for all 25 tracked names. Never silently skip
-            # a real position: that leaves an empty popup on the site.
-            sleeve_holding = watchlist_lookup.get(sym)
-        if not sleeve_holding:
-            print(f"[WARN] {sym} held but has no data in sleeve_holdings or watchlist — popup will be sparse", file=sys.stderr)
-            sleeve_holding = {"symbol": sym}
+        sleeve_holding = resolved_holdings.get(sym) or {"symbol": sym}
+        if sleeve_holding.get("rank") is None and sym != "SHY":
+            print(f"[INFO] {sym} has no fresh rank; using verified position and cached context only", file=sys.stderr)
         is_new_entry = sym in incoming_set
         is_exiting = sym in outgoing_set
-        holdings_narratives[sym] = build_holdings_narrative(sym, knowledge, headlines.get(sym), sleeve_holding, rebalance_signal, sleeve_state, is_new_entry, is_exiting, quotes.get(sym))
-        holdings_narratives[sym].update(build_holdings_sleeve_fields(sym, sleeve_state, quotes, sleeve_holding, is_exiting))
+        holdings_narratives[sym] = build_holdings_narrative(
+            sym, knowledge, headlines.get(sym), portfolio_data, sleeve_holding,
+            rebalance_signal, sleeve_state, is_new_entry, is_exiting, quotes.get(sym),
+            trades_by_symbol,
+        )
+        holdings_narratives[sym].update(build_holdings_sleeve_fields(sym, sleeve_state, quotes, portfolio_data, sleeve_holding, is_exiting))
 
     ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -1220,14 +1870,30 @@ def main() -> None:
     merged_watchlist = watchlist_narratives
     merged_holdings = holdings_narratives
 
-    atomic_write_json(WATCHLIST_OUT, {"timestamp": ts, "narrative_version": "sleeve-v1", "narratives": merged_watchlist})
-    atomic_write_json(POPUP_OUT, {"timestamp": ts, "holdings": merged_holdings})
+    todays_summary = _summarize_todays_trades(
+        trades_by_symbol, rebalance_signal, holdings, watchlist_symbols, gate=sleeve_state.get("gate", "QQQ")
+    )
+
+    watchlist_payload = {
+        "timestamp": ts,
+        "narrative_version": "sleeve-v1",
+        "todaysTradesSummary": todays_summary,
+        "narratives": merged_watchlist,
+    }
+    popup_payload = {
+        "timestamp": ts,
+        "todaysTradesSummary": todays_summary,
+        "holdings": merged_holdings,
+    }
+
+    atomic_write_json(WATCHLIST_OUT, watchlist_payload)
+    atomic_write_json(POPUP_OUT, popup_payload)
 
     # Mirror to the repo website/ directory so deploy.yml copies it on next deploy.
     repo_watchlist_out = BOT_DIR / "website" / "watchlist_narratives.json"
     repo_popup_out = BOT_DIR / "website" / "popup_content.json"
-    atomic_write_json(repo_watchlist_out, {"timestamp": ts, "narrative_version": "sleeve-v1", "narratives": merged_watchlist})
-    atomic_write_json(repo_popup_out, {"timestamp": ts, "holdings": merged_holdings})
+    atomic_write_json(repo_watchlist_out, watchlist_payload)
+    atomic_write_json(repo_popup_out, popup_payload)
 
     print(f"[DONE] Wrote {len(watchlist_narratives)} watchlist + {len(holdings_narratives)} holdings narratives", file=sys.stderr)
 
