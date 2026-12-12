@@ -1070,26 +1070,18 @@ def write_outputs(payload: Dict, dry_run: bool = False):
     with open(LIVE_WATCHLIST_FILE, "w") as f:
         json.dump(live_data, f, indent=2)
 
-    # Atomic write to /opt/stonk-ai/ so downstream consumers (monitor, heartbeat) stay in sync
-    # Also write the legacy dm_paper/sleeve_watchlist.json shape used by the homepage cards.
+    # Atomic write to /opt/stonk-ai/ so downstream consumers (monitor, heartbeat) stay in sync.
+    # NOTE: dm_paper/sleeve_watchlist.json is owned by dm_paper/dm_tracker.py (the sleeve
+    # engine). The dynamic watchlist manager must NOT write there — doing so clobbered the
+    # sleeve universe with the legacy scan and hid strength ranks from holdings popups.
     OPT_WATCHLIST_FILE = Path("/opt/stonk-ai/ai_watchlist_live.json")
-    SLEEVE_WATCHLIST_FILE = Path("/opt/stonk-ai/dm_paper/sleeve_watchlist.json")
-    SLEEVE_WATCHLIST_WEB_FILE = Path("/var/www/hedge-fund-website/dm_paper/sleeve_watchlist.json")
-    legacy_watchlist = {
-        "date": live_data.get("timestamp", datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'))[:10],
-        "watchlist": watchlist_prices,
-        "live_updated_at": live_data.get("timestamp", datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')),
-        "session_label": "Live",
-    }
     if dry_run:
         print(f"[DRY RUN] Would write {LIVE_WATCHLIST_FILE} and {OPT_WATCHLIST_FILE}")
     else:
         try:
             atomic_write_json(OPT_WATCHLIST_FILE, live_data, owner="stonkai")
-            atomic_write_json(SLEEVE_WATCHLIST_FILE, legacy_watchlist, owner="stonkai")
-            atomic_write_json(SLEEVE_WATCHLIST_WEB_FILE, legacy_watchlist, owner="stonkai")
         except Exception as e:
-            print(f"⚠️ Failed to write opt/sleeve watchlist files: {e}")
+            print(f"⚠️ Failed to write opt watchlist file: {e}")
 
 
 def update_watchlist(dry_run: bool = False):

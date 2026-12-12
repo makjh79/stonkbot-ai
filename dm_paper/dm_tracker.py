@@ -416,7 +416,7 @@ def sleeve_target(ds, P, i, current_holdings=None):
     return target
 
 
-def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
+def sleeve_candidates(ds, P, i, top_n=10, watch_n=15, current_set=None):
     """Return (top10_weights, watchlist, holdings_details, all_candidates) for the most recent trading day."""
     regime = _load_market_regime()
     drawdown = _sleeve_drawdown_pct()
@@ -471,12 +471,21 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
         d = detail(s, score)
         d["buy_status"] = "hold" if rank <= top_n else "watch"
         watchlist.append(d)
+    # Always export every current holding with its verified rank, even when it
+    # sits outside the top-N scan window — holdings popups and the thinking
+    # stream must never fall back to stale or missing ranks.
+    if current_set:
+        have = {d["symbol"] for d in watchlist}
+        for rank, (s, score) in enumerate(cands, start=1):
+            if s in current_set and s not in have:
+                d = detail(s, score)
+                d["buy_status"] = "hold"
+                watchlist.append(d)
     return weights, watchlist, holdings_details, cands
 
 
 def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=15):
     """Export daily rebalance signal, watchlist, and top-10 holdings details."""
-    weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n)
     gate = defensive_gate(ds, P, i)
     today = ds[i]
     if current_holdings:
@@ -484,6 +493,7 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
     else:
         sleeve_st = load_state("sleeve")
         current_set = {s for s in sleeve_st.get("holdings", {}) if s not in ("CASH",)}
+    weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n, current_set=current_set)
     target_set = set(weights.keys())
     stock_pct = sum(w for s, w in weights.items() if s in STOCKS)
     defensive_pct = 1.0 - stock_pct
@@ -528,6 +538,55 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         },
     }, open(sig_path, "w"), indent=2)
     watch_path = os.path.join(BASE, "sleeve_watchlist.json")
+    prev_ranks = {}
+    prior_baseline = {}
+    try:
+        prev_watch = json.load(open(watch_path))
+        # Only adopt existing ranks as "previous" when they came from a PRIOR
+        # session AND from this sleeve exporter — a foreign/clobbered file must
+        # never become the baseline.
+        if prev_watch.get("date") != today and prev_watch.get("source") == "sleeve":
+            for it in prev_watch.get("watchlist", []):
+                if it.get("symbol") and it.get("rank"):
+                    prev_ranks[it["symbol"]] = it["rank"]
+        if prev_watch.get("source") == "sleeve":
+            for it in prev_watch.get("watchlist", []):
+                if it.get("symbol"):
+                    prior_baseline[it["symbol"]] = it.get("prev_rank")
+    except Exception:
+        prev_ranks, prior_baseline = {}, {}
+    for d in watchlist:
+        if d["symbol"] in prev_ranks:
+            d["prev_rank"] = prev_ranks[d["symbol"]]
+        else:
+            d["prev_rank"] = prior_baseline.get(d["symbol"])
+    for d in holdings_details:
+        if d["symbol"] in prev_ranks:
+            d["prev_rank"] = prev_ranks[d["symbol"]]
+        else:
+            d["prev_rank"] = prior_baseline.get(d["symbol"])
+    json.dump({
+        "date": today,
+        "source": "sleeve",
+        "watchlist": watchlist,
+    }, open(watch_path, "w"), indent=2)
+    # Mirror to web root so the site sees updates without waiting for a deploy.
+    try:
+        web_watch_path = "/var/www/hedge-fund-website/dm_paper/sleeve_watchlist.json"
+        os.makedirs(os.path.dirname(web_watch_path), exist_ok=True)
+        with open(web_watch_path, "w") as f_web:
+            json.dump({"date": today, "source": "sleeve", "watchlist": watchlist}, f_web, indent=2)
+        os.chmod(web_watch_path, 0o644)
+    except Exception as e:
+        print(f"sleeve: warning: could not mirror watchlist to web root: {e}")
+    holdings_path = os.path.join(BASE, "sleeve_holdings.json")
+    json.dump({
+        "date": today,
+        "source": "sleeve",
+        "holdings": holdings_details,
+    }, open(holdings_path, "w"), indent=2)
+    print(f"sleeve: signal={signal} ({reason})")
+    print(f"sleeve: watchlist exported with {len(watchlist)} candidates, {len(holdings_details)} holding details")
 def ret_on(P, s, d0, d1):
     a, b = P[s].get(d0), P[s].get(d1)
     if a is None or b is None or a == 0:
