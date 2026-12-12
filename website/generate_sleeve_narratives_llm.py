@@ -249,11 +249,26 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
                 business[key] = pct
                 allowed_pcts.add(abs(pct))
 
+        # Watchlist prose may reference the year return, today's move, and relative
+        # volume. Whitelist them, and also whitelist the whole-number form of every
+        # verified percentage so the LLM can write "37%" when the verified figure is
+        # 37.4% without being rejected.
+        if pack["year_return_pct"] is not None:
+            allowed_pcts.add(abs(round(pack["year_return_pct"], 1)))
+        if pack["today_pct"] is not None:
+            allowed_pcts.add(abs(round(float(pack["today_pct"]), 1)))
+        rel_vol = _safe_pct(item.get("relative_volume") or ind.get("relative_volume"))
+        if rel_vol is not None:
+            allowed_pcts.add(abs(round(float(rel_vol), 1)))
+        allowed_pcts = {p for p in allowed_pcts if p is not None}
+        allowed_pcts = allowed_pcts | {round(p, 0) for p in allowed_pcts}
+        allowed_pcts.discard(0.0)
+
         gate8_sym, gap = _rank8_gap(sym, item, watchlist or [])
         pack.update({
             "verified_price_trend": verified_trend,
             "verified_business_figures": business,
-            "verified_relative_volume": _safe_pct(item.get("relative_volume") or ind.get("relative_volume")),
+            "verified_relative_volume": rel_vol,
             "rank8_symbol": gate8_sym,
             "true_score_gap_to_rank8_points": round(gap, 1) if gap is not None and gap > 0 else None,
             "allowed_percentages": sorted(allowed_pcts),
