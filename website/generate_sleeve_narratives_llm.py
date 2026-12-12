@@ -389,7 +389,7 @@ def _has_banned_token(text: str) -> bool:
 
 
 def _first_banned_token(text: str) -> str | None:
-    """Return the first banned token found, or None."""
+    """Return the first banned token found, or None (for WARN logging)."""
     for token in BANNED_TOKENS:
         if re.fullmatch(r"[a-z0-9]+", token):
             if re.search(rf"\b{re.escape(token)}\b", text):
@@ -401,13 +401,13 @@ def _first_banned_token(text: str) -> str | None:
 
 def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = None, pack: dict | None = None) -> bool:
     if not isinstance(text, str):
-        print(f"[DEBUG validate_field] {sym}:{field}: text is not a string | text={text!r}", file=sys.stderr)
+        print(f"[WARN] validate_field: {sym}:{field}: text is not a string | text={text!r}", file=sys.stderr)
         return False
     t = text.strip()
 
     def _reject(reason: str) -> bool:
-        preview = (t[:120] + "..." if len(t) > 120 else t).replace("\n", " ")
-        print(f"[DEBUG validate_field] {sym}:{field}: {reason} | text='{preview}'", file=sys.stderr)
+        preview = (t[:80] + "..." if len(t) > 80 else t).replace("\n", " ")
+        print(f"[WARN] validate_field: {sym}:{field}: {reason} | text='{preview}'", file=sys.stderr)
         return False
 
     if not (30 <= len(t) <= 700):
