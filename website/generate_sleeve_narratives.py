@@ -136,7 +136,7 @@ def _trade_reason_in_trader_voice(
             if symbol in incoming:
                 reasons.append(
                     f"We initiated a new position in {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
-                    f"({dollars}). This was a fresh entry from the monthly rebalance because {symbol} ranked into the sleeve."
+                    f"({dollars}). {symbol} climbed into the top 8 in the latest rankings — the strategy's entry rule — so we initiated a position."
                 )
             elif small_trade:
                 reasons.append(
@@ -152,7 +152,7 @@ def _trade_reason_in_trader_voice(
             if symbol in outgoing:
                 reasons.append(
                     f"We closed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
-                    f"({dollars}). It dropped out of the monthly rebalance, so we rotated the capital into a stronger name."
+                    f"({dollars}). It fell past the top-12 retention line in the latest rankings, so we rotated the capital into stronger candidates."
                 )
             elif "stop" in rationale.lower() or "stop" in strategy:
                 reasons.append(
@@ -687,10 +687,10 @@ def _human_risk(risk: str) -> str:
     """Plain-English risk: what could go wrong, and what the bot would do about it."""
     risk = risk.strip()
     if not risk:
-        return "The usual risks apply: an earnings miss, a sector-wide selloff, or the market simply falling out of love with the story. If that happened, the stock would fall out of the strength rankings and the bot would exit at the next monthly review."
+        return "The usual risks apply: an earnings miss, a sector-wide selloff, or the market simply falling out of love with the story. If that happened, the stock would fall out of the strength rankings and the bot would exit at the next after-close review."
     if risk.endswith("."):
         risk = risk[:-1]
-    return f"The main thing that could go wrong: {risk.lower()}. If that played out, the stock would fall out of the strength rankings and the bot would exit at the next monthly review — no heroics."
+    return f"The main thing that could go wrong: {risk.lower()}. If that played out, the stock would fall out of the strength rankings and the bot would exit at the next after-close review — no heroics."
 
 
 def _momentum_phrase(score: float, rank: int) -> str:
@@ -1286,21 +1286,21 @@ def _risk_text(symbol: str, risk: str) -> str:
         return "SHY's risk is not bankruptcy or a missed quarter — it is rates and inflation expectations. Duration is short, so the bite is usually small, and the capital can be redeployed when equity setups improve."
 
     if symbol == "AMD":
-        return "NVIDIA's data-center dominance, x86 share pressure, and a lumpy gaming/console cycle can keep margins and sentiment under pressure. If that pressure becomes a sustained drawdown, the bot's 15% trailing stop or monthly floor can close AMD."
+        return "NVIDIA's data-center dominance, x86 share pressure, and a lumpy gaming/console cycle can keep margins and sentiment under pressure. If that pressure becomes a sustained drawdown, the bot's trailing stop or the top-12 retention rule can close AMD."
     if symbol == "AMGN":
-        return "Patent cliffs, biosimilar competition, and drug-pricing policy can erode the value of Amgen's blockbuster franchises. If those headwinds translate into a sustained drawdown, the bot's trailing stop or monthly floor can close Amgen."
+        return "Patent cliffs, biosimilar competition, and drug-pricing policy can erode the value of Amgen's blockbuster franchises. If those headwinds translate into a sustained drawdown, the bot's trailing stop or the top-12 retention rule can close Amgen."
     if symbol == "GILD":
         return "HIV revenue faces slower growth and competition; Gilead's oncology pivot and M&A integrations have to work to replace it. If the transition stalls and the drawdown hits the bot's thresholds, Gilead can be closed at the next review."
     if symbol == "ILMN":
-        return "GRAIL's regulatory overhang, competition from long-read sequencing, and reimbursement pressure can stall Illumina's consumable growth. If GRAIL or reimbursement trouble drives a sustained drawdown, the bot's stop or monthly floor can exit Illumina."
+        return "GRAIL's regulatory overhang, competition from long-read sequencing, and reimbursement pressure can stall Illumina's consumable growth. If GRAIL or reimbursement trouble drives a sustained drawdown, the bot's stop or the top-12 retention rule can exit Illumina."
     if symbol == "INTC":
         return "Foundry losses, process-node delays, and x86 share erosion could make Intel's turnaround a multi-year slog rather than a quick fix. If the turnaround keeps missing milestones and the drawdown breaches the bot's thresholds, Intel will be sold."
     if symbol == "MRVL":
-        return "Cyclical data-center spend, customer concentration in custom silicon, and acquisition integrations can create sharp earnings gaps for Marvell. If a demand gap or integration slip turns into a sustained drawdown, the bot can exit Marvell via its stop or monthly floor."
+        return "Cyclical data-center spend, customer concentration in custom silicon, and acquisition integrations can create sharp earnings gaps for Marvell. If a demand gap or integration slip turns into a sustained drawdown, the bot can exit Marvell via its stop or the top-12 retention rule."
     if symbol == "MU":
         return "Memory prices and supply gluts are cyclical; price-fixing scrutiny and capex timing can also turn the cycle against Micron. If the cycle rolls over and the drawdown hits the bot's thresholds, Micron can be closed."
     if symbol == "REGN":
-        return "Dupixent competition is intensifying, patent cliffs are coming, and pipeline setbacks could leave Regeneron's platform dependent on one drug. If those risks create a sustained drawdown, the bot's 15% trailing stop or monthly floor can close Regeneron."
+        return "Dupixent competition is intensifying, patent cliffs are coming, and pipeline setbacks could leave Regeneron's platform dependent on one drug. If those risks create a sustained drawdown, the bot's trailing stop or the top-12 retention rule can close Regeneron."
     if symbol == "SBUX":
         return "China consumer softness, U.S. unionization pressure, and domestic traffic slowdown can all hit Starbucks same-store sales at once. If traffic trends crack and the drawdown breaches the bot's thresholds, Starbucks can be sold."
     if symbol == "TXN":

@@ -493,7 +493,13 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
     else:
         sleeve_st = load_state("sleeve")
         current_set = {s for s in sleeve_st.get("holdings", {}) if s not in ("CASH",)}
-    weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n, current_set=current_set)
+    # The tradable target MUST come from the same hysteresis rule the monthly
+    # sim uses (apply_dual_threshold via sleeve_target: enter at rank <=8, hold
+    # until rank >12). sleeve_candidates' plain top-10 weights are display-only;
+    # using them for the signal drifted the live book away from the documented
+    # strategy (e.g. it queued an exit for a held name sitting at rank 11).
+    weights = sleeve_target(ds, P, i, current_holdings=current_set)
+    _display_weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n, current_set=current_set)
     target_set = set(weights.keys())
     stock_pct = sum(w for s, w in weights.items() if s in STOCKS)
     defensive_pct = 1.0 - stock_pct

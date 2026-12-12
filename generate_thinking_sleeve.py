@@ -88,7 +88,7 @@ def llm_day_note(facts: dict, prior_notes: list[str]) -> str | None:
 
 Voice (this matters most): a professional investment advisor walking a retail client through their statement. Warm, clear, and confident. Every move gets a reason a first-time investor can understand. Short sentences, plain words. No analyst stiffness, no jargon, no emojis, no hashtags. Do not start with the date, "As of today", "The portfolio", "It is worth noting", or "Overall".
 
-How the strategy works (never name indicators): 25 stocks are ranked by momentum; a name is bought once it reaches the top 8, held until it falls past 12, and the book is reviewed monthly. The book holds 10 names.
+How the strategy works (never name indicators): 25 stocks are ranked by momentum after every close; a name is bought once it reaches the top 8, held until it falls past 12, and the book holds 10 names.
 
 Today's facts ({facts['label']} close):
 - Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%, market regime: {facts['gate_txt']}
@@ -196,8 +196,8 @@ def advisor_sell(sym: str, rec: dict, outgoing_set: set) -> str:
         return (f"trimmed SHY ({ctx}) — SHY is the portfolio's short-term Treasury "
                 f"parking spot; we freed up a little of it to help fund purchases")
     if sym in outgoing_set:
-        return (f"sold {sym} ({ctx}) — it fell out of the top ranks in this month's "
-                f"scheduled review, so that money moves into stronger candidates")
+        return (f"sold {sym} ({ctx}) — it fell past the top-12 retention line in the latest "
+                f"momentum rankings, so that capital moves to a stronger candidate")
     if "cash" in rs:
         return f"trimmed a small slice of {sym} ({ctx}) to free up cash for new purchases"
     if "concentration" in rs or "conc" in rs:
@@ -218,8 +218,8 @@ def advisor_buy(sym: str, rec: dict, incoming_set: set) -> str:
         return (f"parked ${rec['total']:,.0f} in SHY, a short-term Treasury ETF — "
                 f"the defensive holding while market conditions stay fragile")
     if sym in incoming_set or re.match(r"buy\s+\d", rs.strip()):
-        return (f"bought {sym} ({ctx}) — it earned a spot in this month's scheduled "
-                f"review as one of the strongest momentum candidates")
+        return (f"bought {sym} ({ctx}) — it climbed into the top 8 in the latest momentum "
+                f"rankings, which is exactly the strategy's entry rule")
     if rec["qty"] < 5 or rec["total"] < 500:
         return f"added a small slice to {sym} ({ctx}) to bring the position up to its target weight"
     return f"added to {sym} ({ctx}) — momentum keeps building, so the position grew"
@@ -349,7 +349,7 @@ def main() -> None:
         # narrate that as one bookkeeping reset, not fake exits + fake entries.
         refresh = sorted(set(grp["SELL"]) & set(grp["BUY"]))
         if refresh:
-            bits.append("as part of the monthly portfolio refresh we sold and immediately "
+            bits.append("as part of a portfolio refresh we sold and immediately "
                         "repurchased " + ", ".join(refresh) +
                         " — a bookkeeping reset, not a change of view")
         for sym, rec in grp["SELL"].items():
@@ -416,7 +416,7 @@ def main() -> None:
             act.append("sell " + ", ".join(out))
         if inc:
             act.append("buy " + ", ".join(inc))
-        parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", as this month's review dictates. ")
+        parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", per the latest after-close review. ")
     else:
         parts.append("No new orders are queued. ")
     if gate == "SHY":
