@@ -39,6 +39,8 @@ LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "")  # empty => provider chain be
 # DeepInfra is primary: the Ollama Cloud key hits a weekly quota and the old
 # SiliconFlow key is dead. Override with STONKBOT_LLM_BASE/MODEL/KEY_FILE.
 _PROVIDERS = [
+    ("https://api.deepinfra.com/v1/openai", "deepseek-ai/DeepSeek-V4-Flash",
+     "/opt/stonk-ai/.secrets/deepinfra_narrative.key"),
     ("https://api.deepinfra.com/v1/openai", "moonshotai/Kimi-K2.6",
      "/opt/stonk-ai/.secrets/deepinfra_narrative.key"),
     ("https://ollama.com/v1", "kimi-k2.7-code:cloud",

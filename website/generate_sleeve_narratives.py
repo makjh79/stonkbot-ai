@@ -169,6 +169,17 @@ def _trade_reason_in_trader_voice(
                     f"We trimmed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). Position or sector sizing got too heavy, so we reduced risk."
                 )
+            elif "cash" in strategy or "cash raise" in rationale.lower():
+                if symbol == "SHY":
+                    reasons.append(
+                        f"We trimmed SHY today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                        f"({dollars}). SHY is the portfolio's Treasury parking spot; we freed up a little of it to help fund new purchases."
+                    )
+                else:
+                    reasons.append(
+                        f"We trimmed a small slice of {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                        f"({dollars}) to free up cash for new purchases."
+                    )
             else:
                 reasons.append(
                     f"We sold {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
