@@ -86,7 +86,7 @@ def llm_day_note(facts: dict, prior_notes: list[str]) -> str | None:
     prior = "\n".join(f"- {n}" for n in prior_notes[:3]) or "(none yet)"
     prompt = f"""You are the portfolio analyst for a public $100K momentum-investing experiment at stonkbot.ai. Write today's short closing note for a retail-investor audience.
 
-Voice (this matters most): casual, conversational, and genuinely human. Write like you're texting a smart friend after the market closes — short sentences, contractions, one plain observation up front. Avoid analyst stiffness. Do not start with the date, "As of today", "The portfolio", "It is worth noting", or "Overall". No emojis, no hashtags.
+Voice (this matters most): a professional investment advisor walking a retail client through their statement. Warm, clear, and confident. Every move gets a reason a first-time investor can understand. Short sentences, plain words. No analyst stiffness, no jargon, no emojis, no hashtags. Do not start with the date, "As of today", "The portfolio", "It is worth noting", or "Overall".
 
 How the strategy works (never name indicators): 25 stocks are ranked by momentum; a name is bought once it reaches the top 8, held until it falls past 12, and the book is reviewed monthly. The book holds 10 names.
 
@@ -97,7 +97,7 @@ Today's facts ({facts['label']} close):
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 2-4 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Reasons matter more than numbers.
+- 2-4 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers.
 - Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
 - Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
@@ -180,6 +180,49 @@ def fmt_qty(q: float) -> str:
     """Share counts are fractional (notional orders); trim trailing zeros."""
     s = f"{q:.4f}".rstrip("0").rstrip(".")
     return s or "0"
+
+
+def _trade_ctx(rec: dict) -> str:
+    q = fmt_qty(rec["qty"])
+    sh = "share" if rec["qty"] == 1 else "shares"
+    return f"{q} {sh} for ${rec['total']:,.0f}"
+
+
+def advisor_sell(sym: str, rec: dict, outgoing_set: set) -> str:
+    """Plain-English, advisor-voice reason for a sell. No internal jargon."""
+    ctx = _trade_ctx(rec)
+    rs = (rec["reason"] + " " + rec["strategy"]).lower()
+    if sym == "SHY":
+        return (f"trimmed SHY ({ctx}) — SHY is the portfolio's short-term Treasury "
+                f"parking spot; we freed up a little of it to help fund purchases")
+    if sym in outgoing_set:
+        return (f"sold {sym} ({ctx}) — it fell out of the top ranks in this month's "
+                f"scheduled review, so that money moves into stronger candidates")
+    if "cash" in rs:
+        return f"trimmed a small slice of {sym} ({ctx}) to free up cash for new purchases"
+    if "concentration" in rs or "conc" in rs:
+        return (f"trimmed {sym} ({ctx}) — it had grown to an outsized share of the book, "
+                f"and no single name is allowed to dominate")
+    if "stop" in rs or "thesis" in rs:
+        return (f"exited {sym} ({ctx}) after it triggered our exit rule — when a holding "
+                f"stops meeting the criteria, we sell without second-guessing")
+    why = rec["reason"] or rec["strategy"] or "risk rules"
+    return f"sold {sym} ({ctx}) — {why}"
+
+
+def advisor_buy(sym: str, rec: dict, incoming_set: set) -> str:
+    """Plain-English, advisor-voice reason for a buy. No internal jargon."""
+    ctx = _trade_ctx(rec)
+    rs = (rec["reason"] + " " + rec["strategy"]).lower()
+    if sym == "SHY":
+        return (f"parked ${rec['total']:,.0f} in SHY, a short-term Treasury ETF — "
+                f"the defensive holding while market conditions stay fragile")
+    if sym in incoming_set or re.match(r"buy\s+\d", rs.strip()):
+        return (f"bought {sym} ({ctx}) — it earned a spot in this month's scheduled "
+                f"review as one of the strongest momentum candidates")
+    if rec["qty"] < 5 or rec["total"] < 500:
+        return f"added a small slice to {sym} ({ctx}) to bring the position up to its target weight"
+    return f"added to {sym} ({ctx}) — momentum keeps building, so the position grew"
 
 
 def et_date_of(ts: str) -> str:
@@ -303,26 +346,13 @@ def main() -> None:
         incoming_set = set(signal.get("incoming") or [])
         outgoing_set = set(signal.get("outgoing") or [])
         for sym, rec in grp["SELL"].items():
-            q, sh = fmt_qty(rec["qty"]), "share" if rec["qty"] == 1 else "shares"
-            if sym in outgoing_set:
-                bits.append(f"sold {sym} — {q} {sh} for ${rec['total']:,.0f}; exited because it dropped out of the monthly rebalance")
-            elif "thesis" in (rec["reason"] + rec["strategy"]).lower():
-                bits.append(f"sold {sym} — thesis/stop rule triggered, {q} {sh}")
-            elif "stop" in (rec["reason"] + rec["strategy"]).lower():
-                bits.append(f"sold {sym} — stop hit, {q} {sh}")
-            else:
-                bits.append(f"sold {sym} — {rec['reason'] or rec['strategy'] or 'risk rule'}")
+            bits.append(advisor_sell(sym, rec, outgoing_set))
         for sym, rec in grp["BUY"].items():
-            q, sh = fmt_qty(rec["qty"]), "share" if rec["qty"] == 1 else "shares"
-            if sym in incoming_set:
-                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; fresh entry from the monthly rebalance")
-            elif rec["qty"] < 5 or rec["total"] < 500:
-                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; small top-up on an existing position")
-            else:
-                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; averaged in on strength")
+            bits.append(advisor_buy(sym, rec, incoming_set))
         n_held = len([s for s in state.get("holdings", {}) if s != "CASH"])
         add(f"decision-{day}", "decision",
-            f"Executed today: {'; '.join(bits)}. Book stands at {n_held} names.",
+            "Here's what we did, and why: " + "; ".join(bits) +
+            f". The book now stands at {n_held} names.",
             ts=grp["first_ts"])
 
     # ---- gate flips -----------------------------------------------------------
@@ -355,19 +385,19 @@ def main() -> None:
     trades_today = by_day.get(today)
     trade_bits = []
     if trades_today:
+        out_set = set(signal.get("outgoing") or [])
+        inc_set = set(signal.get("incoming") or [])
         for sym, rec in trades_today["SELL"].items():
-            reason = rec["reason"] or rec["strategy"] or "risk rule"
-            trade_bits.append(f"sold {sym} ({fmt_qty(rec['qty'])} shares for ${rec['total']:,.0f}) — {reason}")
+            trade_bits.append(advisor_sell(sym, rec, out_set))
         for sym, rec in trades_today["BUY"].items():
-            reason = rec["reason"] or rec["strategy"] or "entry signal"
-            trade_bits.append(f"bought {sym} ({fmt_qty(rec['qty'])} shares for ${rec['total']:,.0f}) — {reason}")
+            trade_bits.append(advisor_buy(sym, rec, inc_set))
     trades_txt = "; ".join(trade_bits)
 
     parts = [f"{label} close: "]
     if trade_bits:
-        parts.append("Trades: " + "; ".join(trade_bits) + ". ")
+        parts.append("Here's what we did today, and why: we " + "; we ".join(trade_bits) + ". ")
     else:
-        parts.append("No trades today. ")
+        parts.append("No trades today — nothing crossed a decision boundary, and quiet days are part of the plan. ")
     if signal.get("signal"):
         inc, out = signal.get("incoming") or [], signal.get("outgoing") or []
         act = []
@@ -375,10 +405,16 @@ def main() -> None:
             act.append("sell " + ", ".join(out))
         if inc:
             act.append("buy " + ", ".join(inc))
-        parts.append("Queued for next execution: " + "; ".join(act) + ". ")
+        parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", as this month's review dictates. ")
     else:
-        parts.append("Nothing crossed a decision boundary, so no new orders are queued. ")
-    parts.append(f"Book: {n_held} names, cash {cash_pct:.1f}%, gate {gate_txt}.")
+        parts.append("No new orders are queued. ")
+    if gate == "SHY":
+        stance = "the strategy stays defensive, with a large share parked in short-term Treasuries (SHY)"
+    elif gate == "QQQ":
+        stance = "the strategy is in its fully-invested, risk-on stance"
+    else:
+        stance = f"the strategy's stance is {gate_txt}"
+    parts.append(f"The book holds {n_held} names with {cash_pct:.1f}% in cash, and {stance}.")
 
     det_text = "".join(parts)
     existing_digest = next((e for e in entries if e.get("id") == f"digest-{today}"), None)
