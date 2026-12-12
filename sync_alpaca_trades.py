@@ -193,10 +193,10 @@ def infer_rationale(trades, rotation_enabled=False):
                     t["rationale"] = f"Concentration trim: reallocate {sym} to fund {buy_syms} (rotation disabled in policy)"
                     t["strategy"] = "conc_trim"
                 elif sell_pct <= 0.25:
-                    t["rationale"] = f"Cash raise: trim {sym} ({sell_pct:.0%} of position)"
+                    t["rationale"] = f"Cash raise: trim {sym} ({sell_pct:.1%} of position)"
                     t["strategy"] = "cash_raise"
                 else:
-                    t["rationale"] = f"Trim {sym} at {pnl_pct:+.1f}% ({sell_pct:.0%})"
+                    t["rationale"] = f"Trim {sym} at {pnl_pct:+.1f}% ({sell_pct:.1%})"
                     t["strategy"] = "trim"
 
             # Update position after sell
@@ -234,7 +234,7 @@ def main():
             "timestamp": ts,
             "action": side.upper(),
             "symbol": sym,
-            "qty": round(g["qty"]),
+            "qty": round(g["qty"], 6),
             "price": round(avg_price, 2),
             "total_value": round(g["total_cost"], 2),
             "strategy": "manual",
