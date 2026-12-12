@@ -518,6 +518,9 @@ def run_pass(title: str, symbols: list[str], fields: list[str], packs: dict, bas
             f"{holdings_brief}\n\n"
             f"FACTS:\n{json.dumps(facts, indent=2)}"
         )
+        out, model_used = llm_call(prompt)
+        if not out:
+            continue
         for sym in batch:
             gen = out.get(sym)
             if not isinstance(gen, dict):
