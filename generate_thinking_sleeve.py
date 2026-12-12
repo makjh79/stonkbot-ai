@@ -8,8 +8,8 @@ monthly-rebalanced momentum with dual-threshold hysteresis (buy rank <= 8,
 held until rank > 12, basket of 10).
 
 Entry types (deterministic, no LLM):
-  digest   - daily note after the morning scoring: rank movers, boundary
-             watch, book state, and whether anything crossed a decision line
+  digest   - daily note after the morning scoring: what the bot did and why
+             (trades with reasons, queued actions, book state)
   boundary - event: a name crosses a decision boundary (buy zone #8,
              top 10, exit buffer #11-12, exit line >#12)
   decision - event: real executions from trades_log.json, grouped by day
@@ -41,6 +41,7 @@ WATCHLIST = DATA / "dm_paper" / "sleeve_watchlist.json"
 STATE = DATA / "dm_paper" / "sleeve_state.json"
 SIGNAL = DATA / "dm_paper" / "sleeve_rebalance_signal.json"
 TRADES = WEB / "trades_log.json"
+POPUP_OUT = WEB / "popup_content.json"
 OUT_REPO = BASE / "website" / "thinking_stream.json"
 OUT_WEB = WEB / "thinking_stream.json"
 DIARY_REPO = BASE / "website" / "diary.json"
@@ -87,20 +88,20 @@ def llm_day_note(facts: dict, prior_notes: list[str]) -> str | None:
 
 Voice (this matters most): casual, conversational, and genuinely human. Write like you're texting a smart friend after the market closes — short sentences, contractions, one plain observation up front. Avoid analyst stiffness. Do not start with the date, "As of today", "The portfolio", "It is worth noting", or "Overall". No emojis, no hashtags.
 
-How the strategy works (never name indicators): we keep a leaderboard of 25 stocks ranked by momentum; we buy a name once it reaches the top 8, we keep holding until one falls past 12, and we review monthly. The book holds 10 names.
+How the strategy works (never name indicators): 25 stocks are ranked by momentum; a name is bought once it reaches the top 8, held until it falls past 12, and the book is reviewed monthly. The book holds 10 names.
 
 Today's facts ({facts['label']} close):
 - Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%, market regime: {facts['gate_txt']}
-- Leaderboard moves: {facts['movers'] or 'none — every name held its position'}
-- Boundary events: {facts['boundaries'] or 'none'}
-- Trades executed today: {facts['trades'] or 'none'}
+- Trades executed today, with reasons: {facts['trades'] or 'none'}
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
+- Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 2-4 sentences. Lead with the one thing that actually moved or mattered today.
-- Plain language only. Never use: {', '.join(BANNED_TOKENS)}. Talk about the leaderboard, momentum, pace, earning a spot, the exit line.
+- 2-4 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Reasons matter more than numbers.
+- Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
+- Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
-- Mention specific tickers when they moved or sit near a decision line; skip the rest.
+- Mention specific tickers only when they were traded or sit on a decision boundary; skip the rest.
 - Do not reuse openings or phrasing from recent notes:
 {prior}
 
@@ -173,6 +174,12 @@ def write_diary(note_text: str, today: str, now_iso: str, n_trades: int,
     payload = {"entries": [entry] + keep[:59]}
     atomic_write(DIARY_REPO, payload)
     atomic_write(DIARY_WEB, payload)
+
+
+def fmt_qty(q: float) -> str:
+    """Share counts are fractional (notional orders); trim trailing zeros."""
+    s = f"{q:.4f}".rstrip("0").rstrip(".")
+    return s or "0"
 
 
 def et_date_of(ts: str) -> str:
@@ -266,8 +273,8 @@ def main() -> None:
         ts = t.get("timestamp") or t.get("ts") or ""
         if not ts:
             continue
-        qty = int(t.get("qty") or 0)
-        if qty == 0:
+        qty = float(t.get("qty") or 0)
+        if qty <= 0:
             continue
         day = et_date_of(ts)
         if day < SLEEVE_ERA_START:
@@ -296,21 +303,23 @@ def main() -> None:
         incoming_set = set(signal.get("incoming") or [])
         outgoing_set = set(signal.get("outgoing") or [])
         for sym, rec in grp["SELL"].items():
+            q, sh = fmt_qty(rec["qty"]), "share" if rec["qty"] == 1 else "shares"
             if sym in outgoing_set:
-                bits.append(f"sold {sym} — {rec['qty']} share{'s' if rec['qty'] != 1 else ''} for ${rec['total']:,.0f}; exited because it dropped out of the monthly rebalance")
+                bits.append(f"sold {sym} — {q} {sh} for ${rec['total']:,.0f}; exited because it dropped out of the monthly rebalance")
             elif "thesis" in (rec["reason"] + rec["strategy"]).lower():
-                bits.append(f"sold {sym} — thesis/stop rule triggered, {rec['qty']} share{'s' if rec['qty'] != 1 else ''}")
+                bits.append(f"sold {sym} — thesis/stop rule triggered, {q} {sh}")
             elif "stop" in (rec["reason"] + rec["strategy"]).lower():
-                bits.append(f"sold {sym} — stop hit, {rec['qty']} share{'s' if rec['qty'] != 1 else ''}")
+                bits.append(f"sold {sym} — stop hit, {q} {sh}")
             else:
                 bits.append(f"sold {sym} — {rec['reason'] or rec['strategy'] or 'risk rule'}")
         for sym, rec in grp["BUY"].items():
+            q, sh = fmt_qty(rec["qty"]), "share" if rec["qty"] == 1 else "shares"
             if sym in incoming_set:
-                bits.append(f"bought {sym} — {rec['qty']} share{'s' if rec['qty'] != 1 else ''} for ${rec['total']:,.0f}; fresh entry from the monthly rebalance")
+                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; fresh entry from the monthly rebalance")
             elif rec["qty"] < 5 or rec["total"] < 500:
-                bits.append(f"bought {sym} — {rec['qty']} share{'s' if rec['qty'] != 1 else ''} for ${rec['total']:,.0f}; small top-up on an existing position")
+                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; small top-up on an existing position")
             else:
-                bits.append(f"bought {sym} — {rec['qty']} share{'s' if rec['qty'] != 1 else ''} for ${rec['total']:,.0f}; averaged in on strength")
+                bits.append(f"bought {sym} — {q} {sh} for ${rec['total']:,.0f}; averaged in on strength")
         n_held = len([s for s in state.get("holdings", {}) if s != "CASH"])
         add(f"decision-{day}", "decision",
             f"Executed today: {'; '.join(bits)}. Book stands at {n_held} names.",
@@ -331,28 +340,6 @@ def main() -> None:
     popup_payload = load_json(POPUP_OUT, default={})
     todays_trade_summary = popup_payload.get("todaysTradesSummary", "")
 
-    movers = []
-    for i in watchlist:
-        sym, rank, prev = i.get("symbol"), i.get("rank"), i.get("prev_rank")
-        if not sym or not rank or prev is None or prev == rank:
-            continue
-        delta = prev - rank  # positive = climbed
-        movers.append((abs(delta), delta, sym, rank, prev, i.get("buy_status") == "hold"))
-    movers.sort(reverse=True)
-
-    mover_bits = []
-    for _, delta, sym, rank, prev, held in movers[:4]:
-        verb = "climbed" if delta > 0 else "slipped"
-        bit = f"{sym} {verb} {prev}→{rank}"
-        if held and rank >= TOP_N + 1:
-            spots = EXIT_LINE - rank + 1
-            bit += f" — {spots} spot{'s' if spots != 1 else ''} from the exit edge"
-        elif not held and BUY_LINE < rank <= EXIT_LINE:
-            bit += f", {rank - BUY_LINE} spot{'s' if rank - BUY_LINE != 1 else ''} from the buy line"
-        elif not held and rank <= BUY_LINE:
-            bit += " — inside the buy line"
-        mover_bits.append(bit)
-
     n_held = len([s for s in state.get("holdings", {}) if s != "CASH"])
     cash = state.get("cash") or 0
     equity = state.get("equity") or 0
@@ -363,10 +350,24 @@ def main() -> None:
         label = datetime.fromisoformat(today).strftime("%b %-d")
     except Exception:
         label = today
+
+    # The note leads with WHAT the bot did and WHY — not rank mechanics.
+    trades_today = by_day.get(today)
+    trade_bits = []
+    if trades_today:
+        for sym, rec in trades_today["SELL"].items():
+            reason = rec["reason"] or rec["strategy"] or "risk rule"
+            trade_bits.append(f"sold {sym} ({fmt_qty(rec['qty'])} shares for ${rec['total']:,.0f}) — {reason}")
+        for sym, rec in trades_today["BUY"].items():
+            reason = rec["reason"] or rec["strategy"] or "entry signal"
+            trade_bits.append(f"bought {sym} ({fmt_qty(rec['qty'])} shares for ${rec['total']:,.0f}) — {reason}")
+    trades_txt = "; ".join(trade_bits)
+
     parts = [f"{label} close: "]
-    parts.append((". ".join(mover_bits) + ". ") if mover_bits
-                 else "Ranks unchanged across the 25-name universe. ")
-    parts.append(f"Book: {n_held} names, cash {cash_pct:.1f}%, gate {gate_txt}. ")
+    if trade_bits:
+        parts.append("Trades: " + "; ".join(trade_bits) + ". ")
+    else:
+        parts.append("No trades today. ")
     if signal.get("signal"):
         inc, out = signal.get("incoming") or [], signal.get("outgoing") or []
         act = []
@@ -374,21 +375,10 @@ def main() -> None:
             act.append("sell " + ", ".join(out))
         if inc:
             act.append("buy " + ", ".join(inc))
-        parts.append("Action queued for next execution: " + "; ".join(act) + ".")
+        parts.append("Queued for next execution: " + "; ".join(act) + ". ")
     else:
-        parts.append("No action: nothing crossed a decision boundary.")
-    movers_txt = "; ".join(mover_bits)
-
-    # Build the execution recap for the day note, using the same trade data.
-    trades_today = by_day.get(today)
-    trades_txt = ""
-    if trades_today:
-        tt = []
-        for sym, rec in trades_today["SELL"].items():
-            tt.append(f"sold {sym} ({rec['qty']} share{'s' if rec['qty'] != 1 else ''})")
-        for sym, rec in trades_today["BUY"].items():
-            tt.append(f"bought {sym} ({rec['qty']} share{'s' if rec['qty'] != 1 else ''})")
-        trades_txt = "; ".join(tt)
+        parts.append("Nothing crossed a decision boundary, so no new orders are queued. ")
+    parts.append(f"Book: {n_held} names, cash {cash_pct:.1f}%, gate {gate_txt}.")
 
     det_text = "".join(parts)
     existing_digest = next((e for e in entries if e.get("id") == f"digest-{today}"), None)
@@ -402,7 +392,7 @@ def main() -> None:
         facts = {
             "label": label, "n_held": n_held, "cash_pct": f"{cash_pct:.1f}",
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
-            "movers": movers_txt, "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
+            "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
             "trade_recap": todays_trade_summary,
         }
         llm_text = llm_day_note(facts, prior_notes)
