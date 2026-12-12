@@ -1406,6 +1406,23 @@ def _merge_holding_data(symbol: str, fresh: dict | None, cached: dict | None) ->
     return merged
 
 
+def _enrich_with_cached_fundamentals(item: dict) -> dict:
+    """Merge slow-moving cached fundamentals (smart_money_breakdown, momentum_XXd)
+    into a sleeve watchlist item. Safe: rank/price/session fields are untouched —
+    only business-quality and trend facts, which barely move day to day."""
+    if not item or not item.get("symbol"):
+        return item
+    cached = _cached_holding_lookup().get(item["symbol"]) or {}
+    merged = dict(item)
+    smb = cached.get("smart_money_breakdown") or cached.get("factor_breakdown")
+    if smb and not merged.get("smart_money_breakdown"):
+        merged["smart_money_breakdown"] = smb
+    for key in ("momentum_20d", "momentum_50d", "momentum_126d"):
+        if merged.get(key) is None and cached.get(key) is not None:
+            merged[key] = cached.get(key)
+    return merged
+
+
 def build_holding_data_lookup(symbols: list[str], holdings_lookup: dict[str, dict], watchlist_lookup: dict[str, dict]) -> dict[str, dict]:
     """Resolve every live holding, including names absent from the current scan."""
     cached = _cached_holding_lookup()
@@ -1847,7 +1864,7 @@ def main() -> None:
     holdings = list(sleeve_state.get("holdings", {}).keys())
     watchlist_symbols = [c["symbol"] for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")]
     holdings_lookup = {h["symbol"]: h for h in sleeve_holdings.get("holdings", []) if h.get("symbol")}
-    watchlist_lookup = {c["symbol"]: c for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")}
+    watchlist_lookup = {c["symbol"]: _enrich_with_cached_fundamentals(c) for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")}
     resolved_holdings = build_holding_data_lookup(
         [symbol for symbol in holdings if symbol != "CASH"], holdings_lookup, watchlist_lookup
     )
