@@ -17,9 +17,9 @@ from pathlib import Path
 import requests
 
 try:
-    from .generate_sleeve_narratives import _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative
+    from .generate_sleeve_narratives import _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
 except ImportError:
-    from generate_sleeve_narratives import _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative
+    from generate_sleeve_narratives import _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
 
 BOT_DIR = Path(os.environ.get("STONKBOT_BOT_DIR", "/opt/stonk-ai"))
 DATA_DIR = Path(os.environ.get("STONKBOT_DATA_DIR", "/opt/stonk-ai"))
@@ -588,6 +588,15 @@ def main() -> int:
         os.replace(tmp, path)
 
     n1 = run_pass("holdings", h_syms, HOLDING_FIELDS, holding_packs, holdings_map)
+    # The holdings validator strips rank language from LLM prose by design, so
+    # re-append the verified strength-rank line after polishing.
+    for sym, entry in holdings_map.items():
+        if not isinstance(entry, dict):
+            continue
+        line = holdings_strength_sentence(sym, resolved_holdings.get(sym))
+        cur = entry.get("howItsDoing") or ""
+        if line and line not in cur:
+            entry["howItsDoing"] = (cur + " " + line).strip()
     holdings_only = os.environ.get("STONKBOT_NARRATIVE_LLM_HOLDINGS_ONLY", "").strip() == "1"
     if holdings_only:
         output = Path(os.environ.get("STONKBOT_NARRATIVE_LLM_OUTPUT", "/tmp/popup_content_llm.json"))

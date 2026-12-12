@@ -1414,6 +1414,25 @@ def _holding_identity_text(symbol: str, fallback: str) -> str:
     return identities.get(symbol, _sentence(fallback))
 
 
+def holdings_strength_sentence(symbol: str, sleeve_holding: dict | None) -> str:
+    """Verified momentum-strength standing for the holdings popup.
+
+    Deterministic and factual: the rank comes from the live sleeve scan only
+    (never cached), so the published number cannot be stale or LLM-invented.
+    """
+    if symbol == "SHY":
+        return ("SHY is not part of the momentum screen — it is the short-term "
+                "Treasury parking spot the bot uses while defensive.")
+    h = sleeve_holding or {}
+    try:
+        rank = int(h.get("rank"))
+    except (TypeError, ValueError):
+        rank = None
+    if not rank or rank <= 0:
+        return ""
+    return f"It currently ranks #{rank} in the bot's momentum-strength screen."
+
+
 def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None, portfolio_data: dict | None = None, sleeve_holding: dict | None = None, rebalance_signal: dict | None = None, state: dict | None = None, is_new_entry: bool = False, is_exiting: bool = False, quote: dict | None = None, trades_by_symbol: dict[str, list[dict]] | None = None) -> dict:
     """Build a verified-data, punchy narrative for a current portfolio holding.
 
@@ -1477,8 +1496,11 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
     catalyst = _holdings_catalyst(symbol, momentum_252, rank, 0.0, 0.0, relvol, htext, growth_facts, is_shy=(symbol == "SHY"), note=note)
     why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score, weight, entry_return_pct, is_shy=(symbol == "SHY"), note=note)
 
-    # How it's doing: trend snapshot + sleeve posture.
+    # How it's doing: trend snapshot + verified momentum-strength standing.
     how = trend_sentence
+    strength = holdings_strength_sentence(symbol, sleeve_holding)
+    if strength:
+        how = f"{how} {strength}"
 
     # Risk: use the actual review/risk rules, not the popup's fixed display proxies.
     human_risk = _holdings_risk(symbol, risk)
