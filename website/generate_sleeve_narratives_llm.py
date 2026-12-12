@@ -373,78 +373,103 @@ def _has_banned_token(text: str) -> bool:
     return False
 
 
+def _first_banned_token(text: str) -> str | None:
+    """Return the first banned token found, or None."""
+    for token in BANNED_TOKENS:
+        if re.fullmatch(r"[a-z0-9]+", token):
+            if re.search(rf"\b{re.escape(token)}\b", text):
+                return token
+        elif token in text:
+            return token
+    return None
+
+
 def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = None, pack: dict | None = None) -> bool:
     if not isinstance(text, str):
+        print(f"[DEBUG validate_field] {sym}:{field}: text is not a string | text={text!r}", file=sys.stderr)
         return False
     t = text.strip()
+
+    def _reject(reason: str) -> bool:
+        preview = (t[:120] + "..." if len(t) > 120 else t).replace("\n", " ")
+        print(f"[DEBUG validate_field] {sym}:{field}: {reason} | text='{preview}'", file=sys.stderr)
+        return False
+
     if not (30 <= len(t) <= 700):
-        return False
+        return _reject(f"length {len(t)} out of range [30,700]")
     low = t.lower()
-    if _has_banned_token(low):
-        return False
+    banned = _first_banned_token(low)
+    if banned:
+        return _reject(f"banned token '{banned}'")
     for m in re.finditer(r"#(\d+)", t):
         n = int(m.group(1))
         allowed = {x for x in (rank, prev_rank, 8, 10, 12, 25) if x}
         if n not in allowed:
-            return False
+            return _reject(f"invented rank #{n} (allowed {sorted(allowed)})")
 
     pack = pack or {}
     is_holding = field in {"whyWeOwnIt", "howItsDoing"} or "holdings_writing_brief" in pack
     allowed_pcts = {round(abs(float(x)), 1) for x in pack.get("allowed_percentages", [])}
 
     if field == "todays_trade":
-        return 30 <= len(t) <= 700 and not _has_banned_token(low)
+        ok = 30 <= len(t) <= 700 and not _has_banned_token(low)
+        if not ok:
+            reason = "length/banned" if not (30 <= len(t) <= 700) else f"banned token '{_first_banned_token(low)}'"
+            return _reject(f"todays_trade failed ({reason})")
+        return True
 
     if field in {"whyOnWatchlist", "whatTriggersBuy"}:
         if field == "whatTriggersBuy":
             allowed_pcts.add(10.0)  # the standard equal-weight slot
         for match in re.finditer(r"([+-]?\d+(?:\.\d+)?)%", t):
-            if round(abs(float(match.group(1))), 1) not in allowed_pcts:
-                return False
+            val = round(abs(float(match.group(1))), 1)
+            if val not in allowed_pcts:
+                return _reject(f"percentage {match.group(1)}% ({val}%) not in allowed {sorted(allowed_pcts)}")
 
     if field == "whatTriggersBuy":
         if "after-close" not in low:
-            return False
+            return _reject("missing 'after-close'")
         held = bool(pack.get("held_now"))
         if held:
             if "12" not in low:
-                return False
+                return _reject("held name missing top-12 reference")
         elif not re.search(r"top[ -]?8|#8", low):
-            return False
+            return _reject("new buy missing top-8/#8 reference")
         defensive = str(pack.get("market_mode", "")).startswith("DEFENSIVE")
         if defensive:
             if "risk-on" not in low:
-                return False
+                return _reject("defensive mode missing 'risk-on'")
             if not any(token in low for token in ("defen", "shy", "tlt", "gld", "cash", "parked")):
-                return False
+                return _reject("defensive mode missing defensive asset reference")
 
     if is_holding and field in HOLDING_FIELDS:
         # Rank mentions are allowed when they cite the verified rank exactly
         # (enforced by the #N check above); only invented standings are rejected.
         # Every percentage in holdings prose must match a verified figure.
         for match in re.finditer(r"([+-]?\d+(?:\.\d+)?)%", t):
-            if round(abs(float(match.group(1))), 1) not in allowed_pcts:
-                return False
+            val = round(abs(float(match.group(1))), 1)
+            if val not in allowed_pcts:
+                return _reject(f"holdings percentage {match.group(1)}% ({val}%) not in allowed {sorted(allowed_pcts)}")
         # Holdings must never name data providers or use old regime language.
         if "alpaca" in low or "fmp" in low:
-            return False
+            return _reject("holdings names data provider")
         if "nearly fully invested" in low:
-            return False
+            return _reject("holdings uses banned phrase 'nearly fully invested'")
         if sym == "SHY" and re.search(r"\b(?:revenue|earnings|profit growth|product backdrop)\b", low):
-            return False
+            return _reject("SHY mentions operating fundamentals")
         if field == "whyWeOwnIt":
             weight = pack.get("sleeve_weight_pct")
             entry_return = pack.get("entry_return_pct")
             if weight is not None and f"{abs(float(weight)):.1f}%" not in t:
-                return False
+                return _reject(f"whyWeOwnIt missing weight {weight:.1f}%")
             if entry_return is not None and f"{abs(float(entry_return)):.1f}%" not in t:
-                return False
+                return _reject(f"whyWeOwnIt missing entry return {entry_return:.1f}%")
         if field == "catalyst" and sym != "SHY":
             business = pack.get("verified_business_figures") or {}
             for key in ("profit_growth_pct", "revenue_growth_pct", "return_on_equity_pct"):
                 value = business.get(key)
                 if value is not None and f"{abs(float(value)):.1f}%" not in t:
-                    return False
+                    return _reject(f"catalyst missing {key} {value:.1f}%")
         # Missing data blocks must simply go unmentioned — the percentage
         # whitelist above is the hallucination guard; public copy never
         # discusses data coverage.
