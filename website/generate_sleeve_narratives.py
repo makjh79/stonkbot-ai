@@ -129,54 +129,54 @@ def _trade_reason_in_trader_voice(
         rationale = (t.get("rationale") or "").strip()
         verb = _trade_action_verb(action)
         share_word = "share" if qty == 1 else "shares"
-        dollars = f"${total:,.0f}" if total else f"{qty:.0f} {share_word}"
+        dollars = f"${total:,.0f}" if total else f"{_fmt_qty(qty)} {share_word}"
         small_trade = qty < 5 or (total and total < 500)
 
         if strategy in ("entry", "avg-in") and action == "BUY":
             if symbol in incoming:
                 reasons.append(
-                    f"We initiated a new position in {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"We initiated a new position in {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). This was a fresh entry from the monthly rebalance because {symbol} ranked into the sleeve."
                 )
             elif small_trade:
                 reasons.append(
-                    f"We added a small slice to {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"We added a small slice to {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). The sleeve still likes the name, so we topped up a little."
                 )
             else:
                 reasons.append(
-                    f"We added to {symbol} today — {verb} {qty:.0f} {share_word} at {_price_fmt(price)} "
+                    f"We added to {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). The setup still scores well, so we averaged in on strength."
                 )
         elif strategy in ("thesis_exit", "cash_raise", "stop_exit", "full_sell") or action == "SELL":
             if symbol in outgoing:
                 reasons.append(
-                    f"We closed {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"We closed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). It dropped out of the monthly rebalance, so we rotated the capital into a stronger name."
                 )
             elif "stop" in rationale.lower() or "stop" in strategy:
                 reasons.append(
-                    f"We sold {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"We sold {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). The stop was hit, so we honored the risk rule and moved on."
                 )
             elif "thesis" in rationale.lower() or "thesis" in strategy:
                 reasons.append(
-                    f"We exited {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"We exited {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). The thesis broke, so we took the loss before it got worse."
                 )
             elif "concentration" in rationale.lower() or "sector" in rationale.lower():
                 reasons.append(
-                    f"We trimmed {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"We trimmed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). Position or sector sizing got too heavy, so we reduced risk."
                 )
             else:
                 reasons.append(
-                    f"We sold {symbol} today — {verb} {qty:.0f} shares at {_price_fmt(price)} "
+                    f"We sold {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). Reason: {rationale or strategy}."
                 )
         else:
             reasons.append(
-                f"We {verb} {qty:.0f} {share_word} of {symbol} today at {_price_fmt(price)} "
+                f"We {verb} {_fmt_qty(qty)} {share_word} of {symbol} today at {_price_fmt(price)} "
                 f"({dollars}). Context: {rationale or strategy or 'routine rebalance'}."
             )
 
@@ -318,6 +318,12 @@ def _summarize_todays_trades(
         )
 
     return " ".join(parts)
+
+
+def _fmt_qty(q: float) -> str:
+    """Fractional share counts (notional orders) trimmed of trailing zeros."""
+    s = f"{q:.4f}".rstrip("0").rstrip(".")
+    return s or "0"
 
 
 def _price_fmt(p) -> str:
