@@ -345,9 +345,20 @@ def main() -> None:
         bits = []
         incoming_set = set(signal.get("incoming") or [])
         outgoing_set = set(signal.get("outgoing") or [])
+        # Monthly refresh days sell and immediately repurchase the same names —
+        # narrate that as one bookkeeping reset, not fake exits + fake entries.
+        refresh = sorted(set(grp["SELL"]) & set(grp["BUY"]))
+        if refresh:
+            bits.append("as part of the monthly portfolio refresh we sold and immediately "
+                        "repurchased " + ", ".join(refresh) +
+                        " — a bookkeeping reset, not a change of view")
         for sym, rec in grp["SELL"].items():
+            if sym in refresh:
+                continue
             bits.append(advisor_sell(sym, rec, outgoing_set))
         for sym, rec in grp["BUY"].items():
+            if sym in refresh:
+                continue
             bits.append(advisor_buy(sym, rec, incoming_set))
         n_held = len([s for s in state.get("holdings", {}) if s != "CASH"])
         add(f"decision-{day}", "decision",
