@@ -844,6 +844,7 @@
             const breadthComp = comp.internal_breadth || {};
             const volComp = comp.vol_credit || {};
             const optionsSentimentScore = regime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score ?? 50;
+            const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
 
             document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
             document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
@@ -902,7 +903,6 @@
             const container = document.getElementById('lenses');
             container.innerHTML = '';
 
-            const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
             const engineLenses = [
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
