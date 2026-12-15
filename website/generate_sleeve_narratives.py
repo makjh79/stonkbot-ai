@@ -798,26 +798,38 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
     quality = (smb.get("quality") or {}).get("raw", {}) or {}
 
     # Upstream calls this eps_growth, but the FMP mapping is netIncomeGrowth.
+    # If the raw figure is capped at +/-200%, the underlying quarter was a huge
+    # swing (often loss-to-profit). Describe it as a turnaround instead of a
+    # hyperbolic growth percentage.
     growth = []
-    for label, value in (
-        ("profits", _safe_pct(earnings.get("eps_growth"))),
-        ("revenue", _safe_pct(earnings.get("revenue_growth"))),
+    eps_raw = earnings.get("eps_growth")
+    eps_value = _safe_pct(eps_raw)
+    capped_up = eps_raw is not None and (eps_raw >= 2.0 or earnings.get("eps_growth_capped") is True)
+    for label, value, is_capped in (
+        ("profits", eps_value, capped_up),
+        ("revenue", _safe_pct(earnings.get("revenue_growth")), False),
     ):
         if value is not None:
-            growth.append((label, value))
+            growth.append((label, value, is_capped))
 
     if growth:
-        clauses = [_fmp_growth_clause(label, value) for label, value in growth]
-        has_positive = any(value >= 0.0005 for _, value in growth)
-        has_negative = any(value <= -0.0005 for _, value in growth)
+        clauses = []
+        for label, value, is_capped in growth:
+            if is_capped and value >= 0.0005:
+                clauses.append(f"{label} have returned to profit")
+            else:
+                clauses.append(_fmp_growth_clause(label, value))
+        has_positive = any(value >= 0.0005 for _, value, _ in growth)
+        has_negative = any(value <= -0.0005 for _, value, _ in growth)
+        joiner = " and "
         if has_positive and has_negative:
             facts.append(f"The business picture is more mixed: {clauses[0]} while {clauses[1]}.")
         elif has_positive:
-            facts.append(f"The business backs the move: {' and '.join(clauses)}.")
+            facts.append("The business backs the move: " + joiner.join(clauses) + ".")
         elif has_negative:
-            facts.append(f"The weak spot is the business: {' and '.join(clauses)}.")
+            facts.append("The weak spot is the business: " + joiner.join(clauses) + ".")
         else:
-            facts.append(f"The business is roughly flat: {' and '.join(clauses)}.")
+            facts.append("The business is roughly flat: " + joiner.join(clauses) + ".")
     else:
         roe = _plausible_margin(quality.get("roe"))
         if roe is not None and roe >= 0.10:
@@ -991,17 +1003,25 @@ def _trigger_data_snapshot(data: dict) -> str:
     smb = data.get("smart_money_breakdown") or {}
     earnings = (smb.get("earnings") or {}).get("raw", {}) or {}
     growth = []
-    for label, value in (
-        ("profits", _safe_pct(earnings.get("eps_growth"))),
-        ("revenue", _safe_pct(earnings.get("revenue_growth"))),
+    eps_raw = earnings.get("eps_growth")
+    eps_value = _safe_pct(eps_raw)
+    capped_up = eps_raw is not None and (eps_raw >= 2.0 or earnings.get("eps_growth_capped") is True)
+    for label, value, is_capped in (
+        ("profits", eps_value, capped_up),
+        ("revenue", _safe_pct(earnings.get("revenue_growth")), False),
     ):
         if value is not None:
-            growth.append((label, value))
+            growth.append((label, value, is_capped))
     has_growth = bool(growth)
     if growth:
-        clauses = [_fmp_growth_clause(label, value) for label, value in growth]
-        has_positive = any(value >= 0.0005 for _, value in growth)
-        has_negative = any(value <= -0.0005 for _, value in growth)
+        clauses = []
+        for label, value, is_capped in growth:
+            if is_capped and value >= 0.0005:
+                clauses.append(f"{label} have returned to profit")
+            else:
+                clauses.append(_fmp_growth_clause(label, value))
+        has_positive = any(value >= 0.0005 for _, value, _ in growth)
+        has_negative = any(value <= -0.0005 for _, value, _ in growth)
         joiner = " while " if has_positive and has_negative else " and "
         parts.append(joiner.join(clauses))
 
@@ -1415,7 +1435,7 @@ def _enrich_with_cached_fundamentals(item: dict) -> dict:
     cached = _cached_holding_lookup().get(item["symbol"]) or {}
     merged = dict(item)
     smb = cached.get("smart_money_breakdown") or cached.get("factor_breakdown")
-    if smb and not merged.get("smart_money_breakdown"):
+    if smb:
         merged["smart_money_breakdown"] = smb
     for key in ("momentum_20d", "momentum_50d", "momentum_126d"):
         if merged.get(key) is None and cached.get(key) is not None:

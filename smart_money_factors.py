@@ -369,8 +369,18 @@ def _normalize_fmp_data(data: Dict) -> Dict:
 
 def _earnings_momentum_score(symbol: str, info: Dict, estimates: Dict, fmp: Optional[Dict] = None) -> Tuple[float, Dict]:
     """Score 0-100 for earnings momentum: estimate revisions, growth, surprise direction."""
+    # Cap extremely high/low net-income-derived growth before it leaks into prose.
+    # Values >200% usually mean a swing from a tiny/negative base quarter and are
+    # misleading when read as ordinary "profits up X%". Those cases are better
+    # described as "returned to profit" by the narrative layer.
+    MAX_REPORTED_GROWTH = 2.0
+    MIN_REPORTED_GROWTH = -0.8
+    eg_raw = fmp.get("earningsGrowth") if fmp else info.get("earningsGrowth")
+    if eg_raw is not None:
+        eg_raw = max(MIN_REPORTED_GROWTH, min(MAX_REPORTED_GROWTH, eg_raw))
+
     raw = {
-        "eps_growth": fmp.get("earningsGrowth") if fmp else info.get("earningsGrowth"),
+        "eps_growth": eg_raw,
         "revenue_growth": fmp.get("revenueGrowth") if fmp else info.get("revenueGrowth"),
         "forward_eps": fmp.get("forwardEps") if fmp else info.get("forwardEps"),
         "trailing_eps": fmp.get("trailingEps") if fmp else info.get("trailingEps"),
