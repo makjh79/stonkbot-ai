@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v87-lens-words';
+            window.__RADAR_VERSION='20261215-radar-v88-brief-typography';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v87-lens-words">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v88-brief-typography">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -224,25 +224,29 @@
         .vital-value{font-size:18px;font-weight:800;letter-spacing:-.02em;}
         .vital-sub{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
 
-        /* Brief */
+        /* Market Brief — editorial, readable narrative card */
         .brief-card{
-            background:linear-gradient(180deg, rgba(0,217,255,.06), rgba(13,17,23,.85));
-            border:1px solid rgba(0,217,255,.12);border-radius:20px;
-            padding:22px;margin-bottom:28px;backdrop-filter:blur(12px);
-            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+            background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(13,17,23,.88));
+            border:1px solid rgba(255,255,255,.09);border-radius:20px;
+            padding:28px 26px;margin-bottom:28px;
+            backdrop-filter:blur(12px);
+            box-shadow:0 18px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
             position:relative;overflow:hidden;
+            text-align:center;
         }
-        .brief-card::before{
-            content:'';position:absolute;inset:0;pointer-events:none;
-            background:radial-gradient(500px 220px at 50% -20%, rgba(0,217,255,.08), transparent 70%);
+        .brief-card::before{display:none;}
+        .brief-card::after{
+            content:'';position:absolute;left:0;top:28px;bottom:28px;width:3px;
+            background:linear-gradient(180deg, var(--cyan), transparent);border-radius:0 2px 2px 0;opacity:.45;
         }
         .brief-label{
             position:relative;z-index:1;
-            font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--cyan);margin-bottom:10px;
+            font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;
         }
         .brief-text{
-            position:relative;z-index:1;
-            font-size:clamp(16px,4vw,20px);line-height:1.5;font-weight:600;color:var(--text);
+            position:relative;z-index:1;display:inline-block;text-align:left;
+            font-size:clamp(15px,3.4vw,18px);line-height:1.65;font-weight:450;letter-spacing:.005em;
+            color:rgba(255,255,255,.90);text-wrap:balance;max-width:720px;
         }
 
         /* Section titles */
@@ -424,8 +428,8 @@
             .lens-name{font-size:14px;}
             .lens-score{font-size:30px;min-width:42px;}
             .section-title{margin:30px 0 12px;}
-            .brief-card{padding:18px;}
-            .brief-text{font-size:clamp(15px,4vw,18px);}
+            .brief-card{padding:22px 18px;}
+            .brief-text{font-size:clamp(15px,3.6vw,17px);line-height:1.6;max-width:100%;}
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
