@@ -7017,12 +7017,22 @@ function updateDashboard(data, marketStatus) {
         }
 
         async function updatePerformanceDetailData() {
-            // Fetch fresh data including history for day change
-            const [data, marketIndices, historyData] = await Promise.all([
+            // Fetch fresh data including history for day change; also fetch live
+            // quotes so the benchmark comparison matches the race card exactly
+            // when live data is fresh.
+            const [data, marketIndices, historyData, lqRes] = await Promise.all([
                 fetchPortfolioData(),
                 fetchMarketIndices(),
-                fetch('./portfolio_history.json?t=' + Date.now()).then(r => r.json()).catch(() => ({checks: []}))
+                fetch('./portfolio_history.json?t=' + Date.now()).then(r => r.json()).catch(() => ({checks: []})),
+                fetch('./live_quotes.json?t=' + Date.now()).catch(() => null)
             ]);
+
+            let liveQuotes = null;
+            try {
+                if (lqRes && lqRes.ok) liveQuotes = await lqRes.json();
+            } catch (e) { liveQuotes = null; }
+            const liveFresh = liveQuotes && liveQuotes.portfolio_value && liveQuotes.timestamp &&
+                (Date.now() - new Date(liveQuotes.timestamp).getTime()) < 90000;
 
             const portfolioValue = data.account?.portfolio_value || 0;
             const totalPl = data.total_pl || 0;
@@ -7063,7 +7073,16 @@ function updateDashboard(data, marketStatus) {
             const dowData = marketIndices?.['Dow Jones'] || {};
             const nasdaqData = marketIndices?.['NASDAQ'] || {};
 
-            const sp500Num = sp500Data.return_pct ?? null;
+            // Prefer the live SIP layer for SPY so the Market Comparison modal
+            // shows the same since-reset S&P 500 return as the race card.
+            let sp500Num = sp500Data.return_pct ?? null;
+            let sp500CurrentValue = sp500Data.current_value ?? null;
+            let sp500SourceLabel = 'Daily close';
+            if (liveFresh && liveQuotes.spy && typeof liveQuotes.spy.return_pct === 'number') {
+                sp500Num = liveQuotes.spy.return_pct;
+                sp500CurrentValue = liveQuotes.spy.value ?? null;
+                sp500SourceLabel = 'Live';
+            }
             const dowNum = dowData.return_pct ?? null;
             const nasdaqNum = nasdaqData.return_pct ?? null;
 
@@ -7080,6 +7099,7 @@ function updateDashboard(data, marketStatus) {
 
                 const isNegative = totalReturn < 0;
                 const accentColor = isNegative ? 'var(--accent-red)' : 'var(--accent-green)';
+                const sp500DateEl = document.getElementById('detail-sp500-date');
 
                 // Update values
                 if (portfolioValueEl) {
@@ -7117,6 +7137,9 @@ function updateDashboard(data, marketStatus) {
                 if (sp500PctEl) {
                     sp500PctEl.textContent = (sp500Num >= 0 ? '+' : '') + sp500Num.toFixed(2) + '%';
                     sp500PctEl.style.color = sp500Num < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+                }
+                if (sp500DateEl) {
+                    sp500DateEl.textContent = sp500SourceLabel + ' • ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                 }
                 if (dowPctEl) { dowPctEl.textContent = (dowNum >= 0 ? '+' : '') + dowNum.toFixed(2) + '%'; dowPctEl.style.color = dowNum < 0 ? 'var(--accent-red)' : 'var(--accent-green)'; }
                 if (nasdaqPctEl) { nasdaqPctEl.textContent = (nasdaqNum >= 0 ? '+' : '') + nasdaqNum.toFixed(2) + '%'; nasdaqPctEl.style.color = nasdaqNum < 0 ? 'var(--accent-red)' : 'var(--accent-green)'; }
@@ -12963,7 +12986,7 @@ function updateDashboard(data, marketStatus) {
                             <div style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
                                 <div id="detail-sp500-bar" style="height: 100%; width: 0%; background: var(--text-muted); border-radius: 3px;"></div>
                             </div>
-                            <div style="font-size: 0.6rem; color: var(--text-muted); margin-top: 0.25rem;">Broad market benchmark index</div>
+                            <div id="detail-sp500-date" style="font-size: 0.6rem; color: var(--text-muted); margin-top: 0.25rem;">Live data • Updates every 30s</div>
                         </div>
     
                         <!-- DOW JONES -->
