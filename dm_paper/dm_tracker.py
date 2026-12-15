@@ -309,32 +309,25 @@ def _sleeve_drawdown_pct():
 
 def compute_stock_pct(regime: dict, sleeve_drawdown_pct: float = 0.0) -> float:
     """
-    Determine target stock allocation based on Market Radar regime and trend.
-    - FGI is contrarian: low FGI = buy more stocks, high FGI = get defensive.
+    Determine target stock allocation from the unified Bot Regime exposure target.
     - Trend multiplies but never kills the allocation.
     - A large drawdown overrides everything and parks in the circuit-breaker gate.
     """
     if sleeve_drawdown_pct <= DRAWDOWN_CIRCUIT_BREAKER_PCT:
         return 0.0
 
-    regime_label = (regime.get("regime") or regime.get("signal") or "hold").lower()
-    if regime_label not in REGIME_STOCK_PCT:
-        if regime_label == "buy":
-            regime_label = "accumulate"
-        elif regime_label == "sell":
-            regime_label = "defend"
-        else:
-            regime_label = "hold"
+    bot = regime.get("bot_regime", {})
+    bot_regime = bot.get("regime") or regime.get("regime") or "Caution / Chop"
+    exposure_target = bot.get("exposure_target")
 
-    fgi = regime.get("fear_greed_index") or regime.get("risk_appetite_index", 50.0)
+    if exposure_target is None:
+        # Fallback only if bot_regime is missing.
+        exposure_target = {"Risk-On": 0.95, "Caution / Chop": 0.65, "Recovery Thrust": 0.55, "Defensive": 0.20}.get(bot_regime, 0.50)
+
     trend_regime = (regime.get("trend_regime") or "neutral").lower()
     trend_mult = TREND_MULTIPLIER.get(trend_regime, 0.8)
 
-    base = REGIME_STOCK_PCT[regime_label]
-    if fgi >= EXTREME_GREED_FGI:
-        base = EXTREME_GREED_STOCK_PCT
-
-    return max(0.0, min(1.0, base * trend_mult))
+    return max(0.0, min(1.0, exposure_target * trend_mult))
 
 
 def dm_signal(ds, P, i):
