@@ -592,9 +592,9 @@
                 <div class="vital-sub" id="vital-vix-sub">Term structure stress</div>
             </div>
             <div class="vital">
-                <div class="vital-label">Legacy FGI</div>
+                <div class="vital-label">Fear &amp; Greed Index</div>
                 <div class="vital-value" id="vital-fgi">—</div>
-                <div class="vital-sub" id="vital-fgi-sub">Tactical throttle only</div>
+                <div class="vital-sub" id="vital-fgi-sub">Market sentiment 0–100</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Last updated</div>
@@ -851,17 +851,14 @@
             document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
             document.getElementById('vital-vix-sub').textContent = volComp.vix_term_source || 'Term structure stress';
 
-            // Legacy FGI as throttle
-            const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
-            const fgiLabel = regime.fear_greed_label || '—';
+            // FGI vital - now the primary sentiment gauge, not a legacy throttle
             document.getElementById('vital-fgi').textContent = `${Math.round(fgi)}`;
             document.getElementById('vital-fgi').style.color = fgiColor(fgi);
+            let throttleText = `${fgiLabel} · Bot throttle`;
             const throttle = re.fgi_throttle || {};
-            let throttleText = 'Tactical throttle only';
-            if (throttle.dip_buy_enabled) throttleText = 'DIP buy enabled (extreme fear)';
-            else if (throttle.breakout_block) throttleText = 'Breakout block (extreme greed)';
+            if (throttle.dip_buy_enabled) throttleText = `${fgiLabel} · DIP buy enabled`;
+            else if (throttle.breakout_block) throttleText = `${fgiLabel} · Breakout block`;
             document.getElementById('vital-fgi-sub').textContent = throttleText;
-
             document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
 
             // Brief
