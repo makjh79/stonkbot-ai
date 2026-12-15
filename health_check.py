@@ -384,7 +384,7 @@ def check_credit_feed():
         except Exception:
             pass
 
-    vc = d.get('regime_engine', {}).get('components', {}).get('vol_credit', {})
+    vc = d.get('components', {}).get('vol_credit', {})
     cred = vc.get('credit', {})
     src = cred.get('source') or 'unknown'
     if src != 'fred_hy_oas':

@@ -101,7 +101,7 @@ def load_market_regime() -> Dict:
         return {}
     try:
         data = json.loads(MARKET_REGIME_FILE.read_text(encoding="utf-8"))
-        return data.get("regime_engine", {})
+        return data.get("bot_regime", {})
     except Exception as e:
         logger.warning(f"Could not load market regime: {type(e).__name__}: {e}")
         return {}
