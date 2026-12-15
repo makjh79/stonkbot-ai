@@ -2382,18 +2382,28 @@ def compose_market_brief(
     return f"{headline} {hook}{rotation}{disp_note}"
 
 
+# Provider for LLM market briefs: DeepInfra DeepSeek-V4-Flash.
+# Override with OPENCLAW_LLM_URL/OPENCLAW_LLM_KEY/OPENCLAW_LLM_MODEL.
+_LLM_DEEPINFRA_BASE = "https://api.deepinfra.com/v1/openai"
+_LLM_DEEPINFRA_MODEL = "deepseek-ai/DeepSeek-V4-Flash"
+_LLM_DEEPINFRA_KEY_FILE = "/opt/stonk-ai/.secrets/deepinfra_narrative.key"
+
+
+def _llm_provider_chain() -> list[tuple[str, str, str]]:
+    api_url = os.getenv("OPENCLAW_LLM_URL") or os.getenv("STONKBOT_LLM_BASE")
+    api_key = os.getenv("OPENCLAW_LLM_KEY") or os.getenv("STONKBOT_LLM_KEY")
+    model = os.getenv("OPENCLAW_LLM_MODEL") or os.getenv("STONKBOT_LLM_MODEL") or ""
+    key_file = os.getenv("STONKBOT_LLM_KEY_FILE") or _LLM_DEEPINFRA_KEY_FILE
+    if api_url:
+        return [(api_url, model or _LLM_DEEPINFRA_MODEL, api_key or key_file)]
+    return [(_LLM_DEEPINFRA_BASE, _LLM_DEEPINFRA_MODEL, key_file)]
+
+
 def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]:
     """
-    Try to generate a concise market brief via a configured LLM.
-    Falls back to None if no LLM endpoint/key is configured or the call fails.
+    Try to generate a concise market brief via the configured LLM chain.
+    Falls back to None if no LLM endpoint/key is configured or every call fails.
     """
-    api_url = os.getenv("OPENCLAW_LLM_URL") or os.getenv("LLM_API_URL")
-    api_key = os.getenv("OPENCLAW_LLM_KEY") or os.getenv("LLM_API_KEY")
-    model = os.getenv("OPENCLAW_LLM_MODEL") or os.getenv("LLM_MODEL") or ""
-
-    if not api_url:
-        return None
-
     system_prompt = (
         "You are a senior market analyst. Write ONE concise paragraph for a retail investor. "
         "Use trader/analyst/economist tone. Interpret the data; don't just list numbers. "
@@ -2406,7 +2416,8 @@ def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]
         "Use plain English that a non-professional investor can understand."
     )
 
-    payload: Dict = {
+    headers_base = {"Content-Type": "application/json"}
+    payload_base = {
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -2414,30 +2425,40 @@ def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]
         "temperature": 0.4,
         "max_tokens": 250,
     }
-    if model:
-        payload["model"] = model
 
-    headers = {"Content-Type": "application/json"}
-    if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
-
-    try:
-        resp = requests.post(api_url, json=payload, headers=headers, timeout=timeout)
-        if resp.status_code != 200:
-            logger.warning("LLM brief HTTP %s: %s", resp.status_code, resp.text[:200])
-            return None
-        data = resp.json()
-        # Common response shapes
-        if "choices" in data and data["choices"]:
-            return data["choices"][0].get("message", {}).get("content", "").strip()
-        if "response" in data:
-            return data["response"].strip()
-        if "content" in data:
-            return data["content"].strip()
-        return None
-    except Exception as e:
-        logger.warning("LLM brief failed: %s", e)
-        return None
+    for base_url, model, key_file_or_key in _llm_provider_chain():
+        api_key = key_file_or_key
+        if api_key and not api_key.startswith("sk-") and Path(api_key).is_file():
+            try:
+                api_key = Path(api_key).read_text(encoding="utf-8").strip()
+            except Exception:
+                api_key = ""
+        if not api_key:
+            continue
+        headers = {**headers_base, "Authorization": f"Bearer {api_key}"}
+        payload = {**payload_base}
+        if model:
+            payload["model"] = model
+        endpoint = base_url.rstrip("/") + "/chat/completions"
+        try:
+            resp = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
+            if resp.status_code != 200:
+                logger.warning("LLM brief %s HTTP %s: %s", endpoint, resp.status_code, resp.text[:200])
+                continue
+            data = resp.json()
+            text = None
+            if "choices" in data and data["choices"]:
+                text = data["choices"][0].get("message", {}).get("content", "").strip()
+            elif "response" in data:
+                text = data["response"].strip()
+            elif "content" in data:
+                text = data["content"].strip()
+            if text:
+                return text
+        except Exception as e:
+            logger.warning("LLM brief %s failed: %s", endpoint, e)
+            continue
+    return None
 
 
 def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
