@@ -209,19 +209,20 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
 def _expected_bot_regime_from_fgi(fgi: float, bot_regime: Dict[str, Any]) -> str:
     """
     Reconstruct the expected Bot Regime from FGI (without persistence state).
-    Mirrors the logic in market_analyzer.py derive_bot_regime.
+    Mirrors the contrarian logic in market_analyzer.py derive_bot_regime.
     """
     details = bot_regime.get("details", {})
     if details.get("crash_override"):
         return "Defensive"
-    if fgi >= 70:
-        # Persistence-dependent; guard only checks the band is plausible.
-        return "Risk-On" if bot_regime.get("confirmed") else "Caution / Chop"
-    if fgi >= 50:
-        return "Caution / Chop"
-    if fgi >= 30:
-        return "Recovery Thrust" if details.get("recovery_confirmed") else "Caution / Chop"
-    return "Defensive"
+    if fgi >= 80:
+        return "Defensive"
+    if fgi >= 60:
+        return "Trim"
+    if fgi >= 40:
+        return "Caution / Hold"
+    if fgi > 20:
+        return "Accumulate" if bot_regime.get("confirmed") else "Caution / Hold"
+    return "Aggressive Accumulate" if bot_regime.get("confirmed") else "Caution / Hold"
 
 
 def _fgi_label(fgi: float) -> str:

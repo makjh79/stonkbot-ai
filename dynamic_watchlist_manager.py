@@ -110,44 +110,42 @@ def load_market_regime() -> Dict:
 def regime_buy_gate(regime: Dict, tier: str, readiness: float) -> Tuple[str, str]:
     """
     Return (status, reason) for a candidate given the current market regime.
+    Status: queued / add / blocked.
 
-    Status:
-      queued   - allowed to enter
-      add      - held and allowed to add
-      blocked  - regime gate blocked
+    Contrarian regime mapping:
+      - Aggressive Accumulate / Accumulate: all tiers, full sizing.
+      - Caution / Hold: only PRIME / STRONG_NOW, reduced size.
+      - Trim: PRIME only, half size (trim mode).
+      - Defensive: pause new buys.
     """
-    label = regime.get("regime", "Caution / Chop")
+    label = regime.get("regime", "Caution / Hold")
 
-    # Defensive: pause new buys entirely
     if label == "Defensive":
         return "blocked", "Defensive regime: new buys paused"
 
-    # Recovery Thrust: PRIME/CONVICTION at half sizing, but never larger than Caution
-    if label == "Recovery Thrust":
-        if tier in ("PRIME", "STRONG_NOW", "CONVICTION", "NOW"):
-            return "queued", f"{label}: selective PRIME/CONVICTION at half size"
-        return "blocked", f"{label}: only PRIME/CONVICTION allowed"
+    if label == "Trim":
+        if tier in ("PRIME", "STRONG_NOW"):
+            return "queued", f"{label}: PRIME only at reduced size"
+        return "blocked", f"{label}: only PRIME allowed while trimming"
 
-    # Caution / Chop: only PRIME / STRONG_NOW / highest-conviction, reduced size
-    if label in ("Caution / Chop",):
+    if label == "Caution / Hold":
         if tier in ("PRIME", "STRONG_NOW"):
             return "queued", f"{label}: PRIME only entry"
         return "blocked", f"{label}: only PRIME tier allowed"
 
-    # Risk-On: all tiers eligible (existing behavior)
+    # Accumulate / Aggressive Accumulate: all tiers eligible
     return "queued", f"{label}: normal entry"
 
 
 def regime_sizing_multiplier(regime: Dict, readiness: float) -> float:
-    """Scale target position size by regime."""
-    label = regime.get("regime", "Caution / Chop")
+    """Scale target position size by contrarian regime."""
+    label = regime.get("regime", "Caution / Hold")
     base = _readiness_sizing_multiplier(readiness)
-    if label == "Risk-On":
+    if label in ("Aggressive Accumulate", "Accumulate"):
         return base
-    if label == "Recovery Thrust":
-        # Half-size vs Risk-On, and must not exceed Caution sizing
+    if label == "Trim":
         return base * 0.5
-    if label == "Caution / Chop":
+    if label == "Caution / Hold":
         return base * 0.65
     # Defensive
     return 0.0
@@ -157,18 +155,15 @@ def regime_atr_multiplier(regime: Dict) -> Tuple[float, float]:
     """
     Return (hard_stop_mult, trailing_stop_mult) adjusted for regime.
 
-    We keep ATR multiples stable across normal and defensive regimes; letting
-    position sizing carry the risk-off load avoids being systematically
-    stopped out by noise in choppy markets. In Risk-On we run slightly wider
-    stops to ride winners; in Caution/Recovery we keep normal width; only in
-    Defensive do we tighten as a profit-lock / panic guard, not on fresh entries.
+    Wider stops in Accumulate regimes to ride winners; normal width in
+    Caution / Hold / Trim; tighter trailing in Defensive to lock profits.
     """
-    label = regime.get("regime", "Caution / Chop")
-    if label == "Risk-On":
+    label = regime.get("regime", "Caution / Hold")
+    if label in ("Aggressive Accumulate", "Accumulate"):
         return 1.75, 2.25
-    if label in ("Caution / Chop", "Recovery Thrust"):
+    if label in ("Caution / Hold", "Trim"):
         return 1.50, 2.0
-    # Defensive: tighter trailing stop to lock profits; hard stop unchanged
+    # Defensive
     return 1.50, 1.75
 
 

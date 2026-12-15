@@ -208,9 +208,10 @@ REGIME_CRASH_VIX_LEVEL = 30.0        # VIX spike -> immediate Defensive override
 REGIME_CRASH_VIX_TERM_MAX = 1.05     # VIX / VIX3M
 
 REGIME_EXPOSURE_TARGETS = {
-    "Risk-On": 0.95,
-    "Caution / Chop": 0.65,
-    "Recovery Thrust": 0.55,
+    "Aggressive Accumulate": 0.90,
+    "Accumulate": 0.70,
+    "Caution / Hold": 0.50,
+    "Trim": 0.35,
     "Defensive": 0.20,
 }
 
@@ -2409,6 +2410,19 @@ def _fgi_zone(fgi: float) -> str:
     return "extreme_fear"
 
 
+def _fgi_zone_exposure(fgi: float) -> Tuple[str, float]:
+    """Contrarian zone → Bot Regime → exposure target."""
+    if fgi >= 80:
+        return "Defensive", REGIME_EXPOSURE_TARGETS["Defensive"]
+    if fgi >= 60:
+        return "Trim", REGIME_EXPOSURE_TARGETS["Trim"]
+    if fgi >= 40:
+        return "Caution / Hold", REGIME_EXPOSURE_TARGETS["Caution / Hold"]
+    if fgi > 20:
+        return "Accumulate", REGIME_EXPOSURE_TARGETS["Accumulate"]
+    return "Aggressive Accumulate", REGIME_EXPOSURE_TARGETS["Aggressive Accumulate"]
+
+
 def derive_bot_regime(
     fgi: float,
     primary_trend: Dict,
@@ -2417,13 +2431,17 @@ def derive_bot_regime(
     output_dir: Path,
 ) -> Tuple[str, Dict]:
     """
-    Derive the Bot Regime from the Fear & Greed Index plus confirmation rules.
+    Derive the Bot Regime from the Fear & Greed Index using a contrarian stance.
 
-    Bot Regime is a filtered application of FGI:
-      - Risk-On:      FGI >= 70 and confirmed by 2-day persistence
-      - Caution/Chop: FGI 50-69, or FGI 30-49 without confirmed thrust
-      - Recovery:     FGI 30-49 and confirmed thrust (200 SMA reclaim or breadth thrust)
-      - Defensive:    FGI < 30, or crash override (VIX > 30 and VIX/VIX3M > 1.05)
+    The Bot fades the crowd:
+      - Aggressive Accumulate: FGI <= 20 (Extreme Fear) after confirmation
+      - Accumulate:            FGI 21-40 (Fear) after confirmation
+      - Caution / Hold:        FGI 41-60 (Neutral / Caution)
+      - Trim:                  FGI 61-80 (Greed)
+      - Defensive:             FGI >= 81 (Extreme Greed)
+
+    Regime changes require REGIME_PERSISTENCE_DAYS in the new zone to avoid
+    whipsaws. A VIX + term-structure crash override forces Defensive immediately.
     """
     history = _load_fgi_history(output_dir)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -2469,32 +2487,19 @@ def derive_bot_regime(
 
     confirmed = days_in_zone >= REGIME_PERSISTENCE_DAYS
 
-    # Confirmed recovery thrust = 200 SMA reclaim OR breadth thrust.
-    # Breadth thrust = 50-EMA participation jumps >= 15 points over 5 days.
-    thrust_200sma = bool(primary_trend.get("reclaimed_200sma", False))
-    ema50_change_5d = _ema50_change_5d(history)
-    thrust_breadth = ema50_change_5d is not None and ema50_change_5d >= 15
-    recovery_confirmed = thrust_200sma or thrust_breadth
-
-    if fgi >= 70:
-        regime = "Risk-On" if confirmed else "Caution / Chop"
-        reason = (
-            f"FGI {fgi:.1f} in Risk-On zone; persistence {days_in_zone} day(s)"
-            if regime == "Risk-On"
-            else f"FGI {fgi:.1f} >=70 but only {days_in_zone} day(s) — awaiting {REGIME_PERSISTENCE_DAYS}-day confirmation"
-        )
-    elif fgi >= 50:
-        regime = "Caution / Chop"
-        reason = f"FGI {fgi:.1f} in Caution/Chop zone"
-    elif fgi >= 30:
-        regime = "Recovery Thrust" if recovery_confirmed else "Caution / Chop"
-        if regime == "Recovery Thrust":
-            reason = f"FGI {fgi:.1f} in Recovery band with confirmed thrust (200SMA={thrust_200sma}, breadth_thrust={thrust_breadth})"
-        else:
-            reason = f"FGI {fgi:.1f} in Recovery band but no confirmation yet (200SMA={thrust_200sma}, breadth_thrust={thrust_breadth})"
+    # Persistence confirmation: require N consecutive days in the zone before
+    # moving to an Accumulate or Defensive stance. Unconfirmed fear/greed stays
+    # in Caution / Hold to avoid catching falling knives / false euphoria.
+    target_regime, target_exposure = _fgi_zone_exposure(fgi)
+    if confirmed:
+        regime = target_regime
+        reason = f"FGI {fgi:.1f} in {zone}; confirmed {days_in_zone} day(s) → {regime}"
     else:
-        regime = "Defensive"
-        reason = f"FGI {fgi:.1f} below Defensive threshold"
+        regime = "Caution / Hold"
+        reason = (
+            f"FGI {fgi:.1f} in {zone} → target {target_regime}, "
+            f"awaiting {REGIME_PERSISTENCE_DAYS}-day confirmation (currently {days_in_zone})"
+        )
 
     details = {
         "confirmed": confirmed,
@@ -2502,9 +2507,8 @@ def derive_bot_regime(
         "persistence_required": REGIME_PERSISTENCE_DAYS,
         "zone": zone,
         "reason": reason,
-        "thrust_200sma": thrust_200sma,
-        "thrust_breadth": thrust_breadth,
-        "recovery_confirmed": recovery_confirmed,
+        "target_regime": target_regime,
+        "target_exposure": target_exposure,
         "crash_override": False,
     }
     return regime, details
@@ -2916,14 +2920,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     signal, signal_label, signal_strength = derive_signal(fgi, confidence, trend_regime)
 
     # Narrative line
-    if regime == "Defensive":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is defensive. Signal: {signal_label} ({signal})."
-    elif regime == "Risk-On":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is risk-on. Signal: {signal_label} ({signal})."
-    elif regime == "Recovery Thrust":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). A recovery thrust is confirmed. Signal: {signal_label} ({signal})."
-    else:
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is cautious. Signal: {signal_label} ({signal})."
+    narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Bot regime: {regime}. Signal: {signal_label} ({signal})."
 
     # Add a fifth lens for fundamentals so the methodology matches the FGI weights.
     lenses = {

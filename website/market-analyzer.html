@@ -633,7 +633,7 @@
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0–100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is derived directly from this score using transparent confirmation rules. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
+                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0–100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is a contrarian, filtered application of this score: it fades the crowd by raising exposure when the market is fearful and cutting it when the market is greedy. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
                     <strong>Fear & Greed Index zones:</strong>
@@ -707,7 +707,7 @@
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Bot Regime:</strong> a filtered application of the Fear & Greed Index. The Bot uses the FGI score plus confirmation rules (persistence, 200 SMA reclaim, breadth thrust, crash override) to set a target stock exposure (Risk-On / Caution / Recovery / Defensive). That target is shown in the Regime vital card.
+                    <strong>Bot Regime:</strong> a contrarian application of the Fear & Greed Index. The Bot fades the crowd: high FGI (greed) means trim or raise cash; low FGI (fear) means accumulate. A VIX + term-structure crash override can force Defensive immediately. The target exposure is shown in the Regime vital card.
                 </div>
             </div>
         </div>
@@ -735,7 +735,13 @@
             return '#ff4d5e';
         }
         function regimeColor(label){
-            return { 'Risk-On':'#22d47c', 'Caution / Chop':'#ffbe46', 'Recovery Thrust':'#00d9ff', 'Defensive':'#ff4d5e' }[label] || '#8b95a7';
+            return {
+                'Aggressive Accumulate':'#22d47c',
+                'Accumulate':'#00d9ff',
+                'Caution / Hold':'#ffbe46',
+                'Trim':'#ff8f46',
+                'Defensive':'#ff4d5e'
+            }[label] || '#8b95a7';
         }
         function fgiColor(fgi){
             // For traditional Fear & Greed Index: lower = fear/cheap (green), higher = greed/expensive (red)
