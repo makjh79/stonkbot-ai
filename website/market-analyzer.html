@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v71-gauge-legend';
+            window.__RADAR_VERSION='20261215-radar-v72-fear-greed-gauge';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v71-gauge-legend">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v72-fear-greed-gauge">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -187,6 +187,15 @@
         .gauge-ticks span:nth-child(2),
         .gauge-ticks span:nth-child(4){display:none;}
 
+        .gauge-title{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px;}
+        .gauge-subtitle{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:22px;}
+
+        /* Bot stance card */
+        .bot-stance{width:100%;max-width:520px;margin:26px auto 0;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+        .bot-stance-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;}
+        .bot-stance-label{font-size:12px;font-weight:600;color:var(--muted);}
+        .bot-stance-value{font-size:15px;font-weight:800;color:var(--text);}
+        .bot-stance-sub{font-size:10px;font-weight:500;color:var(--muted2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.4;}
         .gauge-legend{
             width:100%;display:flex;justify-content:space-between;align-items:flex-start;
             padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
@@ -410,6 +419,11 @@
             .gauge-ticks{font-size:8px;padding:0 4px;}
             .gauge-legend{font-size:10px;gap:6px;padding:6px 0 0;}
             .gauge-legend .dot{width:8px;height:8px;}
+            .gauge-ticks span:nth-child(2),
+            .gauge-ticks span:nth-child(4){display:none;}
+            .bot-stance{margin:22px 8px 0;padding:12px 14px;border-radius:12px;}
+            .bot-stance-value{font-size:14px;}
+            .bot-stance-sub{font-size:9px;}
             .fgi-reading{margin-top:28px;gap:10px;}
             .fgi-meta{text-align:center;}
             .fgi-feeling{font-size:clamp(18px,5.5vw,24px);}
@@ -449,6 +463,11 @@
             .gauge-ticks{font-size:7px;padding:0 2px;}
             .gauge-legend{font-size:9px;gap:4px;padding:4px 0 0;}
             .gauge-legend .dot{width:7px;height:7px;}
+            .gauge-ticks span:nth-child(2),
+            .gauge-ticks span:nth-child(4){display:none;}
+            .bot-stance{margin:18px 4px 0;padding:10px 12px;border-radius:10px;}
+            .bot-stance-value{font-size:13px;}
+            .bot-stance-sub{font-size:8px;}
             .fgi-reading{gap:8px;}
             .fgi-reading{margin-top:22px;gap:8px;}
             .fgi-number{font-size:clamp(44px,13vw,64px);}
@@ -500,42 +519,54 @@
 
         <header class="hero fade">
             <h1 class="hero-title">Market Radar.</h1>
-            <p class="hero-subtitle">
-                Live market intelligence that feeds the Bot. A trend-and-volatility regime engine
-                built from price trend, market breadth, credit stress, and volatility — with legacy
-                Fear & Greed retained as a tactical throttle.
-            </p>
+            <p class="hero-subtitle">Live market intelligence that feeds the Bot. An independent Fear & Greed Index built from price trend, breadth, credit stress, and options sentiment — then read by the Bot to size its next move.</p>
         </header>
 
         <section class="card gauge-hero fade-2">
+            <div class="gauge-title">Fear & Greed Index</div>
+            <div class="gauge-subtitle">0–100 macro sentiment from market data, not Bot positioning</div>
             <div class="card-help" id="help-btn" title="How to read this radar">?</div>
             <div class="card-help" id="method-btn" title="Methodology & weights" style="right:48px;font-size:11px;font-weight:800;">M</div>
 
             <div class="gauge-wrap">
-                <div class="gauge-bar" style="background:linear-gradient(90deg,var(--red) 0%,var(--red) 30%,var(--amber) 30%,var(--amber) 50%,var(--cyan) 50%,var(--cyan) 70%,var(--green) 70%,var(--green) 100%);">
-                    <div class="gauge-marker" id="regime-marker"></div>
+                <div class="gauge-bar" style="background:linear-gradient(90deg,#7c1e1e 0%,#7c1e1e 20%,var(--red) 20%,var(--red) 40%,var(--amber) 40%,var(--amber) 60%,#c7e86a 60%,#c7e86a 80%,var(--green) 80%,var(--green) 100%);">
+                    <div class="gauge-marker" id="fgi-marker"></div>
                 </div>
                 <div class="gauge-ticks">
                     <span>0</span>
-                    <span>30</span>
-                    <span>50</span>
-                    <span>70</span>
+                    <span>20</span>
+                    <span>40</span>
+                    <span>60</span>
+                    <span>80</span>
                     <span>100</span>
                 </div>
                 <div class="gauge-legend">
-                    <span><i class="dot" style="--c:var(--red)"></i>Defensive</span>
-                    <span><i class="dot" style="--c:var(--amber)"></i>Recovery</span>
-                    <span><i class="dot" style="--c:var(--cyan)"></i>Caution</span>
-                    <span><i class="dot" style="--c:var(--green)"></i>Risk-On</span>
+                    <span><i class="dot" style="--c:#7c1e1e"></i>Extreme Fear</span>
+                    <span><i class="dot" style="--c:var(--red)"></i>Fear</span>
+                    <span><i class="dot" style="--c:var(--amber)"></i>Neutral</span>
+                    <span><i class="dot" style="--c:#c7e86a"></i>Greed</span>
+                    <span><i class="dot" style="--c:var(--green)"></i>Extreme Greed</span>
                 </div>
             </div>
 
             <div class="fgi-reading">
-                <div class="fgi-number" id="regime-score">—</div>
+                <div class="fgi-number" id="fgi-value">—</div>
                 <div class="fgi-meta">
-                    <div class="fgi-feeling" id="regime-name">—</div>
-                    <div class="fgi-signal" id="regime-exposure">—</div>
+                    <div class="fgi-feeling" id="fgi-feeling">—</div>
+                    <div class="fgi-signal" id="fgi-signal-text">—</div>
                 </div>
+            </div>
+
+            <div class="bot-stance fade" id="bot-stance" style="display:none;">
+                <div class="bot-stance-row">
+                    <div class="bot-stance-label">Bot Stance</div>
+                    <div class="bot-stance-value" id="bot-stance-regime">—</div>
+                </div>
+                <div class="bot-stance-row">
+                    <div class="bot-stance-label">Target Stock Exposure</div>
+                    <div class="bot-stance-value" id="bot-stance-exposure">—</div>
+                </div>
+                <div class="bot-stance-sub" id="bot-stance-note">Regime engine output used by the trading Bot, separate from the Fear &amp; Greed Index.</div>
             </div>
         </section>
 
@@ -611,10 +642,16 @@
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar is now a trend-and-volatility regime engine. It combines four non-overlapping pillars into a 0–100 regime score that drives portfolio exposure. Legacy Fear & Greed is retained only as a tactical throttle.</div>
+                <div class="modal-subtitle">The radar publishes an independent <strong>Fear & Greed Index</strong> (0–100) from four macro pillars: trend stress, market breadth, credit/rates, and options sentiment. The Bot then reads this index — along with its own regime engine — to size its next move. FGI and Bot stance are shown separately so the gauge stays a pure market-sentiment reading.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
-                    <strong>Regime & exposure logic:</strong>
+                    <strong>Fear & Greed Index zones:</strong>
+                    <br>• Extreme Fear (0–20): panic pricing — historically attractive for patient buyers.
+                    <br>• Fear (21–40): weak sentiment, elevated volatility or credit stress.
+                    <br>• Neutral (41–60): balanced, no strong fear or greed signal.
+                    <br>• Greed (61–80): complacency, trend intact but risk/reward fading.
+                    <br>• Extreme Greed (81–100): euphoria, high probability of reversal — protect capital.
+                    <br><br><strong>Bot regime & exposure logic:</strong>
                     <br>• Risk-On (≥70): target 95% equity exposure, all tiers may enter.
                     <br>• Caution / Chop (50–69): target 65% exposure, PRIME-only entries.
                     <br>• Recovery Thrust (30–49): target 55% exposure, selective PRIME/BUILDING at half size.
@@ -635,43 +672,51 @@
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The score measures whether momentum has a tailwind. High scores mean trend is intact, volatility is calm, breadth is broad, and credit is quiet — good conditions for momentum. Low scores mean the opposite: reduce exposure, tighten stops, protect capital.</div>
+                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot uses this reading separately from its own trend/breadth/volatility regime engine.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Risk-On (70–100)</div>
-                            <div class="zone-desc">Favorable macro backdrop. Bot targets 95% stocks and normal entry rules.</div>
+                            <div class="zone-title">Extreme Greed (81–100)</div>
+                            <div class="zone-desc">Euphoria and FOMO dominate. Risk/reward is poor; protect capital and raise cash.</div>
                         </div>
-                        <div class="zone-signal buy">95% stocks</div>
+                        <div class="zone-signal sell">Protect</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:#c7e86a;background:#c7e86a"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Greed (61–80)</div>
+                            <div class="zone-desc">Complacency, trend intact, breadth still supportive but becoming fragile.</div>
+                        </div>
+                        <div class="zone-signal">Hold</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Caution / Chop (50–69)</div>
-                            <div class="zone-desc">Trend uncertain or volatility rising. Bot trims to 65%, only PRIME entries.</div>
+                            <div class="zone-title">Neutral (41–60)</div>
+                            <div class="zone-desc">Balanced sentiment. No strong fear or greed; wait for a clear edge.</div>
                         </div>
-                        <div class="zone-signal">65% stocks</div>
-                    </div>
-                    <div class="zone-row">
-                        <div class="zone-dot" style="color:var(--cyan);background:var(--cyan)"></div>
-                        <div class="zone-info">
-                            <div class="zone-title">Recovery Thrust (30–49)</div>
-                            <div class="zone-desc">Breadth and volatility improving while SPY is below 200-day. Selective accumulation at half size.</div>
-                        </div>
-                        <div class="zone-signal">55% stocks</div>
+                        <div class="zone-signal">Wait</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Defensive (0–29) / FGI Extreme Greed (81–100)</div>
-                            <div class="zone-desc">High volatility, credit stress, broken trend, or euphoric FOMO. Preserve capital, raise cash, pause new buys.</div>
+                            <div class="zone-title">Fear (21–40)</div>
+                            <div class="zone-desc">Weak sentiment, elevated volatility or credit stress. Good setups may begin appearing.</div>
                         </div>
-                        <div class="zone-signal sell">20% stocks</div>
+                        <div class="zone-signal">Watch</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:#7c1e1e;background:#7c1e1e"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Extreme Fear (0–20)</div>
+                            <div class="zone-desc">Panic pricing. Historically attractive for patient, disciplined buyers.</div>
+                        </div>
+                        <div class="zone-signal buy">Accumulate</div>
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Legacy Fear & Greed:</strong> now acts only as a tactical throttle. Extreme fear inside Risk-On can enable DIP buys; extreme greed inside Risk-On can block extended breakouts. It never overrides the macro trend.
+                    <strong>Bot Regime:</strong> separate from the FGI gauge. The Bot combines the FGI with trend, breadth, and volatility persistence rules to set a target stock exposure (Risk-On / Caution / Recovery / Defensive). That target is shown below the FGI reading.
                 </div>
             </div>
         </div>
@@ -755,14 +800,31 @@
             const regimeColorVal = regimeColor(regimeName);
             const exposure = re.exposure_target != null ? Math.round(re.exposure_target * 100) : '—';
 
-            // New regime gauge
-            document.getElementById('regime-score').textContent = fmt(regimeScore, 0);
-            document.getElementById('regime-score').style.color = scoreColor(regimeScore);
-            document.getElementById('regime-marker').style.left = `${Math.max(2, Math.min(98, regimeScore))}%`;
-            document.getElementById('regime-name').textContent = regimeName;
-            document.getElementById('regime-name').style.color = regimeColorVal;
-            document.getElementById('regime-exposure').textContent = `Target exposure ${exposure}%`;
-            document.getElementById('regime-exposure').style.color = regimeColorVal;
+            // True Fear & Greed Index gauge (independent of Bot regime)
+            const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
+            const fgiLabel = regime.fear_greed_label || '—';
+            const fgiSignal = regime.signal_label || '—';
+            document.getElementById('fgi-value').textContent = fmt(fgi, 1);
+            document.getElementById('fgi-value').style.color = fgiColor(fgi);
+            document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
+            document.getElementById('fgi-feeling').textContent = fgiLabel;
+            document.getElementById('fgi-feeling').style.color = fgiColor(fgi);
+            document.getElementById('fgi-signal-text').textContent = fgiSignal;
+            document.getElementById('fgi-signal-text').style.color = fgiColor(fgi);
+
+            // Bot stance card (separate from FGI)
+            const botRegime = re.regime ?? '—';
+            const botExposure = re.exposure_target != null ? `${Math.round(re.exposure_target * 100)}%` : '—';
+            const botStanceEl = document.getElementById('bot-stance');
+            if(re && re.regime){
+                botStanceEl.style.display = 'block';
+                document.getElementById('bot-stance-regime').textContent = botRegime;
+                document.getElementById('bot-stance-regime').style.color = regimeColor(botRegime);
+                document.getElementById('bot-stance-exposure').textContent = botExposure;
+                document.getElementById('bot-stance-exposure').style.color = regimeColor(botRegime);
+            } else {
+                botStanceEl.style.display = 'none';
+            }
 
             // Vitals - regime engine
             document.getElementById('vital-regime').textContent = regimeName;
@@ -818,7 +880,7 @@
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 universe above 50/200 EMA.', detail: breadthDetail(breadthComp) },
                 { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX level, VIX/VIX3M term structure, HY OAS/credit ratio.', detail: volCreditDetail(volComp) },
-                { key: 'sentiment', name: 'Sentiment Throttle (FGI)', score: fgi, summary: 'Legacy Fear & Greed — contrarian tactical modifier only.', detail: `FGI ${Math.round(fgi)} · ${fgiLabel}` },
+                { key: 'sentiment', name: 'Fear & Greed Index', score: fgi, summary: 'Independent 0–100 sentiment gauge from trend, breadth, credit, and options data.', detail: `FGI ${Math.round(fgi)} · ${fgiLabel}` },
             ];
 
             engineLenses.forEach(l => {
@@ -1089,10 +1151,10 @@
                 },
                 {
                     key: 'sentiment',
-                    name: 'Sentiment Throttle (FGI)',
+                    name: 'Fear & Greed Index',
                     weight: weights.sentiment,
                     score: lastRegime.fear_greed_index,
-                    formula: 'Legacy Fear & Greed Index. Demoted to tactical throttle only.',
+                    formula: 'Independent 0–100 sentiment gauge from trend stress, market breadth, credit/rates, and options sentiment.',
                     freshness: 'Daily close'
                 }
             ];
