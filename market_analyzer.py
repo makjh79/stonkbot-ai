@@ -113,7 +113,7 @@ BROAD_OPTIONS_SYMBOLS = ["SPY", "QQQ", "IWM"]  # macro equity ETFs, avoid sector
 # Regime thresholds on 0-100 Fear & Greed Index (contrarian mapping)
 # Low FGI = extreme fear -> Accumulate; high FGI = extreme greed -> Defend
 # Regime thresholds aligned to the gauge zones shown on the site.
-# 0-25 Extreme Fear / 26-40 Fear / 41-60 Neutral/Caution / 61-80 Greed / 81-100 Extreme Greed.
+# 0-25 Extreme Fear / 25-40 Fear / 40-60 Neutral/Caution / 60-80 Greed / 80-100 Extreme Greed.
 REGIME_ACCUMULATE_MAX = 25
 REGIME_HOLD_MAX = 40
 REGIME_REDUCE_MAX = 60
@@ -2261,21 +2261,17 @@ def fear_greed_label(fgi: float) -> str:
     """Human-readable Fear & Greed intensity label.
 
     Aligned to the Market Radar gauge zones / methodology:
-      0-25 Extreme Fear, 26-40 Fear, 41-60 Neutral/Caution,
-      61-80 Greed, 81-100 Extreme Greed.
+      0-25 Extreme Fear, 25-40 Fear, 40-60 Neutral/Caution,
+      60-80 Greed, 80-100 Extreme Greed.
     """
-    if fgi >= 85:
+    if fgi >= 80:
         return "Extreme Greed"
-    if fgi >= 70:
+    if fgi >= 60:
         return "Greed"
-    if fgi >= 55:
-        return "Optimism"
-    if fgi >= 41:
+    if fgi >= 40:
         return "Neutral / Caution"
-    if fgi >= 26:
+    if fgi >= 25:
         return "Fear"
-    if fgi >= 15:
-        return "High Fear"
     return "Extreme Fear"
 
 
@@ -2424,15 +2420,16 @@ def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
 
 
 def _fgi_label_from_index(fgi: float) -> str:
-    if fgi <= 25:
-        return "Extreme Fear"
-    if fgi <= 45:
-        return "Fear"
-    if fgi <= 55:
-        return "Neutral"
-    if fgi <= 75:
+    """Canonical FGI label matching the on-page gauge zones."""
+    if fgi >= 80:
+        return "Extreme Greed"
+    if fgi >= 60:
         return "Greed"
-    return "Extreme Greed"
+    if fgi >= 40:
+        return "Neutral / Caution"
+    if fgi >= 25:
+        return "Fear"
+    return "Extreme Fear"
 
 
 def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None) -> bool:
