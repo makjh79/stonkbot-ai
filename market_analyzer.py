@@ -188,21 +188,23 @@ CREDIT_PAIR = ("HYG", "LQD")
 # New regime-engine configuration (2026-12-09)
 # Trend/volatility/breadth regime machine — replaces FGI as primary macro filter.
 # ---------------------------------------------------------------------------
-# Normalize intended 50:20:25:10 relative weights so they sum to exactly 1.0.
-# The old raw constants (0.50/0.20/0.25/0.10) accidentally summed to 1.05,
-# which broke downstream consistency checks.
-REGIME_WEIGHT_TREND = round(0.50 / 1.05, 6)
-REGIME_WEIGHT_BREADTH = round(0.20 / 1.05, 6)
-REGIME_WEIGHT_VOL_CREDIT = round(0.25 / 1.05, 6)
-REGIME_WEIGHT_SENTIMENT = round(0.10 / 1.05, 6)
+# Unified FGI + Bot Regime weights (2026-12-16).
+# FGI is the single 0-100 market sentiment score. Bot Regime derives from it.
+REGIME_WEIGHT_TREND = 0.25
+REGIME_WEIGHT_BREADTH = 0.25
+REGIME_WEIGHT_VOL_CREDIT = 0.20
+REGIME_WEIGHT_SENTIMENT = 0.15
+REGIME_WEIGHT_FUNDAMENTALS = 0.15
 
-REGIME_THRESHOLD_RISK_ON = 70
-REGIME_THRESHOLD_CAUTION = 50
-REGIME_THRESHOLD_RECOVERY = 30
+# Standard Fear & Greed zones (matches the site gauge and methodology).
+FGI_EXTREME_FEAR_MAX = 20
+FGI_FEAR_MAX = 40
+FGI_NEUTRAL_MAX = 60
+FGI_GREED_MAX = 80
 
-REGIME_PERSISTENCE_DAYS = 3          # days score must hold in new band before switching
-REGIME_UPGRADE_ONLY_FRIDAY = True    # only allow upgrade to Risk-On on Friday close
-REGIME_CRASH_VIX_LEVEL = 25.0  # was 30.0; lowered per tuning sweep (EXPERIMENT.md Amendment 2, 2026-12-09)
+# Bot Regime confirmation settings.
+REGIME_PERSISTENCE_DAYS = 2          # consecutive days in zone before Bot stance confirms
+REGIME_CRASH_VIX_LEVEL = 30.0        # VIX spike -> immediate Defensive override
 REGIME_CRASH_VIX_TERM_MAX = 1.05     # VIX / VIX3M
 
 REGIME_EXPOSURE_TARGETS = {
@@ -211,6 +213,12 @@ REGIME_EXPOSURE_TARGETS = {
     "Recovery Thrust": 0.55,
     "Defensive": 0.20,
 }
+
+# Legacy thresholds kept for reference; not used by the unified model.
+# (Old engine: Risk-On >=70, Caution >=50, Recovery >=30, Defensive <30.)
+REGIME_THRESHOLD_RISK_ON = 70
+REGIME_THRESHOLD_CAUTION = 50
+REGIME_THRESHOLD_RECOVERY = 30
 
 # Paths
 WORKSPACE = Path(__file__).parent.resolve()
@@ -1426,17 +1434,16 @@ def compute_vol_credit_regime(
     }
 
 
-def compute_regime_score(
+def compute_fgi_score(
     primary_trend: Dict,
     internal_breadth: Dict,
     vol_credit: Dict,
     options_sentiment_score: float,
+    fundamentals_score: float,
 ) -> Tuple[float, Dict[str, float]]:
     """
-    Combine trend, breadth, volatility/credit, and options/sentiment into a
-    0-100 regime score. Higher score = more favorable for momentum.
-    The options/sentiment input is a separate sub-lens (e.g. put/call flow),
-    not the final FGI, so the FGI remains the output of the four lenses.
+    Combine five macro lenses into the unified Fear & Greed Index (0-100).
+    Higher score = more favorable / greedier market sentiment.
     """
     trend_score = primary_trend.get("composite_score", 50.0)
     breadth_score = internal_breadth.get("overall_score", 50.0)
@@ -1448,14 +1455,16 @@ def compute_regime_score(
         + REGIME_WEIGHT_BREADTH * breadth_score
         + REGIME_WEIGHT_VOL_CREDIT * vol_credit_score
         + REGIME_WEIGHT_SENTIMENT * sentiment_score
+        + REGIME_WEIGHT_FUNDAMENTALS * fundamentals_score
     )
     score = max(0, min(100, score))
 
     return round(score, 2), {
-        "trend": round(trend_score, 2),
-        "breadth": round(breadth_score, 2),
-        "vol_credit": round(vol_credit_score, 2),
-        "sentiment": round(sentiment_score, 2),
+        "primary_trend": round(trend_score, 2),
+        "internal_breadth": round(breadth_score, 2),
+        "volatility_credit": round(vol_credit_score, 2),
+        "options_sentiment": round(sentiment_score, 2),
+        "fundamentals": round(fundamentals_score, 2),
     }
 
 
@@ -2343,8 +2352,8 @@ def fear_greed_label(fgi: float) -> str:
     """Human-readable Fear & Greed intensity label.
 
     Aligned to the Market Radar gauge zones / methodology:
-      0-25 Extreme Fear, 25-40 Fear, 40-60 Neutral/Caution,
-      60-80 Greed, 80-100 Extreme Greed.
+      0-20 Extreme Fear, 21-40 Fear, 41-60 Neutral/Caution,
+      61-80 Greed, 81-100 Extreme Greed.
     """
     if fgi >= 80:
         return "Extreme Greed"
@@ -2352,9 +2361,153 @@ def fear_greed_label(fgi: float) -> str:
         return "Greed"
     if fgi >= 40:
         return "Neutral / Caution"
-    if fgi >= 25:
+    if fgi > 20:
         return "Fear"
     return "Extreme Fear"
+
+
+def _load_fgi_history(output_dir: Path) -> List[Dict]:
+    """Load persisted FGI observations for persistence-based confirmation."""
+    path = output_dir / "fgi_history.json"
+    try:
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data[-90:]
+    except Exception:
+        pass
+    return []
+
+
+def _save_fgi_history(output_dir: Path, history: List[Dict]) -> None:
+    path = output_dir / "fgi_history.json"
+    try:
+        tmp_path = path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(history[-365:], indent=2), encoding="utf-8")
+        tmp_path.replace(path)
+    except Exception as e:
+        logger.warning("Failed to write FGI history: %s", e)
+
+
+def _ema50_change_5d(history: List[Dict]) -> Optional[float]:
+    """Compute 5-day change in 50-EMA participation from persisted history."""
+    series = [h.get("ema50_pct") for h in history if h.get("ema50_pct") is not None]
+    if len(series) >= 5:
+        return series[-1] - series[-5]
+    return None
+
+
+def _fgi_zone(fgi: float) -> str:
+    if fgi >= 80:
+        return "extreme_greed"
+    if fgi >= 60:
+        return "greed"
+    if fgi >= 40:
+        return "neutral"
+    if fgi > 20:
+        return "fear"
+    return "extreme_fear"
+
+
+def derive_bot_regime(
+    fgi: float,
+    primary_trend: Dict,
+    internal_breadth: Dict,
+    vol_credit: Dict,
+    output_dir: Path,
+) -> Tuple[str, Dict]:
+    """
+    Derive the Bot Regime from the Fear & Greed Index plus confirmation rules.
+
+    Bot Regime is a filtered application of FGI:
+      - Risk-On:      FGI >= 70 and confirmed by 2-day persistence
+      - Caution/Chop: FGI 50-69, or FGI 30-49 without confirmed thrust
+      - Recovery:     FGI 30-49 and confirmed thrust (200 SMA reclaim or breadth thrust)
+      - Defensive:    FGI < 30, or crash override (VIX > 30 and VIX/VIX3M > 1.05)
+    """
+    history = _load_fgi_history(output_dir)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    # Crash override: immediate Defensive regardless of FGI.
+    vix_value = vol_credit.get("vix_value")
+    vix_term_ratio = vol_credit.get("vix_term_ratio")
+    crash_override = (
+        vix_value is not None
+        and vix_term_ratio is not None
+        and vix_value > REGIME_CRASH_VIX_LEVEL
+        and vix_term_ratio > REGIME_CRASH_VIX_TERM_MAX
+    )
+    if crash_override:
+        return "Defensive", {
+            "confirmed": True,
+            "reason": f"Crash override: VIX {vix_value:.2f} / term {vix_term_ratio:.3f}",
+            "persistence_days": 0,
+            "crash_override": True,
+        }
+
+    # Persist today's FGI zone and breadth participation.
+    ema50_pct = internal_breadth.get("ema50", {}).get("pct")
+    history = [h for h in history if h.get("date") != today]
+    history.append({
+        "date": today,
+        "fgi": fgi,
+        "zone": _fgi_zone(fgi),
+        "ema50_pct": ema50_pct,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    _save_fgi_history(output_dir, history)
+
+    zone = _fgi_zone(fgi)
+
+    # Count consecutive days in the current FGI zone.
+    days_in_zone = 0
+    for h in reversed(history):
+        if h.get("zone") == zone:
+            days_in_zone += 1
+        else:
+            break
+
+    confirmed = days_in_zone >= REGIME_PERSISTENCE_DAYS
+
+    # Confirmed recovery thrust = 200 SMA reclaim OR breadth thrust.
+    # Breadth thrust = 50-EMA participation jumps >= 15 points over 5 days.
+    thrust_200sma = bool(primary_trend.get("reclaimed_200sma", False))
+    ema50_change_5d = _ema50_change_5d(history)
+    thrust_breadth = ema50_change_5d is not None and ema50_change_5d >= 15
+    recovery_confirmed = thrust_200sma or thrust_breadth
+
+    if fgi >= 70:
+        regime = "Risk-On" if confirmed else "Caution / Chop"
+        reason = (
+            f"FGI {fgi:.1f} in Risk-On zone; persistence {days_in_zone} day(s)"
+            if regime == "Risk-On"
+            else f"FGI {fgi:.1f} >=70 but only {days_in_zone} day(s) — awaiting {REGIME_PERSISTENCE_DAYS}-day confirmation"
+        )
+    elif fgi >= 50:
+        regime = "Caution / Chop"
+        reason = f"FGI {fgi:.1f} in Caution/Chop zone"
+    elif fgi >= 30:
+        regime = "Recovery Thrust" if recovery_confirmed else "Caution / Chop"
+        if regime == "Recovery Thrust":
+            reason = f"FGI {fgi:.1f} in Recovery band with confirmed thrust (200SMA={thrust_200sma}, breadth_thrust={thrust_breadth})"
+        else:
+            reason = f"FGI {fgi:.1f} in Recovery band but no confirmation yet (200SMA={thrust_200sma}, breadth_thrust={thrust_breadth})"
+    else:
+        regime = "Defensive"
+        reason = f"FGI {fgi:.1f} below Defensive threshold"
+
+    details = {
+        "confirmed": confirmed,
+        "persistence_days": days_in_zone,
+        "persistence_required": REGIME_PERSISTENCE_DAYS,
+        "zone": zone,
+        "reason": reason,
+        "thrust_200sma": thrust_200sma,
+        "thrust_breadth": thrust_breadth,
+        "recovery_confirmed": recovery_confirmed,
+        "crash_override": False,
+    }
+    return regime, details
 
 
 def derive_signal(fgi: float, confidence: float, trend_regime: str = "unknown") -> Tuple[str, str, str]:
@@ -2364,7 +2517,7 @@ def derive_signal(fgi: float, confidence: float, trend_regime: str = "unknown") 
     Trend guard: extreme fear in a bear trend is labeled Accumulate / wait for trend repair,
     not an immediate Buy, to avoid catching falling knives.
     """
-    if fgi <= 35:
+    if fgi <= 40:
         if trend_regime == "bear":
             return "hold", "Hold (wait for trend repair)", "high" if fgi <= 20 else "medium"
         return "buy", "Buy", "high" if fgi <= 20 else "medium"
@@ -2720,59 +2873,91 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         },
     }
 
-    # Composite FGI is the weighted average of the 4 displayed lenses so that
-    # the methodology modal weights and the final index line up exactly.
-    risk_appetite = (
-        W_TREND_STRESS * trend_stress_score
-        + W_BREADTH_LENS * breadth_score
-        + W_CREDIT_RATES * credit_rates_score
-        + W_OPTIONS_SENTIMENT * options_sentiment_score
-    )
-    risk_appetite = round(max(0, min(100, risk_appetite)), 2)
-    fgi = risk_appetite
+    # ------------------------------------------------------------------
+    # Unified FGI + Bot Regime model (2026-12-16)
+    # ------------------------------------------------------------------
+    primary_trend = compute_primary_trend(bars)
+    internal_breadth = compute_internal_breadth(bars, output_dir, universe_symbols=sp500_universe)
+    vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
 
-    # Confidence: how aligned are the active 4 lens scores?
+    # Fundamentals lens: blend FMP breadth, earnings momentum, and credit quality.
+    fundamentals_score = round(
+        (fmp_fundamental_score * 0.40)
+        + (fmp_earnings_score * 0.35)
+        + (fmp_credit_score * 0.25),
+        2,
+    )
+
+    fgi, fgi_breakdown = compute_fgi_score(
+        primary_trend, internal_breadth, vol_credit, options_sentiment_score, fundamentals_score
+    )
+    fgi = round(max(0, min(100, fgi)), 2)
+
+    # Confidence: how aligned are the five macro lenses?
     lens_scores_for_confidence = [
-        trend_stress_score,
-        breadth_score,
-        credit_rates_score,
+        primary_trend.get("composite_score", 50),
+        internal_breadth.get("overall_score", 50),
+        vol_credit.get("score", 50),
         options_sentiment_score,
-        volatility.get("score", 50),
-        credit.get("score", 50),
-        market_stress.get("score", 50),
-        safe_haven.get("score", 50),
-        bot_universe.get("score", 50),
-        sector_trend_score,
+        fundamentals_score,
     ]
     mean_score = sum(lens_scores_for_confidence) / len(lens_scores_for_confidence)
     variance = sum((s - mean_score) ** 2 for s in lens_scores_for_confidence) / len(lens_scores_for_confidence)
     std = variance ** 0.5
-    # High agreement = high confidence; penalize if some components missing
     confidence = max(0, min(100, 100 - std * 1.5))
     if None in (breadth.get("sma20", {}).get("total"), credit.get("ratio")):
         confidence *= 0.85
     confidence = round(confidence, 2)
 
-    regime, regime_confidence = determine_regime(fgi, confidence)
     fg_label = fear_greed_label(fgi)
+    regime, regime_details = derive_bot_regime(fgi, primary_trend, internal_breadth, vol_credit, output_dir)
+    regime_confidence = "High" if confidence >= 80 else "Medium" if confidence >= 55 else "Low"
 
     signal, signal_label, signal_strength = derive_signal(fgi, confidence, trend_regime)
 
-    # Narrative line (contrarian stance: accumulate fear, defend greed)
-    if regime == "Accumulate":
-        if trend_regime == "bear":
-            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out, but SPY is below its 200-day trend so the Buy signal is guarded. Signal: {signal_label} ({signal})."
-        else:
-            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Sentiment is washed out and breadth is resetting. Signal: {signal_label} ({signal})."
-    elif regime == "Hold":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Caution is elevated but not extreme. Signal: {signal_label} ({signal})."
-    elif regime == "Defend":
-        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Euphoria is priced in. Signal: {signal_label} ({signal})."
+    # Narrative line
+    if regime == "Defensive":
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is defensive. Signal: {signal_label} ({signal})."
+    elif regime == "Risk-On":
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is risk-on. Signal: {signal_label} ({signal})."
+    elif regime == "Recovery Thrust":
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). A recovery thrust is confirmed. Signal: {signal_label} ({signal})."
     else:
-        if trend_regime == "bear":
-            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot, but the longer-term trend is still damaged. Signal: {signal_label} ({signal})."
-        else:
-            narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Optimism is running hot. Signal: {signal_label} ({signal})."
+        narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). The Bot is cautious. Signal: {signal_label} ({signal})."
+
+    # Add a fifth lens for fundamentals so the methodology matches the FGI weights.
+    lenses = {
+        "trend_stress": {
+            "score": trend_stress_score,
+            "label": lens_label(trend_stress_score),
+            "name": "Trend & Stress",
+            "summary": "SPY drawdown, price trend, and short-term volatility pressure.",
+        },
+        "breadth": {
+            "score": breadth_score,
+            "label": lens_label(breadth_score),
+            "name": "Market Breadth",
+            "summary": "Price participation, equal-weight vs cap-weight spread, and FMP corporate-health breadth.",
+        },
+        "credit_rates": {
+            "score": credit_rates_score,
+            "label": lens_label(credit_rates_score),
+            "name": "Credit & Rates",
+            "summary": "Corporate credit spreads, Treasury yield curve, and FMP balance-sheet stress.",
+        },
+        "options_sentiment": {
+            "score": options_sentiment_score,
+            "label": lens_label(options_sentiment_score),
+            "name": "Options Sentiment",
+            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and FMP earnings momentum.",
+        },
+        "fundamentals": {
+            "score": fundamentals_score,
+            "label": lens_label(fundamentals_score),
+            "name": "Fundamentals",
+            "summary": "FMP earnings momentum, credit quality, and corporate-health breadth.",
+        },
+    }
 
     components_dict = {
         "breadth": breadth,
@@ -2786,6 +2971,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "bot_universe": bot_universe,
         "bot_positioning": bot_positioning,
         "sector_trend_score": round(sector_trend_score, 2),
+        "primary_trend": primary_trend,
+        "internal_breadth": internal_breadth,
+        "vol_credit": vol_credit,
+        "fundamentals_score": fundamentals_score,
         "fmp_fundamental_breadth": fmp_fundamental_breadth,
         "fmp_earnings_momentum": fmp_earnings_momentum,
         "fmp_credit_quality": fmp_credit_quality,
@@ -2820,69 +3009,16 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     llm_brief = generate_llm_brief(metrics_summary, fgi=fgi, fg_label=fg_label)
     final_brief = llm_brief if llm_brief else market_brief
 
-    # ------------------------------------------------------------------
-    # NEW Regime Engine (2026-12-09)
-    # Trend/volatility/breadth regime machine — primary macro filter.
-    # ------------------------------------------------------------------
-    primary_trend = compute_primary_trend(bars)
-    internal_breadth = compute_internal_breadth(bars, output_dir, universe_symbols=sp500_universe)
-    vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
+    exposure_target = REGIME_EXPOSURE_TARGETS.get(regime, 0.50)
 
-    new_regime_score, new_regime_breakdown = compute_regime_score(
-        primary_trend, internal_breadth, vol_credit, options_sentiment_score
-    )
-    raw_new_regime = _raw_regime_label(new_regime_score)
-    final_regime, final_regime_score, regime_details = apply_regime_hysteresis(
-        output_dir, new_regime_score, raw_new_regime, vol_credit, internal_breadth
-    )
-    # Pass internal_breadth into the persistence details so recovery-thrust logic
-    # can compare today's 50-EMA participation to history.
-    if "ema50_change_5d" in regime_details and regime_details["ema50_change_5d"] is not None:
-        internal_breadth["ema50"]["change_5d"] = regime_details["ema50_change_5d"]
-    final_regime, regime_details = refine_recovery_thrust(
-        final_regime, internal_breadth, primary_trend, regime_details
-    )
-
-    # FGI tactical throttle: extreme fear inside Risk-On enables DIP buys;
-    # extreme greed inside Risk-On blocks extended breakouts.
-    fgi_throttle = {
-        "extreme_fear": fgi <= 20,
-        "extreme_greed": fgi >= 80,
-        "dip_buy_enabled": final_regime == "Risk-On" and fgi <= 25,
-        "breakout_block": final_regime == "Risk-On" and fgi >= 75,
-    }
-
-    regime_engine = {
-        "active": True,
-        "regime": final_regime,
-        "regime_score": final_regime_score,
-        "raw_regime": raw_new_regime,
-        "raw_score": new_regime_score,
-        "exposure_target": REGIME_EXPOSURE_TARGETS.get(final_regime, 0.50),
-        "description": _regime_description(final_regime),
-        "components": {
-            "primary_trend": primary_trend,
-            "internal_breadth": internal_breadth,
-            "vol_credit": vol_credit,
-            "options_sentiment": {
-                "score": options_sentiment_score,
-                "label": lens_label(options_sentiment_score),
-            },
-        },
-        "breakdown": new_regime_breakdown,
+    bot_regime = {
+        "regime": regime,
+        "exposure_target": exposure_target,
+        "confirmed": regime_details.get("confirmed", False),
+        "persistence_days": regime_details.get("persistence_days", 0),
+        "persistence_required": REGIME_PERSISTENCE_DAYS,
+        "reason": regime_details.get("reason", ""),
         "details": regime_details,
-        "fgi_throttle": fgi_throttle,
-        "weights": {
-            "trend": REGIME_WEIGHT_TREND,
-            "breadth": REGIME_WEIGHT_BREADTH,
-            "vol_credit": REGIME_WEIGHT_VOL_CREDIT,
-            "sentiment": REGIME_WEIGHT_SENTIMENT,
-        },
-        "thresholds": {
-            "risk_on": REGIME_THRESHOLD_RISK_ON,
-            "caution": REGIME_THRESHOLD_CAUTION,
-            "recovery": REGIME_THRESHOLD_RECOVERY,
-        },
     }
 
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -2905,21 +3041,20 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "market_brief_llm": bool(llm_brief),
         "lenses": lenses,
         "weights": {
-            "trend_stress": round(WEIGHT_VOLATILITY + WEIGHT_MARKET_STRESS, 2),
-            "breadth": round(WEIGHT_BREADTH + WEIGHT_SECTOR_TREND, 2),
-            "credit_rates": round(WEIGHT_CREDIT + WEIGHT_SAFE_HAVEN, 2),
-            "options_sentiment": round(WEIGHT_OPTIONS_FEAR + WEIGHT_BOT_UNIVERSE, 2),
-            "vix_term": WEIGHT_VIX_TERM,
-            "bot_positioning": WEIGHT_BOT_POSITIONING,
+            "primary_trend": REGIME_WEIGHT_TREND,
+            "internal_breadth": REGIME_WEIGHT_BREADTH,
+            "volatility_credit": REGIME_WEIGHT_VOL_CREDIT,
+            "options_sentiment": REGIME_WEIGHT_SENTIMENT,
+            "fundamentals": REGIME_WEIGHT_FUNDAMENTALS,
         },
         "components": components_dict,
         "thresholds": {
-            "accumulate_max": REGIME_ACCUMULATE_MAX,
-            "hold_max": REGIME_HOLD_MAX,
-            "reduce_max": REGIME_REDUCE_MAX,
+            "extreme_fear_max": FGI_EXTREME_FEAR_MAX,
+            "fear_max": FGI_FEAR_MAX,
+            "neutral_max": FGI_NEUTRAL_MAX,
+            "greed_max": FGI_GREED_MAX,
         },
-        # New regime engine (live as of 2026-12-09)
-        "regime_engine": regime_engine,
+        "bot_regime": bot_regime,
     }
 
     sector_data = {

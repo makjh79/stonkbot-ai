@@ -65,56 +65,28 @@ def load_market_regime() -> dict:
 
 def compute_radar_reserve_pct(regime: dict) -> tuple[float, str]:
     """
-    Compute the Bot cash reserve percentage from the Market Radar.
+    Compute the Bot cash reserve percentage from the Market Radar Bot Regime.
 
-    Returns (reserve_pct, reason_string).
+    The new unified model derives Bot Regime directly from the Fear & Greed Index.
+    Cash reserve is simply 1 - exposure_target.
     """
     if not regime:
         return 0.05, "No radar data available; using minimum 5% reserve."
 
-    signal = (regime.get("signal") or "hold").lower()
-    trend_regime = (regime.get("trend_regime") or "neutral").lower()
+    bot = regime.get("bot_regime", {})
+    bot_regime = bot.get("regime") or regime.get("regime") or "Caution / Chop"
+    exposure_target = bot.get("exposure_target")
+
+    if exposure_target is None:
+        # Fallback only if bot_regime is missing (should never happen under the new model).
+        exposure_target = {"Risk-On": 0.95, "Caution / Chop": 0.65, "Recovery Thrust": 0.55, "Defensive": 0.20}.get(bot_regime, 0.50)
+
+    reserve_pct = round(1.0 - exposure_target, 4)
+
     fgi = regime.get("fear_greed_index", 50.0)
-    trend_stress_score = regime.get("lenses", {}).get("trend_stress", {}).get("score", 50.0)
-
-    # Validate regime values
-    if signal not in {"accumulate", "hold", "defend", "reduce", "buy", "sell"}:
-        signal = "hold"
-    if trend_regime not in {"bull", "bear", "neutral"}:
-        trend_regime = "neutral"
-
-    # Normalize old signal names to regime labels
-    if signal == "buy":
-        signal = "accumulate"
-    elif signal == "sell":
-        # map sell into either defend (>70) or reduce (36-70) based on FGI
-        signal = "defend" if fgi > 70 else "reduce"
-
-    # Trend-stress bucket for hold states
-    stress_bucket = "high_stress" if trend_stress_score < 45 else "low_stress"
-
-    # Build lookup key; fall back to sensible defaults for missing combos
-    key = (signal, trend_regime, stress_bucket if signal == "hold" else "default")
-    reserve_pct = RADAR_RESERVE_TABLE.get(key)
-
-    if reserve_pct is None:
-        # Fallback by broad signal class
-        fallback_keys = [
-            (signal, trend_regime, "default"),
-            (signal, "neutral", "default"),
-            ("hold", "neutral", "low_stress"),
-        ]
-        for fk in fallback_keys:
-            reserve_pct = RADAR_RESERVE_TABLE.get(fk)
-            if reserve_pct is not None:
-                break
-        if reserve_pct is None:
-            reserve_pct = 0.10
-
     reason_parts = [
-        f"Radar signal: {regime.get('signal_label', signal.title())} (FGI {fgi:.1f})",
-        f"Trend regime: {trend_regime}",
-        f"Trend & Stress score: {trend_stress_score:.1f}",
+        f"Bot Regime: {bot_regime} (FGI {fgi:.1f})",
+        f"Exposure target: {exposure_target*100:.0f}%",
         f"→ Cash reserve set to {reserve_pct*100:.0f}%",
     ]
     return reserve_pct, " | ".join(reason_parts)

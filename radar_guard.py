@@ -50,16 +50,16 @@ def log_issue(
 def validate_schema(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
     failures, warnings = [], []
     ok = True
-    required_top = ["timestamp", "fear_greed_index", "fear_greed_label", "regime_engine"]
+    required_top = ["timestamp", "fear_greed_index", "fear_greed_label", "regime", "bot_regime"]
     for key in required_top:
         if key not in data:
             ok = log_issue(ok, failures, warnings, f"Missing top-level key: {key}")
 
-    re = data.get("regime_engine", {})
-    required_re = ["regime", "regime_score", "raw_score", "components", "weights", "breakdown"]
-    for key in required_re:
-        if key not in re:
-            ok = log_issue(ok, failures, warnings, f"Missing regime_engine.{key}")
+    br = data.get("bot_regime", {})
+    required_br = ["regime", "exposure_target", "confirmed", "persistence_days", "persistence_required", "reason", "details"]
+    for key in required_br:
+        if key not in br:
+            ok = log_issue(ok, failures, warnings, f"Missing bot_regime.{key}")
 
     return ok, failures, warnings
 
@@ -81,18 +81,12 @@ def validate_ranges(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
     except Exception as exc:
         ok = log_issue(ok, failures, warnings, f"Invalid timestamp: {ts} ({exc})")
 
-    re = data.get("regime_engine", {})
-    for key in ["regime_score", "raw_score"]:
-        score = re.get(key)
-        if isinstance(score, (int, float)) and (score < 0 or score > 100):
-            ok = log_issue(ok, failures, warnings, f"regime_engine.{key} out of range: {score}")
+    br = data.get("bot_regime", {})
+    exposure = br.get("exposure_target")
+    if isinstance(exposure, (int, float)) and (exposure < 0 or exposure > 1):
+        ok = log_issue(ok, failures, warnings, f"bot_regime.exposure_target out of range: {exposure}")
 
-    for key, value in (re.get("breakdown") or {}).items():
-        if isinstance(value, (int, float)) and (value < 0 or value > 100):
-            ok = log_issue(ok, failures, warnings, f"breakdown.{key} out of range: {value}")
-
-    components = re.get("components", {})
-    for comp_key, comp in components.items():
+    for comp_key, comp in (data.get("components") or {}).items():
         if isinstance(comp, dict) and "score" in comp:
             score = comp["score"]
             if isinstance(score, (int, float)) and (score < 0 or score > 100):
@@ -106,16 +100,11 @@ def validate_ranges(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
                 ok = log_issue(ok, failures, warnings, f"lenses.{lens_key}.score out of range: {score}")
 
     weights = data.get("weights", {})
-    core_weights = ["trend_stress", "breadth", "credit_rates", "options_sentiment"]
-    w_sum = sum(weights.get(k, 0) for k in core_weights)
-    if abs(w_sum - 1.0) > 0.01:
-        ok = log_issue(ok, failures, warnings, f"legacy lens weights sum to {w_sum:.3f}, expected 1.0")
-
-    re_weights = re.get("weights", {})
-    re_keys = ["trend", "breadth", "vol_credit", "sentiment"]
-    re_sum = sum(re_weights.get(k, 0) for k in re_keys)
-    if abs(re_sum - 1.0) > 0.01:
-        ok = log_issue(ok, failures, warnings, f"regime_engine weights sum to {re_sum:.3f}, expected 1.0")
+    core_weights = ["primary_trend", "internal_breadth", "volatility_credit", "options_sentiment", "fundamentals"]
+    if all(k in weights for k in core_weights):
+        w_sum = sum(weights.get(k, 0) for k in core_weights)
+        if abs(w_sum - 1.0) > 0.01:
+            ok = log_issue(ok, failures, warnings, f"FGI lens weights sum to {w_sum:.3f}, expected 1.0")
 
     return ok, failures, warnings
 
@@ -124,40 +113,24 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
     failures, warnings = [], []
     ok = True
 
-    re = data.get("regime_engine", {})
-    components = re.get("components", {})
+    components = data.get("components", {})
 
-    # 1) Breakdown weighted average should equal raw_score.
-    bd = re.get("breakdown", {})
-    weights = re.get("weights", {})
-    re_keys = ["trend", "breadth", "vol_credit", "sentiment"]
-    if all(k in bd for k in re_keys):
-        weighted = sum(weights.get(k, 0) * bd.get(k, 0) for k in re_keys)
-        raw_score = re.get("raw_score")
-        if raw_score is not None and abs(weighted - raw_score) > BREAKDOWN_TOLERANCE:
-            ok = log_issue(
-                ok,
-                failures,
-                warnings,
-                f"breakdown weighted avg ({weighted:.2f}) != raw_score ({raw_score:.2f})",
-            )
-
-    # 2) FGI should approximate legacy lens weighted average.
+    # 1) FGI should approximate the weighted five-lens average.
     lenses = data.get("lenses", {})
     weights = data.get("weights", {})
-    legacy_keys = ["trend_stress", "breadth", "credit_rates", "options_sentiment"]
-    if all(k in lenses for k in legacy_keys):
-        weighted = sum(weights.get(k, 0) * lenses[k].get("score", 50) for k in legacy_keys)
+    fgi_keys = ["primary_trend", "internal_breadth", "volatility_credit", "options_sentiment", "fundamentals"]
+    if all(k in lenses and k in weights for k in fgi_keys):
+        weighted = sum(weights.get(k, 0) * lenses[k].get("score", 50) for k in fgi_keys)
         fgi = data.get("fear_greed_index")
         if fgi is not None and abs(weighted - fgi) > BREAKDOWN_TOLERANCE:
             ok = log_issue(
                 ok,
                 failures,
                 warnings,
-                f"legacy lens weighted avg ({weighted:.2f}) != fear_greed_index ({fgi:.2f})",
+                f"five-lens weighted avg ({weighted:.2f}) != fear_greed_index ({fgi:.2f})",
             )
 
-    # 3) FGI label matches zone.
+    # 2) FGI label matches zone.
     fgi = data.get("fear_greed_index")
     label = data.get("fear_greed_label")
     if fgi is not None and label:
@@ -171,6 +144,19 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
                     warnings,
                     f"fear_greed_label '{label}' does not match FGI {fgi} (expected '{expected}')",
                 )
+
+    # 3) Bot Regime mapping is consistent with FGI.
+    br = data.get("bot_regime", {})
+    bot_regime = br.get("regime")
+    if fgi is not None and bot_regime:
+        expected_regime = _expected_bot_regime_from_fgi(fgi, br)
+        if bot_regime != expected_regime:
+            ok = log_issue(
+                ok,
+                failures,
+                warnings,
+                f"bot_regime '{bot_regime}' does not match expected '{expected_regime}' for FGI {fgi}",
+            )
 
     # 4) Internal breadth counts are internally consistent.
     ib = components.get("internal_breadth", {})
@@ -218,6 +204,24 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
             )
 
     return ok, failures, warnings
+
+
+def _expected_bot_regime_from_fgi(fgi: float, bot_regime: Dict[str, Any]) -> str:
+    """
+    Reconstruct the expected Bot Regime from FGI (without persistence state).
+    Mirrors the logic in market_analyzer.py derive_bot_regime.
+    """
+    details = bot_regime.get("details", {})
+    if details.get("crash_override"):
+        return "Defensive"
+    if fgi >= 70:
+        # Persistence-dependent; guard only checks the band is plausible.
+        return "Risk-On" if bot_regime.get("confirmed") else "Caution / Chop"
+    if fgi >= 50:
+        return "Caution / Chop"
+    if fgi >= 30:
+        return "Recovery Thrust" if details.get("recovery_confirmed") else "Caution / Chop"
+    return "Defensive"
 
 
 def _fgi_label(fgi: float) -> str:

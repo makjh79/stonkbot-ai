@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v97-help-modal';
+            window.__RADAR_VERSION='20261216-radar-v98-unified-fgi';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v97-help-modal">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v98-unified-fgi">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -632,7 +632,7 @@
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar publishes an independent <strong>Fear & Greed Index</strong> (0–100) from four macro pillars: trend stress, market breadth, credit/rates, and options sentiment. The Bot then reads this index — along with its own regime engine — to size its next move. FGI and Bot stance are shown separately so the gauge stays a pure market-sentiment reading.</div>
+                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0–100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is derived directly from this score using transparent confirmation rules. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
                     <strong>Fear & Greed Index zones:</strong>
@@ -641,12 +641,12 @@
                     <br>• Neutral (41–60): balanced, no strong fear or greed signal.
                     <br>• Greed (61–80): complacency, trend intact but risk/reward fading.
                     <br>• Extreme Greed (81–100): euphoria, high probability of reversal — protect capital.
-                    <br><br><strong>Bot regime & exposure logic:</strong>
-                    <br>• Risk-On (≥70): target 95% equity exposure, all tiers may enter.
-                    <br>• Caution / Chop (50–69): target 65% exposure, PRIME-only entries.
-                    <br>• Recovery Thrust (30–49): target 55% exposure, selective PRIME/BUILDING at half size.
-                    <br>• Defensive (&lt;30): target 20% exposure, new buys paused.
-                    <br>Upgrades require 3 days persistence (Risk-On upgrades only on Friday close). Crash override: VIX &gt;30 and VIX/VIX3M &gt;1.05 drops straight to Defensive.
+                    <br><br><strong>Bot Regime & exposure logic:</strong>
+                    <br>• Risk-On (FGI ≥70 after 2-day persistence): target 95% equity exposure.
+                    <br>• Caution / Chop (FGI 50–69, or 30–49 without confirmation): target 65% exposure.
+                    <br>• Recovery Thrust (FGI 30–49 with 200 SMA reclaim or breadth thrust): target 55% exposure.
+                    <br>• Defensive (FGI &lt;30, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
+                    <br>Regime changes require 2 consecutive days in the new FGI zone.
                 </div>
             </div>
         </div>
@@ -662,7 +662,7 @@
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot uses this reading separately from its own trend/breadth/volatility regime engine.</div>
+                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot Regime is derived directly from this score using transparent confirmation rules.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
@@ -706,7 +706,7 @@
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Bot Regime:</strong> independent of the FGI gauge. The Bot combines trend, breadth, volatility, and credit inputs with persistence rules to set a target stock exposure (Risk-On / Caution / Recovery / Defensive). That target is shown in the Regime vital card.
+                    <strong>Bot Regime:</strong> a filtered application of the Fear & Greed Index. The Bot uses the FGI score plus confirmation rules (persistence, 200 SMA reclaim, breadth thrust, crash override) to set a target stock exposure (Risk-On / Caution / Recovery / Defensive). That target is shown in the Regime vital card.
                 </div>
             </div>
         </div>
@@ -816,11 +816,10 @@
             lastRegime = regime;
             renderMethodology();
 
-            const re = regime.regime_engine || {};
-            const regimeScore = re.regime_score ?? 50;
-            const regimeName = re.regime ?? regime.regime ?? '—';
+            const br = regime.bot_regime || {};
+            const regimeName = br.regime ?? regime.regime ?? '—';
             const regimeColorVal = regimeColor(regimeName);
-            const exposure = re.exposure_target != null ? Math.round(re.exposure_target * 100) : '—';
+            const exposure = br.exposure_target != null ? Math.round(br.exposure_target * 100) : '—';
 
             // True Fear & Greed Index gauge (independent of Bot regime)
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
@@ -837,13 +836,13 @@
             // Vitals - regime engine
             document.getElementById('vital-regime').textContent = regimeName;
             document.getElementById('vital-regime').style.color = regimeColorVal;
-            document.getElementById('vital-regime-sub').textContent = re.exposure_target != null ? `Target exposure ${Math.round(re.exposure_target * 100)}%` : 'Bot trend + breadth + vol regime';
+            document.getElementById('vital-regime-sub').textContent = br.exposure_target != null ? `Target exposure ${Math.round(br.exposure_target * 100)}%` : 'Bot Regime derived from FGI';
 
-            const comp = re.components || {};
+            const comp = regime.components || br.components || {};
             const trendComp = comp.primary_trend || {};
             const breadthComp = comp.internal_breadth || {};
             const volComp = comp.vol_credit || {};
-            const optionsSentimentScore = comp.options_sentiment?.score ?? re.breakdown?.sentiment ?? 50;
+            const optionsSentimentScore = regime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score ?? 50;
 
             document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
             document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
@@ -889,8 +888,8 @@
 
             // Brief
             const briefEl = document.getElementById('brief-text');
-            if (re.description) {
-                briefEl.textContent = `${regimeName} — ${re.description} ${regime.market_brief || ''}`;
+            if (br.reason) {
+                briefEl.textContent = `${regimeName} — ${br.reason}. ${regime.market_brief || ''}`;
             } else {
                 briefEl.textContent = regime.market_brief || regime.narrative || '';
             }
@@ -899,11 +898,13 @@
             const container = document.getElementById('lenses');
             container.innerHTML = '';
 
+            const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
             const engineLenses = [
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
                 { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX, realized volatility and a HY/IG credit proxy.', detail: volCreditDetail(volComp) },
                 { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow.', detail: optionsDetail(optionsSentimentScore, regime) },
+                { key: 'fundamentals', name: 'Fundamentals', score: fundamentalsScore ?? 50, summary: 'FMP earnings momentum, credit quality and corporate-health breadth.', detail: `FMP fundamentals score ${Math.round(fundamentalsScore)}` },
             ];
 
             engineLenses.forEach(l => {
@@ -1123,19 +1124,19 @@
         function renderMethodology(){
             const container = document.getElementById('method-lenses');
             if(!container) return;
-            if(!lastRegime || !lastRegime.regime_engine){
+            if(!lastRegime || !lastRegime.bot_regime){
                 container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
                 return;
             }
-            const re = lastRegime.regime_engine;
-            const weights = re.weights || {};
-            const comp = re.components || {};
+            const br = lastRegime.bot_regime;
+            const weights = lastRegime.weights || {};
+            const comp = lastRegime.components || br.components || {};
 
             const items = [
                 {
                     key: 'primary_trend',
                     name: 'Primary Trend',
-                    weight: weights.trend,
+                    weight: weights.primary_trend,
                     score: comp.primary_trend?.composite_score,
                     formula: 'SPY vs 50/200 SMA (±1.5% buffer) + 20-day slope of 50 SMA, with QQQ confirmation.',
                     freshness: 'Daily close · Alpaca SIP'
@@ -1143,7 +1144,7 @@
                 {
                     key: 'internal_breadth',
                     name: 'Internal Breadth',
-                    weight: weights.breadth,
+                    weight: weights.internal_breadth,
                     score: comp.internal_breadth?.overall_score,
                     formula: '% of S&P 500 constituents above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
                     freshness: 'Daily close · Alpaca SIP'
@@ -1151,7 +1152,7 @@
                 {
                     key: 'vol_credit',
                     name: 'Volatility & Credit',
-                    weight: weights.vol_credit,
+                    weight: weights.volatility_credit,
                     score: comp.vol_credit?.score,
                     formula: 'VIX level + VIX/VIX3M term structure + HY OAS (or HYG/IEF proxy).',
                     freshness: 'CBOE live / FRED T+1 · Alpaca SIP proxy fallback'
@@ -1159,10 +1160,18 @@
                 {
                     key: 'options_sentiment',
                     name: 'Options Sentiment',
-                    weight: weights.sentiment,
-                    score: comp.options_sentiment?.score ?? re.breakdown?.sentiment,
+                    weight: weights.options_sentiment,
+                    score: lastRegime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score,
                     formula: 'SPY + QQQ + IWM options put/call flow, plus Bot universe readiness and FMP earnings momentum.',
                     freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'fundamentals',
+                    name: 'Fundamentals',
+                    weight: weights.fundamentals,
+                    score: lastRegime.lenses?.fundamentals?.score ?? comp.fundamentals_score,
+                    formula: 'FMP earnings momentum, credit quality, and corporate-health breadth.',
+                    freshness: 'FMP fundamentals cache'
                 }
             ];
 
