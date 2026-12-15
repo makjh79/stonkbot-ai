@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v100-fix-fundamentals-scope';
+            window.__RADAR_VERSION='20261216-radar-v101-fundamentals-sub';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v100-fix-fundamentals-scope">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v101-fundamentals-sub">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -887,8 +887,12 @@
                 : (optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens');
             document.getElementById('vital-fundamentals').textContent = `${Math.round(fundamentalsScore)}`;
             document.getElementById('vital-fundamentals').style.color = scoreColor(fundamentalsScore);
-            const fmpFresh = comp.fmp_fundamental_breadth?.fetched_at ? ` · ${fmtDate(comp.fmp_fundamental_breadth.fetched_at)}` : '';
-            document.getElementById('vital-fundamentals-sub').textContent = `FMP earnings, credit, health${fmpFresh}`;
+            const fcfPct = Math.round(comp.fmp_fundamental_breadth?.aggregate?.fcf_positive ?? 0);
+            const epsRevPct = Math.round(comp.fmp_earnings_momentum?.eps_revision_score ?? 0);
+            document.getElementById('vital-fundamentals-sub').textContent =
+                fcfPct && epsRevPct
+                    ? `${fcfPct}% FCF-positive · EPS rev ${epsRevPct}% positive`
+                    : 'FMP earnings, credit, health';
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
             // Brief
