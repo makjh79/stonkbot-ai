@@ -188,10 +188,13 @@ CREDIT_PAIR = ("HYG", "LQD")
 # New regime-engine configuration (2026-12-09)
 # Trend/volatility/breadth regime machine — replaces FGI as primary macro filter.
 # ---------------------------------------------------------------------------
-REGIME_WEIGHT_TREND = 0.50
-REGIME_WEIGHT_BREADTH = 0.20
-REGIME_WEIGHT_VOL_CREDIT = 0.25
-REGIME_WEIGHT_SENTIMENT = 0.10
+# Normalize intended 50:20:25:10 relative weights so they sum to exactly 1.0.
+# The old raw constants (0.50/0.20/0.25/0.10) accidentally summed to 1.05,
+# which broke downstream consistency checks.
+REGIME_WEIGHT_TREND = round(0.50 / 1.05, 6)
+REGIME_WEIGHT_BREADTH = round(0.20 / 1.05, 6)
+REGIME_WEIGHT_VOL_CREDIT = round(0.25 / 1.05, 6)
+REGIME_WEIGHT_SENTIMENT = round(0.10 / 1.05, 6)
 
 REGIME_THRESHOLD_RISK_ON = 70
 REGIME_THRESHOLD_CAUTION = 50

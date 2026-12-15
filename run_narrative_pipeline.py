@@ -26,6 +26,7 @@ from pathlib import Path
 import requests
 
 from narrative_guard import cross_page_audit, output_predates_source, persist_audit_report
+import radar_guard
 
 
 BASE = Path("/opt/stonk-ai")
@@ -211,6 +212,27 @@ def main() -> int:
             return 1
     else:
         log("market_regime.json fresh; skipping market_analyzer")
+
+    # Radar data + frontend guard. Runs on every pipeline invocation whether the
+    # analyzer just ran or not, so stale-but-corrupt files are caught too.
+    try:
+        radar_report = radar_guard.run_all_checks(mr_path)
+    except Exception as exc:
+        msg = f"radar_guard crashed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
+    if radar_report.get("warnings"):
+        for w in radar_report["warnings"]:
+            log(f"RADAR WARN {w}")
+    if not radar_report.get("ok"):
+        msg = "radar guard failures: " + "; ".join(radar_report.get("failures", []))
+        log(msg)
+        _send_failure_alert(msg)
+        radar_guard.persist_audit_report(radar_report, LOG_DIR)
+        return 1
+    radar_guard.persist_audit_report(radar_report, LOG_DIR)
+    log("radar guard passed")
 
     # Cross-page guard audit.
     try:
