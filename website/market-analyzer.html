@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v95-method-overflow';
+            window.__RADAR_VERSION='20261215-radar-v96-method-align';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v95-method-overflow">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v96-method-align">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -322,19 +322,23 @@
         .modal-overlay{
             position:fixed;inset:0;background:rgba(5,7,10,.82);
             display:none;align-items:flex-start;justify-content:center;
-            z-index:100;padding:40px 16px;backdrop-filter:blur(14px) saturate(120%);
+            z-index:100;padding:20px 16px;backdrop-filter:blur(14px) saturate(120%);
             transition:opacity .25s ease;
             overflow-y:auto;
             overscroll-behavior:contain;
+        }
+        @supports (align-items: safe center) {
+            .modal-overlay{align-items:safe center;padding:16px;}
         }
         .modal-overlay.active{display:flex;}
         .modal{
             background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
             border:1px solid rgba(255,255,255,.12);border-radius:28px;
-            max-width:560px;width:100%;padding:28px;
-            max-height:calc(100vh - 80px);
+            max-width:560px;width:100%;min-width:0;padding:28px;
+            max-height:calc(100vh - 40px);
             overflow-y:auto;
             overscroll-behavior:contain;
+            margin:auto;
             box-shadow:
                 0 0 0 1px rgba(0,217,255,.08),
                 0 32px 100px rgba(0,0,0,.55),
@@ -373,15 +377,15 @@
             background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
             transition:transform .15s ease, background .15s ease;
         }
-        .method-lens-row{grid-template-columns:auto 1fr;}
+        .method-lens-row{grid-template-columns:18px minmax(0,1fr);}
         .zone-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.06);}
         .zone-dot{
             width:12px;height:12px;border-radius:50%;
             box-shadow:0 0 10px currentColor;
         }
-        .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;}
+        .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%;box-sizing:border-box;}
         .zone-title{font-size:13px;font-weight:700;color:var(--text);word-break:break-word;overflow-wrap:anywhere;}
-        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;word-break:break-word;overflow-wrap:anywhere;}
+        .zone-desc{font-size:11px;color:var(--muted);line-height:1.45;word-break:break-word;overflow-wrap:anywhere;white-space:normal;}
         .zone-signal{
             justify-self:end;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
             padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--text);
@@ -435,7 +439,7 @@
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
-            .modal{padding:22px;border-radius:24px;max-width:calc(100% - 32px);width:auto;}
+            .modal{padding:22px 16px;border-radius:24px;max-width:100%;width:100%;margin:0;}
             .modal-title{font-size:16px;}
             .modal-subtitle{font-size:12px;}
             .zone-row{padding:10px 12px;gap:10px;}
@@ -480,7 +484,10 @@
             .sector-row-pct{font-size:10px;}
             .footer-cta{padding:8px 14px;font-size:12px;}
             .footer{font-size:11px;}
-            .modal{padding:18px;border-radius:20px;max-width:calc(100% - 24px);width:auto;}
+            .modal{padding:18px 14px;border-radius:20px;max-width:100%;width:100%;margin:0;}
+            .zone-row{gap:10px;padding:10px 12px;}
+            .zone-title{font-size:12px;}
+            .zone-desc{font-size:10px;}
             .modal-title{font-size:15px;}
             .modal-subtitle{font-size:11px;}
             .zone-row{padding:9px 10px;gap:8px;}
