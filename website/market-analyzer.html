@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v82-options-vital';
+            window.__RADAR_VERSION='20261215-radar-v83-real-data-subs';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v82-options-vital">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v83-real-data-subs">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -807,7 +807,7 @@
             // Vitals - regime engine
             document.getElementById('vital-regime').textContent = regimeName;
             document.getElementById('vital-regime').style.color = regimeColorVal;
-            document.getElementById('vital-regime-sub').textContent = 'Bot trend + breadth + vol regime';
+            document.getElementById('vital-regime-sub').textContent = re.exposure_target != null ? `Target exposure ${Math.round(re.exposure_target * 100)}%` : 'Bot trend + breadth + vol regime';
 
             const comp = re.components || {};
             const trendComp = comp.primary_trend || {};
@@ -818,25 +818,38 @@
             document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
             document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
             const spy200 = trendComp.SPY?.price_vs_sma200_pct;
-            document.getElementById('vital-trend-sub').textContent = spy200 != null ? `SPY vs 200 SMA ${fmtPct(spy200)}` : 'SPY/QQQ vs 50/200 SMA';
+            const spyPrice = trendComp.SPY?.price;
+            document.getElementById('vital-trend-sub').textContent = spy200 != null
+                ? `SPY ${spyPrice != null ? '$' + fmt(spyPrice, 0) : ''} · ${fmt(Math.abs(spy200), 1)}% ${spy200 < 0 ? 'below' : 'above'} 200 SMA`
+                : 'SPY/QQQ vs 50/200 SMA';
 
             document.getElementById('vital-breadth').textContent = breadthComp.overall_score != null ? fmt(breadthComp.overall_score, 0) : '—';
             document.getElementById('vital-breadth').style.color = scoreColor(breadthComp.overall_score ?? 50);
-            const ema50pct = breadthComp.ema50?.pct;
-            document.getElementById('vital-breadth-sub').textContent = ema50pct != null ? `${fmt(ema50pct)}% above 50 EMA` : '% above 50/200 EMA';
+            const ema50 = breadthComp.ema50 || {};
+            document.getElementById('vital-breadth-sub').textContent = (ema50.above != null && ema50.total != null)
+                ? `${ema50.above}/${ema50.total} stocks above 50 EMA`
+                : '% above 50/200 EMA';
 
             const vixVal = volComp.vix_value;
             const vixTerm = volComp.vix_term_ratio;
             const vixHasTerm = vixTerm != null && !isNaN(vixTerm);
             document.getElementById('vital-vix').textContent = vixVal != null ? (vixHasTerm ? `${fmt(vixVal, 1)} / ${fmt(vixTerm, 2)}` : `${fmt(vixVal, 1)}`) : '—';
             document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
-            document.getElementById('vital-vix-sub').textContent = vixHasTerm ? (volComp.vix_term_source || 'VIX / VIX3M term structure') : 'VIX volatility index';
+            const realizedVol = volComp.spy_realized_annual_pct;
+            document.getElementById('vital-vix-sub').textContent = realizedVol != null
+                ? `Realized vol ${fmt(realizedVol, 1)}% annualized`
+                : (vixHasTerm ? (volComp.vix_term_source || 'VIX / VIX3M term structure') : 'VIX volatility index');
 
             // Options Sentiment vital - the 4th lens input (FGI itself is the big gauge above)
             document.getElementById('vital-fgi').textContent = `${Math.round(optionsSentimentScore)}`;
             document.getElementById('vital-fgi').style.color = scoreColor(optionsSentimentScore);
             const optionsLensLabel = comp.options_sentiment?.label;
-            document.getElementById('vital-fgi-sub').textContent = optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens';
+            const topComp = regime.components || {};
+            const pcRatio = topComp.options_fear?.ratio;
+            const pcDays = topComp.options_fear?.smoothed_days;
+            document.getElementById('vital-fgi-sub').textContent = pcRatio != null
+                ? `Put/Call ${fmt(pcRatio, 2)}${pcDays ? ` · ${pcDays}-day avg` : ''}`
+                : (optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens');
             document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
             document.getElementById('vital-time-sub').textContent = 'Last data refresh';
 
