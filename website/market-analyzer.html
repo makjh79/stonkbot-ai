@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v80-fix-vix-vars';
+            window.__RADAR_VERSION='20261215-radar-v81-clean-cards';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v80-fix-vix-vars">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v81-clean-cards">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -560,19 +560,19 @@
                 <div class="vital-sub" id="vital-breadth-sub">% above 50/200 EMA</div>
             </div>
             <div class="vital">
-                <div class="vital-label">VIX / VIX3M</div>
+                <div class="vital-label">VIX</div>
                 <div class="vital-value" id="vital-vix">—</div>
-                <div class="vital-sub" id="vital-vix-sub">Term structure stress</div>
+                <div class="vital-sub" id="vital-vix-sub">Volatility stress</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Fear &amp; Greed Index</div>
                 <div class="vital-value" id="vital-fgi">—</div>
-                <div class="vital-sub" id="vital-fgi-sub">Market sentiment 0–100</div>
+                <div class="vital-sub" id="vital-fgi-sub">0–100 market sentiment</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Last updated</div>
                 <div class="vital-value" id="vital-time">—</div>
-                <div class="vital-sub" id="vital-time-sub">Eastern Time</div>
+                <div class="vital-sub" id="vital-time-sub">Local time</div>
             </div>
         </section>
 
@@ -807,7 +807,7 @@
             // Vitals - regime engine
             document.getElementById('vital-regime').textContent = regimeName;
             document.getElementById('vital-regime').style.color = regimeColorVal;
-            document.getElementById('vital-regime-sub').textContent = re.raw_regime && re.raw_regime !== regimeName ? `Raw: ${re.raw_regime}` : 'Trend + Vol + Breadth';
+            document.getElementById('vital-regime-sub').textContent = 'Bot trend + breadth + vol regime';
 
             const comp = re.components || {};
             const trendComp = comp.primary_trend || {};
@@ -827,19 +827,17 @@
 
             const vixVal = volComp.vix_value;
             const vixTerm = volComp.vix_term_ratio;
-            document.getElementById('vital-vix').textContent = vixVal != null ? `${fmt(vixVal, 1)} / ${vixTerm != null ? fmt(vixTerm, 2) : '—'}` : '—';
+            const vixHasTerm = vixTerm != null && !isNaN(vixTerm);
+            document.getElementById('vital-vix').textContent = vixVal != null ? (vixHasTerm ? `${fmt(vixVal, 1)} / ${fmt(vixTerm, 2)}` : `${fmt(vixVal, 1)}`) : '—';
             document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
-            document.getElementById('vital-vix-sub').textContent = volComp.vix_term_source || 'Term structure stress';
+            document.getElementById('vital-vix-sub').textContent = vixHasTerm ? (volComp.vix_term_source || 'VIX / VIX3M term structure') : 'VIX volatility index';
 
-            // FGI vital - now the primary sentiment gauge, not a legacy throttle
+            // FGI vital - mirrors the headline Fear & Greed Index
             document.getElementById('vital-fgi').textContent = `${Math.round(fgi)}`;
             document.getElementById('vital-fgi').style.color = fgiColor(fgi);
-            let throttleText = `${fgiLabel} · Bot throttle`;
-            const throttle = re.fgi_throttle || {};
-            if (throttle.dip_buy_enabled) throttleText = `${fgiLabel} · DIP buy enabled`;
-            else if (throttle.breakout_block) throttleText = `${fgiLabel} · Breakout block`;
-            document.getElementById('vital-fgi-sub').textContent = throttleText;
+            document.getElementById('vital-fgi-sub').textContent = `${fgiLabel} · 0–100 market sentiment`;
             document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
+            document.getElementById('vital-time-sub').textContent = 'Last data refresh';
 
             // Brief
             const briefEl = document.getElementById('brief-text');
