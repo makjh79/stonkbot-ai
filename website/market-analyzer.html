@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v73-mobile-fit';
+            window.__RADAR_VERSION='20261215-radar-v74-bot-stance-wrap';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v73-mobile-fit">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v74-bot-stance-wrap">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -191,11 +191,11 @@
         .gauge-subtitle{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:22px;}
 
         /* Bot stance card */
-        .bot-stance{width:100%;max-width:520px;margin:26px auto 0;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);box-sizing:border-box;}
-        .bot-stance-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;gap:12px;}
-        .bot-stance-label{font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;}
-        .bot-stance-value{font-size:15px;font-weight:800;color:var(--text);text-align:right;word-break:break-word;}
-        .bot-stance-sub{font-size:10px;font-weight:500;color:var(--muted2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.45;word-break:break-word;overflow-wrap:break-word;}
+        .bot-stance{width:100%;max-width:520px;margin:26px auto 0;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);box-sizing:border-box;min-width:0;}
+        .bot-stance-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;gap:12px;min-width:0;}
+        .bot-stance-label{font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;max-width:60%;line-height:1.3;}
+        .bot-stance-value{font-size:15px;font-weight:800;color:var(--text);text-align:right;word-break:break-word;overflow-wrap:break-word;flex:1 1 auto;min-width:0;line-height:1.3;}
+        .bot-stance-sub{font-size:10px;font-weight:500;color:var(--muted2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.45;word-break:break-word;overflow-wrap:break-word;min-width:0;}
         .gauge-legend{
             width:100%;display:flex;justify-content:space-between;align-items:flex-start;
             padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
@@ -422,6 +422,8 @@
             .gauge-ticks span:nth-child(2),
             .gauge-ticks span:nth-child(4){display:none;}
             .bot-stance{margin:22px 8px 0;padding:12px 14px;border-radius:12px;}
+            .bot-stance-row{align-items:flex-start;}
+            .bot-stance-label{font-size:11px;max-width:55%;}
             .bot-stance-value{font-size:14px;}
             .bot-stance-sub{font-size:9px;}
             .fgi-reading{margin-top:28px;gap:10px;}
@@ -466,6 +468,8 @@
             .gauge-ticks span:nth-child(2),
             .gauge-ticks span:nth-child(4){display:none;}
             .bot-stance{margin:18px 4px 0;padding:10px 12px;border-radius:10px;}
+            .bot-stance-row{align-items:flex-start;}
+            .bot-stance-label{font-size:10px;max-width:55%;}
             .bot-stance-value{font-size:13px;}
             .bot-stance-sub{font-size:8px;}
             .fgi-reading{gap:8px;}
