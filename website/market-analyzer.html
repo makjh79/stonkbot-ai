@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v98-unified-fgi';
+            window.__RADAR_VERSION='20261216-radar-v99-fundamentals-card';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v98-unified-fgi">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v99-fundamentals-card">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -587,11 +587,12 @@
                 <div class="vital-sub" id="vital-fgi-sub">Put/call flow lens</div>
             </div>
             <div class="vital">
-                <div class="vital-label">Last updated</div>
-                <div class="vital-value" id="vital-time">—</div>
-                <div class="vital-sub" id="vital-time-sub">Local time</div>
+                <div class="vital-label">Fundamentals</div>
+                <div class="vital-value" id="vital-fundamentals">—</div>
+                <div class="vital-sub" id="vital-fundamentals-sub">FMP earnings, credit, health</div>
             </div>
         </section>
+        <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
         <div class="section-title fade">Market Radar History</div>
         <section class="card fade" id="history-card" style="padding:18px;">
@@ -883,8 +884,11 @@
             document.getElementById('vital-fgi-sub').textContent = pcRatio != null
                 ? `Put/Call ${fmt(pcRatio, 2)}${pcDays ? ` · ${pcDays}-day avg` : ''}`
                 : (optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens');
-            document.getElementById('vital-time').textContent = fmtDate(regime.timestamp);
-            document.getElementById('vital-time-sub').textContent = 'Last data refresh';
+            document.getElementById('vital-fundamentals').textContent = `${Math.round(fundamentalsScore)}`;
+            document.getElementById('vital-fundamentals').style.color = scoreColor(fundamentalsScore);
+            const fmpFresh = comp.fmp_fundamental_breadth?.fetched_at ? ` · ${fmtDate(comp.fmp_fundamental_breadth.fetched_at)}` : '';
+            document.getElementById('vital-fundamentals-sub').textContent = `FMP earnings, credit, health${fmpFresh}`;
+            document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
             // Brief
             const briefEl = document.getElementById('brief-text');
