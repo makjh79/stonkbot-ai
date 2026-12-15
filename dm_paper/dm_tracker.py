@@ -540,8 +540,11 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
             "signal": regime.get("signal"),
             "trend_regime": regime.get("trend_regime"),
             "fgi": regime.get("fear_greed_index"),
+            "fgi_label": regime.get("fear_greed_label"),
             "drawdown_pct": round(_sleeve_drawdown_pct(), 2),
             "circuit_breaker": _sleeve_drawdown_pct() <= DRAWDOWN_CIRCUIT_BREAKER_PCT,
+            "market_regime_timestamp": regime.get("timestamp") or regime.get("generated_at"),
+            "source": "market_regime.json",
         },
     }, open(sig_path, "w"), indent=2)
     watch_path = os.path.join(BASE, "sleeve_watchlist.json")

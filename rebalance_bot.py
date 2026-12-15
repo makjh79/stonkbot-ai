@@ -484,8 +484,16 @@ def main():
     # with the graduated sleeve sizing in dm_paper/sleeve_rebalance_signal.json).
     # The signal weights already embed the defensive posture, so we only keep
     # a small operational cash buffer to avoid zero-cash edge cases.
-    reserve_cash = max(RADAR_RESERVE_MIN_USD, total * 0.02)
-    radar_reason = f"Operational cash reserve {reserve_cash:.2f} (signal weights drive allocation)"
+    # We read FGI/regime directly from market_regime.json so the logged radar
+    # stays lockstep with the website Market Radar rather than the signal file's
+    # possibly stale embedded copy.
+    market_regime = load_market_regime()
+    if market_regime:
+        reserve_pct, radar_reason = compute_radar_reserve_pct(market_regime)
+        reserve_cash = max(RADAR_RESERVE_MIN_USD, total * reserve_pct)
+    else:
+        reserve_cash = max(RADAR_RESERVE_MIN_USD, total * 0.02)
+        radar_reason = f"Operational cash reserve {reserve_cash:.2f} (signal weights drive allocation; market regime unavailable)"
 
     signal = json.loads(SIGNAL_FILE.read_text())
     signal_date = signal.get("date")

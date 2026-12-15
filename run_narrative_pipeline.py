@@ -23,7 +23,9 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from narrative_guard import cross_page_audit, output_predates_source
+import requests
+
+from narrative_guard import cross_page_audit, output_predates_source, persist_audit_report
 
 
 BASE = Path("/opt/stonk-ai")
@@ -31,6 +33,45 @@ WEB = Path("/var/www/hedge-fund-website")
 DATA = BASE / "dm_paper"
 LOG_DIR = BASE / "logs"
 REPO_WEB = BASE / "website"
+ALERT_STATE = LOG_DIR / "narrative_pipeline_alert.json"
+
+
+class TelegramAlerter:
+    """Lightweight Telegram alert helper. Reads credentials from the same
+    env file used by monitor.py so no new secrets are required."""
+
+    def __init__(self, env_file: Path = BASE / ".secrets" / "telegram.env"):
+        self.token = ""
+        self.chat_id = ""
+        self.enabled = False
+        try:
+            for line in env_file.read_text().splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("TELEGRAM_BOT_TOKEN="):
+                    self.token = line.split("=", 1)[1].strip().strip('"')
+                elif line.startswith("TELEGRAM_CHAT_ID="):
+                    self.chat_id = line.split("=", 1)[1].strip().strip('"')
+        except Exception:
+            pass
+        self.enabled = bool(self.token and self.chat_id)
+
+    def send(self, message: str) -> bool:
+        if not self.enabled:
+            log(f"[ALERT] Telegram not configured; message: {message}")
+            return False
+        try:
+            url = f"https://api.telegram.org/bot{self.token}/sendMessage"
+            payload = {"chat_id": self.chat_id, "text": message}
+            resp = requests.post(url, json=payload, timeout=15)
+            if resp.status_code == 200:
+                log("Telegram alert sent")
+                return True
+            log(f"Telegram alert failed HTTP {resp.status_code}: {resp.text[:160]}")
+        except Exception as exc:
+            log(f"Telegram alert exception: {exc}")
+        return False
 
 
 def log(msg: str) -> None:
@@ -84,41 +125,59 @@ def main() -> int:
     try:
         run([sys.executable, "sync_bot_state.py"], as_user="stonkai", timeout=180)
     except Exception as exc:
-        log(f"sync_bot_state failed: {exc}")
+        msg = f"sync_bot_state failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
         return 1
 
     # Copy web-root state back to dm_paper so generators and other consumers read
     # the same canonical data. sync_bot_state writes to dm_paper and mirrors to web,
     # but if there is ever drift, this lockstep guarantees alignment.
-    for name in ("sleeve_state.json", "sleeve_holdings.json", "sleeve_watchlist.json"):
-        src_web = WEB / name
-        dst_data = DATA / name
-        if src_web.exists() and dst_data.exists():
-            if src_web.stat().st_mtime > dst_data.stat().st_mtime:
-                mirror_to_web(src_web, dst_data)
-                log(f"refreshed dm_paper/{name} from web root")
+    try:
+        for name in ("sleeve_state.json", "sleeve_holdings.json", "sleeve_watchlist.json"):
+            src_web = WEB / name
+            dst_data = DATA / name
+            if src_web.exists() and dst_data.exists():
+                if src_web.stat().st_mtime > dst_data.stat().st_mtime:
+                    mirror_to_web(src_web, dst_data)
+                    log(f"refreshed dm_paper/{name} from web root")
+    except Exception as exc:
+        msg = f"source alignment failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
 
     # Run base rule-based narratives.
     try:
         run([sys.executable, "generate_sleeve_narratives.py"], as_user="stonkai", timeout=300)
     except Exception as exc:
-        log(f"generate_sleeve_narratives failed: {exc}")
+        msg = f"generate_sleeve_narratives failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
         return 1
 
     # Re-mirror fresh rule-based outputs to web before LLM pass.
-    for name in ("popup_content.json", "watchlist_narratives.json"):
-        src_repo = REPO_WEB / name
-        dst_web = WEB / name
-        if src_repo.exists():
-            mirror_to_web(src_repo, dst_web)
-            log(f"pre-llm mirror {name}")
+    try:
+        for name in ("popup_content.json", "watchlist_narratives.json"):
+            src_repo = REPO_WEB / name
+            dst_web = WEB / name
+            if src_repo.exists():
+                mirror_to_web(src_repo, dst_web)
+                log(f"pre-llm mirror {name}")
+    except Exception as exc:
+        msg = f"pre-llm mirror failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
 
     # Run LLM popup narrative pass.
     try:
         run([sys.executable, "-m", "website.generate_sleeve_narratives_llm"],
             env={"HOME": "/home/stonkai"}, as_user="stonkai", timeout=900)
     except Exception as exc:
-        log(f"generate_sleeve_narratives_llm failed: {exc}")
+        msg = f"generate_sleeve_narratives_llm failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
         return 1
 
     # Run thinking-sleeve note.
@@ -126,7 +185,9 @@ def main() -> int:
         run([sys.executable, "generate_thinking_sleeve.py"],
             env={"HOME": "/home/stonkai"}, as_user="stonkai", timeout=300)
     except Exception as exc:
-        log(f"generate_thinking_sleeve failed: {exc}")
+        msg = f"generate_thinking_sleeve failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
         return 1
 
     # Run market analyzer if it is stale (>2h) so the radar brief is aligned.
@@ -144,32 +205,100 @@ def main() -> int:
         try:
             run([sys.executable, "market_analyzer.py", str(DATA)], as_user="stonkai", timeout=300)
         except Exception as exc:
-            log(f"market_analyzer failed: {exc}")
+            msg = f"market_analyzer failed: {exc}"
+            log(msg)
+            _send_failure_alert(msg)
             return 1
     else:
         log("market_regime.json fresh; skipping market_analyzer")
 
     # Cross-page guard audit.
-    report = cross_page_audit(str(WEB), str(DATA))
+    try:
+        report = cross_page_audit(str(WEB), str(DATA))
+    except Exception as exc:
+        msg = f"cross-page audit failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
     if report.get("warnings"):
         for w in report["warnings"]:
             log(f"WARN {w}")
     if not report.get("ok"):
-        for f in report["failures"]:
-            log(f"FAIL {f}")
+        msg = "cross-page audit failures: " + "; ".join(report.get("failures", []))
+        log(msg)
+        _send_failure_alert(msg)
+        persist_audit_report(report, LOG_DIR)
         return 1
 
+    persist_audit_report(report, LOG_DIR)
+    log("cross-page audit passed")
+
+    # Lightweight quality scoring (no extra LLM cost).
+    try:
+        run([sys.executable, "score_narrative_quality.py"], as_user="stonkai", timeout=120)
+    except Exception as exc:
+        log(f"score_narrative_quality failed: {exc}")
+
     # Mirror final repo outputs to web root for deploy pipeline.
-    for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-        src_repo = REPO_WEB / name
-        dst_web = WEB / name
-        if src_repo.exists():
-            mirror_to_web(src_repo, dst_web)
-            log(f"final mirror {name}")
+    try:
+        for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
+            src_repo = REPO_WEB / name
+            dst_web = WEB / name
+            if src_repo.exists():
+                mirror_to_web(src_repo, dst_web)
+                log(f"final mirror {name}")
+    except Exception as exc:
+        msg = f"final mirror failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
 
     log("=== narrative pipeline complete ===")
     return 0
 
 
+def _alert_sent_recently() -> bool:
+    """Throttle Telegram alerts to one per 6 hours."""
+    try:
+        state = json.loads(ALERT_STATE.read_text())
+        last = datetime.fromisoformat(state.get("last_alert", "").replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - last).total_seconds() < 6 * 3600
+    except Exception:
+        return False
+
+
+def _record_alert(text: str) -> None:
+    try:
+        ALERT_STATE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = ALERT_STATE.with_suffix(ALERT_STATE.suffix + ".tmp")
+        tmp.write_text(json.dumps({
+            "last_alert": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "message": text,
+        }, indent=2) + "\n")
+        tmp.replace(ALERT_STATE)
+    except Exception as exc:
+        log(f"failed to record alert state: {exc}")
+
+
+def _send_failure_alert(summary: str) -> None:
+    if _alert_sent_recently():
+        log("alert throttled (already sent within 6h)")
+        return
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    message = (
+        f"🚨 stonk-ai narrative pipeline FAILED at {ts}\n"
+        f"{summary}\n"
+        f"Check /opt/stonk-ai/logs/run_narrative_pipeline.log for details."
+    )
+    alerter = TelegramAlerter()
+    if alerter.send(message):
+        _record_alert(message)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        log(f"UNHANDLED pipeline exception: {exc}")
+        _send_failure_alert(str(exc))
+        sys.exit(1)

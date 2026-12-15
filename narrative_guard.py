@@ -46,16 +46,22 @@ def has_banned_tokens(text: str, extra: list[str] | None = None) -> list[str]:
 
     Common false positives are excluded:
       - "EMA" when part of "FDA/EMA" pharmaceutical/regulatory context.
+      - "EMA" when it appears as a substring of an ordinary word (e.g. "remain").
     """
     tokens = list(BANNED_TOKENS) + list(extra or [])
     low = text.lower()
     found = []
     for tok in tokens:
-        if tok.lower() not in low:
+        tok_low = tok.lower()
+        if tok_low not in low:
             continue
+        # For single-word tokens, require a word boundary so "ema" does not
+        # match "remain" or "demand".
+        if re.fullmatch(r"[a-z0-9]+", tok_low):
+            if not re.search(rf"\b{re.escape(tok_low)}\b", low):
+                continue
         # Exclude "EMA" when it appears in "FDA ... EMA validation/approval"
-        if tok.lower() == "ema":
-            # Skip if preceded by "fda and" or part of "ema validation/approval"
+        if tok_low == "ema":
             if re.search(r"fda[^a-z]*ema|ema[^a-z]*(validation|approval|acceptance|review)", low):
                 continue
         found.append(tok)
@@ -342,8 +348,34 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
     }
 
 
+def persist_audit_report(report: dict, log_dir: str | Path = "/opt/stonk-ai/logs") -> Path:
+    """Write a dated JSON copy of the cross-page audit report.
+
+    Keeps the last 90 days so drift trends can be reviewed later.
+    """
+    log_dir = Path(log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    path = log_dir / f"narrative_audit_{day}.json"
+    entries = []
+    if path.exists():
+        try:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(entries, list):
+                entries = [entries]
+        except Exception:
+            entries = []
+    entries.append(report)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    os.chmod(path, 0o644)
+    return path
+
+
 if __name__ == "__main__":
     import sys
     report = cross_page_audit()
+    persist_audit_report(report)
     print(json.dumps(report, indent=2))
     sys.exit(0 if report["ok"] else 1)
