@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v79-hoist-helpers';
+            window.__RADAR_VERSION='20261215-radar-v80-fix-vix-vars';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v79-hoist-helpers">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v80-fix-vix-vars">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -825,6 +825,8 @@
             const ema50pct = breadthComp.ema50?.pct;
             document.getElementById('vital-breadth-sub').textContent = ema50pct != null ? `${fmt(ema50pct)}% above 50 EMA` : '% above 50/200 EMA';
 
+            const vixVal = volComp.vix_value;
+            const vixTerm = volComp.vix_term_ratio;
             document.getElementById('vital-vix').textContent = vixVal != null ? `${fmt(vixVal, 1)} / ${vixTerm != null ? fmt(vixTerm, 2) : '—'}` : '—';
             document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
             document.getElementById('vital-vix-sub').textContent = volComp.vix_term_source || 'Term structure stress';
