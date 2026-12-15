@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v94-vc-score-card';
+            window.__RADAR_VERSION='20261215-radar-v95-method-overflow';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v94-vc-score-card">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v95-method-overflow">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -331,7 +331,7 @@
         .modal{
             background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
             border:1px solid rgba(255,255,255,.12);border-radius:28px;
-            max-width:520px;width:100%;padding:28px;
+            max-width:560px;width:100%;padding:28px;
             max-height:calc(100vh - 80px);
             overflow-y:auto;
             overscroll-behavior:contain;
@@ -369,18 +369,19 @@
         .zone-list{display:flex;flex-direction:column;gap:10px;}
         .zone-row{
             display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
-            padding:12px 14px;border-radius:14px;
+            padding:12px 14px;border-radius:14px;min-width:0;
             background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
             transition:transform .15s ease, background .15s ease;
         }
+        .method-lens-row{grid-template-columns:auto 1fr;}
         .zone-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.06);}
         .zone-dot{
             width:12px;height:12px;border-radius:50%;
             box-shadow:0 0 10px currentColor;
         }
         .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;}
-        .zone-title{font-size:13px;font-weight:700;color:var(--text);}
-        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;word-break:break-word;overflow-wrap:break-word;}
+        .zone-title{font-size:13px;font-weight:700;color:var(--text);word-break:break-word;overflow-wrap:anywhere;}
+        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;word-break:break-word;overflow-wrap:anywhere;}
         .zone-signal{
             justify-self:end;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
             padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--text);
@@ -434,7 +435,7 @@
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
-            .modal{padding:22px;border-radius:24px;max-width:calc(100% - 32px);}
+            .modal{padding:22px;border-radius:24px;max-width:calc(100% - 32px);width:auto;}
             .modal-title{font-size:16px;}
             .modal-subtitle{font-size:12px;}
             .zone-row{padding:10px 12px;gap:10px;}
@@ -479,7 +480,7 @@
             .sector-row-pct{font-size:10px;}
             .footer-cta{padding:8px 14px;font-size:12px;}
             .footer{font-size:11px;}
-            .modal{padding:18px;border-radius:20px;max-width:calc(100% - 28px);}
+            .modal{padding:18px;border-radius:20px;max-width:calc(100% - 24px);width:auto;}
             .modal-title{font-size:15px;}
             .modal-subtitle{font-size:11px;}
             .zone-row{padding:9px 10px;gap:8px;}
@@ -1149,7 +1150,7 @@
                     name: 'Options Sentiment',
                     weight: weights.sentiment,
                     score: comp.options_sentiment?.score ?? re.breakdown?.sentiment,
-                    formula: 'SPY+QQQ+IWM options put/call flow + Bot universe readiness + FMP earnings momentum.',
+                    formula: 'SPY + QQQ + IWM options put/call flow, plus Bot universe readiness and FMP earnings momentum.',
                     freshness: 'Daily close · Alpaca SIP'
                 }
             ];
@@ -1157,7 +1158,7 @@
             container.innerHTML = items.map(item => {
                 const col = scoreColor(item.score || 50);
                 return `
-                    <div class="zone-row">
+                    <div class="zone-row method-lens-row">
                         <div class="zone-dot" style="color:${col};background:${col}"></div>
                         <div class="zone-info">
                             <div class="zone-title">${item.name}</div>
