@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v72-fear-greed-gauge';
+            window.__RADAR_VERSION='20261215-radar-v73-mobile-fit';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v72-fear-greed-gauge">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v73-mobile-fit">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -191,11 +191,11 @@
         .gauge-subtitle{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:22px;}
 
         /* Bot stance card */
-        .bot-stance{width:100%;max-width:520px;margin:26px auto 0;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
-        .bot-stance-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;}
-        .bot-stance-label{font-size:12px;font-weight:600;color:var(--muted);}
-        .bot-stance-value{font-size:15px;font-weight:800;color:var(--text);}
-        .bot-stance-sub{font-size:10px;font-weight:500;color:var(--muted2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.4;}
+        .bot-stance{width:100%;max-width:520px;margin:26px auto 0;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);box-sizing:border-box;}
+        .bot-stance-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;gap:12px;}
+        .bot-stance-label{font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;}
+        .bot-stance-value{font-size:15px;font-weight:800;color:var(--text);text-align:right;word-break:break-word;}
+        .bot-stance-sub{font-size:10px;font-weight:500;color:var(--muted2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.45;word-break:break-word;overflow-wrap:break-word;}
         .gauge-legend{
             width:100%;display:flex;justify-content:space-between;align-items:flex-start;
             padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
@@ -406,7 +406,7 @@
             .wrap{padding:22px 16px 48px;}
             .topbar{margin-bottom:24px;}
             .hero{margin-bottom:24px;}
-            .hero-title{font-size:clamp(26px,8vw,40px);line-height:1.05;}
+            .hero-title{font-size:clamp(28px,9vw,48px);line-height:1.0;letter-spacing:-.03em;margin:0;word-break:break-word;}
             .hero-subtitle{font-size:14px;margin-bottom:16px;}
             .hero-kicker{padding:6px 12px;font-size:10px;margin-bottom:12px;}
             .card{padding:22px;border-radius:20px;}
@@ -519,12 +519,10 @@
 
         <header class="hero fade">
             <h1 class="hero-title">Market Radar.</h1>
-            <p class="hero-subtitle">Live market intelligence that feeds the Bot. An independent Fear & Greed Index built from price trend, breadth, credit stress, and options sentiment — then read by the Bot to size its next move.</p>
         </header>
 
         <section class="card gauge-hero fade-2">
             <div class="gauge-title">Fear & Greed Index</div>
-            <div class="gauge-subtitle">0–100 macro sentiment from market data, not Bot positioning</div>
             <div class="card-help" id="help-btn" title="How to read this radar">?</div>
             <div class="card-help" id="method-btn" title="Methodology & weights" style="right:48px;font-size:11px;font-weight:800;">M</div>
 
@@ -566,7 +564,7 @@
                     <div class="bot-stance-label">Target Stock Exposure</div>
                     <div class="bot-stance-value" id="bot-stance-exposure">—</div>
                 </div>
-                <div class="bot-stance-sub" id="bot-stance-note">Regime engine output used by the trading Bot, separate from the Fear &amp; Greed Index.</div>
+                <div class="bot-stance-sub" id="bot-stance-note">Regime engine used by the trading Bot, separate from the Fear &amp; Greed Index.</div>
             </div>
         </section>
 
