@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v76-fgi-inputs';
+            window.__RADAR_VERSION='20261215-radar-v77-fgi-decoupled';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v76-fgi-inputs">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v77-fgi-decoupled">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -794,7 +794,7 @@
             const trendComp = comp.primary_trend || {};
             const breadthComp = comp.internal_breadth || {};
             const volComp = comp.vol_credit || {};
-            const optionsSentimentScore = re.breakdown?.sentiment ?? comp.options_sentiment?.score ?? 50;
+            const optionsSentimentScore = comp.options_sentiment?.score ?? re.breakdown?.sentiment ?? 50;
 
             document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
             document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
@@ -1112,7 +1112,7 @@
                     key: 'options_sentiment',
                     name: 'Options Sentiment',
                     weight: weights.sentiment,
-                    score: re.breakdown?.sentiment ?? comp.options_sentiment?.score,
+                    score: comp.options_sentiment?.score ?? re.breakdown?.sentiment,
                     formula: 'SPY+QQQ+IWM options put/call flow + Bot universe readiness + FMP earnings momentum.',
                     freshness: 'Daily close · Alpaca SIP'
                 }

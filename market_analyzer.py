@@ -1350,16 +1350,18 @@ def compute_regime_score(
     primary_trend: Dict,
     internal_breadth: Dict,
     vol_credit: Dict,
-    fgi: float,
+    options_sentiment_score: float,
 ) -> Tuple[float, Dict[str, float]]:
     """
-    Combine trend, breadth, volatility/credit, and demoted sentiment into a
+    Combine trend, breadth, volatility/credit, and options/sentiment into a
     0-100 regime score. Higher score = more favorable for momentum.
+    The options/sentiment input is a separate sub-lens (e.g. put/call flow),
+    not the final FGI, so the FGI remains the output of the four lenses.
     """
     trend_score = primary_trend.get("composite_score", 50.0)
     breadth_score = internal_breadth.get("overall_score", 50.0)
     vol_credit_score = vol_credit.get("score", 50.0)
-    sentiment_score = fgi  # FGI is already 0-100 greed; we keep raw for the throttle
+    sentiment_score = options_sentiment_score
 
     score = (
         REGIME_WEIGHT_TREND * trend_score
@@ -2745,7 +2747,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
 
     new_regime_score, new_regime_breakdown = compute_regime_score(
-        primary_trend, internal_breadth, vol_credit, fgi
+        primary_trend, internal_breadth, vol_credit, options_sentiment_score
     )
     raw_new_regime = _raw_regime_label(new_regime_score)
     final_regime, final_regime_score, regime_details = apply_regime_hysteresis(
@@ -2780,6 +2782,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "primary_trend": primary_trend,
             "internal_breadth": internal_breadth,
             "vol_credit": vol_credit,
+            "options_sentiment": {
+                "score": options_sentiment_score,
+                "label": lens_label(options_sentiment_score),
+            },
         },
         "breakdown": new_regime_breakdown,
         "details": regime_details,
