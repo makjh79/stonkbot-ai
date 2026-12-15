@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v86-trend-detail-match';
+            window.__RADAR_VERSION='20261215-radar-v87-lens-words';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v86-trend-detail-match">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v87-lens-words">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -773,14 +773,14 @@
         function breadthDetail(b) {
             const ema50 = b.ema50 || {};
             const ema200 = b.ema200 || {};
-            return `${fmt(ema50.pct)}% >50 EMA · ${fmt(ema200.pct)}% >200 EMA · ${ema50.total || 0} stocks`;
+            return `${fmt(ema50.pct)}% above 50 EMA · ${fmt(ema200.pct)}% above 200 EMA · ${ema50.total || 0} constituents`;
         }
         function volCreditDetail(v) {
             const credit = v.credit || {};
             const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'}`;
             const realized = v.spy_realized_annual_pct;
-            const realizedLine = realized != null ? `realized vol ${fmt(realized,1)}%` : null;
-            const creditLine = credit.ratio != null ? `HY ${fmt(credit.ratio,2)} ratio` : null;
+            const realizedLine = realized != null ? `SPY realized vol ${fmt(realized,1)}%` : null;
+            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : null;
             return [vixLine, realizedLine, creditLine].filter(Boolean).join(' · ');
         }
         function optionsDetail(score, regime) {
@@ -789,7 +789,7 @@
             const top = of.ratio != null ? `Equity P/C ${fmt(of.ratio, 2)}${of.smoothed_days ? ` (${of.smoothed_days}-day avg)` : ''}` : '';
             const etfs = ['SPY', 'QQQ', 'IWM']
                 .filter(sym => symbols[sym]?.ratio != null)
-                .map(sym => `${sym} ${fmt(symbols[sym].ratio, 2)}`)
+                .map(sym => `${sym} P/C ${fmt(symbols[sym].ratio, 2)}`)
                 .join(' · ');
             const parts = [top, etfs].filter(Boolean);
             return parts.length ? parts.join(' · ') : `Options/futures score ${Math.round(score)}`;
