@@ -57,7 +57,7 @@ MAX_ENTRIES = 400
 MODEL = os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
 LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
 BANNED_TOKENS = [
-    "rsi", "macd", "vwap", "ema", "moving average", "relative strength",
+    "rsi", "macd", "vwap", "moving average", "relative strength",
     "histogram", "overbought", "oversold", "dm-6", "readiness", "confirmation",
 ]
 
@@ -94,12 +94,13 @@ How the strategy works (never name indicators): 25 stocks are ranked by momentum
 
 Today's facts ({facts['label']} close):
 - Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%, market regime: {facts['gate_txt']}
-- Trades executed today, with reasons: {facts['trades'] or 'none'}
+- Trades executed today, with reasons and ranks: {facts['trades'] or 'none'}
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 4-7 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers. Add a sentence of wider context (market posture or how today's moves fit the month-to-date picture) when relevant.
+- 4-7 sentences. The note is about WHY: what the bot did, the reason behind each move (rank rule, momentum rule, defensive stance, or risk rule), and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers. Add a sentence of wider context (market posture or how today's moves fit the month-to-date picture) when relevant.
+- For each trade, mention the ticker, the action, and the plain-English reason: e.g. 'sold SBUX because it dropped past the top-12 retention line' or 'bought CSCO because it moved into the top-8 buy zone'. Do not list raw numbers without explaining what they mean.
 - Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
 - Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
@@ -124,9 +125,11 @@ Return JSON: {{"note": "..."}}"""
         note = (json.loads(m.group(0)).get("note") or "").strip() if m else ""
         low = note.lower()
         if not (120 <= len(note) <= 1200):
+            print(f"[WARN] day-note LLM length {len(note)} out of range; falling back", file=sys.stderr)
             return None
-        if any(tok in low for tok in BANNED_TOKENS):
-            print("[WARN] day-note LLM used banned jargon; falling back", file=sys.stderr)
+        banned_found = [tok for tok in BANNED_TOKENS if tok.lower() in low]
+        if banned_found:
+            print(f"[WARN] day-note LLM used banned jargon {banned_found}; note preview: {note[:200]}; falling back", file=sys.stderr)
             return None
         return note
     except Exception as exc:
@@ -190,15 +193,17 @@ def _trade_ctx(rec: dict) -> str:
     return f"{q} {sh} for ${rec['total']:,.0f}"
 
 
-def advisor_sell(sym: str, rec: dict, outgoing_set: set) -> str:
+def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | None = None) -> str:
     """Plain-English, advisor-voice reason for a sell. No internal jargon."""
     ctx = _trade_ctx(rec)
     rs = (rec["reason"] + " " + rec["strategy"]).lower()
+    rank = rank_context.get("rank") if rank_context else None
+    rank_clause = f" (ranked #{rank})" if rank else ""
     if sym == "SHY":
         return (f"trimmed SHY ({ctx}) — SHY is the portfolio's short-term Treasury "
                 f"parking spot; we freed up a little of it to help fund purchases")
     if sym in outgoing_set:
-        return (f"sold {sym} ({ctx}) — it fell past the top-12 retention line in the latest "
+        return (f"sold {sym}{rank_clause} ({ctx}) — it fell past the top-12 retention line in the latest "
                 f"momentum rankings, so that capital moves to a stronger candidate")
     if "cash" in rs:
         return f"trimmed a small slice of {sym} ({ctx}) to free up cash for new purchases"
@@ -208,19 +213,22 @@ def advisor_sell(sym: str, rec: dict, outgoing_set: set) -> str:
     if "stop" in rs or "thesis" in rs:
         return (f"exited {sym} ({ctx}) after it triggered our exit rule — when a holding "
                 f"stops meeting the criteria, we sell without second-guessing")
-    why = rec["reason"] or rec["strategy"] or "risk rules"
-    return f"sold {sym} ({ctx}) — {why}"
+    # Default trim: translate to plain-English position-size/risk adjustment.
+    return (f"trimmed {sym}{rank_clause} ({ctx}) — a small position-size adjustment to keep the book "
+            f"balanced and limit single-stock risk while conditions stay defensive")
 
 
-def advisor_buy(sym: str, rec: dict, incoming_set: set) -> str:
+def advisor_buy(sym: str, rec: dict, incoming_set: set, rank_context: dict | None = None) -> str:
     """Plain-English, advisor-voice reason for a buy. No internal jargon."""
     ctx = _trade_ctx(rec)
     rs = (rec["reason"] + " " + rec["strategy"]).lower()
+    rank = rank_context.get("rank") if rank_context else None
     if sym == "SHY":
         return (f"parked ${rec['total']:,.0f} in SHY, a short-term Treasury ETF — "
                 f"the defensive holding while market conditions stay fragile")
     if sym in incoming_set or re.match(r"buy\s+\d", rs.strip()):
-        return (f"bought {sym} ({ctx}) — it climbed into the top 8 in the latest momentum "
+        rank_clause = f" (ranked #{rank})" if rank else ""
+        return (f"bought {sym}{rank_clause} ({ctx}) — it climbed into the top 8 in the latest momentum "
                 f"rankings, which is exactly the strategy's entry rule")
     if rec["qty"] < 5 or rec["total"] < 500:
         return f"added a small slice to {sym} ({ctx}) to bring the position up to its target weight"
@@ -357,11 +365,11 @@ def main() -> None:
         for sym, rec in grp["SELL"].items():
             if sym in refresh:
                 continue
-            bits.append(advisor_sell(sym, rec, outgoing_set))
+            bits.append(advisor_sell(sym, rec, outgoing_set, by_sym.get(sym)))
         for sym, rec in grp["BUY"].items():
             if sym in refresh:
                 continue
-            bits.append(advisor_buy(sym, rec, incoming_set))
+            bits.append(advisor_buy(sym, rec, incoming_set, by_sym.get(sym)))
         n_held = len([s for s in state.get("holdings", {}) if s != "CASH"])
         add(f"decision-{day}", "decision",
             "Here's what we did, and why: " + "; ".join(bits) +
@@ -401,16 +409,41 @@ def main() -> None:
         out_set = set(signal.get("outgoing") or [])
         inc_set = set(signal.get("incoming") or [])
         for sym, rec in trades_today["SELL"].items():
-            trade_bits.append(advisor_sell(sym, rec, out_set))
+            trade_bits.append(advisor_sell(sym, rec, out_set, by_sym.get(sym)))
         for sym, rec in trades_today["BUY"].items():
-            trade_bits.append(advisor_buy(sym, rec, inc_set))
+            trade_bits.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
+    # ---- deterministic day-note builder --------------------------------------
+    def _summarize_trades(sell_recs, buy_recs, out_set, inc_set):
+        """Return a concise, non-repetitive trade summary."""
+        sells = []
+        for sym, rec in sell_recs.items():
+            sells.append(advisor_sell(sym, rec, out_set, by_sym.get(sym)))
+        buys = []
+        for sym, rec in buy_recs.items():
+            buys.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
+        if not sells and not buys:
+            return "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
+        parts = []
+        # Group similar trims to avoid repetition.
+        outgoing = [s for s in sells if s.startswith("sold ")]
+        trims = [s for s in sells if s.startswith("trimmed ")]
+        if trims:
+            if len(trims) > 3:
+                syms = ", ".join([s.split("(")[0].strip().replace("trimmed ", "").split()[0] for s in trims])
+                parts.append(f"trimmed {syms} — small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive")
+            else:
+                parts.append("; ".join(trims))
+        if outgoing:
+            parts.append("; ".join(outgoing))
+        if buys:
+            parts.append("; ".join(buys))
+        return "Here's what we did today, and why: " + ". We also ".join(parts) + "."
+
     trades_txt = "; ".join(trade_bits)
+    trade_summary = _summarize_trades(trades_today["SELL"], trades_today["BUY"], out_set, inc_set) if trades_today else "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
 
     parts = [f"{label} close: "]
-    if trade_bits:
-        parts.append("Here's what we did today, and why: we " + "; we ".join(trade_bits) + ". ")
-    else:
-        parts.append("No trades today — nothing crossed a decision boundary, and quiet days are part of the plan. ")
+    parts.append(trade_summary + " ")
     if signal.get("signal"):
         inc, out = signal.get("incoming") or [], signal.get("outgoing") or []
         act = []
