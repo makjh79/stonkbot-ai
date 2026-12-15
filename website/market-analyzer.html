@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v75-remove-bot-stance';
+            window.__RADAR_VERSION='20261215-radar-v76-fgi-inputs';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v75-remove-bot-stance">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v76-fgi-inputs">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -792,20 +792,20 @@
 
             const comp = re.components || {};
             const trendComp = comp.primary_trend || {};
+            const breadthComp = comp.internal_breadth || {};
+            const volComp = comp.vol_credit || {};
+            const optionsSentimentScore = re.breakdown?.sentiment ?? comp.options_sentiment?.score ?? 50;
+
             document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
             document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
             const spy200 = trendComp.SPY?.price_vs_sma200_pct;
             document.getElementById('vital-trend-sub').textContent = spy200 != null ? `SPY vs 200 SMA ${fmtPct(spy200)}` : 'SPY/QQQ vs 50/200 SMA';
 
-            const breadthComp = comp.internal_breadth || {};
             document.getElementById('vital-breadth').textContent = breadthComp.overall_score != null ? fmt(breadthComp.overall_score, 0) : '—';
             document.getElementById('vital-breadth').style.color = scoreColor(breadthComp.overall_score ?? 50);
             const ema50pct = breadthComp.ema50?.pct;
             document.getElementById('vital-breadth-sub').textContent = ema50pct != null ? `${fmt(ema50pct)}% above 50 EMA` : '% above 50/200 EMA';
 
-            const volComp = comp.vol_credit || {};
-            const vixVal = volComp.vix_value;
-            const vixTerm = volComp.vix_term_ratio;
             document.getElementById('vital-vix').textContent = vixVal != null ? `${fmt(vixVal, 1)} / ${vixTerm != null ? fmt(vixTerm, 2) : '—'}` : '—';
             document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
             document.getElementById('vital-vix-sub').textContent = volComp.vix_term_source || 'Term structure stress';
@@ -836,7 +836,7 @@
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 universe above 50/200 EMA.', detail: breadthDetail(breadthComp) },
                 { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX level, VIX/VIX3M term structure, HY OAS/credit ratio.', detail: volCreditDetail(volComp) },
-                { key: 'sentiment', name: 'Fear & Greed Index', score: fgi, summary: 'Independent 0–100 sentiment gauge from trend, breadth, credit, and options data.', detail: `FGI ${Math.round(fgi)} · ${fgiLabel}` },
+                { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow, Bot universe readiness, FMP earnings momentum.', detail: optionsDetail(optionsSentimentScore, fgi, fgiLabel) },
             ];
 
             engineLenses.forEach(l => {
@@ -907,6 +907,9 @@
             const credit = v.credit || {};
             const spread = credit.spread_bp != null ? `${fmt(credit.spread_bp,0)}bp` : (credit.ratio != null ? `ratio ${fmt(credit.ratio,3)}` : '—');
             return `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'} · term ${v.vix_term_ratio != null ? fmt(v.vix_term_ratio,2) : '—'} · HY ${spread}`;
+        }
+        function optionsDetail(score, fgi, fgiLabel) {
+            return `Options/futures score ${Math.round(score)} · composite FGI ${Math.round(fgi)} · ${fgiLabel}`;
         }
 
         function lensDetail(key, c){
@@ -1106,12 +1109,12 @@
                     freshness: 'CBOE live / FRED T+1 · Alpaca SIP proxy fallback'
                 },
                 {
-                    key: 'sentiment',
-                    name: 'Fear & Greed Index',
+                    key: 'options_sentiment',
+                    name: 'Options Sentiment',
                     weight: weights.sentiment,
-                    score: lastRegime.fear_greed_index,
-                    formula: 'Independent 0–100 sentiment gauge from trend stress, market breadth, credit/rates, and options sentiment.',
-                    freshness: 'Daily close'
+                    score: re.breakdown?.sentiment ?? comp.options_sentiment?.score,
+                    formula: 'SPY+QQQ+IWM options put/call flow + Bot universe readiness + FMP earnings momentum.',
+                    freshness: 'Daily close · Alpaca SIP'
                 }
             ];
 
