@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v102-contrarian';
+            window.__RADAR_VERSION='20261216-radar-v103-methodology';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v102-contrarian">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v103-methodology">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -642,12 +642,13 @@
                     <br>• Neutral (41–60): balanced, no strong fear or greed signal.
                     <br>• Greed (61–80): complacency, trend intact but risk/reward fading.
                     <br>• Extreme Greed (81–100): euphoria, high probability of reversal — protect capital.
-                    <br><br><strong>Bot Regime & exposure logic:</strong>
-                    <br>• Risk-On (FGI ≥70 after 2-day persistence): target 95% equity exposure.
-                    <br>• Caution / Chop (FGI 50–69, or 30–49 without confirmation): target 65% exposure.
-                    <br>• Recovery Thrust (FGI 30–49 with 200 SMA reclaim or breadth thrust): target 55% exposure.
-                    <br>• Defensive (FGI &lt;30, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
-                    <br>Regime changes require 2 consecutive days in the new FGI zone.
+                    <br><br><strong>Bot Regime & exposure logic (contrarian):</strong>
+                    <br>• Aggressive Accumulate (FGI 0–20 after 2-day confirmation): target 90% equity exposure.
+                    <br>• Accumulate (FGI 21–40 after 2-day confirmation): target 70% exposure.
+                    <br>• Caution / Hold (FGI 41–60): target 50% exposure.
+                    <br>• Trim (FGI 61–80): target 35% exposure.
+                    <br>• Defensive (FGI 81–100, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
+                    <br>Accumulate / Defensive moves require 2 consecutive days in the new FGI zone; Caution / Hold is the default unconfirmed stance.
                 </div>
             </div>
         </div>
@@ -663,7 +664,7 @@
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot Regime is derived directly from this score using transparent confirmation rules.</div>
+                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot Regime is a contrarian application of this score: it raises exposure when others are fearful and cuts it when others are greedy.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
