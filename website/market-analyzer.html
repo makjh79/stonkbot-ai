@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261209-radar-v70-regime-plus-fmp';
+            window.__RADAR_VERSION='20261215-radar-v71-gauge-legend';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261209-radar-v70-regime-plus-fmp">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v71-gauge-legend">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -139,7 +139,7 @@
             .card-help.secondary{right:40px;}
         }
 
-        /* Gauge — labels inside bar, marker above */
+        /* Gauge — labels in legend below bar, marker above */
         .gauge-hero{text-align:center;padding:42px 0 22px;}
         .gauge-wrap{max-width:600px;margin:0 auto;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;}
         .gauge-bar{
@@ -162,13 +162,6 @@
             background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 55%);
             pointer-events:none;z-index:1;
         }
-        .gauge-zones{
-            position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 10px;
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
-            color:rgba(0,0,0,.78);pointer-events:none;z-index:2;
-            text-shadow:0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(255,255,255,.45);
-        }
-        .gauge-zones span{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;}
         .gauge-marker{
             position:absolute;bottom:50%;left:50%;width:3px;height:40px;margin-bottom:10px;margin-left:-1.5px;
             background:rgba(255,255,255,.95);border-radius:2px;
@@ -193,6 +186,16 @@
         }
         .gauge-ticks span:nth-child(2),
         .gauge-ticks span:nth-child(4){display:none;}
+
+        .gauge-legend{
+            width:100%;display:flex;justify-content:space-between;align-items:flex-start;
+            padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
+        }
+        .gauge-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+        .gauge-legend .dot{
+            width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c);
+            box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 6px var(--c);
+        }
 
         .fgi-reading{
             display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
@@ -401,16 +404,12 @@
             .card-help{top:14px;right:14px;width:24px;height:24px;font-size:12px;}
             .gauge-hero{padding:38px 0 16px;}
             .gauge-bar{height:28px;border-radius:14px;}
-            .gauge-zones{padding:0 8px;font-size:9px;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.35),0 0 6px rgba(255,255,255,.35);}
             .gauge-marker{height:34px;margin-bottom:8px;}
             .gauge-marker::before{width:18px;height:18px;top:-15px;}
             .gauge-marker::after{top:-10px;}
             .gauge-ticks{font-size:8px;padding:0 4px;}
-            .gauge-zones{padding:0 8px;font-size:9px;letter-spacing:.02em;}
-            .gauge-ticks{top:34px;font-size:8px;padding:0 4px;}
-            .gauge-marker{height:28px;margin-bottom:6px;}
-            .gauge-marker::before{width:16px;height:16px;top:-14px;}
-            .gauge-marker::after{top:-8px;width:4px;height:4px;}
+            .gauge-legend{font-size:10px;gap:6px;padding:6px 0 0;}
+            .gauge-legend .dot{width:8px;height:8px;}
             .fgi-reading{margin-top:28px;gap:10px;}
             .fgi-meta{text-align:center;}
             .fgi-feeling{font-size:clamp(18px,5.5vw,24px);}
@@ -444,18 +443,13 @@
             .card-help{top:12px;right:12px;width:22px;height:22px;font-size:11px;}
             .gauge-hero{padding:34px 0 12px;}
             .gauge-bar{height:24px;border-radius:12px;}
-            .gauge-zones{padding:0 6px;font-size:8px;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.30),0 0 5px rgba(255,255,255,.30);}
-            .gauge-zones span{padding:0 1px;}
             .gauge-marker{height:30px;margin-bottom:6px;width:3px;margin-left:-1.5px;}
             .gauge-marker::before{width:16px;height:16px;top:-13px;border-width:1.5px;}
             .gauge-marker::after{top:-9px;width:4px;height:4px;}
             .gauge-ticks{font-size:7px;padding:0 2px;}
+            .gauge-legend{font-size:9px;gap:4px;padding:4px 0 0;}
+            .gauge-legend .dot{width:7px;height:7px;}
             .fgi-reading{gap:8px;}
-            .gauge-zones{padding:0 6px;font-size:8px;letter-spacing:.01em;}
-            .gauge-ticks{top:30px;font-size:7px;padding:0 2px;}
-            .gauge-marker{height:24px;margin-bottom:4px;width:3px;margin-left:-1.5px;}
-            .gauge-marker::before{width:14px;height:14px;top:-12px;border-width:1.5px;}
-            .gauge-marker::after{top:-7px;width:4px;height:4px;}
             .fgi-reading{margin-top:22px;gap:8px;}
             .fgi-number{font-size:clamp(44px,13vw,64px);}
             .fgi-feeling{font-size:clamp(16px,5vw,20px);}
@@ -519,12 +513,6 @@
 
             <div class="gauge-wrap">
                 <div class="gauge-bar" style="background:linear-gradient(90deg,var(--red) 0%,var(--red) 30%,var(--amber) 30%,var(--amber) 50%,var(--cyan) 50%,var(--cyan) 70%,var(--green) 70%,var(--green) 100%);">
-                    <div class="gauge-zones">
-                        <span>Defensive</span>
-                        <span>Recovery</span>
-                        <span>Caution</span>
-                        <span>Risk-On</span>
-                    </div>
                     <div class="gauge-marker" id="regime-marker"></div>
                 </div>
                 <div class="gauge-ticks">
@@ -533,6 +521,12 @@
                     <span>50</span>
                     <span>70</span>
                     <span>100</span>
+                </div>
+                <div class="gauge-legend">
+                    <span><i class="dot" style="--c:var(--red)"></i>Defensive</span>
+                    <span><i class="dot" style="--c:var(--amber)"></i>Recovery</span>
+                    <span><i class="dot" style="--c:var(--cyan)"></i>Caution</span>
+                    <span><i class="dot" style="--c:var(--green)"></i>Risk-On</span>
                 </div>
             </div>
 
