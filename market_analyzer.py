@@ -25,12 +25,15 @@ Date: 2026-12-06
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import logging
 import math
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -74,6 +77,63 @@ SP500_BREADTH_SYMBOLS = [
     "KLAC", "MRVL", "SNPS", "CDNS", "FTNT", "PANW", "CRWD", "ZS", "OKTA", "DDOG",
     "PLTR", "COF", "SCHW", "USB", "PNC", "TFC", "MET", "PRU", "AIG", "CI",
 ]
+
+# Full S&P 500 constituent universe for breadth, loaded from a weekly-cached
+# community CSV with the curated 90-name list above as the final fallback.
+SP500_CONSTITUENTS_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+SP500_CACHE_PATH = Path("/opt/stonk-ai/.cache/sp500_constituents.json")
+SP500_CACHE_MAX_AGE_DAYS = 7
+
+
+def load_sp500_universe() -> List[str]:
+    """
+    Load the real S&P 500 constituent list (~503 tickers).
+    Order of preference: fresh cache -> GitHub CSV (cached) -> stale cache -> curated 90-name list.
+    Alpaca accepts the dot-format class tickers (BRK.B) used by the dataset.
+    """
+    # 1) Fresh cache
+    try:
+        if SP500_CACHE_PATH.exists():
+            age_days = (time.time() - SP500_CACHE_PATH.stat().st_mtime) / 86400
+            symbols = json.loads(SP500_CACHE_PATH.read_text(encoding="utf-8")).get("symbols", [])
+            if symbols and age_days <= SP500_CACHE_MAX_AGE_DAYS:
+                return symbols
+    except Exception:
+        pass
+
+    # 2) Fetch fresh list from GitHub
+    try:
+        resp = requests.get(SP500_CONSTITUENTS_URL, timeout=20)
+        if resp.status_code == 200:
+            reader = csv.DictReader(io.StringIO(resp.text))
+            symbols = sorted({row["Symbol"].strip() for row in reader if row.get("Symbol")})
+            if len(symbols) >= 400:
+                try:
+                    SP500_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                    SP500_CACHE_PATH.write_text(json.dumps({
+                        "fetched_at": datetime.now(timezone.utc).isoformat(),
+                        "symbols": symbols,
+                    }), encoding="utf-8")
+                except Exception as e:
+                    logger.warning("Failed to cache S&P 500 constituents: %s", e)
+                return symbols
+            logger.warning("S&P 500 constituents CSV looked wrong (%d symbols); ignoring", len(symbols))
+    except Exception as e:
+        logger.warning("Failed to fetch S&P 500 constituents: %s", e)
+
+    # 3) Stale cache
+    try:
+        if SP500_CACHE_PATH.exists():
+            symbols = json.loads(SP500_CACHE_PATH.read_text(encoding="utf-8")).get("symbols", [])
+            if symbols:
+                logger.warning("Using stale S&P 500 cache (%d symbols)", len(symbols))
+                return symbols
+    except Exception:
+        pass
+
+    # 4) Static fallback
+    logger.warning("Falling back to curated %d-name breadth universe", len(SP500_BREADTH_SYMBOLS))
+    return list(SP500_BREADTH_SYMBOLS)
 
 # Risk appetite weights (must sum to 1.0)
 # Calibrated to align with professional sentiment gauges (CNN Fear & Greed, etc.)
@@ -500,7 +560,7 @@ def fetch_daily_bars(
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     def fetch_batch(batch: List[str]) -> Dict[str, List[Dict]]:
-        params = {
+        base_params = {
             "symbols": ",".join(batch),
             "timeframe": "1Day",
             "start": start.strftime("%Y-%m-%d"),
@@ -509,27 +569,40 @@ def fetch_daily_bars(
             "feed": "sip",
             "adjustment": "all",
         }
-        try:
-            resp = requests.get(url, params=params, headers=headers, timeout=30)
-            if resp.status_code != 200:
-                logger.warning("Bars HTTP %s: %s", resp.status_code, resp.text[:200])
-                return {}
-            data = resp.json()
-            bars = data.get("bars", {})
-            out = {}
-            for sym, series in bars.items():
-                if isinstance(series, list) and series:
-                    # Drop today's incomplete bar if market is still open.
-                    finalized = [b for b in series if not b.get("t", "").startswith(today_str)]
-                    if finalized:
-                        out[sym] = sorted(finalized, key=lambda b: b.get("t", ""))
-            return out
-        except Exception as e:
-            logger.warning("Daily bars batch error: %s", e)
-            return {}
+        out: Dict[str, List[Dict]] = {}
+        page_token = None
+        # Follow pagination: multi-symbol responses cap at `limit` total bars per
+        # page, so a 100-symbol batch spans many pages. Skipping pages silently
+        # dropped most symbols (the historical "batch flakiness").
+        for _ in range(200):
+            params = dict(base_params)
+            if page_token:
+                params["page_token"] = page_token
+            try:
+                resp = requests.get(url, params=params, headers=headers, timeout=30)
+                if resp.status_code != 200:
+                    logger.warning("Bars HTTP %s: %s", resp.status_code, resp.text[:200])
+                    break
+                data = resp.json()
+                for sym, series in (data.get("bars", {}) or {}).items():
+                    if isinstance(series, list) and series:
+                        out.setdefault(sym, []).extend(series)
+                page_token = data.get("next_page_token")
+                if not page_token:
+                    break
+            except Exception as e:
+                logger.warning("Daily bars batch error: %s", e)
+                break
+        finalized_out: Dict[str, List[Dict]] = {}
+        for sym, series in out.items():
+            # Drop today's incomplete bar if market is still open.
+            finalized = [b for b in series if not b.get("t", "").startswith(today_str)]
+            if finalized:
+                finalized_out[sym] = sorted(finalized, key=lambda b: b.get("t", ""))
+        return finalized_out
 
     result: Dict[str, List[Dict]] = {}
-    BATCH = 15
+    BATCH = 100
 
     # Initial batch fetch
     for i in range(0, len(symbols), BATCH):
@@ -537,8 +610,10 @@ def fetch_daily_bars(
         fetched = fetch_batch(batch)
         result.update(fetched)
 
-    # Retry missing core symbols individually
-    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1], "RSP"] + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
+    # Retry missing core symbols individually. NOTE: the breadth universe is
+    # deliberately excluded — a missing breadth name simply shrinks the reported
+    # universe instead of triggering hundreds of single-symbol retries.
+    core_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, CREDIT_PAIR[0], CREDIT_PAIR[1], "RSP"] + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS
     for _ in range(max_retries):
         missing = [s for s in core_symbols if s in symbols and s not in result]
         if not missing:
@@ -548,9 +623,11 @@ def fetch_daily_bars(
             fetched = fetch_batch([sym])
             result.update(fetched)
 
-    # Retry any symbol with insufficient history (Alpaca sometimes truncates batch responses)
+    # Retry any symbol with insufficient history (Alpaca sometimes truncates batch responses).
+    # Capped: recent IPOs legitimately have <100 bars, so don't burn hundreds of
+    # single-symbol requests on a 500-name universe.
     for _ in range(max_retries):
-        short = [s for s in symbols if s in result and len(result[s]) < 100]
+        short = [s for s in symbols if s in result and len(result[s]) < 100][:40]
         if not short:
             break
         logger.info("Retrying %d symbols with short bar history individually", len(short))
@@ -620,9 +697,9 @@ def compute_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -
     return breadth
 
 
-def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
+def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str], universe_symbols: Optional[List[str]] = None) -> Dict:
     """
-    Compute market-wide breadth from a curated S&P 500 ticker list plus RSP equal-weight proxy.
+    Compute market-wide breadth from the S&P 500 constituent universe plus RSP equal-weight proxy.
     Combines:
       - % of available S&P 500 names above 20/50/200-day SMAs
       - Equal-weight vs cap-weight S&P 500 proxy (RSP vs SPY 20-day return spread)
@@ -631,7 +708,7 @@ def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[
     ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
     counts = {k: {"above": 0, "total": 0} for k in ma_windows}
 
-    universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
+    universe = list(set(universe_symbols or SP500_BREADTH_SYMBOLS) & set(bars.keys()))
     for sym in universe:
         closes = [b["c"] for b in bars[sym] if b.get("c")]
         if len(closes) < 20:
@@ -690,16 +767,16 @@ def compute_market_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[
     breadth["equal_weight_spread_pct"] = round(spread, 2) if spread is not None else None
     breadth["equal_weight_score"] = equal_weight_score
     breadth["universe_size"] = len(universe)
-    breadth["universe_source"] = "sp500_curated_plus_rsp"
+    breadth["universe_source"] = "sp500_constituents_plus_rsp" if universe_symbols else "sp500_curated_plus_rsp"
     breadth["watchlist"] = compute_watchlist_breadth(bars, watchlist_symbols)
     return breadth
 
 
-def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[Path] = None) -> Dict:
+def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[Path] = None, universe_symbols: Optional[List[str]] = None) -> Dict:
     """
-    Internal breadth for the new regime engine: % of the ~494-stock universe
-    trading above its 50-day and 200-day EMA. Tactical participation (50 EMA)
-    and structural health (200 EMA) with no RSP equal-weight overlay.
+    Internal breadth for the new regime engine: % of the S&P 500 constituent
+    universe trading above its 50-day and 200-day EMA. Tactical participation
+    (50 EMA) and structural health (200 EMA) with no RSP equal-weight overlay.
 
     If output_dir is provided, we read a persisted breadth history to compute
     the 5-day change in 50-EMA participation for Recovery Thrust detection.
@@ -707,7 +784,7 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
     windows = {"ema50": 50, "ema200": 200}
     counts = {k: {"above": 0, "total": 0} for k in windows}
 
-    universe = list(set(SP500_BREADTH_SYMBOLS) & set(bars.keys()))
+    universe = list(set(universe_symbols or SP500_BREADTH_SYMBOLS) & set(bars.keys()))
     for sym in universe:
         closes = [b["c"] for b in bars[sym] if b.get("c")]
         if len(closes) < 20:
@@ -2536,8 +2613,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         except Exception as e:
             logger.warning("Failed to load watchlist symbols: %s", e)
 
-    # Market data universe
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, VIX3M_PROXY_SYMBOL, "RSP", "IEF"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + SP500_BREADTH_SYMBOLS
+    # Market data universe — full S&P 500 constituents for real breadth
+    sp500_universe = load_sp500_universe()
+    logger.info("S&P 500 breadth universe: %d constituents", len(sp500_universe))
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, VIX3M_PROXY_SYMBOL, "RSP", "IEF"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + sp500_universe
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
@@ -2546,13 +2625,13 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Load FMP cache for fundamental market breadth + earnings momentum
     fmp_cache = load_fmp_cache()
     fmp_cached_symbols = set(k.split(":")[0] for k in fmp_cache.keys() if ":" in k)
-    fmp_breadth_symbols = sorted(set(SP500_BREADTH_SYMBOLS) & fmp_cached_symbols)
+    fmp_breadth_symbols = sorted(set(sp500_universe) & fmp_cached_symbols)
     fmp_fundamental_breadth = compute_fmp_fundamental_breadth(fmp_cache, fmp_breadth_symbols)
     fmp_earnings_momentum = compute_fmp_earnings_momentum(fmp_cache, fmp_breadth_symbols)
     fmp_credit_quality = compute_fmp_credit_quality(fmp_cache, fmp_breadth_symbols)
 
     # Component calculations
-    breadth = compute_market_breadth(bars, watchlist_symbols)
+    breadth = compute_market_breadth(bars, watchlist_symbols, universe_symbols=sp500_universe)
     market_trend = compute_market_trend(bars)
     fred_vix = fetch_live_vix()
     fred_vix_term = fetch_fred_vix_term()
@@ -2743,7 +2822,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Trend/volatility/breadth regime machine — primary macro filter.
     # ------------------------------------------------------------------
     primary_trend = compute_primary_trend(bars)
-    internal_breadth = compute_internal_breadth(bars, output_dir)
+    internal_breadth = compute_internal_breadth(bars, output_dir, universe_symbols=sp500_universe)
     vol_credit = compute_vol_credit_regime(bars, fred_vix, fred_vix_term, fred_credit)
 
     new_regime_score, new_regime_breakdown = compute_regime_score(
