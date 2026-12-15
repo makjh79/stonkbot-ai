@@ -139,7 +139,7 @@ def check_popups():
         elif "momentum-strength screen" not in hid:
             no_rank.append(sym)
         tt = e.get("todays_trade") or ""
-        if re.search(r"\b0 shares\b", tt) or "0% of position" in tt:
+        if re.search(r"\b0 shares\b", tt) or " (0% of position)" in tt:
             zero_shares.append(sym)
     if no_rank:
         fail("popup_content", f"holdings missing strength-rank line: {', '.join(no_rank)}")

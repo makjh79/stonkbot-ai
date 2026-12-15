@@ -374,16 +374,17 @@ def _stock_cands(ds, P, i):
 
 
 def apply_dual_threshold(cands, current_holdings, max_positions=10, exit_threshold=12, entry_threshold=8):
-    """Hysteresis rebalance: keep holdings ranked <= exit_threshold, only add new names ranked <= entry_threshold."""
+    """Hysteresis rebalance: keep holdings ranked <= exit_threshold, only add new names ranked <= entry_threshold.
+
+    No back-filling past the entry threshold: if fewer than max_positions names
+    qualify, the sleeve simply runs smaller (more defensive cash/SHY). This keeps
+    the live book aligned with the published rule: enter at rank <= 8, retain until
+    rank > 12."""
     current_set = set(current_holdings) if current_holdings else set()
     rank_map = {s: (i + 1) for i, (s, _) in enumerate(cands)}
     hold_eligible = [s for s in current_set if rank_map.get(s, 999) <= exit_threshold]
     enter_eligible = [s for s, _ in cands if s not in current_set and rank_map[s] <= entry_threshold]
     combined = sorted(set(hold_eligible) | set(enter_eligible), key=lambda s: rank_map[s])
-    if len(combined) < max_positions:
-        existing = set(combined)
-        fillers = [s for s, _ in cands if s not in existing][:max_positions - len(combined)]
-        combined.extend(fillers)
     return combined[:max_positions]
 
 
