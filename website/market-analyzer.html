@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v78-fresh';
+            window.__RADAR_VERSION='20261215-radar-v79-hoist-helpers';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v78-fresh">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v79-hoist-helpers">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -763,6 +763,25 @@
             }
         }
 
+        function trendDetail(t) {
+            const spy = t.SPY || {};
+            const qqq = t.QQQ || {};
+            return `SPY ${spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : '—'} vs 50 SMA · QQQ score ${qqq.score != null ? fmt(qqq.score,0) : '—'}`;
+        }
+        function breadthDetail(b) {
+            const ema50 = b.ema50 || {};
+            const ema200 = b.ema200 || {};
+            return `${fmt(ema50.pct)}% >50 EMA · ${fmt(ema200.pct)}% >200 EMA · ${ema50.total || 0} stocks`;
+        }
+        function volCreditDetail(v) {
+            const credit = v.credit || {};
+            const spread = credit.spread_bp != null ? `${fmt(credit.spread_bp,0)}bp` : (credit.ratio != null ? `ratio ${fmt(credit.ratio,3)}` : '—');
+            return `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'} · term ${v.vix_term_ratio != null ? fmt(v.vix_term_ratio,2) : '—'} · HY ${spread}`;
+        }
+        function optionsDetail(score, fgi, fgiLabel) {
+            return `Options/futures score ${Math.round(score)} · composite FGI ${Math.round(fgi)} · ${fgiLabel}`;
+        }
+
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
@@ -891,25 +910,6 @@
             } else {
                 secContainer.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Sector rotation data unavailable</div>';
             }
-        }
-
-        function trendDetail(t) {
-            const spy = t.SPY || {};
-            const qqq = t.QQQ || {};
-            return `SPY ${spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : '—'} vs 50 SMA · QQQ score ${qqq.score != null ? fmt(qqq.score,0) : '—'}`;
-        }
-        function breadthDetail(b) {
-            const ema50 = b.ema50 || {};
-            const ema200 = b.ema200 || {};
-            return `${fmt(ema50.pct)}% >50 EMA · ${fmt(ema200.pct)}% >200 EMA · ${ema50.total || 0} stocks`;
-        }
-        function volCreditDetail(v) {
-            const credit = v.credit || {};
-            const spread = credit.spread_bp != null ? `${fmt(credit.spread_bp,0)}bp` : (credit.ratio != null ? `ratio ${fmt(credit.ratio,3)}` : '—');
-            return `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'} · term ${v.vix_term_ratio != null ? fmt(v.vix_term_ratio,2) : '—'} · HY ${spread}`;
-        }
-        function optionsDetail(score, fgi, fgiLabel) {
-            return `Options/futures score ${Math.round(score)} · composite FGI ${Math.round(fgi)} · ${fgiLabel}`;
         }
 
         function lensDetail(key, c){
