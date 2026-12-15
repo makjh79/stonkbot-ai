@@ -54,8 +54,8 @@ EXIT_LINE = 12
 TOP_N = 10
 MAX_ENTRIES = 400
 
-MODEL = os.environ.get("STONKBOT_LLM_MODEL", "kimi-k2.7-code:cloud")
-LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "https://ollama.com/v1")
+MODEL = os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
+LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
 BANNED_TOKENS = [
     "rsi", "macd", "vwap", "ema", "moving average", "relative strength",
     "histogram", "overbought", "oversold", "dm-6", "readiness", "confirmation",
@@ -63,11 +63,13 @@ BANNED_TOKENS = [
 
 
 def load_llm_key() -> str | None:
-    """Key file follows the configured provider (Ollama Cloud since 2026-10-05;
-    SiliconFlow 2026-10-02; OpenRouter before that)."""
+    """Key file follows the configured provider. DeepInfra is primary since
+    2026-12-15; Ollama Cloud and old SiliconFlow are fallbacks."""
     candidates = []
     if os.environ.get("STONKBOT_LLM_KEY_FILE"):
         candidates.append(os.environ["STONKBOT_LLM_KEY_FILE"])
+    if "deepinfra" in LLM_BASE:
+        candidates.append("/opt/stonk-ai/.secrets/deepinfra_narrative.key")
     candidates.append("/opt/stonk-ai/.secrets/ollama.key" if "ollama" in LLM_BASE
                       else "/opt/stonk-ai/.secrets/siliconflow.key")
     for p in candidates:
@@ -97,7 +99,7 @@ Today's facts ({facts['label']} close):
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 2-4 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers.
+- 4-7 sentences. The note is about WHY: what the bot did, the reason behind each move, and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers. Add a sentence of wider context (market posture or how today's moves fit the month-to-date picture) when relevant.
 - Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
 - Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
@@ -121,7 +123,7 @@ Return JSON: {{"note": "..."}}"""
         m = re.search(r"\{.*\}", content, re.DOTALL)
         note = (json.loads(m.group(0)).get("note") or "").strip() if m else ""
         low = note.lower()
-        if not (60 <= len(note) <= 600):
+        if not (120 <= len(note) <= 1200):
             return None
         if any(tok in low for tok in BANNED_TOKENS):
             print("[WARN] day-note LLM used banned jargon; falling back", file=sys.stderr)

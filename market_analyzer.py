@@ -2460,15 +2460,15 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
     or if the generated brief hallucinates the Fear & Greed level.
     """
     system_prompt = (
-        "You are a senior market analyst. Write ONE concise paragraph for a retail investor. "
+        "You are a senior market analyst. Write ONE concise but substantive paragraph for a retail investor. "
         "Use trader/analyst/economist tone. Interpret the data; don't just list numbers. "
         "Tell the reader what the market is doing, why it matters, and what to watch. "
-        "2-4 sentences. No hype, no platitudes, no bullet points. "
+        "4-7 sentences. No hype, no platitudes, no bullet points. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN."
     )
     user_prompt = (
-        f"Summarize this market radar in 2-4 tight, narrative sentences:\n\n{metrics_summary}\n\n"
+        f"Summarize this market radar in 4-7 tight, narrative sentences:\n\n{metrics_summary}\n\n"
         f"The Fear & Greed index is {fgi} with label '{fg_label}'. "
         "Mention that exact level and label, then explain the most important market story. "
         "Use plain English that a non-professional investor can understand."
@@ -2481,7 +2481,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.4,
-        "max_tokens": 250,
+        "max_tokens": 400,
     }
 
     for base_url, model, key_file_or_key in _llm_provider_chain():

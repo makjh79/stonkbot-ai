@@ -33,11 +33,12 @@ KNOWLEDGE_JSON = BOT_DIR / "company_knowledge.json"
 WATCHLIST_OUT = WEB_DIR / "watchlist_narratives.json"
 POPUP_OUT = WEB_DIR / "popup_content.json"
 
-MODEL = os.environ.get("STONKBOT_LLM_MODEL", "moonshotai/Kimi-K2.6")
+MODEL = os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
 LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "")  # empty => provider chain below
 # Provider chain, tried in order per call until one returns usable JSON.
-# DeepInfra is primary: the Ollama Cloud key hits a weekly quota and the old
-# SiliconFlow key is dead. Override with STONKBOT_LLM_BASE/MODEL/KEY_FILE.
+# DeepInfra DeepSeek-V4-Flash is primary: fastest, cheapest, and good enough for
+# popup prose. Kimi-K2.6 and Ollama are fallbacks if DeepInfra is unavailable.
+# Override with STONKBOT_LLM_BASE/MODEL/KEY_FILE.
 _PROVIDERS = [
     ("https://api.deepinfra.com/v1/openai", "deepseek-ai/DeepSeek-V4-Flash",
      "/opt/stonk-ai/.secrets/deepinfra_narrative.key"),
@@ -513,23 +514,28 @@ def run_pass(title: str, symbols: list[str], fields: list[str], packs: dict, bas
             "Use 'top 8' and 'top 12' with numerals and the exact term 'after-close'.\n"
             "Use only percentages listed in allowed_percentages, exactly as supplied (a standard 10% portfolio slot is also allowed in buy text).\n"
             "DATA GAPS: when a data block is absent, write from the facts that exist and never mention data coverage (no 'unavailable', 'limited', 'chart-led' commentary).\n"
-            "Keep whyOnWatchlist and whatTriggersBuy to 2-4 short sentences and at most 85 words each. "
+            "Keep whyOnWatchlist and whatTriggersBuy to 3-5 sentences and up to 120 words each. "
         ) if "whatTriggersBuy" in fields else ""
         holdings_brief = (
             "HOLDINGS FIELDS — a live position note for a client who owns this stock through the strategy:\n"
             "- whyWeOwnIt: the investment case. What the company earns its money from, why the strategy owns it now "
             "(you may reference its verified strength rank naturally — e.g. 'the strongest name in the strategy's screen' for a #1, or 'ranks #N' otherwise), "
-            "the real position weight, and whether the live entry is up or down. The key message: does the data still justify owning it?\n"
+            "the real position weight, and whether the live entry is up or down. The key message: does the data still justify owning it? "
+            "Add context on how the business figures support the thesis and what would change the picture.\n"
             "- howItsDoing: the tape read. Today's move in the context of the bigger trend and what demand looks like — then what it means for the position. "
+            "Frame the tension between short-term move and longer-term trend. "
             "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash).\n"
-            "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next.\n"
-            "- risk: what breaks the story — the supplied company-specific risk, plus how the book protects itself (review rules, trailing-stop, defensive rotation).\n"
-            "- todays_trade: if a trade happened, what we did and why in advisor language; if none, say the position is being held and why that is the right call today.\n"
+            "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next. "
+            "Explain why the catalyst matters for the next 1-3 months.\n"
+            "- risk: what breaks the story — the supplied company-specific risk, plus how the book protects itself (review rules, trailing-stop, defensive rotation). "
+            "Be specific about the risk and how the strategy limits it.\n"
+            "- todays_trade: if a trade happened, what we did and why in advisor language; if none, say the position is being held and why that is the right call today. "
+            "Connect the action to the wider portfolio posture.\n"
             "RANKS: reference only the exact verified rank_today number; never invent or imply any other standing. If rank_today is missing, do not discuss standing at all.\n"
             "For SHY: describe it as defensive capital preservation, not an operating business.\n"
             "DATA GAPS: when a data block is absent from the facts, simply write from the facts that exist. Never mention data coverage — no 'data unavailable', 'limited data', 'chart-led call', or any meta-commentary about what is missing.\n"
             "Risk may mention drawdown, trailing-stop, and defensive-rotation protection. Never treat popup display stops or targets as actual exits.\n"
-            "Keep each field to 2-4 sentences and at most 85 words. "
+            "Keep each field to 3-5 sentences and up to 120 words. "
         ) if any(f in HOLDING_FIELDS for f in fields) else ""
         prompt = (
             "You are an investment analyst writing the stock-by-stock commentary for a public automated-investing portfolio read by retail investors. "
@@ -547,6 +553,7 @@ def run_pass(title: str, symbols: list[str], fields: list[str], packs: dict, bas
             "- Never name data vendors. Never say 'nearly fully invested'.\n"
             "- Use only percentages listed in allowed_percentages, exactly as supplied.\n"
             f"Return strict JSON: {{\"SYMBOL\": {{\"field\": \"text\", ...}}, ...}} with exactly these fields per stock: {', '.join(fields)}.\n"
+            "WRITE LONGER, MORE DETAILED NARRATIVES: expand each field to 3-5 sentences and up to 120 words. Lead with the key takeaway, then add one or two additional observations that put the numbers in context, and finish with what the reader should expect or watch next.\n"
             f"{watchlist_brief}\n"
             f"{holdings_brief}\n\n"
             f"FACTS:\n{json.dumps(facts, indent=2)}"
