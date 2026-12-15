@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v91-title-up';
+            window.__RADAR_VERSION='20261215-radar-v92-modals-fit';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v91-title-up">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v92-modals-fit">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -120,23 +120,25 @@
             content:'';position:absolute;inset:0;pointer-events:none;
             background:radial-gradient(500px 220px at 50% -30%, rgba(0,217,255,.08), transparent 70%);
         }
-        .card-help{
+        .gauge-actions{
             position:absolute;top:18px;right:18px;
+            display:flex;align-items:center;gap:8px;z-index:10;
+        }
+        .gauge-help{
             width:28px;height:28px;border-radius:50%;
             background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-            color:var(--muted);font-size:14px;font-weight:700;
-            display:grid;place-items:center;cursor:pointer;z-index:2;
+            color:var(--muted);font-size:12px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
             transition:background .15s ease,color .15s ease,border-color .15s ease;
         }
-        .card-help:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.18);}
-        .card-help.secondary{right:52px;}
+        .gauge-help:hover{background:rgba(255,255,255,.14);color:var(--text);border-color:rgba(255,255,255,.18);}
         @media(max-width:560px){
-            .card-help{top:14px;right:14px;width:24px;height:24px;font-size:12px;}
-            .card-help.secondary{right:44px;}
+            .gauge-actions{top:14px;right:14px;gap:6px;}
+            .gauge-help{width:24px;height:24px;font-size:11px;}
         }
         @media(max-width:360px){
-            .card-help{top:12px;right:12px;width:22px;height:22px;font-size:11px;}
-            .card-help.secondary{right:40px;}
+            .gauge-actions{top:12px;right:12px;gap:5px;}
+            .gauge-help{width:22px;height:22px;font-size:10px;}
         }
 
         /* Gauge — labels in legend below bar, marker above */
@@ -316,23 +318,29 @@
         .history-label{fill:var(--text);font-size:11px;font-weight:700;}
 
         /* Modal */
+        /* Modal — scrolls to fit long content */
         .modal-overlay{
-            position:fixed;inset:0;background:rgba(5,7,10,.78);
-            display:none;align-items:center;justify-content:center;
-            z-index:100;padding:16px;backdrop-filter:blur(12px) saturate(120%);
+            position:fixed;inset:0;background:rgba(5,7,10,.82);
+            display:none;align-items:flex-start;justify-content:center;
+            z-index:100;padding:40px 16px;backdrop-filter:blur(14px) saturate(120%);
             transition:opacity .25s ease;
+            overflow-y:auto;
+            overscroll-behavior:contain;
         }
         .modal-overlay.active{display:flex;}
         .modal{
             background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
             border:1px solid rgba(255,255,255,.12);border-radius:28px;
-            max-width:440px;width:100%;padding:28px;
+            max-width:520px;width:100%;padding:28px;
+            max-height:calc(100vh - 80px);
+            overflow-y:auto;
+            overscroll-behavior:contain;
             box-shadow:
                 0 0 0 1px rgba(0,217,255,.08),
                 0 32px 100px rgba(0,0,0,.55),
                 0 0 60px rgba(0,217,255,.06);
             animation:scaleIn .28s cubic-bezier(.22,1,.36,1);
-            position:relative;overflow:hidden;
+            position:relative;
         }
         .modal::before{
             content:'';position:absolute;inset:0;border-radius:28px;
@@ -343,7 +351,7 @@
         }
         @keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
         .modal-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;}
-        .modal-title{position:relative;z-index:1;font-size:18px;font-weight:800;letter-spacing:-.02em;}
+        .modal-title{position:relative;z-index:1;font-size:18px;font-weight:800;letter-spacing:-.02em;word-break:break-word;padding-right:10px;}
         .modal-title small{
             display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px;letter-spacing:0;
         }
@@ -372,7 +380,7 @@
         }
         .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;}
         .zone-title{font-size:13px;font-weight:700;color:var(--text);}
-        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+        .zone-desc{font-size:11px;color:var(--muted);line-height:1.4;word-break:break-word;overflow-wrap:break-word;}
         .zone-signal{
             justify-self:end;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
             padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--text);
@@ -401,7 +409,6 @@
             .hero-subtitle{font-size:14px;margin-bottom:16px;}
             .hero-kicker{padding:6px 12px;font-size:10px;margin-bottom:12px;}
             .card{padding:22px;border-radius:20px;}
-            .card-help{top:14px;right:14px;width:24px;height:24px;font-size:12px;}
             .gauge-hero{padding:26px 0 16px;}
             .gauge-bar{height:28px;border-radius:14px;}
             .gauge-title{font-size:15px;margin-bottom:22px;}
@@ -427,7 +434,7 @@
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
-            .modal{padding:22px;border-radius:24px;}
+            .modal{padding:22px;border-radius:24px;max-width:calc(100% - 32px);}
             .modal-title{font-size:16px;}
             .modal-subtitle{font-size:12px;}
             .zone-row{padding:10px 12px;gap:10px;}
@@ -441,7 +448,6 @@
             .hero-title{font-size:clamp(22px,9vw,30px);}
             .hero-subtitle{font-size:13px;}
             .card{padding:18px;border-radius:18px;}
-            .card-help{top:12px;right:12px;width:22px;height:22px;font-size:11px;}
             .gauge-hero{padding:22px 0 12px;}
             .gauge-bar{height:24px;border-radius:12px;}
             .gauge-title{font-size:14px;margin-bottom:18px;}
@@ -473,7 +479,7 @@
             .sector-row-pct{font-size:10px;}
             .footer-cta{padding:8px 14px;font-size:12px;}
             .footer{font-size:11px;}
-            .modal{padding:18px;border-radius:20px;}
+            .modal{padding:18px;border-radius:20px;max-width:calc(100% - 28px);}
             .modal-title{font-size:15px;}
             .modal-subtitle{font-size:11px;}
             .zone-row{padding:9px 10px;gap:8px;}
@@ -506,8 +512,10 @@
 
         <section class="card gauge-hero fade-2">
             <div class="gauge-title"><span class="brand">StonkBOT</span> Fear and Greed Index</div>
-            <div class="card-help" id="help-btn" title="How to read this radar">?</div>
-            <div class="card-help" id="method-btn" title="Methodology & weights" style="right:48px;font-size:11px;font-weight:800;">M</div>
+            <div class="gauge-actions">
+                <div class="gauge-help" id="method-btn" title="Methodology & weights">M</div>
+                <div class="gauge-help" id="help-btn" title="How to read this radar">?</div>
+            </div>
 
             <div class="gauge-wrap">
                 <div class="gauge-bar" style="background:linear-gradient(90deg,#7c1e1e 0%,#7c1e1e 20%,var(--red) 20%,var(--red) 40%,var(--amber) 40%,var(--amber) 60%,#c7e86a 60%,#c7e86a 80%,var(--green) 80%,var(--green) 100%);">
