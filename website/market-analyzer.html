@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v84-full-sp500';
+            window.__RADAR_VERSION='20261215-radar-v85-clean-lens-details';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v84-full-sp500">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v85-clean-lens-details">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -775,11 +775,22 @@
         }
         function volCreditDetail(v) {
             const credit = v.credit || {};
-            const spread = credit.spread_bp != null ? `${fmt(credit.spread_bp,0)}bp` : (credit.ratio != null ? `ratio ${fmt(credit.ratio,3)}` : '—');
-            return `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'} · term ${v.vix_term_ratio != null ? fmt(v.vix_term_ratio,2) : '—'} · HY ${spread}`;
+            const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'}`;
+            const realized = v.spy_realized_annual_pct;
+            const realizedLine = realized != null ? `realized vol ${fmt(realized,1)}%` : null;
+            const creditLine = credit.ratio != null ? `HY ${fmt(credit.ratio,2)} ratio` : null;
+            return [vixLine, realizedLine, creditLine].filter(Boolean).join(' · ');
         }
-        function optionsDetail(score, fgi, fgiLabel) {
-            return `Options/futures score ${Math.round(score)} · composite FGI ${Math.round(fgi)} · ${fgiLabel}`;
+        function optionsDetail(score, regime) {
+            const of = regime.components?.options_fear || {};
+            const symbols = of.symbols || {};
+            const top = of.ratio != null ? `Equity P/C ${fmt(of.ratio, 2)}${of.smoothed_days ? ` (${of.smoothed_days}-day avg)` : ''}` : '';
+            const etfs = ['SPY', 'QQQ', 'IWM']
+                .filter(sym => symbols[sym]?.ratio != null)
+                .map(sym => `${sym} ${fmt(symbols[sym].ratio, 2)}`)
+                .join(' · ');
+            const parts = [top, etfs].filter(Boolean);
+            return parts.length ? parts.join(' · ') : `Options/futures score ${Math.round(score)}`;
         }
 
         function renderAll(regime, sectors, signal){
@@ -868,8 +879,8 @@
             const engineLenses = [
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
-                { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX level, VIX/VIX3M term structure, HY OAS/credit ratio.', detail: volCreditDetail(volComp) },
-                { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow, Bot universe readiness, FMP earnings momentum.', detail: optionsDetail(optionsSentimentScore, fgi, fgiLabel) },
+                { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX, realized volatility and a HY/IG credit proxy.', detail: volCreditDetail(volComp) },
+                { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow.', detail: optionsDetail(optionsSentimentScore, regime) },
             ];
 
             engineLenses.forEach(l => {
