@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v83-real-data-subs';
+            window.__RADAR_VERSION='20261215-radar-v84-full-sp500';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v83-real-data-subs">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v84-full-sp500">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -867,7 +867,7 @@
 
             const engineLenses = [
                 { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
-                { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 universe above 50/200 EMA.', detail: breadthDetail(breadthComp) },
+                { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
                 { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX level, VIX/VIX3M term structure, HY OAS/credit ratio.', detail: volCreditDetail(volComp) },
                 { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow, Bot universe readiness, FMP earnings momentum.', detail: optionsDetail(optionsSentimentScore, fgi, fgiLabel) },
             ];
@@ -1111,7 +1111,7 @@
                     name: 'Internal Breadth',
                     weight: weights.breadth,
                     score: comp.internal_breadth?.overall_score,
-                    formula: '% of ~494-stock universe above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
+                    formula: '% of S&P 500 constituents above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
                     freshness: 'Daily close · Alpaca SIP'
                 },
                 {
