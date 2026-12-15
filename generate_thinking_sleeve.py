@@ -462,6 +462,7 @@ def main() -> None:
     # ---- write ----------------------------------------------------------------
     entries = sorted(entries + new_entries, key=lambda e: e.get("ts", ""), reverse=True)[:MAX_ENTRIES]
     payload = {
+        "timestamp": now_iso,
         "generated_at": now_iso,
         "generated_at_ts": int(datetime.now(timezone.utc).timestamp()),
         "meta": meta,

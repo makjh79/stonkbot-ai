@@ -1,0 +1,349 @@
+"""Shared guardrails for LLM-generated narratives.
+
+Provides fact-integrity, hallucination, banned-token, and cross-page consistency
+checks used by market_analyzer.py, website/generate_sleeve_narratives_llm.py,
+and generate_thinking_sleeve.py.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def _read_json(path: str | Path) -> dict | None:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _age_hours(iso: str | None) -> float | None:
+    if not iso:
+        return None
+    try:
+        ts = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - ts).total_seconds() / 3600
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Banned tokens common to financial prose
+# ---------------------------------------------------------------------------
+BANNED_TOKENS = [
+    "rsi", "macd", "vwap", "ema", "moving average", "relative strength",
+    "histogram", "overbought", "oversold", "dm-6", "readiness", "confirmation",
+    "alpaca", "fmp", "sleeve", "market gate", "current price setup", "business backdrop",
+]
+
+
+def has_banned_tokens(text: str, extra: list[str] | None = None) -> list[str]:
+    """Return list of banned tokens found in text (case-insensitive).
+
+    Common false positives are excluded:
+      - "EMA" when part of "FDA/EMA" pharmaceutical/regulatory context.
+    """
+    tokens = list(BANNED_TOKENS) + list(extra or [])
+    low = text.lower()
+    found = []
+    for tok in tokens:
+        if tok.lower() not in low:
+            continue
+        # Exclude "EMA" when it appears in "FDA ... EMA validation/approval"
+        if tok.lower() == "ema":
+            # Skip if preceded by "fda and" or part of "ema validation/approval"
+            if re.search(r"fda[^a-z]*ema|ema[^a-z]*(validation|approval|acceptance|review)", low):
+                continue
+        found.append(tok)
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Number extraction
+# ---------------------------------------------------------------------------
+def extract_numbers(text: str) -> list[float]:
+    """Extract all numeric values from text (int or decimal)."""
+    # Remove common date/year ranges that are not financial figures.
+    text = re.sub(r"\b20[0-9]{2}\b", "", text)
+    return [
+        float(m.group(1).replace(",", ""))
+        for m in re.finditer(r"([0-9]{1,3}(?:,[0-9]{3})*\.[0-9]+|[0-9]{1,3}(?:,[0-9]{3})*|[0-9]+\.[0-9]+)", text)
+        if m.group(1).replace(",", "").replace(".", "").isdigit() or "," in m.group(1)
+    ]
+
+
+def extract_fear_greed_mentions(text: str) -> list[tuple[float, str]]:
+    """Find FGI value/label mentions in generated text."""
+    mentions = []
+    pattern = re.compile(
+        r"(?:fear\s*(?:&|and)?\s*greed|fgi|index).*?(?:at|is|sits|reads|of|=)\s*([0-9]+(?:\.[0-9]+)?).*?(?:\()?\b(Greed|Euphoria|Neutral|Fear|Extreme\s+(?:Fear|Greed))?\b",
+        re.IGNORECASE,
+    )
+    for m in pattern.finditer(text):
+        try:
+            val = float(m.group(1))
+        except (TypeError, ValueError):
+            continue
+        label = (m.group(2) or "").strip()
+        mentions.append((val, label))
+    # Fallback: any number near "fear & greed"
+    for m in re.finditer(r"(?:fear\s*(?:&|and)?\s*greed|fgi).*?([0-9]+(?:\.[0-9]+)?)", text, re.IGNORECASE):
+        try:
+            val = float(m.group(1))
+        except (TypeError, ValueError):
+            continue
+        mentions.append((val, ""))
+    return mentions
+
+
+def fgi_label_from_index(fgi: float) -> str:
+    if fgi <= 25:
+        return "Extreme Fear"
+    if fgi <= 45:
+        return "Fear"
+    if fgi <= 55:
+        return "Neutral"
+    if fgi <= 75:
+        return "Greed"
+    return "Extreme Greed"
+
+
+def market_brief_is_hallucinated(text: str, fgi: float | None, fg_label: str | None,
+                                 regime: str | None = None, signal: str | None = None) -> str | None:
+    """Return reason string if market brief contradicts input metrics, else None."""
+    if not text or fgi is None:
+        return None
+    expected_label = (fg_label or fgi_label_from_index(fgi)).lower().replace(" ", "")
+    mentions = extract_fear_greed_mentions(text)
+    for val, label in mentions:
+        if abs(val - fgi) > 3:
+            return f"FGI value mismatch: text says {val}, data says {fgi}"
+        if label:
+            norm = label.lower().replace(" ", "")
+            if expected_label not in norm and norm not in expected_label:
+                return f"FGI label mismatch: text says '{label}', data says '{fg_label}'"
+    # Optional regime/signal check
+    if regime:
+        low = text.lower()
+        regime_low = str(regime).lower()
+        # Only flag if a regime word is present and wrong; many briefs don't restate it.
+        if regime_low not in low and any(r in low for r in ("risk-on", "risk off", "reduce", "defensive", "bullish", "bearish")):
+            # Heuristic: if brief says "reduce" but data says "risk-on", flag.
+            if ("reduce" in low or "defensive" in low or "bearish" in low) and regime_low in ("risk-on", "bullish"):
+                return f"regime mismatch: text defensive, data {regime}"
+            if ("risk-on" in low or "bullish" in low) and regime_low in ("reduce", "defensive", "risk-off"):
+                return f"regime mismatch: text risk-on, data {regime}"
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Popup/watchlist field guards
+# ---------------------------------------------------------------------------
+def popup_field_is_valid(text: str, field: str, facts: dict, symbol: str,
+                         allowed_extra_tokens: list[str] | None = None) -> tuple[bool, str]:
+    """Validate one narrative field. Returns (ok, reason)."""
+    if not isinstance(text, str) or not text.strip():
+        return False, f"{symbol}.{field}: empty or non-string"
+    low = text.lower()
+
+    banned = has_banned_tokens(text, extra=allowed_extra_tokens)
+    if banned:
+        return False, f"{symbol}.{field}: banned tokens {banned}"
+
+    # Extract numbers and compare against allowed set
+    nums = extract_numbers(text)
+    allowed: set[float] = set()
+
+    # Whitelist standard portfolio slot and common drawdown/stop language
+    allowed.update({10.0, 15.0, 25.0, 50.0})
+
+    # Add rank numbers (1-25) for natural references
+    allowed.update(range(1, 26))
+
+    # Add percentages explicitly supplied in facts
+    for key in ["sleeve_weight_pct", "entry_return_pct", "year_return_pct", "today_pct",
+                "true_score_gap_to_rank8_points", "verified_relative_volume"]:
+        v = facts.get(key)
+        if v is not None:
+            try:
+                allowed.add(abs(round(float(v), 1)))
+                allowed.add(round(abs(float(v)), 0))
+            except Exception:
+                pass
+
+    # Business figures
+    biz = facts.get("verified_business_figures") or {}
+    for key in ("profit_growth_pct", "revenue_growth_pct", "return_on_equity_pct"):
+        v = biz.get(key)
+        if v is not None:
+            try:
+                allowed.add(abs(round(float(v), 1)))
+                allowed.add(round(abs(float(v)), 0))
+            except Exception:
+                pass
+
+    # Price trend returns
+    for trend in facts.get("verified_price_trend", []):
+        v = trend.get("return_pct")
+        if v is not None:
+            try:
+                allowed.add(abs(round(float(v), 1)))
+                allowed.add(round(abs(float(v)), 0))
+            except Exception:
+                pass
+
+    # Allocation posture percentages
+    allowed.update({round(p, 0) for p in facts.get("_allowed_posture_pcts", []) if p is not None})
+
+    # Tolerance: values within 0.5 of a whitelisted value are acceptable (rounding).
+    for n in nums:
+        if n == 0:
+            continue
+        if not any(abs(n - a) <= 0.6 for a in allowed if a is not None):
+            # Allow small integers that are likely sentence positions or ordinary counts
+            if n > 25 and n not in (100, 2024, 2025, 2026):
+                return False, f"{symbol}.{field}: unverified number {n} not in allowed set"
+
+    return True, ""
+
+
+# ---------------------------------------------------------------------------
+# Source/output freshness locks
+# ---------------------------------------------------------------------------
+def source_freshness_hours(path: str | Path) -> float | None:
+    data = _read_json(path)
+    if not data:
+        return None
+    return _age_hours(data.get("timestamp") or data.get("last_date") or data.get("date"))
+
+
+def output_predates_source(output_path: str | Path, source_paths: list[str | Path],
+                           max_skew_minutes: float = 5.0) -> str | None:
+    """Return reason if output is older than any source (timestamp skew)."""
+    out = _read_json(output_path)
+    if not out:
+        return None  # missing output is handled elsewhere
+    out_ts = out.get("timestamp") or out.get("last_date")
+    if not out_ts:
+        return f"{output_path} has no timestamp"
+    try:
+        out_dt = datetime.fromisoformat(out_ts.replace("Z", "+00:00"))
+        if out_dt.tzinfo is None:
+            out_dt = out_dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        return f"{output_path} invalid timestamp {out_ts}"
+    for src in source_paths:
+        data = _read_json(src)
+        if not data:
+            continue
+        src_ts = data.get("timestamp") or data.get("last_date") or data.get("date")
+        if not src_ts:
+            continue
+        try:
+            src_dt = datetime.fromisoformat(str(src_ts).replace("Z", "+00:00"))
+            if src_dt.tzinfo is None:
+                src_dt = src_dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if out_dt < src_dt - timedelta(minutes=max_skew_minutes):
+            return f"{output_path} ({out_ts}) predates {src} ({src_ts})"
+    return None
+
+
+from datetime import timedelta
+
+
+# ---------------------------------------------------------------------------
+# Cross-page consistency checks
+# ---------------------------------------------------------------------------
+def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
+                     data_dir: str | Path = "/opt/stonk-ai/dm_paper") -> dict[str, Any]:
+    """Run full cross-page consistency audit and return report dict."""
+    web = Path(web_dir)
+    data = Path(data_dir)
+    failures = []
+    warnings = []
+
+    mr = _read_json(web / "dm_paper" / "market_regime.json") or _read_json(data / "market_regime.json")
+    popup = _read_json(web / "popup_content.json")
+    watchlist = _read_json(web / "watchlist_narratives.json")
+    thinking = _read_json(web / "thinking_stream.json")
+    state = _read_json(data / "sleeve_state.json")
+    sw = _read_json(data / "sleeve_watchlist.json")
+    signal = _read_json(data / "sleeve_rebalance_signal.json")
+    trades = _read_json(web / "trades_log.json")
+
+    if mr:
+        brief = mr.get("market_brief", "")
+        reason = market_brief_is_hallucinated(brief, mr.get("fear_greed_index"),
+                                                mr.get("fear_greed_label"),
+                                                mr.get("regime"), mr.get("signal_label"))
+        if reason:
+            failures.append(f"market_brief hallucinated: {reason}")
+        if _age_hours(mr.get("timestamp")) is not None and _age_hours(mr.get("timestamp")) > 2:
+            warnings.append("market_regime.json is >2h old")
+
+    if state and popup:
+        state_syms = {s for s in state.get("holdings", {}) if s != "CASH"}
+        popup_syms = set(popup.get("holdings", {}).keys())
+        if not state_syms.issubset(popup_syms):
+            failures.append(f"popup missing holdings: {state_syms - popup_syms}")
+        if not popup_syms.issubset(state_syms):
+            warnings.append(f"popup has extra holdings: {popup_syms - state_syms}")
+
+    if sw and popup:
+        ranks = {w["symbol"]: w.get("rank") for w in sw.get("watchlist", []) if isinstance(w, dict)}
+        for sym, h in popup.get("holdings", {}).items():
+            text = h.get("howItsDoing", "")
+            m = re.search(r"#(\d+)", text)
+            if m:
+                popup_rank = int(m.group(1))
+                if ranks.get(sym) is not None and popup_rank != ranks[sym]:
+                    failures.append(f"rank mismatch {sym}: popup #{popup_rank}, watchlist #{ranks[sym]}")
+
+    if sw and watchlist:
+        wl_syms = set(watchlist.get("narratives", {}).keys())
+        sw_syms = {w["symbol"] for w in sw.get("watchlist", []) if isinstance(w, dict)}
+        if not wl_syms.issubset(sw_syms):
+            failures.append(f"watchlist_narratives symbols not in sleeve_watchlist: {wl_syms - sw_syms}")
+
+    if signal and mr:
+        radar = signal.get("radar", {})
+        if radar.get("fgi") is not None and mr.get("fear_greed_index") is not None:
+            if abs(float(radar["fgi"]) - float(mr["fear_greed_index"])) > 5:
+                warnings.append(f"radar FGI drift: rebalance_signal={radar['fgi']} vs market_regime={mr['fear_greed_index']}")
+
+    # Freshness locks
+    for out_path, src_paths in [
+        (web / "popup_content.json", [data / "sleeve_state.json", data / "sleeve_holdings.json", data / "sleeve_watchlist.json"]),
+        (web / "watchlist_narratives.json", [data / "sleeve_watchlist.json"]),
+        (web / "thinking_stream.json", [data / "sleeve_state.json", web / "trades_log.json"]),
+    ]:
+        reason = output_predates_source(out_path, src_paths)
+        if reason:
+            failures.append(reason)
+
+    if trades and thinking:
+        recent_days = sorted({t.get("date") for t in trades.get("trades", []) if t.get("date")}, reverse=True)[:5]
+        decision_days = {e.get("et_date") for e in thinking.get("entries", []) if e.get("type") == "decision" and e.get("et_date")}
+        for d in recent_days:
+            if d not in decision_days:
+                warnings.append(f"trade day {d} missing in thinking_stream decisions")
+
+    return {
+        "ok": not failures,
+        "failures": failures,
+        "warnings": warnings,
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    }
+
+
+if __name__ == "__main__":
+    import sys
+    report = cross_page_audit()
+    print(json.dumps(report, indent=2))
+    sys.exit(0 if report["ok"] else 1)
