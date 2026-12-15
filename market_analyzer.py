@@ -2399,20 +2399,78 @@ def _llm_provider_chain() -> list[tuple[str, str, str]]:
     return [(_LLM_DEEPINFRA_BASE, _LLM_DEEPINFRA_MODEL, key_file)]
 
 
-def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]:
+def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
+    """Find all numeric values paired with Fear & Greed labels in generated text."""
+    import re
+    mentions = []
+    pattern = re.compile(
+        r"(?:fear\s*(?:&|and)?\s*greed|fgi|index).*?(?:at|is|sits|reads|of|=)\s*([0-9]+(?:\.[0-9]+)?).*?(?:\()?\b(Greed|Euphoria|Neutral|Fear|Extreme\s+(?:Fear|Greed))?\b",
+        re.IGNORECASE,
+    )
+    for m in pattern.finditer(text):
+        try:
+            val = float(m.group(1))
+        except (TypeError, ValueError):
+            continue
+        label = (m.group(2) or "").strip()
+        mentions.append((val, label))
+    for m in re.finditer(r"(?:fear\s*(?:&|and)?\s*greed|fgi).*?([0-9]+(?:\.[0-9]+)?)", text, re.IGNORECASE):
+        try:
+            val = float(m.group(1))
+        except (TypeError, ValueError):
+            continue
+        mentions.append((val, ""))
+    return mentions
+
+
+def _fgi_label_from_index(fgi: float) -> str:
+    if fgi <= 25:
+        return "Extreme Fear"
+    if fgi <= 45:
+        return "Fear"
+    if fgi <= 55:
+        return "Neutral"
+    if fgi <= 75:
+        return "Greed"
+    return "Extreme Greed"
+
+
+def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None) -> bool:
+    """Return True if the brief cites a materially different FGI value or label."""
+    if fgi is None or not text:
+        return False
+    expected_label = (fg_label or _fgi_label_from_index(fgi)).lower().replace(" ", "")
+    mentions = _extract_fgi_mentions(text)
+    if not mentions:
+        return False
+    for val, label in mentions:
+        if abs(val - fgi) > 3:
+            return True
+        if label:
+            norm = label.lower().replace(" ", "")
+            if expected_label not in norm and norm not in expected_label:
+                return True
+    return False
+
+
+def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_label: Optional[str] = None, timeout: int = 45) -> Optional[str]:
     """
     Try to generate a concise market brief via the configured LLM chain.
-    Falls back to None if no LLM endpoint/key is configured or every call fails.
+    Falls back to None if no LLM endpoint/key is configured or every call fails,
+    or if the generated brief hallucinates the Fear & Greed level.
     """
     system_prompt = (
         "You are a senior market analyst. Write ONE concise paragraph for a retail investor. "
         "Use trader/analyst/economist tone. Interpret the data; don't just list numbers. "
         "Tell the reader what the market is doing, why it matters, and what to watch. "
-        "2-4 sentences. No hype, no platitudes, no bullet points."
+        "2-4 sentences. No hype, no platitudes, no bullet points. "
+        "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
+        "Do not round, re-label, or invent a different value. Do not call it CNN."
     )
     user_prompt = (
         f"Summarize this market radar in 2-4 tight, narrative sentences:\n\n{metrics_summary}\n\n"
-        "Mention the Fear & Greed level and signal, then explain the most important market story. "
+        f"The Fear & Greed index is {fgi} with label '{fg_label}'. "
+        "Mention that exact level and label, then explain the most important market story. "
         "Use plain English that a non-professional investor can understand."
     )
 
@@ -2454,6 +2512,9 @@ def generate_llm_brief(metrics_summary: str, timeout: int = 45) -> Optional[str]
             elif "content" in data:
                 text = data["content"].strip()
             if text:
+                if _llm_brief_is_hallucinated(text, fgi, fg_label):
+                    logger.warning("LLM brief rejected for FGI hallucination: %s", text[:200])
+                    continue
                 return text
         except Exception as e:
             logger.warning("LLM brief %s failed: %s", endpoint, e)
@@ -2662,7 +2723,20 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     )
 
     # Try LLM narrative if configured; fall back to rule-based brief.
-    llm_brief = generate_llm_brief(market_brief)
+    metrics_summary = json.dumps(
+        {
+            "fear_greed_index": round(fgi, 2),
+            "fear_greed_label": fg_label,
+            "regime": regime,
+            "signal": signal_label,
+            "trend_regime": trend_regime,
+            "lenses": lenses,
+            "components": components_dict,
+            "rule_based_brief": market_brief,
+        },
+        default=str,
+    )
+    llm_brief = generate_llm_brief(metrics_summary, fgi=fgi, fg_label=fg_label)
     final_brief = llm_brief if llm_brief else market_brief
 
     # ------------------------------------------------------------------
