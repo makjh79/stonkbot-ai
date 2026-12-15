@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v85-clean-lens-details';
+            window.__RADAR_VERSION='20261215-radar-v86-trend-detail-match';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v85-clean-lens-details">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v86-trend-detail-match">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -766,7 +766,9 @@
         function trendDetail(t) {
             const spy = t.SPY || {};
             const qqq = t.QQQ || {};
-            return `SPY ${spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : '—'} vs 50 SMA · QQQ score ${qqq.score != null ? fmt(qqq.score,0) : '—'}`;
+            const spy50 = spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : null;
+            const qqq50 = qqq.price_vs_sma50_pct != null ? fmtPct(qqq.price_vs_sma50_pct) : null;
+            return `SPY ${spy50 || '—'} vs 50 SMA · QQQ ${qqq50 || '—'} vs 50 SMA`;
         }
         function breadthDetail(b) {
             const ema50 = b.ema50 || {};
