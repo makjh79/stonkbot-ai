@@ -8,12 +8,12 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261215-radar-v93-vix-credit-card';
+            window.__RADAR_VERSION='20261215-radar-v94-vc-score-card';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261215-radar-v93-vix-credit-card">
+    <meta name="stonkbot-cache-buster" content="20261215-radar-v94-vc-score-card">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -567,7 +567,7 @@
             <div class="vital">
                 <div class="vital-label">Volatility &amp; Credit</div>
                 <div class="vital-value" id="vital-vix">—</div>
-                <div class="vital-sub" id="vital-vix-sub">VIX volatility index</div>
+                <div class="vital-sub" id="vital-vix-sub">VIX · HYG/IEF</div>
             </div>
             <div class="vital">
                 <div class="vital-label">Options Sentiment</div>
@@ -851,11 +851,15 @@
             const vixVal = volComp.vix_value;
             const vixTerm = volComp.vix_term_ratio;
             const vixHasTerm = vixTerm != null && !isNaN(vixTerm);
-            document.getElementById('vital-vix').textContent = vixVal != null ? (vixHasTerm ? `${fmt(vixVal, 1)} / ${fmt(vixTerm, 2)}` : `${fmt(vixVal, 1)}`) : '—';
-            document.getElementById('vital-vix').style.color = scoreColor(volComp.score ?? 50);
             const credit = volComp.credit || {};
-            document.getElementById('vital-vix-sub').textContent = credit.ratio != null
-                ? `HYG/IEF ${fmt(credit.ratio, 2)}`
+            const vcScore = volComp.score;
+            document.getElementById('vital-vix').textContent = vcScore != null ? fmt(vcScore, 0) : (vixVal != null ? fmt(vixVal, 1) : '—');
+            document.getElementById('vital-vix').style.color = scoreColor(vcScore ?? 50);
+            const vixLine = vixVal != null ? `VIX ${fmt(vixVal, 1)}` : '';
+            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio, 2)}` : '';
+            const vcParts = [vixLine, creditLine].filter(Boolean);
+            document.getElementById('vital-vix-sub').textContent = vcParts.length
+                ? vcParts.join(' · ')
                 : (vixHasTerm ? (volComp.vix_term_source || 'VIX / VIX3M term structure') : 'Volatility & credit');
 
             // Options Sentiment vital - the 4th lens input (FGI itself is the big gauge above)
