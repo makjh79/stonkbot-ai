@@ -1164,7 +1164,7 @@
                     row.innerHTML = `
                         <div>
                             <div class="sector-row-name">${s.sector}</div>
-                            <div class="sector-row-tkr">${s.ticker}</div>
+                            <div class="sector-row-tkr">${s.symbol || s.ticker || 'ETF'}</div>
                         </div>
                         <div class="sector-bar-wrap">
                             <div class="sector-bar-zero"></div>
