@@ -10129,14 +10129,10 @@ function updateDashboard(data, marketStatus) {
             }).join('');
             return `
                 <div style="margin-bottom: 0.75rem;">
-                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; line-height: 1; white-space: nowrap;">
-                        Signal health <span style="color: var(--text-muted); font-weight: 400; white-space: nowrap;">${factors.filter(f => f.ok).length}/${factors.length}<span onclick="showSignalHealthHelp(event)" role="button" tabindex="0" title="What these chips mean" aria-label="Signal health help" style="display: inline-block; vertical-align: -0.08em; width: 10px; height: 10px; margin-left: 0.1rem; cursor: pointer; color: rgba(255,255,255,0.35);">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <line x1="12" y1="16" x2="12" y2="12"/>
-                                    <line x1="12" y1="8" x2="12.01" y2="8"/>
-                                </svg>
-                            </span></span>
+                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; line-height: 1;">
+                        <span onclick="showSignalHealthHelp(event)" role="button" tabindex="0" title="Signal health explained" aria-label="Signal health explained" style="cursor: pointer; border-bottom: 1px dotted rgba(255,255,255,0.25); padding-bottom: 1px;">
+                            Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span>
+                        </span>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
