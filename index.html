@@ -12678,50 +12678,107 @@ function updateDashboard(data, marketStatus) {
         }
 
         // Watchlist popup - clean trading brief
-                function buildTechLevelsCard(stock) {
+        function buildTechLevelsCard(stock) {
             const conf = stock.confirmations || {};
             const count = stock.confirmation_count || 0;
             const rank = stock.rank || 40;
             const price = stock.price || 0;
-            const ema200 = ((stock.indicators || {}).ema_200) || null;
+            const rsi = stock.rsi || 50;
             const rawP = (typeof aiWatchlistPrices !== 'undefined' ? aiWatchlistPrices[stock.symbol] : {}) || {};
             const vwap = rawP.daily_vwap;
+            const sessionHigh = rawP.daily_high;
+            const sessionLow = rawP.daily_low;
+            const relVol = rawP.avg_volume > 0 ? (rawP.volume / rawP.avg_volume) : 0;
+            const ema200 = ((stock.indicators || {}).ema_200) || null;
+
+            // Collect passed / missing conditions for readable sentences
             const hasMOM = conf.MOM === true;
-            const emaOk = conf.EMA === true;
-            const vwapOk = conf.VWAP === true;
-            const volOk = conf.VOL === true;
-            const macdOk = conf.MACD === true;
-            const rsiOk = conf.RSI === true;
-            const secOk = conf.SEC === true;
+            const emaAbove = conf.EMA === true;
+            const vwapAbove = conf.VWAP === true;
+            const volSpike = conf.VOL === true;
+            const macdCross = conf.MACD === true;
+            const secStrong = conf.SEC === true;
             const gateOpen = count >= 4 && hasMOM && rank <= 8;
-            const gateColor = gateOpen ? '#22c55e' : '#ef4444';
-            const gateText = gateOpen ? 'OPEN' : 'CLOSED';
 
-            let items = [];
-            items.push({ label: 'Momentum', ok: hasMOM, need: 'Needs positive 12-mo momentum' });
-            items.push({ label: 'Rank ≤ 8', ok: rank <= 8, need: `Needs rank ≤ 8 (currently #${rank})` });
-            items.push({ label: 'Confirmations', ok: count >= 4, need: `Needs ≥ 4 hard chips (has ${count})` });
-            if (ema200) items.push({ label: 'EMA', ok: emaOk, val: emaOk ? null : `$${ema200.toFixed(2)}` });
-            if (vwap) items.push({ label: 'VWAP', ok: vwapOk, val: vwapOk ? null : `$${vwap.toFixed(2)}` });
-            items.push({ label: 'Volume', ok: volOk });
-            items.push({ label: 'MACD', ok: macdOk });
+            // Build human-level narrative (similar to LLM prose)
+            let sentences = [];
 
-            const rows = items.map(it => {
-                const icon = it.ok ? '✓' : '○';
-                const color = it.ok ? '#22c55e' : 'var(--text-muted)';
-                const text = it.ok ? it.label : (it.val ? `${it.label}: crosses ${it.val}` : it.need);
-                return `<div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:${color};"><span style="font-weight:700;">${icon}</span> ${text}</div>`;
-            }).join('');
+            if (gateOpen) {
+                sentences.push("The entry gate is <strong style='color:#22c55e'>open</strong>.");
+            } else {
+                sentences.push("The entry gate is still <strong style='color:var(--text-muted)'>closed</strong>.");
+            }
+
+            // Rank context
+            if (rank <= 8) {
+                sentences.push(`${stock.symbol} sits at rank <strong>#${rank}</strong>, which is within the buy‑zone cutoff.`);
+            } else {
+                sentences.push(`${stock.symbol} is ranked <strong>#${rank}</strong>; it needs to break into the top&nbsp;8 before a buy can trigger.`);
+            }
+
+            // Momentum
+            if (hasMOM) {
+                sentences.push("Twelve‑month momentum is positive and confirmed.");
+            } else {
+                sentences.push("Twelve‑month momentum is not yet confirmed—needs a stronger trend reading.");
+            }
+
+            // Confirmation tally
+            sentences.push(`The bot is seeing <strong>${count}</strong> of the ${count >= 4 ? 'required' : 'required&nbsp;4'} technical confirmations firing.`);
+
+            // EMA narrative
+            if (ema200) {
+                if (emaAbove) {
+                    sentences.push(`Price is above the 200‑day EMA ($${ema200.toFixed(2)}).`);
+                } else {
+                    sentences.push(`Price is still below the 200‑day EMA ($${ema200.toFixed(2)}); a reclaim is needed.`);
+                }
+            }
+
+            // VWAP & session range (Alpaca SIP)
+            if (vwap) {
+                const diff = ((price - vwap) / vwap * 100).toFixed(2);
+                if (vwapAbove) {
+                    sentences.push(`Live VWAP is $${vwap.toFixed(2)} and price is trading <strong>${diff}%</strong> above it, confirming intraday strength.`);
+                } else {
+                    sentences.push(`Live VWAP is $${vwap.toFixed(2)}; price is sitting <strong>${diff}%</strong> below it, so it needs to reclaim that level.`);
+                }
+            }
+
+            if (sessionHigh != null && sessionLow != null) {
+                const rangePos = ((price - sessionLow) / (sessionHigh - sessionLow) * 100).toFixed(1);
+                sentences.push(`Today’s range is $${sessionLow.toFixed(2)}–$${sessionHigh.toFixed(2)}; price is positioned at roughly the <strong>${rangePos}%<strong> mark.`);
+            }
+
+            // Volume
+            if (relVol > 0) {
+                if (relVol >= 1.15) {
+                    sentences.push(`Volume is running <strong>${relVol.toFixed(1)}×</strong> the 20‑day average, adding conviction.`);
+                } else {
+                    sentences.push(`Volume is at <strong>${relVol.toFixed(1)}×</strong> average—needs a pickup to confirm the move.`);
+                }
+            }
+
+            // MACD / RSI brief
+            if (macdCross) {
+                sentences.push("MACD is turning bullish.");
+            } else {
+                sentences.push("MACD has not yet flipped bullish.");
+            }
+
+            if (rsi < 30) {
+                sentences.push(`RSI is oversold at ${rsi.toFixed(1)}—could bounce, but the bot waits for momentum‑rank confirmation before buying.`);
+            } else if (rsi > 70) {
+                sentences.push(`RSI is extended at ${rsi.toFixed(1)}; the bot prefers to wait for a pullback rather than chase.`);
+            }
+
+            // Wrap in prose
+            const paragraphs = sentences.map(s => `<p style="margin-bottom:0.5rem;">${s}</p>`).join('');
 
             return `<div class="popup-card">
     <div class="popup-card-title popup-card-title-blue">What triggers a buy</div>
-    <div style="display:flex; align-items:center; gap:8px; margin-bottom:0.5rem;">
-        <span style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Entry gate</span>
-        <span style="font-family:'JetBrains Mono',monospace; font-size:0.9rem; font-weight:700; color:${gateColor};">${gateText}</span>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.35rem; margin-bottom:0.5rem;">${rows}</div>
-    <div style="font-size:0.65rem; color:var(--text-muted); line-height:1.4;">
-        ${gateOpen ? 'Conditions met after the next close review.' : 'Needs more confirmations to qualify for entry.'}
+    <div class="popup-prose" style="font-size:0.75rem; line-height:1.6;">
+        ${paragraphs}
     </div>
 </div>`;
         }
