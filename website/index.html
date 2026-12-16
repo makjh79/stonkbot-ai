@@ -12911,6 +12911,7 @@ function updateDashboard(data, marketStatus) {
                 </div>
 `;
 
+            modal.innerHTML = bodyHtml;
             document.body.appendChild(modal);
             modal.onclick = function(e) { if (e.target === modal) closeStockDetail(); };
             requestAnimationFrame(() => modal.classList.add('active'));
