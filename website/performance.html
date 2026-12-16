@@ -266,20 +266,31 @@
             const spyBase = (spIdx && spIdx.start_price) || (spySeries.length ? spySeries[0].c : null);
             const spyMap = {};
             if (spyBase) spySeries.forEach(p => { if (p.d >= SLEEVE_ERA_START) spyMap[p.d] = SLEEVE_ERA_BASELINE * (p.c / spyBase); });
-            // Pin the benchmark tail to the live era-based return from market_indices.
-            if (spIdx && spIdx.return_pct != null && portfolioData.length) {
-                spyMap[portfolioData[portfolioData.length - 1].date] = SLEEVE_ERA_BASELINE * (1 + spIdx.return_pct / 100);
+
+            // Prefer the live SIP quote for the current S&P 500 tail so the chart
+            // and race card match the live figure on the homepage.
+            let spLiveRet = null;
+            let spLiveValue = null;
+            if (lq && lq.spy && lq.spy.return_pct != null) {
+                spLiveRet = lq.spy.return_pct;
+                spLiveValue = lq.spy.value;
+            } else if (spIdx && spIdx.return_pct != null) {
+                spLiveRet = spIdx.return_pct;
+                spLiveValue = spIdx.current_value;
+            }
+            if (spLiveValue != null && portfolioData.length) {
+                spyMap[portfolioData[portfolioData.length - 1].date] = spLiveValue;
             }
             spyData = portfolioData.map(s => spyMap[s.date] ?? null);
 
             document.getElementById('lastUpdated').textContent =
                 'Updated ' + new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
 
-            updateStats(state, spIdx, livePV);
+            updateStats(state, spIdx, livePV, spLiveRet);
             renderChart(currentRange);
         }
 
-        function updateStats(state, spIdx, livePV) {
+        function updateStats(state, spIdx, livePV, spLiveRet) {
             if (!portfolioData.length) return;
             const equity = livePV != null ? livePV
                 : (state && state.equity) ? state.equity
@@ -303,7 +314,9 @@
             const vsEl = document.getElementById('statVs');
             const botDetail = document.getElementById('statBotDetail');
             const marketDetail = document.getElementById('statMarketDetail');
-            const benchPct = (spIdx && spIdx.return_pct != null) ? spIdx.return_pct : null;
+            const benchPct = spLiveRet != null ? spLiveRet
+                : (spIdx && spIdx.return_pct != null) ? spIdx.return_pct
+                : null;
             if (benchPct != null) {
                 const diffPct = pct - benchPct;
                 const isWinning = diffPct >= 0;
