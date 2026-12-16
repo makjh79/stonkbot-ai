@@ -93,18 +93,20 @@ Voice (this matters most): a professional investment advisor walking a retail cl
 How the strategy works (never name indicators): 25 stocks are ranked by momentum after every close; a name is bought once it reaches the top 8, held until it falls past 12, and the book holds 10 names.
 
 Today's facts ({facts['label']} close):
-- Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%, market regime: {facts['gate_txt']}
+- Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%.
+- Market posture: {facts['posture']} — {facts['stock_pct']} of the target allocation is in stocks, with the remainder in short-term Treasuries (SHY). Use this posture exactly as written; do not describe the portfolio as defensive unless the posture says defensive.
 - Trades executed today, with reasons and ranks: {facts['trades'] or 'none'}
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 4-7 sentences. The note is about WHY: what the bot did, the reason behind each move (rank rule, momentum rule, defensive stance, or risk rule), and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers. Add a sentence of wider context (market posture or how today's moves fit the month-to-date picture) when relevant.
+- 4-7 sentences. The note is about WHY: what the bot did, the reason behind each move (rank rule, momentum rule, market posture, or risk rule), and what happens next. Explain every trade the way an advisor would to a client — the reason matters more than the numbers. Add a sentence of wider context (market posture or how today's moves fit the month-to-date picture) when relevant.
 - For each trade, mention the ticker, the action, and the plain-English reason: e.g. 'sold SBUX because it dropped past the top-12 retention line' or 'bought CSCO because it moved into the top-8 buy zone'. Do not list raw numbers without explaining what they mean.
 - Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
 - Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
 - Mention specific tickers only when they were traded or sit on a decision boundary; skip the rest.
+- Do not state the book is 'mostly parked in short-term Treasuries' unless the posture above explicitly says defensive.
 - Do not reuse openings or phrasing from recent notes:
 {prior}
 
@@ -454,19 +456,35 @@ def main() -> None:
         parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", per the latest after-close review. ")
     else:
         parts.append("No new orders are queued. ")
-    if gate == "SHY":
-        stance = "the strategy stays defensive, with a large share parked in short-term Treasuries (SHY)"
-    elif gate == "QQQ":
-        stance = "the strategy is in its fully-invested, risk-on stance"
+
+    # Stance follows the actual sleeve stock allocation, not just the defensive ETF ticker.
+    stock_pct = signal.get("stock_pct") or (1.0 - cash_pct / 100.0 if equity else 0.5)
+    if stock_pct >= 0.70:
+        stance = "the strategy is in an Accumulate posture, leaning heavily into leading stocks"
+    elif stock_pct >= 0.55:
+        stance = "the strategy holds a balanced mix of leading stocks and defensive Treasuries"
+    elif stock_pct >= 0.40:
+        stance = "the strategy is leaning defensive, with a smaller stock sleeve and the rest parked in short-term Treasuries (SHY)"
     else:
-        stance = f"the strategy's stance is {gate_txt}"
+        stance = "the strategy stays defensive, with most of the book parked in short-term Treasuries (SHY)"
     parts.append(f"The book holds {n_held} names with {cash_pct:.1f}% in cash, and {stance}.")
 
     det_text = "".join(parts)
     existing_digest = next((e for e in entries if e.get("id") == f"digest-{today}"), None)
+    digest_stale = False
     if existing_digest:
-        # Already narrated today: reuse the same note for the diary so the
-        # diary card and the stream digest stay identical (and skip the LLM call).
+        old_stock_pct = existing_digest.get("stock_pct")
+        old_gate = existing_digest.get("gate")
+        if old_stock_pct is not None and abs(float(old_stock_pct) - stock_pct) > 0.02:
+            digest_stale = True
+            print(f"[thinking-sleeve] digest stock_pct changed {old_stock_pct:.0%} -> {stock_pct:.0%}; regenerating")
+        if old_gate is not None and old_gate != gate:
+            digest_stale = True
+            print(f"[thinking-sleeve] digest gate changed {old_gate} -> {gate}; regenerating")
+
+    if existing_digest and not digest_stale:
+        # Already narrated today and regime is unchanged: reuse the same note for the diary
+        # so the diary card and the stream digest stay identical (and skip the LLM call).
         note_text = existing_digest.get("text", det_text)
         print("[thinking-sleeve] day note: reused existing digest")
     else:
@@ -474,6 +492,7 @@ def main() -> None:
         facts = {
             "label": label, "n_held": n_held, "cash_pct": f"{cash_pct:.1f}",
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
+            "stock_pct": f"{stock_pct*100:.0f}%", "posture": stance,
             "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
             "trade_recap": todays_trade_summary,
         }
@@ -488,6 +507,12 @@ def main() -> None:
         else:
             add(f"digest-{today}", "digest", det_text)
             print("[thinking-sleeve] day note: deterministic fallback")
+
+    # Tag the digest with the regime so we can detect stale notes on future runs.
+    for e in new_entries:
+        if e.get("id") == f"digest-{today}":
+            e["stock_pct"] = round(stock_pct, 4)
+            e["gate"] = gate
 
     n_trades_today = len(trades_today["BUY"]) + len(trades_today["SELL"]) if trades_today else 0
     write_diary(note_text, today, now_iso, n_trades_today, equity, cash_pct)

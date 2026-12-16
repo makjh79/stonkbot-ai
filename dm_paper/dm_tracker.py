@@ -310,24 +310,40 @@ def _sleeve_drawdown_pct():
 def compute_stock_pct(regime: dict, sleeve_drawdown_pct: float = 0.0) -> float:
     """
     Determine target stock allocation from the unified Bot Regime exposure target.
-    - Trend multiplies but never kills the allocation.
-    - A large drawdown overrides everything and parks in the circuit-breaker gate.
+    The exposure target in market_regime.json is the single source of truth for the
+    contrarian FGI-based Bot Regime; we do NOT re-discount it by trend regime here
+    (that was an old DM-6 behavior that conflicted with the new mapping).
+    A large drawdown overrides everything and parks in the circuit-breaker gate.
     """
     if sleeve_drawdown_pct <= DRAWDOWN_CIRCUIT_BREAKER_PCT:
         return 0.0
 
     bot = regime.get("bot_regime", {})
-    bot_regime = bot.get("regime") or regime.get("regime") or "Caution / Chop"
+    bot_regime = bot.get("regime") or regime.get("regime") or "Caution / Hold"
     exposure_target = bot.get("exposure_target")
 
     if exposure_target is None:
-        # Fallback only if bot_regime is missing.
-        exposure_target = {"Risk-On": 0.95, "Caution / Chop": 0.65, "Recovery Thrust": 0.55, "Defensive": 0.20}.get(bot_regime, 0.50)
+        # Fallback mapping for legacy or missing bot_regime blocks. Keep both the
+        # new contrarian labels and the old labels so a stale market_regime file
+        # still resolves to a sane default.
+        exposure_target = {
+            "Aggressive Accumulate": 0.90,
+            "Accumulate": 0.70,
+            "Caution / Hold": 0.50,
+            "Caution / Chop": 0.50,
+            "Trim": 0.35,
+            "Reduce": 0.30,
+            "Recovery Thrust": 0.55,
+            "Risk-On": 0.95,
+            "Defensive": 0.20,
+        }.get(bot_regime, 0.50)
+        print(f"[WARN] compute_stock_pct fallback for regime '{bot_regime}' -> {exposure_target}", file=sys.stderr)
 
-    trend_regime = (regime.get("trend_regime") or "neutral").lower()
-    trend_mult = TREND_MULTIPLIER.get(trend_regime, 0.8)
+    expected = max(0.0, min(1.0, float(exposure_target)))
+    if abs(expected - float(bot.get("exposure_target", expected))) > 1e-6:
+        print(f"[WARN] compute_stock_pct using fallback {expected} instead of bot_regime exposure {bot.get('exposure_target')}", file=sys.stderr)
 
-    return max(0.0, min(1.0, exposure_target * trend_mult))
+    return expected
 
 
 def dm_signal(ds, P, i):

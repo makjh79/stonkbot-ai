@@ -109,6 +109,48 @@ def validate_ranges(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
     return ok, failures, warnings
 
 
+def validate_signal_alignment(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
+    """Ensure the live sleeve signal is sized to the same Bot Regime exposure target.
+
+    The website and the trading engine must agree: if market_regime.json says
+    Accumulate = 70% stocks, sleeve_rebalance_signal.json must not still be at 35%.
+    """
+    failures, warnings = [], []
+    ok = True
+
+    signal_path = BASE / "dm_paper" / "sleeve_rebalance_signal.json"
+    if not signal_path.exists():
+        return ok, failures, warnings
+
+    try:
+        signal = json.loads(signal_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return log_issue(ok, failures, warnings, warn_msg=f"Could not read sleeve signal for alignment check: {exc}"), failures, warnings
+
+    br = data.get("bot_regime", {})
+    exposure_target = br.get("exposure_target")
+    stock_pct = signal.get("stock_pct")
+
+    if exposure_target is None or stock_pct is None:
+        warnings.append("Skipping signal alignment check: missing exposure_target or stock_pct")
+        return ok, failures, warnings
+
+    diff = abs(float(exposure_target) - float(stock_pct))
+    if diff > 0.05:
+        ok = log_issue(
+            ok,
+            failures,
+            warnings,
+            fail_msg=(
+                f"Sleeve signal alignment mismatch: market_regime exposure={exposure_target:.2%}, "
+                f"sleeve stock_pct={stock_pct:.2%} (diff={diff:.2%}). "
+                f"dm_tracker may still be discounting the Bot Regime target."
+            ),
+        )
+
+    return ok, failures, warnings
+
+
 def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
     failures, warnings = [], []
     ok = True
@@ -318,7 +360,7 @@ def run_all_checks(data_path: Path = DATA_FILE) -> Dict[str, Any]:
     else:
         try:
             data = json.loads(data_path.read_text(encoding="utf-8"))
-            for fn in (validate_schema, validate_ranges, validate_consistency):
+            for fn in (validate_schema, validate_ranges, validate_signal_alignment, validate_consistency):
                 passed, f, w = fn(data)
                 ok = ok and passed
                 failures.extend(f)
