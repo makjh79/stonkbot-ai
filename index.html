@@ -12713,7 +12713,7 @@ function updateDashboard(data, marketStatus) {
                 return `<div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:${color};"><span style="font-weight:700;">${icon}</span> ${text}</div>`;
             }).join('');
 
-            return \`<div class="popup-card">
+            return `<div class="popup-card">
     <div class="popup-card-title popup-card-title-blue">What triggers a buy</div>
     <div style="display:flex; align-items:center; gap:8px; margin-bottom:0.5rem;">
         <span style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Entry gate</span>
@@ -12723,7 +12723,7 @@ function updateDashboard(data, marketStatus) {
     <div style="font-size:0.65rem; color:var(--text-muted); line-height:1.4;">
         ${gateOpen ? 'Conditions met after the next close review.' : 'Needs more confirmations to qualify for entry.'}
     </div>
-</div>\`;
+</div>`;
         }
 
 async function showStockDetail(symbol, isRefresh = false) {
