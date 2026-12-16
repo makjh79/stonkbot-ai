@@ -12612,10 +12612,6 @@ function updateDashboard(data, marketStatus) {
                         <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).whyOnWatchlist || stock.strategy}</div>
                     </div>
                     <div style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
-                        <div style="font-size: var(--text-xs); color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">What triggers a buy</div>
-                        <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).whatTriggersBuy || 'Bought when its 12-month momentum rank reaches 8 or better against the 35-name universe, while the DM-6 gate (QQQ vs SHY/GLD/TLT) is risk-on. Holdings exit past rank 12.'}</div>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
                         <div style="font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Catalyst</div>
                         <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).catalyst || 'No active catalyst - monitoring signal score and volume.'}</div>
                     </div>
@@ -12682,7 +12678,55 @@ function updateDashboard(data, marketStatus) {
         }
 
         // Watchlist popup - clean trading brief
-        async function showStockDetail(symbol, isRefresh = false) {
+                function buildTechLevelsCard(stock) {
+            const conf = stock.confirmations || {};
+            const count = stock.confirmation_count || 0;
+            const rank = stock.rank || 40;
+            const price = stock.price || 0;
+            const ema200 = ((stock.indicators || {}).ema_200) || null;
+            const rawP = (typeof aiWatchlistPrices !== 'undefined' ? aiWatchlistPrices[stock.symbol] : {}) || {};
+            const vwap = rawP.daily_vwap;
+            const hasMOM = conf.MOM === true;
+            const emaOk = conf.EMA === true;
+            const vwapOk = conf.VWAP === true;
+            const volOk = conf.VOL === true;
+            const macdOk = conf.MACD === true;
+            const rsiOk = conf.RSI === true;
+            const secOk = conf.SEC === true;
+            const gateOpen = count >= 4 && hasMOM && rank <= 8;
+            const gateColor = gateOpen ? '#22c55e' : '#ef4444';
+            const gateText = gateOpen ? 'OPEN' : 'CLOSED';
+
+            let items = [];
+            items.push({ label: 'Momentum', ok: hasMOM, need: 'Needs positive 12-mo momentum' });
+            items.push({ label: 'Rank ≤ 8', ok: rank <= 8, need: `Needs rank ≤ 8 (currently #${rank})` });
+            items.push({ label: 'Confirmations', ok: count >= 4, need: `Needs ≥ 4 hard chips (has ${count})` });
+            if (ema200) items.push({ label: 'EMA', ok: emaOk, val: emaOk ? null : `$${ema200.toFixed(2)}` });
+            if (vwap) items.push({ label: 'VWAP', ok: vwapOk, val: vwapOk ? null : `$${vwap.toFixed(2)}` });
+            items.push({ label: 'Volume', ok: volOk });
+            items.push({ label: 'MACD', ok: macdOk });
+
+            const rows = items.map(it => {
+                const icon = it.ok ? '✓' : '○';
+                const color = it.ok ? '#22c55e' : 'var(--text-muted)';
+                const text = it.ok ? it.label : (it.val ? `${it.label}: crosses ${it.val}` : it.need);
+                return `<div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:${color};"><span style="font-weight:700;">${icon}</span> ${text}</div>`;
+            }).join('');
+
+            return \`<div class="popup-card">
+    <div class="popup-card-title popup-card-title-blue">What triggers a buy</div>
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:0.5rem;">
+        <span style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Entry gate</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:0.9rem; font-weight:700; color:${gateColor};">${gateText}</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.35rem; margin-bottom:0.5rem;">${rows}</div>
+    <div style="font-size:0.65rem; color:var(--text-muted); line-height:1.4;">
+        ${gateOpen ? 'Conditions met after the next close review.' : 'Needs more confirmations to qualify for entry.'}
+    </div>
+</div>\`;
+        }
+
+async function showStockDetail(symbol, isRefresh = false) {
             if (Object.keys(watchlistNarrativesCache).length === 0) {
                 await fetchWatchlistNarratives().catch(() => {});
             }
@@ -12833,13 +12877,16 @@ function updateDashboard(data, marketStatus) {
                         ` : '';
                         })()}
 
+                                                <!-- Technical levels -->
+                        ${buildTechLevelsCard(stock)}
+
                         <!-- Investment case -->
                         <div class="popup-card">
                             <div class="popup-card-title popup-card-title-blue">Why we're watching</div>
                             <div class="popup-prose">
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs}</p>` : ''}
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist ? `<p><strong style="color: var(--text-primary);">Why on watchlist.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist}</p>` : ''}
-                                ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy ? `<p><strong style="color: var(--text-primary);">What triggers a buy.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy}</p>` : ''}
+                                
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst}</p>` : ''}
                             </div>
                         </div>
