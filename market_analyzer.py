@@ -1331,15 +1331,19 @@ def compute_risk_rotation(bars: Dict[str, List[Dict]], days: int = 20) -> Dict:
 
         leader, laggard = labels.get(key, (a, b))
         spread_pct = cum[-1] * 100
+        risk_on = spread_pct > 0
+        # If the second asset is leading, flip the series so the chart always ends
+        # positive from the leader's perspective.
         if spread_pct < 0:
             leader, laggard = laggard, leader
+            cum = [-v for v in cum]
 
         pairs.append({
             "pair": key,
             "leader": leader,
             "laggard": laggard,
             "spread_20d_pct": round(abs(spread_pct), 2),
-            "direction": "risk-on" if cum[-1] > 0 else "risk-off" if cum[-1] < 0 else "flat",
+            "direction": "risk-on" if risk_on else "risk-off" if spread_pct < 0 else "flat",
             "series": [round(v * 100, 2) for v in cum],
             "dates": days,
         })
@@ -2862,11 +2866,11 @@ def fear_greed_label(fgi: float) -> str:
       0-20 Extreme Fear, 21-40 Fear, 41-60 Neutral/Caution,
       61-80 Greed, 81-100 Extreme Greed.
     """
-    if fgi >= 80:
+    if fgi > 80:
         return "Extreme Greed"
-    if fgi >= 60:
+    if fgi > 60:
         return "Greed"
-    if fgi >= 40:
+    if fgi > 40:
         return "Neutral / Caution"
     if fgi > 20:
         return "Fear"
@@ -2917,12 +2921,16 @@ def _fgi_zone(fgi: float) -> str:
 
 
 def _fgi_zone_exposure(fgi: float) -> Tuple[str, float]:
-    """Contrarian zone → Bot Regime → exposure target."""
-    if fgi >= 80:
+    """Contrarian zone → Bot Regime → exposure target.
+
+    Boundaries are strict greater-than so exact FGI = 80 maps to Greed (not Defensive),
+    matching the on-page gauge zones (0-20, 21-40, 41-60, 61-80, 81-100).
+    """
+    if fgi > 80:
         return "Defensive", REGIME_EXPOSURE_TARGETS["Defensive"]
-    if fgi >= 60:
+    if fgi > 60:
         return "Trim", REGIME_EXPOSURE_TARGETS["Trim"]
-    if fgi >= 40:
+    if fgi > 40:
         return "Caution / Hold", REGIME_EXPOSURE_TARGETS["Caution / Hold"]
     if fgi > 20:
         return "Accumulate", REGIME_EXPOSURE_TARGETS["Accumulate"]
@@ -3166,13 +3174,13 @@ def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
 
 def _fgi_label_from_index(fgi: float) -> str:
     """Canonical FGI label matching the on-page gauge zones."""
-    if fgi >= 80:
+    if fgi > 80:
         return "Extreme Greed"
-    if fgi >= 60:
+    if fgi > 60:
         return "Greed"
-    if fgi >= 40:
+    if fgi > 40:
         return "Neutral / Caution"
-    if fgi >= 25:
+    if fgi > 20:
         return "Fear"
     return "Extreme Fear"
 
@@ -3568,6 +3576,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "market_brief": final_brief,
         "market_brief_llm": bool(llm_brief),
         "lenses": lenses,
+        "fgi_breakdown": fgi_breakdown,
         "weights": {
             "primary_trend": REGIME_WEIGHT_TREND,
             "internal_breadth": REGIME_WEIGHT_BREADTH,

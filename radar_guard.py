@@ -216,11 +216,23 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
             f"ema50 total ({ema50_total}) > universe_size ({universe_size})",
         )
 
-    # 5) Internal breadth overall_score should match weighted ema50/ema200.
-    ema50_pct = ib.get("ema50", {}).get("pct")
-    ema200_pct = ib.get("ema200", {}).get("pct")
+    # 5) Internal breadth overall_score should match the published sub-score weights.
+    sub_scores = ib.get("sub_scores", {})
+    ema = sub_scores.get("ema")
+    mc = sub_scores.get("mcClellan")
+    nh_nl = sub_scores.get("new_highs_lows")
     overall = ib.get("overall_score")
-    if ema50_pct is not None and ema200_pct is not None and overall is not None:
+    if ema is not None and mc is not None and nh_nl is not None and overall is not None:
+        expected = 0.50 * ema + 0.25 * mc + 0.25 * nh_nl
+        if abs(expected - overall) > SCORE_TOLERANCE:
+            ok = log_issue(
+                ok,
+                failures,
+                warnings,
+                f"internal_breadth overall ({overall}) != 0.5·ema + 0.25·mcClellan + 0.25·nh_nl ({expected:.2f})",
+            )
+    # Legacy fallback: older JSON without sub_scores.
+    elif ema50_pct is not None and ema200_pct is not None and overall is not None:
         expected = 0.6 * ema50_pct + 0.4 * ema200_pct
         if abs(expected - overall) > SCORE_TOLERANCE:
             ok = log_issue(
