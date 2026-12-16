@@ -10128,11 +10128,80 @@ function updateDashboard(data, marketStatus) {
                 return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.6rem;font-weight:600;color:${textColor};cursor:default;">${dot}${f.name}</span>`;
             }).join('');
             return `
-                <div style="margin-bottom: 0.9rem;">
-                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span></div>
+                <div style="margin-bottom: 0.75rem;">
+                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span></span>
+                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" style="background: rgba(255,255,255,0.06); border: none; color: var(--text-muted); width: 18px; height: 18px; border-radius: 50%; font-size: 0.6rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;">?</button>
+                    </div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
             `;
+        }
+
+        function showSignalHealthHelp(evt) {
+            if (evt && evt.stopPropagation) evt.stopPropagation();
+            const existing = document.getElementById('signal-help-modal');
+            if (existing) existing.remove();
+            const items = [
+                {name: 'MOM', text: '12-month return skipping the latest month — classic momentum. Higher means stronger relative performance.'},
+                {name: 'RSI', text: 'RSI(14). Oversold <30, neutral 30-70, overbought >70. Flags short-term condition.'},
+                {name: 'EMA', text: 'Price above 20/50/200-day EMAs. Trend alignment across timeframes.'},
+                {name: 'SPR', text: 'Spread quality check. Ensures the quote/trade spread is not too thin.'},
+                {name: 'CA', text: 'No pending split/dividend event that could distort price or rank.'},
+                {name: 'VOL', text: "Today's volume > 20-day average. Confirms interest behind the move."},
+                {name: 'MACD', text: 'Histogram just crossed positive. Measures short-term momentum shift.'},
+                {name: 'SEC', text: 'Sector classification available. Places the stock in the right peer group.'},
+                {name: 'INT', text: 'Positive daily price change. Aligns with intraday strength.'},
+                {name: 'OPT', text: 'Options-flow bullish flag (currently informational only from Alpaca).'},
+                {name: 'VWAP', text: 'Price above daily volume-weighted average price. Buyers in control today.'},
+                {name: 'RVOL', text: "Volume > 1.2x the 20-day average. Highlights unusual activity."},
+                {name: '5M', text: 'Strong intraday move (>1%). Flags a short-term momentum burst.'},
+                {name: 'OF', text: 'Near-term bullish options flow (currently informational only).'},
+                {name: 'QBI', text: 'Bid/ask imbalance leaning bullish. Micro-structure confirmation.'}
+            ];
+            const listHtml = items.map(i => `
+                <div style="display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem 0;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--accent-cyan); flex-shrink: 0; width: 34px;">${i.name}</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4;">${i.text}</span>
+                </div>`).join('');
+            const modal = document.createElement('div');
+            modal.id = 'signal-help-modal';
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+                display: flex; align-items: flex-end; justify-content: center;
+                z-index: 10001; padding: 0;
+            `;
+            modal.innerHTML = `
+                <div style="background: var(--bg-elevated, #1a1a24); border: 1px solid var(--border, rgba(255,255,255,0.1));
+                     border-radius: 24px 24px 0 0; padding: 1.25rem; max-width: 560px; width: 100%; max-height: 85vh;
+                     overflow-y: auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.5);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">Signal health guide</div>
+                        <button onclick="closeSignalHealthHelp()" style="background: rgba(255,255,255,0.05); border: none; color: var(--text-secondary); width: 32px; height: 32px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.5;">
+                        Green means a factor is confirming positive, red means caution / not met, grey means data is missing or neutral.
+                        The count shows how many factors are green right now.
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">${listHtml}</div>
+                </div>
+            `;
+            modal.onclick = function(e) {
+                if (e.target === modal) closeSignalHealthHelp();
+            };
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSignalHealthHelp() {
+            const modal = document.getElementById('signal-help-modal');
+            if (modal) {
+                modal.remove();
+                if (!document.getElementById('trade-modal')) {
+                    document.body.style.overflow = '';
+                }
+            }
         }
 
         function buildWatchlistFactors(count, tierReason) {
