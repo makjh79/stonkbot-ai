@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v108-fundamentals-subscores';
+            window.__RADAR_VERSION='20261216-radar-v109-rotation-legend';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v108-fundamentals-subscores">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v109-rotation-legend">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -346,6 +346,7 @@
         .rotation-chart-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;}
         .rotation-chart-sub{font-size:10px;color:var(--muted);}
         .rotation-mini{height:90px;width:100%;background:rgba(255,255,255,.03);border-radius:8px;}
+        .rotation-explainer{margin-top:12px;font-size:11px;color:var(--muted);text-align:center;line-height:1.45;}
 
         /* Sector chart */
         .sector-chart{
@@ -663,7 +664,9 @@
         <p class="section-subtitle fade">20-day performance spreads between risk-on and risk-off proxies.</p>
         <section class="card fade" id="rotation-card" style="padding:18px;">
             <div id="rotation-charts" style="width:100%;"></div>
-            <div class="rotation-legend" id="rotation-legend" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted);"></div>
+            <div class="rotation-explainer" id="rotation-explainer">
+                20-day return spread. A rising green line means the first-named asset is leading; red means the second-named asset is leading.
+            </div>
         </section>
 
         <div class="section-title fade">Sector Rotation</div>
@@ -1056,39 +1059,36 @@
 
         function renderRiskRotation(c){
             const container = document.getElementById('rotation-charts');
-            const legend = document.getElementById('rotation-legend');
             if (!container) return;
             const data = c.risk_rotation || {};
             const pairs = data.pairs || [];
             if (pairs.length === 0) {
                 container.innerHTML = '<div style="color:var(--muted);font-size:12px;">Risk rotation data loading…</div>';
-                if (legend) legend.innerHTML = '';
                 return;
             }
 
             const pairTitles = {
-                'QQQ_RSP': {title: 'Growth vs Equal-Weight', on: 'Growth leads'},
-                'XLY_XLP': {title: 'Cyclicals vs Defensives', on: 'Cyclicals lead'},
-                'HYG_LQD': {title: 'High Yield vs IG Credit', on: 'Credit risk-on'},
-                'GLD_TLT': {title: 'Gold vs Long Treasuries', on: 'Gold leads'},
+                'QQQ_RSP': {title: 'Growth vs Equal-Weight', a: 'Growth', b: 'Equal-Weight'},
+                'XLY_XLP': {title: 'Cyclicals vs Defensives', a: 'Cyclicals', b: 'Defensives'},
+                'HYG_LQD': {title: 'High Yield vs IG Credit', a: 'High Yield', b: 'IG Credit'},
+                'GLD_TLT': {title: 'Gold vs Long Treasuries', a: 'Gold', b: 'Long Treasuries'},
             };
 
             const chartEls = [];
-            const legendEls = [];
 
             pairs.forEach(p => {
-                const meta = pairTitles[p.pair] || {title: p.pair.replace('_',' vs '), on: p.leader + ' leads'};
+                const meta = pairTitles[p.pair] || {title: p.pair.replace('_',' vs '), a: p.pair.split('_')[0], b: p.pair.split('_')[1]};
                 const value = p.spread_20d_pct ?? 0;
                 const isRiskOn = p.direction === 'risk-on';
                 const color = isRiskOn ? 'var(--green)' : 'var(--red)';
-                const sub = `${meta.on} · ${isRiskOn ? '+' : '-'}${fmt(value, 1)}pp`;
+                const leader = isRiskOn ? meta.a : meta.b;
+                const laggard = isRiskOn ? meta.b : meta.a;
+                const sub = `${leader} is leading ${laggard} by ${fmt(value, 1)}pp`;
                 const svg = renderSparkline(p.series || [], color);
                 chartEls.push(`<div class="rotation-chart-wrap"><div class="rotation-chart-title"><span>${meta.title}</span><span style="color:${color};font-weight:800;">${fmt(value,1)}pp</span></div><div class="rotation-chart-sub">${sub}</div><div class="rotation-mini">${svg}</div></div>`);
-                legendEls.push(`<span style="color:${color};">●</span> ${meta.title}`);
             });
 
             container.innerHTML = `<div class="rotation-grid">${chartEls.join('')}</div>`;
-            if (legend) legend.innerHTML = legendEls.join('');
         }
 
         function renderSparkline(series, color){
