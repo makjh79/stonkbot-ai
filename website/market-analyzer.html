@@ -1175,7 +1175,7 @@
                     const sp200 = pc.SPY?.price_vs_sma200_pct;
                     const qp50 = pc.QQQ?.price_vs_sma50_pct;
                     const qp200 = pc.QQQ?.price_vs_sma200_pct;
-                    const slope = pc.SPY?.sma50_slope_pct;
+                    const slope = pc.SPY?.slope_sma50_20d;
                     return `<div class="lens-expanded-grid">` +
                         stat('SPY vs 50 SMA', sp50 != null ? fmt(sp50,1)+'%' : '—', sp50 < 0 ? 'below' : 'above') +
                         stat('SPY vs 200 SMA', sp200 != null ? fmt(sp200,1)+'%' : '—', sp200 < 0 ? 'below' : 'above') +
@@ -1188,18 +1188,17 @@
                 case 'internal_breadth': {
                     const ema50 = bc.ema50 || {};
                     const ema200 = bc.ema200 || {};
-                    const spread = bc.equal_weight_spread_pct;
                     return `<div class="lens-expanded-grid">` +
                         stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '—', `${ema50.above}/${ema50.total} stocks`) +
                         stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '—', `${ema200.above}/${ema200.total} stocks`) +
-                        stat('RSP vs SPY', spread != null ? fmt(spread,1)+'%' : '—', 'equal-weight spread') +
+                        stat('Change 5d', ema50.change_5d != null ? fmt(ema50.change_5d,1)+'%' : '—', 'vs 50 EMA breadth') +
                         stat('52W highs/lows', `${ms.new_highs ?? '—'}/${ms.new_lows ?? '—'}`, `${fmt(ms.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
                         `</div>`;
                 }
                 case 'vol_credit': {
                     return `<div class="lens-expanded-grid">` +
                         stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '—', 'implied volatility') +
-                        stat('Realized vol', vc.realized_vol_20d != null ? fmt(vc.realized_vol_20d,1)+'%' : '—', '20-day annualized') +
+                        stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '—', '20-day annualized') +
                         stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '—', vc.vix_term_source || 'VIX/VIX3M proxy') +
                         stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '—', 'high-yield vs IG credit') +
                         `</div>`;
