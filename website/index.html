@@ -10129,15 +10129,15 @@ function updateDashboard(data, marketStatus) {
             }).join('');
             return `
                 <div style="margin-bottom: 0.75rem;">
-                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
+                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; line-height: 1;">
                         Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span>
-                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" aria-label="Signal health help" style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0; margin-left: 0.25rem; height: 11px; width: 11px;">
+                        <span onclick="showSignalHealthHelp(event)" role="button" tabindex="0" title="What these chips mean" aria-label="Signal health help" style="display: inline-block; vertical-align: middle; width: 11px; height: 11px; margin-left: 0.25rem; cursor: pointer; color: rgba(255,255,255,0.35);">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                 <circle cx="12" cy="12" r="10"/>
                                 <line x1="12" y1="16" x2="12" y2="12"/>
                                 <line x1="12" y1="8" x2="12.01" y2="8"/>
                             </svg>
-                        </button>
+                        </span>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
