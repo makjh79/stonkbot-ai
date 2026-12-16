@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""
+Radar audit + self-healing runner.
+
+Runs the three Market Radar quality guards (radar_guard, narrative_guard,
+site_coherence_check) on a schedule and tries to heal predictable failures:
+
+  - stale market_regime.json  -> rerun market_analyzer.py
+  - sleeve signal misalignment -> rerun dm_paper/dm_tracker.py
+  - stale/drifted narratives   -> rerun run_narrative_pipeline.py
+  - stale web mirror           -> rerun sync_market_analyzer.sh
+
+It NEVER executes live trades. It logs every decision and exits non-zero only
+if a problem could not be auto-healed.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+BASE = Path("/opt/stonk-ai")
+DATA = BASE / "dm_paper"
+LOG = BASE / "logs"
+STATE_FILE = LOG / "radar_self_heal_state.json"
+STATUS_FILE = LOG / "radar_self_heal_latest.json"
+DATED_FILE = LOG / "radar_self_heal_{date}.json"
+
+MARKET_REGIME = DATA / "market_regime.json"
+SLEEVE_SIGNAL = DATA / "sleeve_rebalance_signal.json"
+WEB_DIR = Path("/var/www/hedge-fund-website/dm_paper")
+
+# Tunables
+STALE_MARKET_SECONDS = 4 * 3600
+NARRATIVE_STALE_SECONDS = 3600
+HEAL_COOLDOWN_SECONDS = 3600
+MAX_HEAL_ATTEMPTS = 2
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def file_age_seconds(path: Path) -> float:
+    if not path.exists():
+        return float("inf")
+    return (datetime.now(timezone.utc).timestamp() - path.stat().st_mtime)
+
+
+def load_state() -> Dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(state: Dict) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    tmp.replace(STATE_FILE)
+
+
+def cooled_down(state: Dict, key: str) -> bool:
+    last = state.get("last_heal", {}).get(key)
+    if not last:
+        return True
+    try:
+        elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds()
+        return elapsed > HEAL_COOLDOWN_SECONDS
+    except Exception:
+        return True
+
+
+def record_heal(state: Dict, key: str) -> None:
+    state.setdefault("last_heal", {})[key] = now_iso()
+
+
+def run_cmd(cmd: List[str], timeout: int = 300, env: Dict[str, str] = None) -> Tuple[int, str, str]:
+    """Run a command and return (exit_code, stdout, stderr)."""
+    merged_env = os.environ.copy()
+    if env:
+        merged_env.update(env)
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(BASE),
+            env=merged_env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        return 124, exc.stdout or "", f"timeout after {timeout}s"
+
+
+def parse_json_guard(stdout: str) -> Dict:
+    """Extract the JSON object emitted by radar_guard / narrative_guard."""
+    text = stdout.strip()
+    if not text:
+        return {"ok": False, "failures": ["empty guard output"], "warnings": []}
+    # Some scripts may emit extra prints; grab the last/top-level JSON object.
+    for block in reversed(text.split("\n\n")):
+        block = block.strip()
+        if block.startswith("{") and block.endswith("}"):
+            try:
+                return json.loads(block)
+            except Exception:
+                continue
+    return {"ok": False, "failures": ["could not parse guard output"], "warnings": []}
+
+
+def parse_coherence(stdout: str) -> Dict:
+    failures = [ln[5:].strip() for ln in stdout.splitlines() if ln.startswith("FAIL ")]
+    warnings = [ln[5:].strip() for ln in stdout.splitlines() if ln.startswith("WARN ")]
+    ok = not failures
+    return {"ok": ok, "failures": failures, "warnings": warnings}
+
+
+def guard_env() -> Dict[str, str]:
+    env = {
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    # Pull in the same LLM exports the canonical cron jobs use.
+    for k in ("FRED_API_KEY", "ALPACA_API_KEY", "STONKBOT_LLM_BASE",
+              "STONKBOT_LLM_MODEL", "STONKBOT_LLM_KEY_FILE"):
+        if os.environ.get(k):
+            env[k] = os.environ[k]
+    return env
+
+
+def run_market_analyzer() -> Tuple[int, str]:
+    env = guard_env()
+    env.setdefault("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
+    env.setdefault("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
+    env.setdefault("STONKBOT_LLM_KEY_FILE", str(BASE / ".secrets" / "deepinfra_narrative.key"))
+    rc, out, err = run_cmd(
+        [sys.executable, "market_analyzer.py", str(DATA)],
+        timeout=180,
+        env=env,
+    )
+    return rc, (out + "\n" + err).strip()
+
+
+def run_dm_tracker() -> Tuple[int, str]:
+    rc, out, err = run_cmd(
+        [sys.executable, "dm_paper/dm_tracker.py"],
+        timeout=300,
+        env=guard_env(),
+    )
+    return rc, (out + "\n" + err).strip()
+
+
+def run_narrative_pipeline() -> Tuple[int, str]:
+    env = guard_env()
+    env["HOME"] = str(Path.home())
+    env.setdefault("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
+    env.setdefault("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
+    env.setdefault("STONKBOT_LLM_KEY_FILE", str(BASE / ".secrets" / "deepinfra_narrative.key"))
+    rc, out, err = run_cmd(
+        [sys.executable, "run_narrative_pipeline.py"],
+        timeout=600,
+        env=env,
+    )
+    return rc, (out + "\n" + err).strip()
+
+
+def run_sync() -> Tuple[int, str]:
+    rc, out, err = run_cmd(
+        ["bash", str(BASE / "sync_market_analyzer.sh")],
+        timeout=60,
+    )
+    return rc, (out + "\n" + err).strip()
+
+
+def run_guard(name: str, cmd: List[str], timeout: int = 120) -> Dict:
+    env = guard_env()
+    rc, out, err = run_cmd(cmd, timeout=timeout, env=env)
+    if name in ("radar_guard", "narrative_guard"):
+        result = parse_json_guard(out)
+    else:
+        result = parse_coherence(out)
+    result["command"] = " ".join(cmd)
+    result["exit_code"] = rc
+    result["stderr_tail"] = err[-500:] if err else ""
+    return result
+
+
+def any_contains(strings: List[str], *needles: str) -> bool:
+    lowered = [s.lower() for s in strings]
+    for needle in needles:
+        if needle.lower() in lowered:
+            return True
+    # Fallback: check each failure for any needle substring
+    for s in strings:
+        sl = s.lower()
+        for needle in needles:
+            if needle.lower() in sl:
+                return True
+    return False
+
+
+def heal_market_regime(report: Dict, state: Dict) -> bool:
+    age = file_age_seconds(MARKET_REGIME)
+    rg = report.get("radar_guard", {})
+    stale_by_age = age > STALE_MARKET_SECONDS
+    stale_by_guard = not rg.get("ok") and any_contains(
+        rg.get("failures", []), "stale", "market_regime", "timestamp"
+    )
+    if not (stale_by_age or stale_by_guard):
+        return False
+    if not cooled_down(state, "market_analyzer"):
+        report.setdefault("heal_log", []).append(
+            f"market_regime stale ({age/3600:.1f}h) but heal on cooldown; skipped"
+        )
+        return False
+    report.setdefault("heal_log", []).append(
+        f"market_regime stale ({age/3600:.1f}h) -> running market_analyzer.py"
+    )
+    rc, msg = run_market_analyzer()
+    record_heal(state, "market_analyzer")
+    report["heal_log"].append(f"market_analyzer exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"market_analyzer stderr: {msg[-300:]}")
+    return rc == 0
+
+
+def heal_signal_alignment(report: Dict, state: Dict) -> bool:
+    rg = report.get("radar_guard", {})
+    if rg.get("ok"):
+        return False
+    if not any_contains(rg.get("failures", []), "Sleeve signal alignment", "exposure", "stock_pct"):
+        return False
+    if not cooled_down(state, "dm_tracker"):
+        report.setdefault("heal_log", []).append("signal alignment failure but dm_tracker on cooldown; skipped")
+        return False
+    report.setdefault("heal_log", []).append("signal alignment mismatch -> running dm_paper/dm_tracker.py")
+    rc, msg = run_dm_tracker()
+    record_heal(state, "dm_tracker")
+    report["heal_log"].append(f"dm_tracker exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"dm_tracker stderr: {msg[-300:]}")
+        return False
+    # Mirror the outputs that sync_market_analyzer.sh handles.
+    rc2, _ = run_sync()
+    report["heal_log"].append(f"sync_market_analyzer exit={rc2}")
+    return rc2 == 0
+
+
+def narrative_files_age() -> float:
+    files = [
+        BASE / "website" / "watchlist_narratives.json",
+        BASE / "website" / "thinking_stream.json",
+        BASE / "website" / "popup_content.json",
+    ]
+    ages = [file_age_seconds(p) for p in files if p.exists()]
+    return max(ages) if ages else float("inf")
+
+
+def heal_narratives(report: Dict, state: Dict) -> bool:
+    ng = report.get("narrative_guard", {})
+    failures = ng.get("failures", [])
+    warnings = ng.get("warnings", [])
+    drift = any_contains(warnings, "radar FGI drift")
+    stale_narrative = narrative_files_age() > NARRATIVE_STALE_SECONDS
+    if not failures and not drift and not stale_narrative:
+        return False
+    if not cooled_down(state, "narrative_pipeline"):
+        report.setdefault("heal_log", []).append("narrative stale/drift but pipeline on cooldown; skipped")
+        return False
+    reason = "narrative_guard failures" if failures else "narrative stale/FGI drift"
+    report.setdefault("heal_log", []).append(f"{reason} -> running run_narrative_pipeline.py")
+    rc, msg = run_narrative_pipeline()
+    record_heal(state, "narrative_pipeline")
+    report["heal_log"].append(f"run_narrative_pipeline exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"narrative stderr: {msg[-300:]}")
+        return False
+    rc2, _ = run_sync()
+    report["heal_log"].append(f"sync_market_analyzer exit={rc2}")
+    return rc2 == 0
+
+
+def heal_web_mirror(report: Dict, state: Dict) -> bool:
+    sc = report.get("site_coherence", {})
+    if sc.get("ok"):
+        return False
+    if not any_contains(sc.get("failures", []), "web", "mirror", "sync"):
+        return False
+    if not cooled_down(state, "sync"):
+        report.setdefault("heal_log", []).append("web mirror failure but sync on cooldown; skipped")
+        return False
+    report.setdefault("heal_log", []).append("web mirror failure -> running sync_market_analyzer.sh")
+    rc, msg = run_sync()
+    record_heal(state, "sync")
+    report["heal_log"].append(f"sync exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"sync stderr: {msg[-300:]}")
+    return rc == 0
+
+
+def main() -> int:
+    state = load_state()
+    report = {
+        "started_at": now_iso(),
+        "market_regime_age_hours": round(file_age_seconds(MARKET_REGIME) / 3600, 2),
+        "checks": {},
+        "heal_log": [],
+    }
+
+    # Initial guard run.
+    report["checks"]["radar_guard"] = run_guard(
+        "radar_guard", [sys.executable, "radar_guard.py"], timeout=120
+    )
+    report["checks"]["narrative_guard"] = run_guard(
+        "narrative_guard", [sys.executable, "narrative_guard.py"], timeout=120
+    )
+    report["checks"]["site_coherence"] = run_guard(
+        "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
+    )
+
+    # Self-heal loop.
+    attempts = 0
+    while attempts < MAX_HEAL_ATTEMPTS:
+        attempts += 1
+        did_heal = False
+        if heal_market_regime(report, state):
+            did_heal = True
+            report["checks"]["radar_guard"] = run_guard(
+                "radar_guard", [sys.executable, "radar_guard.py"], timeout=120
+            )
+        if heal_signal_alignment(report, state):
+            did_heal = True
+            report["checks"]["radar_guard"] = run_guard(
+                "radar_guard", [sys.executable, "radar_guard.py"], timeout=120
+            )
+        if heal_narratives(report, state):
+            did_heal = True
+            report["checks"]["narrative_guard"] = run_guard(
+                "narrative_guard", [sys.executable, "narrative_guard.py"], timeout=120
+            )
+        if heal_web_mirror(report, state):
+            did_heal = True
+            report["checks"]["site_coherence"] = run_guard(
+                "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
+            )
+        if not did_heal:
+            break
+
+    # Final status.
+    all_ok = all(c.get("ok") for c in report["checks"].values())
+    report["ok"] = all_ok
+    report["healed"] = bool(report["heal_log"])
+    report["finished_at"] = now_iso()
+    report["unresolved_failures"] = {
+        name: c.get("failures", [])
+        for name, c in report["checks"].items()
+        if not c.get("ok")
+    }
+    report["unresolved_warnings"] = {
+        name: c.get("warnings", [])
+        for name, c in report["checks"].items()
+        if c.get("warnings")
+    }
+
+    save_state(state)
+    LOG.mkdir(parents=True, exist_ok=True)
+    tmp = STATUS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    tmp.replace(STATUS_FILE)
+
+    dated = Path(str(DATED_FILE).format(date=datetime.now(timezone.utc).strftime("%Y-%m-%d")))
+    history = []
+    if dated.exists():
+        try:
+            history = json.loads(dated.read_text(encoding="utf-8"))
+            if not isinstance(history, list):
+                history = []
+        except Exception:
+            history = []
+    history.append(report)
+    tmp2 = dated.with_suffix(".tmp")
+    tmp2.write_text(json.dumps(history[-365:], indent=2), encoding="utf-8")
+    tmp2.replace(dated)
+
+    print(json.dumps(report, indent=2))
+    return 0 if all_ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
