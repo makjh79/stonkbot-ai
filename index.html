@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261216-buy-below-why" content="20261216-popup-fix">
-    <script>(function(){var v='20261216-buy-below-why';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261216-fluid-analyst" content="20261216-popup-fix">
+    <script>(function(){var v='20261216-fluid-analyst';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -12700,81 +12700,99 @@ function updateDashboard(data, marketStatus) {
             const secStrong = conf.SEC === true;
             const gateOpen = count >= 4 && hasMOM && rank <= 8;
 
-            // Build an analyst-style narrative for a retail trader
+            // Build a flowing, analyst-style narrative for a retail trader
             const sym = stock.symbol;
             const isHeld = stock.buy_status === 'hold';
-            const gateLabel = gateOpen ? 'open' : 'closed';
-            const gateColor = gateOpen ? '#22c55e' : 'var(--text-muted)';
 
-            // Intro: gate status and what we are watching
-            let lines = [];
+            // Section 1: Setup sentence (rank, momentum, confirmation count)
+            let setup = [];
             if (isHeld) {
-                lines.push(`<strong style="color:${gateColor}">${sym}</strong> is currently <strong>held in the sleeve</strong>, so the buy‑trigger is no longer the issue; the focus shifts to whether it keeps enough momentum to remain there.`);
-            } else if (gateOpen) {
-                lines.push(`The technical setup for <strong>${sym}</strong> looks constructive: the entry gate is <strong style="color:${gateColor}">${gateLabel}</strong> at rank <strong>#${rank}</strong>, which clears the bot's top‑8 buy threshold.`);
+                setup.push(`${sym} is currently held in the sleeve, so the buy‑trigger question is settled; the relevant issue is whether it can maintain enough positive momentum to stay there.`);
             } else {
-                lines.push(`For <strong>${sym}</strong>, the entry gate remains <strong style="color:${gateColor}">${gateLabel}</strong>. It is ranked <strong>#${rank}</strong> within the universe, so it must break into the top&nbsp;8 before a new position can be initiated.`);
+                if (gateOpen) {
+                    setup.push(`${sym} is setting up constructively.`);
+                } else {
+                    setup.push(`${sym} is not yet at a buy point.`);
+                }
+                setup.push(`It is ranked <strong>#${rank}</strong> in the current universe scan, ${rank <= 8 ? 'inside the top‑8 buy zone' : 'outside the top‑8 buy zone it needs to clear'}.`);
             }
 
-            // Momentum + confirmation summary
-            const momPhrase = hasMOM
-                ? `twelve‑month momentum is positive and confirmed`
-                : `twelve‑month momentum has not yet firmed up`;
-            const confPhrase = count >= 4
-                ? `${count} of the required technical checks are passing`
-                : `only ${count} of the required 4+ technical checks are passing`;
-            lines.push(`From a rules‑based standpoint, ${momPhrase}, and ${confPhrase}.`);
+            const momText = hasMOM
+                ? 'twelve‑month momentum is confirming positively'
+                : 'twelve‑month momentum has yet to confirm';
+            const confText = count >= 4
+                ? `${count} of the technical confirmation slots are green`
+                : `only ${count} of the required four-plus confirmation slots are green`;
+            setup.push(`From a rules‑based read, ${momText}, and ${confText}.`);
 
-            // Trend structure: EMA + VWAP + session range
-            let trendParts = [];
-            if (ema200) {
-                trendParts.push(emaAbove
-                    ? `it is trading above the 200‑day EMA ($${ema200.toFixed(2)})`
-                    : `it is still below the 200‑day EMA ($${ema200.toFixed(2)}), so a reclaim would be constructive`);
-            }
-            if (vwap) {
-                const vwapPct = ((price - vwap) / vwap * 100).toFixed(2);
-                trendParts.push(price >= vwap
-                    ? `live VWAP sits at $${vwap.toFixed(2)} and price is holding ${vwapPct}% above it`
-                    : `live VWAP sits at $${vwap.toFixed(2)} and price is ${Math.abs(vwapPct).toFixed(2)}% below it`);
-            }
-            if (sessionHigh != null && sessionLow != null) {
-                const rangePos = ((price - sessionLow) / (sessionHigh - sessionLow) * 100).toFixed(1);
-                trendParts.push(`today's session range is $${sessionLow.toFixed(2)}–$${sessionHigh.toFixed(2)}, with price roughly at the ${rangePos}% mark`);
-            }
-            if (trendParts.length) {
-                lines.push(`${trendParts.join(', ')}.`);
+            const setupParagraph = setup.join(' ');
+
+            // Section 2: Trend-structure sentence (EMA, VWAP, session range)
+            let trendSentence = '';
+            if (ema200 || vwap || (sessionHigh != null && sessionLow != null)) {
+                const trendParts = [];
+                if (ema200) {
+                    trendParts.push(emaAbove
+                        ? `it is trading above the 200‑day EMA at $${ema200.toFixed(2)}`
+                        : `it remains below the 200‑day EMA at $${ema200.toFixed(2)}, so a reclaim would improve the picture`);
+                }
+                if (vwap) {
+                    const vwapPct = ((price - vwap) / vwap * 100).toFixed(2);
+                    trendParts.push(price >= vwap
+                        ? `the live VWAP is $${vwap.toFixed(2)} and price is holding ${vwapPct}% above it`
+                        : `the live VWAP is $${vwap.toFixed(2)} and price is ${Math.abs(vwapPct).toFixed(2)}% below it`);
+                }
+                if (sessionHigh != null && sessionLow != null) {
+                    const rangePos = ((price - sessionLow) / (sessionHigh - sessionLow) * 100).toFixed(1);
+                    trendParts.push(`today's range sits at $${sessionLow.toFixed(2)}–$${sessionHigh.toFixed(2)}, with price roughly at the ${rangePos}% mark`);
+                }
+                if (trendParts.length > 1) {
+                    const last = trendParts.pop();
+                    trendSentence = `Combine that with the tape: ${trendParts.join(', ')}, and ${last}.`;
+                } else {
+                    trendSentence = `On the tape, ${trendParts[0]}.`;
+                }
             }
 
-            // Volume + MACD + RSI
+            // Section 3: Volume / MACD / RSI sentence
+            let followThrough = [];
             if (relVol > 0) {
-                lines.push(relVol >= 1.15
-                    ? `Relative volume is running at about <strong>${relVol.toFixed(1)}×</strong> the 20‑day average, which suggests genuine interest behind the move rather than low‑liquidity noise.`
-                    : `Relative volume is around <strong>${relVol.toFixed(1)}×</strong> average, so the next leg would benefit from a pickup in participation.`);
+                followThrough.push(relVol >= 1.15
+                    ? `volume is running at roughly ${relVol.toFixed(1)}× the 20‑day average, suggesting genuine participation rather than thin‑market noise`
+                    : `volume is around ${relVol.toFixed(1)}× average, so a pickup in participation would add credibility to any breakout`);
             }
-
             if (macdCross) {
-                lines.push(`The MACD is turning bullish, adding incremental confirmation to the price action.`);
-            } else {
-                lines.push(`The MACD has not yet turned bullish, so momentum traders should wait for that signal to flip.`);
+                followThrough.push('MACD is turning bullish');
+            }
+            let followSentence = '';
+            if (followThrough.length) {
+                followSentence = `For follow‑through, ${followThrough.join(' and ')}.`;
             }
 
+            let rsiSentence = '';
             if (rsi < 30) {
-                lines.push(`With RSI near ${rsi.toFixed(1)}, the stock is approaching oversold territory; a bounce is possible, but the bot will wait for rank and momentum to confirm before buying.`);
+                rsiSentence = `RSI is near ${rsi.toFixed(1)}, which is getting oversold; a bounce is plausible, but the bot still needs rank and momentum confirmation before acting rather than buying purely on a mean-reversion cue.`;
             } else if (rsi > 70) {
-                lines.push(`RSI is near ${rsi.toFixed(1)}, so the name is extended; chasing here carries adverse risk/reward, and the bot prefers a pullback.`);
+                rsiSentence = `RSI is near ${rsi.toFixed(1)}, so the name is extended and the risk/reward of chasing here is unattractive; the bot would rather wait for a pullback into support.`;
             }
 
-            // Conclusion
+            // Section 4: Conclusion
+            let conclusion = '';
             if (isHeld) {
-                lines.push(`Bottom line: remain disciplined. A new buy is not needed, but a drop out of the top‑8 or a loss of technical support would trigger an exit review.`);
+                conclusion = `Bottom line: no new buy is required, but a drop out of the top‑8 or a loss of support would flag the position for an exit review at the next close.`;
             } else if (gateOpen) {
-                lines.push(`Bottom line: the conditions for entry are met. The bot will look to establish a position after the next close‑of‑day review, barring any defensive‑gate shift.`);
+                conclusion = `Bottom line: the conditions for entry are met, and the bot would look to open a position after the next close‑of‑day review unless the defensive macro gate shifts materially.`;
             } else {
-                lines.push(`Bottom line: this is a wait‑and‑watch setup. A break into the top&nbsp;8, combined with clean momentum and a volume pickup, would flip the buy flag.`);
+                conclusion = `Bottom line: this is a wait‑and‑watch setup. A break into the top&nbsp;8, supported by clean momentum, better volume, and a hold above key technical levels, would be the point to flip the buy flag.`;
             }
 
-            const paragraphs = lines.map(l => `<p style="margin-bottom:0.5rem;">${l}</p>`).join('');
+            // Assemble into two cohesive paragraphs at most
+            let p1 = setupParagraph;
+            if (trendSentence) p1 += ` ${trendSentence}`;
+            if (followSentence) p1 += ` ${followSentence}`;
+            if (rsiSentence) p1 += ` ${rsiSentence}`;
+
+            const paragraphs = `<p style="margin-bottom:0.5rem;">${p1}</p><p style="margin-bottom:0.5rem;">${conclusion}</p>`;
 
             return `<div class="popup-card">
     <div class="popup-card-title popup-card-title-blue">What triggers a buy</div>
