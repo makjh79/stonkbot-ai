@@ -3563,7 +3563,87 @@
         .factor-chip:active {
             background: rgba(255,255,255,0.15) !important;
         }
-</style>
+
+        .popup-card {
+            background: rgba(255,255,255,0.03);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .popup-card-title {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 0.5rem;
+        }
+        .popup-card-title-blue { color: var(--accent-cyan); }
+        .popup-card-title-red { color: var(--accent-red); }
+        .popup-grid {
+            display: grid;
+            gap: 0.5rem;
+        }
+        .popup-grid-4 { grid-template-columns: repeat(2, 1fr); }
+        @media (min-width: 420px) {
+            .popup-grid-4 { grid-template-columns: repeat(4, 1fr); }
+        }
+        .popup-cell {
+            display: flex;
+            flex-direction: column;
+        }
+        .popup-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .popup-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .popup-sub {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+        }
+        .popup-note {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+            margin-top: 0.4rem;
+        }
+        .popup-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.15rem 0.4rem;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.06);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .popup-badge-status { background: rgba(6,182,212,0.15); color: #06b6d4; }
+        .popup-badge-watch { background: rgba(156,163,175,0.15); color: #9ca3af; }
+        .popup-prose {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .popup-prose p { margin: 0 0 0.5rem; }
+        .popup-prose p:last-child { margin-bottom: 0; }
+        .popup-xnote {
+            margin-top: 0.6rem;
+            padding: 0.5rem 0.7rem;
+            background: rgba(255,255,255,0.04);
+            border-radius: 0 10px 10px 0;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        </style>
 </head>
 <body>
     <!-- IMMEDIATE CACHE RESTORE - Prevents flicker on refresh -->
@@ -10202,11 +10282,11 @@ function updateDashboard(data, marketStatus) {
             const statusColor = isHeld ? '#06b6d4' : '#9ca3af';
             const statusBg = isHeld ? 'rgba(6,182,212,0.15)' : 'rgba(156,163,175,0.08)';
 
-            const content = `
-                <div style="padding: 1.25rem;">
+                        const content = `
+                <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
 
-                    <!-- Header: symbol + close -->
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <!-- Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                         <div>
                             <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px;">${symbol}</div>
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${companyName}</div>
@@ -10215,152 +10295,116 @@ function updateDashboard(data, marketStatus) {
                         <button onclick="closeTradeDetails()" style="background: rgba(255,255,255,0.05); border: none; color: var(--text-secondary); width: 32px; height: 32px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
                     </div>
 
+                    <!-- Context badges -->
+                    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                        <span class="popup-badge ${isHeld ? 'popup-badge-status' : 'popup-badge-watch'}">${statusLabel}</span>
+                        <span class="popup-badge">Rank #${preGenerated.rank || '—'}</span>
+                        <span class="popup-badge">Weight ${(BotWeight * 100).toFixed(1)}%</span>
+                        ${preGenerated.fmp && preGenerated.fmp.industry && preGenerated.fmp.industry !== '—' ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${preGenerated.fmp.industry}</span>` : ''}
+                    </div>
+
+                    <!-- Price hero -->
                     ${position ? `
-                    <!-- Price + P&L in one clean row -->
-                    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
                         <div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">$${livePrice.toFixed(2)}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${fmtQty(position.qty)} sh · $${position.market_value.toLocaleString(undefined, {maximumFractionDigits: 0})} · avg cost $${(preGenerated.avgEntry || position.avg_entry || 0).toFixed(2)}</div>
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.85rem; font-weight: 800; color: var(--text-primary);">$${(livePrice || 0).toFixed(2)}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">
+                                ${sessionLabel !== '-' ? `<span style="color:${sessionColor}">${sessionLabel}</span> · ${sessionSub}` : ''}
+                                ${(liveData.premarket_change_pct != null) || (liveData.afterhours_change_pct != null) ? `<br>${liveData.premarket_change_pct != null ? `Pre-market <span style="color: ${liveData.premarket_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${liveData.premarket_change_pct >= 0 ? '+' : ''}${liveData.premarket_change_pct}%</span>` : liveData.afterhours_change_pct != null ? `After-hours <span style="color: ${liveData.afterhours_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${liveData.afterhours_change_pct >= 0 ? '+' : ''}${liveData.afterhours_change_pct}%</span>` : ''}` : ''}
+                            </div>
                         </div>
                         <div style="text-align: right;">
                             <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: ${plColor};">${plSign}${plValue}%</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${plSign}$${Math.abs(plDollar).toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
-                            ${(liveData.premarket_change_pct != null) || (liveData.afterhours_change_pct != null) ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">
-                                ${liveData.premarket_change_pct != null ? `Pre-market <span style="color: ${liveData.premarket_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${liveData.premarket_change_pct >= 0 ? '+' : ''}${liveData.premarket_change_pct}%</span>` : liveData.afterhours_change_pct != null ? `After-hours <span style="color: ${liveData.afterhours_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${liveData.afterhours_change_pct >= 0 ? '+' : ''}${liveData.afterhours_change_pct}%</span>` : ''}
-                            </div>` : ''}
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${plSign}$${Math.abs(plDollar || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">${fmtQty(position.qty)} sh · avg cost $${(avgEntry || position.avg_entry || 0).toFixed(2)}</div>
                         </div>
                     </div>
-                    ` : ''}
-
-
-
-                    <!-- Metrics grid: 3-up, consistent -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; margin-bottom: 0.9rem; align-items: stretch;">
-                        <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">Weight</div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 3px 0;">${(BotWeight * 100).toFixed(1)}%</div>
-                            <div style="font-size: 0.65rem; color: ${statusColor}; opacity: 0.75;">${statusLabel}</div>
+                    ` : `
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <div>
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.85rem; font-weight: 800; color: var(--text-primary);">$${(livePrice || 0).toFixed(2)}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">
+                                ${sessionLabel !== '-' ? `<span style="color:${sessionColor}">${sessionLabel}</span> · ${sessionSub}` : ''}
+                            </div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">RSI</div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 3px 0;">${(liveData.rsi || 50).toFixed(0)}</div>
-                            <div style="font-size: 0.65rem; color: var(--text-muted);">${(liveData.rsi || 50) <= 35 ? 'OVERSOLD' : (liveData.rsi || 50) >= 70 ? 'OVERBOUGHT' : 'NEUTRAL'}</div>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">Range</div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: ${sessionColor}; margin: 3px 0;">${sessionLabel}</div>
-                            <div style="font-size: 0.65rem; color: var(--text-muted);">${sessionSub || 'no data'}${preGenerated.optionsImpliedVol && preGenerated.optionsImpliedVol > 0 ? ' · IV ' + (preGenerated.optionsImpliedVol * 100).toFixed(0) + '%' : ''}</div>
+                        <div style="text-align: right;">
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: ${plColor};">${plSign}${plValue}%</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">today</div>
                         </div>
                     </div>
+                    `}
 
                     ${preGenerated.fmp && preGenerated.fmp.market_cap !== '—' ? `
-                    <!-- Fundamentals snapshot -->
-                    <div style="margin-bottom: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px;">
-                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.5rem;">Fundamentals · ${preGenerated.fmp.industry || 'Latest quarter'}</div>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Market cap</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.market_cap}</div>
+                    <!-- Snapshot: trimmed to 4 key fundamentals -->
+                    <div class="popup-card">
+                        <div class="popup-card-title">Snapshot</div>
+                        <div class="popup-grid popup-grid-4">
+                            <div class="popup-cell">
+                                <div class="popup-label">Market cap</div>
+                                <div class="popup-mono">${preGenerated.fmp.market_cap}</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Rev growth</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: ${preGenerated.fmp.revenue_growth && String(preGenerated.fmp.revenue_growth).startsWith('+') ? '#22c55e' : 'var(--text-primary)'}">${preGenerated.fmp.revenue_growth}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">Rev growth</div>
+                                <div class="popup-mono" style="color: ${preGenerated.fmp.revenue_growth && String(preGenerated.fmp.revenue_growth).startsWith('+') ? '#22c55e' : 'var(--text-primary)'}">${preGenerated.fmp.revenue_growth}</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Net margin</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.net_margin}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">Net margin</div>
+                                <div class="popup-mono">${preGenerated.fmp.net_margin}</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">P/E (TTM)</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.pe_ratio}</div>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">ROE</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.roe}</div>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">FCF yield</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.fcf_yield}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">P/E (TTM)</div>
+                                <div class="popup-mono">${preGenerated.fmp.pe_ratio}</div>
                             </div>
                         </div>
                     </div>
                     ` : ''}
 
-                    <!-- Position math: rank + entry + levels in one grid -->
-                    <div style="margin-bottom: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px;">
-                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.5rem;">Position math</div>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.4rem;">
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Rank</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #22c55e;">#${preGenerated.rank || '—'}</div>
-                                <div style="font-size: 0.55rem; color: var(--text-muted);">strength score</div>
+                    <!-- Position levels -->
+                    <div class="popup-card">
+                        <div class="popup-card-title">Position levels</div>
+                        <div class="popup-grid popup-grid-4">
+                            <div class="popup-cell">
+                                <div class="popup-label">Avg entry</div>
+                                <div class="popup-mono">$${(avgEntry || 0).toFixed(2)}</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Avg entry</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">$${(avgEntry || 0).toFixed(2) || '—'}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">Stop reference</div>
+                                <div class="popup-mono" style="color: var(--accent-red);">$${(currentStop || 0).toFixed(2)}</div>
+                                <div class="popup-sub">${stopDist}% ${parseFloat(stopDist) > 0 ? 'above' : 'below'}</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Current</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: ${plColor}">$${(livePrice || 0).toFixed(2) || '—'}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">+50% target</div>
+                                <div class="popup-mono" style="color: #22c55e;">$${(profitTarget || 0).toFixed(2)}</div>
+                                <div class="popup-sub">+${targetDist}% above</div>
                             </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Stop reference</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--accent-red);">$${(currentStop || 0).toFixed(2)}</div>
-                                <div style="font-size: 0.55rem; color: var(--text-muted);">${stopDist}% ${parseFloat(stopDist) > 0 ? 'above' : 'below'}</div>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">+50% target</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #22c55e;">$${(profitTarget || 0).toFixed(2)}</div>
-                                <div style="font-size: 0.55rem; color: var(--text-muted);">+${targetDist}% above</div>
-                            </div>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Risk / reward</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">1:${rrRatio}</div>
+                            <div class="popup-cell">
+                                <div class="popup-label">Risk / reward</div>
+                                <div class="popup-mono">1:${rrRatio}</div>
                             </div>
                         </div>
-                        <div style="font-size: 0.55rem; color: var(--text-muted); line-height: 1.3;">Real exits are rank-based (drop below rank 12). Stops and targets are reference levels only.</div>
+                        <div class="popup-note">Real exits are rank-based (drop below rank 12). Stops and targets are reference levels only.</div>
                     </div>
 
-                    <!-- Cooldown / trim state -->
                     ${(() => {
                         const cooldownLine = getSymbolCooldownState(symbol, GUARDRAILS_CONFIG.stop_cooldown_hours);
-                        return cooldownLine ? `<div style="padding: 0.5rem 0.7rem; background: rgba(255,255,255,0.03); border: none; border-radius: 8px; margin-bottom: 0.9rem; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;">
-                            <span style="margin-right: 0.4rem;">⏱️</span>${cooldownLine}
-                        </div>` : '';
+                        return cooldownLine ? `<div style="padding: 0.5rem 0.7rem; background: rgba(255,255,255,0.03); border: none; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;"><span style="margin-right: 0.4rem;">⏱️</span>${cooldownLine}</div>` : '';
                     })()}
 
-                    <!-- VWAP stop disabled 2026-08-09 (was noise-stopping entries) -->
-
-                    <!-- Factor breakdown -->
                     ${factorChipsHtml}
 
-                    <!-- What it is -->
-                    <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                        <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">What it is</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${preGenerated.whatItIs || ''}</div>
-                    </div>
-
-                    <!-- Why we own it -->
-                    <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                        <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Why we own it</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${preGenerated.whyWeOwnIt || ''}</div>
-                    </div>
-
-                    <!-- How it's doing -->
-                    <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                        <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">How it's doing</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${preGenerated.howItsDoing || ''}</div>
-                    </div>
-
-                    <!-- Catalyst -->
-                    <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                        <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Catalyst</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${preGenerated.catalyst || ''}</div>
+                    <!-- Investment case: combine what/why/catalyst -->
+                    <div class="popup-card">
+                        <div class="popup-card-title popup-card-title-blue">Why this matters</div>
+                        <div class="popup-prose">
+                            ${preGenerated.whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${preGenerated.whatItIs}</p>` : ''}
+                            ${preGenerated.whyWeOwnIt ? `<p><strong style="color: var(--text-primary);">Why we own it.</strong> ${preGenerated.whyWeOwnIt}</p>` : ''}
+                            ${preGenerated.catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${preGenerated.catalyst}</p>` : ''}
+                        </div>
                         ${preGenerated.xSentiment ? `
-                        <div style="margin-top: 0.7rem; padding: 0.6rem 0.75rem; background: rgba(255,255,255,0.04); border: none; border-left: 3px solid ${preGenerated.xSentimentColor || 'var(--accent-cyan)'}; border-radius: 0 10px 10px 0;">
+                        <div class="popup-xnote">
                             <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="${preGenerated.xSentimentColor || 'var(--text-muted)'}"/>
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="${preGenerated.xSentimentColor || 'var(--text-muted)'}"></path>
                                 </svg>
                                 <span style="font-size: 0.6rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">X Chatter</span>
                                 ${preGenerated.xSentimentAsOf ? `<span style="font-size: 0.6rem; color: var(--text-muted); margin-left: auto;">as of ${preGenerated.xSentimentAsOf}</span>` : ''}
@@ -10373,19 +10417,21 @@ function updateDashboard(data, marketStatus) {
                     </div>
 
                     <!-- Risk -->
-                    <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                        <div style="font-size: 0.65rem; color: var(--accent-red); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">⚠ Risk</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${preGenerated.risk || ''}</div>
+                    ${preGenerated.risk ? `
+                    <div class="popup-card">
+                        <div class="popup-card-title popup-card-title-red">Risk</div>
+                        <div class="popup-prose">${preGenerated.risk}</div>
                     </div>
+                    ` : ''}
 
                     <!-- Latest news -->
                     ${preGenerated.alpacaNewsHeadline ? `
-                    <div style="margin-bottom: 0.9rem;">
+                    <div>
                         <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Latest news</div>
                         <a href="${preGenerated.alpacaNewsUrl || '#'}" ${preGenerated.alpacaNewsUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} style="text-decoration: none; color: inherit; display: block;">
-                            <div style="padding: 0.6rem 0.8rem; background: rgba(255,255,255,0.04); border: none; border-radius: 10px; transition: all 0.15s;${preGenerated.alpacaNewsUrl ? ' cursor: pointer;' : ''}">
+                            <div style="padding: 0.6rem 0.8rem; background: rgba(255,255,255,0.04); border: none; border-radius: 10px;">
                                 <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 6px;">${preGenerated.alpacaNewsSource || 'Alpaca'}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-primary); line-height: 1.4;">${preGenerated.alpacaNewsHeadline}${preGenerated.alpacaNewsUrl ? ' <span style="font-size: 0.65rem; color: var(--text-muted);">↗</span>' : ''}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-primary); line-height: 1.4;">${preGenerated.alpacaNewsHeadline}${preGenerated.alpacaNewsUrl ? ' <span style="font-size: 0.65rem; color: var(--text-muted);">↗</span>' : ''}</div>
                             </div>
                         </a>
                     </div>
@@ -10393,6 +10439,7 @@ function updateDashboard(data, marketStatus) {
 
                 </div>
 `;
+
 
             const modal = document.createElement('div');
             modal.id = 'trade-modal';
