@@ -277,6 +277,18 @@
         .lens-bar-fill{height:100%;border-radius:3px;transition:width .8s ease;}
         .lens-summary{font-size:13px;color:var(--muted);line-height:1.45;}
         .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
+        .lens{cursor:pointer;transition:transform .15s ease,border-color .15s ease;}
+        .lens:hover{border-color:rgba(255,255,255,.14);}
+        .lens.expanded{border-color:var(--cyan);}
+        .lens-detail-expanded{max-height:0;overflow:hidden;transition:max-height .25s ease,opacity .2s ease;opacity:0;}
+        .lens.expanded .lens-detail-expanded{max-height:400px;opacity:1;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+        .lens-toggle{font-size:10px;color:var(--cyan);margin-top:6px;font-weight:600;}
+        .lens-expanded-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+        .lens-expanded-grid.wide{grid-template-columns:1fr;}
+        .lens-stat{padding:8px;background:rgba(255,255,255,.04);border-radius:8px;}
+        .lens-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+        .lens-stat-value{font-size:13px;font-weight:800;color:var(--text);margin-top:2px;}
+        .lens-stat-sub{font-size:9px;color:var(--muted);line-height:1.3;margin-top:2px;}
 
         .macro-snapshot{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;}
         @media(min-width:720px){.macro-snapshot{grid-template-columns:repeat(3,1fr);}}
@@ -516,6 +528,7 @@
             .lens-status{padding:3px 8px;font-size:10px;}
             .lens-summary{font-size:12px;}
             .lens-detail{font-size:9px;}
+            .lens-expanded-grid{grid-template-columns:1fr;}
             .sector-row{grid-template-columns:minmax(68px,1fr) 2fr minmax(40px,auto);gap:6px;}
             .sector-row-name{font-size:11px;}
             .sector-row-pct{font-size:10px;}
@@ -595,8 +608,14 @@
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
-        <div class="section-title fade">What to Watch This Week</div>
-        <p class="section-subtitle fade">Forward macro releases and scheduled S&amp;P 500 earnings.</p>
+        <div class="section-title fade">Market Brief</div>
+        <section class="brief-card fade" id="brief-card">
+            <div class="brief-label">Daily take</div>
+            <div class="brief-text" id="brief-text">Loading market brief…</div>
+        </section>
+
+        <div class="section-title fade">The Story Ahead</div>
+        <p class="section-subtitle fade">Macro dates and scheduled S&amp;P 500 earnings worth watching.</p>
         <section class="card watch-card fade" id="watch-card" style="padding:18px;">
             <div class="watch-grid" id="watch-grid">
                 <div class="watch-col" id="watch-macro">
@@ -611,22 +630,8 @@
             </div>
         </section>
 
-        <div class="section-title fade">Market Radar History</div>
-        <section class="card fade" id="history-card" style="padding:18px;">
-            <div id="history-chart" style="width:100%;height:160px;"></div>
-            <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
-        </section>
-
-        <!-- Radar → Bot action removed per owner directive 2026-12-07 -->
-
-        <div class="section-title fade">Market Brief</div>
-        <section class="brief-card fade" id="brief-card">
-            <div class="brief-label">Daily take</div>
-            <div class="brief-text" id="brief-text">Loading market brief…</div>
-        </section>
-
         <div class="section-title fade">The 5 Lenses</div>
-        <p class="section-subtitle fade">Each lens scores 0–100 and feeds the Market Radar. Together they show what the market is feeling beneath the headlines.</p>
+        <p class="section-subtitle fade">Tap any card to expand the raw inputs under the score.</p>
         <section class="lenses fade" id="lenses"></section>
 
         <div class="section-title fade">Risk Rotation</div>
@@ -639,6 +644,12 @@
         <div class="section-title fade">Sector Rotation</div>
         <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
         <section class="sector-chart fade" id="sectors"></section>
+
+        <div class="section-title fade">Market Radar History</div>
+        <section class="card fade" id="history-card" style="padding:18px;">
+            <div id="history-chart" style="width:100%;height:160px;"></div>
+            <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
+        </section>
 
         <footer class="footer fade">
             <a href="/" class="footer-cta">See the live trading experiment →</a>
@@ -1092,6 +1103,7 @@
 
             engineLenses.forEach(l => {
                 const col = scoreColor(l.score);
+                const expanded = expandedLensDetail(l.key, comp);
                 const div = document.createElement('div');
                 div.className = 'lens';
                 div.innerHTML = `
@@ -1107,7 +1119,10 @@
                             <div class="lens-detail">${l.detail}</div>
                         </div>
                     </div>
+                    <div class="lens-toggle">Tap to expand raw inputs</div>
+                    <div class="lens-detail-expanded">${expanded}</div>
                 `;
+                div.addEventListener('click', () => div.classList.toggle('expanded'));
                 container.appendChild(div);
             });
 
@@ -1142,6 +1157,76 @@
             } else {
                 secContainer.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Sector rotation data unavailable</div>';
             }
+        }
+
+        function expandedLensDetail(key, c){
+            const pc = c.primary_trend || {};
+            const bc = c.internal_breadth || {};
+            const vc = c.vol_credit || {};
+            const os = c.options_fear || {};
+            const em = c.fmp_earnings_momentum || {};
+            const fb = c.fmp_fundamental_breadth?.aggregate || {};
+            const cq = c.fmp_credit_quality?.medians || {};
+            const ms = c.macro_snapshot || {};
+            const stat = (label, val, sub) => `<div class="lens-stat"><div class="lens-stat-label">${label}</div><div class="lens-stat-value">${val}</div>${sub ? `<div class="lens-stat-sub">${sub}</div>` : ''}</div>`;
+            switch(key){
+                case 'primary_trend': {
+                    const sp50 = pc.SPY?.price_vs_sma50_pct;
+                    const sp200 = pc.SPY?.price_vs_sma200_pct;
+                    const qp50 = pc.QQQ?.price_vs_sma50_pct;
+                    const qp200 = pc.QQQ?.price_vs_sma200_pct;
+                    const slope = pc.SPY?.sma50_slope_pct;
+                    return `<div class="lens-expanded-grid">` +
+                        stat('SPY vs 50 SMA', sp50 != null ? fmt(sp50,1)+'%' : '—', sp50 < 0 ? 'below' : 'above') +
+                        stat('SPY vs 200 SMA', sp200 != null ? fmt(sp200,1)+'%' : '—', sp200 < 0 ? 'below' : 'above') +
+                        stat('QQQ vs 50 SMA', qp50 != null ? fmt(qp50,1)+'%' : '—') +
+                        stat('QQQ vs 200 SMA', qp200 != null ? fmt(qp200,1)+'%' : '—') +
+                        stat('50 SMA slope', slope != null ? fmt(slope,2)+'%' : '—', 'SPY 50-day trend') +
+                        stat('Composite', Math.round(pc.composite_score ?? 50), 'trend weight 25%') +
+                        `</div>`;
+                }
+                case 'internal_breadth': {
+                    const ema50 = bc.ema50 || {};
+                    const ema200 = bc.ema200 || {};
+                    const spread = bc.equal_weight_spread_pct;
+                    return `<div class="lens-expanded-grid">` +
+                        stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '—', `${ema50.above}/${ema50.total} stocks`) +
+                        stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '—', `${ema200.above}/${ema200.total} stocks`) +
+                        stat('RSP vs SPY', spread != null ? fmt(spread,1)+'%' : '—', 'equal-weight spread') +
+                        stat('52W highs/lows', `${ms.new_highs ?? '—'}/${ms.new_lows ?? '—'}`, `${fmt(ms.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
+                        `</div>`;
+                }
+                case 'vol_credit': {
+                    return `<div class="lens-expanded-grid">` +
+                        stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '—', 'implied volatility') +
+                        stat('Realized vol', vc.realized_vol_20d != null ? fmt(vc.realized_vol_20d,1)+'%' : '—', '20-day annualized') +
+                        stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '—', vc.vix_term_source || 'VIX/VIX3M proxy') +
+                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '—', 'high-yield vs IG credit') +
+                        `</div>`;
+                }
+                case 'options_sentiment': {
+                    const ratios = [];
+                    const symb = os.symbols || {};
+                    ['SPY','QQQ','IWM'].forEach(s => { if(symb[s]?.ratio != null) ratios.push(`${s} ${fmt(symb[s].ratio,2)}`); });
+                    return `<div class="lens-expanded-grid">` +
+                        stat('Broad P/C ratio', os.ratio != null ? fmt(os.ratio,2) : '—', os.smoothed_days ? `${os.smoothed_days}-day avg` : '') +
+                        stat('Per symbol', ratios.length ? ratios.join(' · ') : '—', 'put/call ratios') +
+                        stat('Earnings momentum', em.overall_score != null ? Math.round(em.overall_score) : '—', 'revision/surprise mix') +
+                        stat('Bot readiness', c.bot_universe?.score != null ? Math.round(c.bot_universe.score) : '—', 'watchlist health') +
+                        `</div>`;
+                }
+                case 'fundamentals': {
+                    return `<div class="lens-expanded-grid">` +
+                        stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '—', 'S&amp;P 500 YoY median') +
+                        stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '—', 'S&amp;P 500 YoY median') +
+                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '—', 'of S&amp;P 500') +
+                        stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '—', 'estimate-upgrade mix') +
+                        stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '—', 'revenue-upgrade mix') +
+                        stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '—', 'credit quality') +
+                        `</div>`;
+                }
+            }
+            return '';
         }
 
         function lensDetail(key, c){
