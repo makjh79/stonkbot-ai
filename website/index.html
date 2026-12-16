@@ -10129,9 +10129,9 @@ function updateDashboard(data, marketStatus) {
             }).join('');
             return `
                 <div style="margin-bottom: 0.75rem;">
-                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-                        <span>Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span></span>
-                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" style="background: rgba(255,255,255,0.06); border: none; color: var(--text-muted); width: 18px; height: 18px; border-radius: 50%; font-size: 0.6rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;">?</button>
+                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
+                        Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span>
+                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; background: transparent; border: 1px solid rgba(255,255,255,0.15); color: var(--text-muted); width: 13px; height: 13px; border-radius: 50%; font-size: 0.45rem; font-weight: 700; cursor: pointer; padding: 0; margin-left: 0.3rem; margin-top: -1px;">?</button>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
