@@ -10131,7 +10131,13 @@ function updateDashboard(data, marketStatus) {
                 <div style="margin-bottom: 0.75rem;">
                     <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
                         Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span>
-                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" style="background: transparent; border: none; color: var(--text-muted); font-size: 0.55rem; font-weight: 400; cursor: pointer; padding: 0; margin-left: 0.2rem; vertical-align: super; line-height: 1;">?</button>
+                        <button onclick="showSignalHealthHelp(event)" title="What these chips mean" aria-label="Signal health help" style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0; margin-left: 0.25rem; height: 11px; width: 11px;">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                        </button>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
