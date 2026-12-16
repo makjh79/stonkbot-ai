@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v109-rotation-legend';
+            window.__RADAR_VERSION='20261216-radar-v110-fgi-trend';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -152,7 +152,7 @@
             .gauge-help{width:22px;height:22px;font-size:10px;}
         }
 
-        /* Gauge — labels in legend below bar, marker above */
+        /* Gauge - labels in legend below bar, marker above */
         .gauge-hero{text-align:center;padding:30px 0 22px;}
         .gauge-wrap{max-width:600px;margin:0 auto;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;}
         .gauge-bar{
@@ -232,7 +232,7 @@
         .vital-value{font-size:18px;font-weight:800;letter-spacing:-.02em;}
         .vital-sub{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
 
-        /* Market Brief — editorial, readable narrative card */
+        /* Market Brief - editorial, readable narrative card */
         .brief-card{
             background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(13,17,23,.88));
             border:1px solid rgba(255,255,255,.09);border-radius:20px;
@@ -311,6 +311,20 @@
 
         .macro-flags{display:grid;gap:10px;margin:8px 0 20px;}
         .macro-flag{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);}
+        .fgi-trend{margin:18px 0;padding:18px;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;}
+        .fgi-trend-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+        .fgi-trend-title{font-size:14px;font-weight:700;color:var(--text);}
+        .fgi-trend-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+        .fgi-trend-current{font-size:14px;font-weight:700;color:var(--text);text-align:right;}
+        .fgi-trend-current .fgi-trend-zone{color:#00d9ff;}
+        .fgi-trend-count{color:var(--muted);}
+        .fgi-trend-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;height:78px;padding:0 2px 20px;overflow-x:auto;}
+        .fgi-trend-bar{flex:1 1 auto;min-width:6px;max-width:36px;border-radius:3px 3px 0 0;background:#444;position:relative;transition:height .4s ease,background-color .4s ease;}
+        .fgi-trend-bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap;}
+        @media(max-width:720px){
+            .fgi-trend-bars{gap:3px;}
+            .fgi-trend-bar-label{font-size:8px;}
+        }
         .macro-flag-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;}
         .macro-flag.warning{border-color:rgba(255,77,94,.3);background:rgba(255,77,94,.08);}
         .macro-flag.warning .macro-flag-icon{background:rgba(255,77,94,.18);color:var(--red);}
@@ -380,15 +394,9 @@
         }
         .footer-cta:hover{transform:translateY(-1px);background:rgba(0,217,255,.16);}
 
-        .history-chart-path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(0,217,255,.35));}
-        .history-area{fill:url(#historyGradient);opacity:.25;}
-        .history-grid{stroke:rgba(255,255,255,.08);stroke-width:1;}
-        .history-axis{fill:var(--muted);font-size:10px;font-weight:500;}
-        .history-dot{fill:var(--text);stroke:var(--bg);stroke-width:2;}
-        .history-label{fill:var(--text);font-size:11px;font-weight:700;}
-
+        
         /* Modal */
-        /* Modal — scrolls to fit long content */
+        /* Modal - scrolls to fit long content */
         .modal-overlay{
             position:fixed;inset:0;background:rgba(5,7,10,.82);
             display:none;align-items:flex-start;justify-content:center;
@@ -611,10 +619,10 @@
             </div>
 
             <div class="fgi-reading">
-                <div class="fgi-number" id="fgi-value">—</div>
+                <div class="fgi-number" id="fgi-value">-</div>
                 <div class="fgi-meta">
-                    <div class="fgi-feeling" id="fgi-feeling">—</div>
-                    <div class="fgi-signal" id="fgi-signal-text">—</div>
+                    <div class="fgi-feeling" id="fgi-feeling">-</div>
+                    <div class="fgi-signal" id="fgi-signal-text">-</div>
                 </div>
             </div>
 
@@ -623,21 +631,34 @@
         <div class="section-title fade">Macro Snapshot</div>
         <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
         <section class="macro-snapshot fade-3" id="macro-snapshot">
-            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-help" data-key="consumer-sentiment" title="What this means">?</div><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">U. Michigan monthly survey</div></div>
-            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">McClellan oscillator</div></div>
-            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
-            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-help" data-key="stock-bond-corr" title="What this means">?</div><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
-            <div class="macro-tile" data-key="credit-stress"><div class="macro-help" data-key="credit-stress" title="What this means">?</div><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
-            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-help" data-key="earnings-momentum" title="What this means">?</div><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
+            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-help" data-key="consumer-sentiment" title="What this means">?</div><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">U. Michigan monthly survey</div></div>
+            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">McClellan oscillator</div></div>
+            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
+            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-help" data-key="stock-bond-corr" title="What this means">?</div><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
+            <div class="macro-tile" data-key="credit-stress"><div class="macro-help" data-key="credit-stress" title="What this means">?</div><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
+            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-help" data-key="earnings-momentum" title="What this means">?</div><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
         </section>
-        <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
+        <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: -</div>
 
         <div class="macro-flags" id="macro-flags"></div>
+
+        <div class="section-title fade">FGI Trend</div>
+        <p class="section-subtitle fade">Fear &amp; Greed movement over the last sessions.</p>
+        <section class="card fade fgi-trend" id="fgi-trend-card" style="padding:18px;">
+            <div class="fgi-trend-head">
+                <div>
+                    <div class="fgi-trend-title">Last <span class="fgi-trend-count" id="fgi-trend-count">-</span> sessions</div>
+                    <div class="fgi-trend-sub">Color = FGI zone</div>
+                </div>
+                <div class="fgi-trend-current" id="fgi-trend-current">-</div>
+            </div>
+            <div class="fgi-trend-bars" id="fgi-trend-bars"></div>
+        </section>
 
         <div class="section-title fade">Market Brief</div>
         <section class="brief-card fade" id="brief-card">
             <div class="brief-label">Daily take</div>
-            <div class="brief-text" id="brief-text">Loading market brief…</div>
+            <div class="brief-text" id="brief-text">Loading market brief...</div>
         </section>
 
         <div class="section-title fade">The Story Ahead</div>
@@ -646,11 +667,11 @@
             <div class="watch-grid" id="watch-grid">
                 <div class="watch-col" id="watch-macro">
                     <div class="watch-col-title">Macro Calendar</div>
-                    <div class="watch-list" id="watch-macro-list">—</div>
+                    <div class="watch-list" id="watch-macro-list">-</div>
                 </div>
                 <div class="watch-col" id="watch-earnings">
                     <div class="watch-col-title">S&amp;P 500 Earnings</div>
-                    <div class="watch-list" id="watch-earnings-list">—</div>
+                    <div class="watch-list" id="watch-earnings-list">-</div>
                     <div class="watch-foot" id="watch-earnings-foot"></div>
                 </div>
             </div>
@@ -673,12 +694,6 @@
         <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
         <section class="sector-chart fade" id="sectors"></section>
 
-        <div class="section-title fade">Market Radar History</div>
-        <section class="card fade" id="history-card" style="padding:18px;">
-            <div id="history-chart" style="width:100%;height:160px;"></div>
-            <div class="history-legend" id="history-legend" style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:var(--muted);"></div>
-        </section>
-
         <footer class="footer fade">
             <a href="/" class="footer-cta">See the live trading experiment →</a>
             <p>Not investment advice. The Market Radar is the research layer behind the live trading Bot; the Bot may act on its own momentum rules independently.</p>
@@ -696,21 +711,21 @@
                 <button class="modal-close" id="method-modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0–100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is a contrarian, filtered application of this score: it fades the crowd by raising exposure when the market is fearful and cutting it when the market is greedy. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
+                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0-100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is a contrarian, filtered application of this score: it fades the crowd by raising exposure when the market is fearful and cutting it when the market is greedy. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
                 <div class="zone-list" id="method-lenses"></div>
                 <div class="modal-foot">
                     <strong>Fear & Greed Index zones:</strong>
-                    <br>• Extreme Fear (0–20): panic pricing — historically attractive for patient buyers.
-                    <br>• Fear (21–40): weak sentiment, elevated volatility or credit stress.
-                    <br>• Neutral (41–60): balanced, no strong fear or greed signal.
-                    <br>• Greed (61–80): complacency, trend intact but risk/reward fading.
-                    <br>• Extreme Greed (81–100): euphoria, high probability of reversal — protect capital.
+                    <br>• Extreme Fear (0-20): panic pricing - historically attractive for patient buyers.
+                    <br>• Fear (21-40): weak sentiment, elevated volatility or credit stress.
+                    <br>• Neutral (41-60): balanced, no strong fear or greed signal.
+                    <br>• Greed (61-80): complacency, trend intact but risk/reward fading.
+                    <br>• Extreme Greed (81-100): euphoria, high probability of reversal - protect capital.
                     <br><br><strong>Bot Regime & exposure logic (contrarian):</strong>
-                    <br>• Aggressive Accumulate (FGI 0–20 after 2-day confirmation): target 90% equity exposure.
-                    <br>• Accumulate (FGI 21–40 after 2-day confirmation): target 70% exposure.
-                    <br>• Caution / Hold (FGI 41–60): target 50% exposure.
-                    <br>• Trim (FGI 61–80): target 35% exposure.
-                    <br>• Defensive (FGI 81–100, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
+                    <br>• Aggressive Accumulate (FGI 0-20 after 2-day confirmation): target 90% equity exposure.
+                    <br>• Accumulate (FGI 21-40 after 2-day confirmation): target 70% exposure.
+                    <br>• Caution / Hold (FGI 41-60): target 50% exposure.
+                    <br>• Trim (FGI 61-80): target 35% exposure.
+                    <br>• Defensive (FGI 81-100, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
                     <br>Accumulate / Defensive moves require 2 consecutive days in the new FGI zone; Caution / Hold is the default unconfirmed stance.
                 </div>
             </div>
@@ -727,12 +742,12 @@
                 <button class="modal-close" id="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <div class="modal-subtitle">The score is a standard 0–100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant — prices are discounted but the crowd is scared. High values mean greed is dominant — the crowd is confident and risk/reward is usually poor. The Bot Regime is a contrarian application of this score: it raises exposure when others are fearful and cuts it when others are greedy.</div>
+                <div class="modal-subtitle">The score is a standard 0-100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant - prices are discounted but the crowd is scared. High values mean greed is dominant - the crowd is confident and risk/reward is usually poor. The Bot Regime is a contrarian application of this score: it raises exposure when others are fearful and cuts it when others are greedy.</div>
                 <div class="zone-list">
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Extreme Greed (81–100)</div>
+                            <div class="zone-title">Extreme Greed (81-100)</div>
                             <div class="zone-desc">Euphoria and FOMO dominate. Risk/reward is poor; protect capital and raise cash.</div>
                         </div>
                         <div class="zone-signal sell">Protect</div>
@@ -740,7 +755,7 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:#c7e86a;background:#c7e86a"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Greed (61–80)</div>
+                            <div class="zone-title">Greed (61-80)</div>
                             <div class="zone-desc">Complacency, trend intact, breadth still supportive but becoming fragile.</div>
                         </div>
                         <div class="zone-signal">Hold</div>
@@ -748,7 +763,7 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Neutral (41–60)</div>
+                            <div class="zone-title">Neutral (41-60)</div>
                             <div class="zone-desc">Balanced sentiment. No strong fear or greed; wait for a clear edge.</div>
                         </div>
                         <div class="zone-signal">Wait</div>
@@ -756,7 +771,7 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Fear (21–40)</div>
+                            <div class="zone-title">Fear (21-40)</div>
                             <div class="zone-desc">Weak sentiment, elevated volatility or credit stress. Good setups may begin appearing.</div>
                         </div>
                         <div class="zone-signal">Watch</div>
@@ -764,7 +779,7 @@
                     <div class="zone-row">
                         <div class="zone-dot" style="color:#7c1e1e;background:#7c1e1e"></div>
                         <div class="zone-info">
-                            <div class="zone-title">Extreme Fear (0–20)</div>
+                            <div class="zone-title">Extreme Fear (0-20)</div>
                             <div class="zone-desc">Panic pricing. Historically attractive for patient, disciplined buyers.</div>
                         </div>
                         <div class="zone-signal buy">Accumulate</div>
@@ -801,10 +816,10 @@
 
         const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',sell:'#ff4d5e'};
 
-        function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
-        function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '—' : (n>=0?'+':'')+fmt(n,2)+'%'; }
-        function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}) : '—'; }
-        function fmtDateShort(iso){ return iso ? new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—'; }
+        function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '-' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+        function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '-' : (n>=0?'+':'')+fmt(n,2)+'%'; }
+        function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}) : '-'; }
+        function fmtDateShort(iso){ return iso ? new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '-'; }
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
         function scoreColor(s){
@@ -856,7 +871,7 @@
                 if(sigRes && sigRes.ok){
                     try { signal = await sigRes.json(); } catch(e){ signal = null; }
                 }
-                renderHistory(history);
+                renderFGITrend(history);
                 renderAll(regime, sectors, signal);
             }catch(err){
                 console.error('[Radar] load failed:', err);
@@ -872,7 +887,7 @@
             const qqq = t.QQQ || {};
             const spy50 = spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : null;
             const qqq50 = qqq.price_vs_sma50_pct != null ? fmtPct(qqq.price_vs_sma50_pct) : null;
-            return `SPY ${spy50 || '—'} vs 50 SMA · QQQ ${qqq50 || '—'} vs 50 SMA`;
+            return `SPY ${spy50 || '-'} vs 50 SMA · QQQ ${qqq50 || '-'} vs 50 SMA`;
         }
         function breadthDetail(b) {
             const ema50 = b.ema50 || {};
@@ -881,7 +896,7 @@
         }
         function volCreditDetail(v) {
             const credit = v.credit || {};
-            const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '—'}`;
+            const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '-'}`;
             const realized = v.spy_realized_annual_pct;
             const realizedLine = realized != null ? `SPY realized vol ${fmt(realized,1)}%` : null;
             const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : null;
@@ -948,7 +963,7 @@
                     key: 'consumer-sentiment',
                     render() {
                         const u = ms.umcsent;
-                        if (!u) return {value: '—', sub: 'U. Michigan monthly survey', cls: 'macro-neutral'};
+                        if (!u) return {value: '-', sub: 'U. Michigan monthly survey', cls: 'macro-neutral'};
                         const v = typeof u.value === 'number' ? u.value : parseFloat(u.value);
                         const cls = v >= 70 ? 'macro-bull' : v <= 45 ? 'macro-bear' : 'macro-neutral';
                         return {value: v.toFixed(0), sub: `U. Michigan · ${u.date}`, cls};
@@ -958,7 +973,7 @@
                     key: 'market-breadth',
                     render() {
                         const mc = ms.mcClellan_oscillator;
-                        if (mc == null) return {value: '—', sub: 'McClellan oscillator', cls: 'macro-neutral'};
+                        if (mc == null) return {value: '-', sub: 'McClellan oscillator', cls: 'macro-neutral'};
                         const cls = mc > 0 ? 'macro-bull' : mc < -80 ? 'macro-bear' : 'macro-neutral';
                         const ad = ms.advance_decline_line;
                         return {value: (mc > 0 ? '+' : '') + mc, sub: ad != null ? `A/D line ${ad}` : 'McClellan oscillator', cls};
@@ -968,7 +983,7 @@
                     key: 'new-highs-lows',
                     render() {
                         const nh = ms.new_highs, nl = ms.new_lows, nhp = ms.new_highs_pct, nlp = ms.new_lows_pct;
-                        if (nh == null || nl == null) return {value: '—', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
+                        if (nh == null || nl == null) return {value: '-', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
                         const cls = nl > nh * 3 ? 'macro-bear' : nh > nl * 3 ? 'macro-bull' : 'macro-neutral';
                         const sub = (nh === 0 && nl > 0)
                             ? `${fmt(nlp ?? 0, 0)}% of S&P 500 at 52-week lows`
@@ -980,7 +995,7 @@
                     key: 'stock-bond-corr',
                     render() {
                         const corr = ms.spy_tlt_correlation_60d;
-                        if (corr == null) return {value: '—', sub: 'SPY vs TLT, 60-day', cls: 'macro-neutral'};
+                        if (corr == null) return {value: '-', sub: 'SPY vs TLT, 60-day', cls: 'macro-neutral'};
                         const cls = corr > 0.5 ? 'macro-bear' : corr < -0.3 ? 'macro-bull' : 'macro-neutral';
                         return {value: fmt(corr, 2), sub: corr > 0 ? 'positive: bonds not hedging' : 'negative: normal hedge', cls};
                     }
@@ -989,7 +1004,7 @@
                     key: 'credit-stress',
                     render() {
                         const chg = ms.hyg_lqd_ratio_change_20d;
-                        if (chg == null) return {value: '—', sub: 'HYG / LQD 20-day change', cls: 'macro-neutral'};
+                        if (chg == null) return {value: '-', sub: 'HYG / LQD 20-day change', cls: 'macro-neutral'};
                         const cls = chg < -3 ? 'macro-bear' : chg > 3 ? 'macro-bull' : 'macro-neutral';
                         return {value: (chg > 0 ? '+' : '') + fmt(chg, 1) + '%', sub: 'HYG / LQD 20-day change', cls};
                     }
@@ -999,7 +1014,7 @@
                     render() {
                         const em = ms.earnings_momentum || {};
                         const score = em.overall_score;
-                        if (score == null) return {value: '—', sub: 'S&P 500 beat/revision mix', cls: 'macro-neutral'};
+                        if (score == null) return {value: '-', sub: 'S&P 500 beat/revision mix', cls: 'macro-neutral'};
                         const cls = score >= 70 ? 'macro-bull' : score <= 45 ? 'macro-bear' : 'macro-neutral';
                         return {value: Math.round(score), sub: `${Math.round(em.eps_revision_score ?? 0)} EPS rev · ${Math.round(em.revenue_revision_score ?? 0)} revenue rev`, cls};
                     }
@@ -1027,7 +1042,7 @@
             const events = md.events || [];
             if (events.length === 0) {
                 const next = (md.next_after || []).slice(0, 3);
-                macroList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">—</span><div><div class="watch-name">No major macro releases in the next ${md.lookahead_days || 14} days</div></div></div></div>` +
+                macroList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">-</span><div><div class="watch-name">No major macro releases in the next ${md.lookahead_days || 14} days</div></div></div></div>` +
                     next.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
             } else {
                 macroList.innerHTML = events.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}${e.span ? `<div class="watch-sub">${e.span}</div>` : ''}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
@@ -1043,11 +1058,11 @@
             rows.push(...top.filter(e => !used.has(e.symbol)).slice(0, 7));
 
             if (rows.length === 0) {
-                earningsList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">—</span><div><div class="watch-name">No scheduled S&amp;P 500 reporters this week</div></div></div></div>`;
+                earningsList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">-</span><div><div class="watch-name">No scheduled S&amp;P 500 reporters this week</div></div></div></div>`;
                 if (ec.total_count != null) earningsFoot.textContent = 'Live earnings feed unavailable; seed will refresh weekly.';
             } else {
                 earningsList.innerHTML = rows.map(e => {
-                    const timeLabel = (e.time || '').replace('time-', '').replace('pre-market','Pre').replace('after-hours','AH').replace('not-supplied','—');
+                    const timeLabel = (e.time || '').replace('time-', '').replace('pre-market','Pre').replace('after-hours','AH').replace('not-supplied','-');
                     const dateStr = fmtDateShort(e.date || ec.week_range?.start);
                     return `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${dateStr}</span><div><div class="watch-name">${e.symbol}${e.name ? ` · ${e.name.split(' ').slice(0,2).join(' ')}` : ''}</div><div class="watch-sub">${timeLabel}${e.epsForecast ? ` · EPS est ${e.epsForecast}` : ''}</div></div></div>${e.badge ? `<span class="watch-badge type-${e.badge === 'WATCHLIST' ? 'fomc' : 'data'}">${e.badge}</span>` : ''}</div>`;
                 }).join('');
@@ -1063,7 +1078,7 @@
             const data = c.risk_rotation || {};
             const pairs = data.pairs || [];
             if (pairs.length === 0) {
-                container.innerHTML = '<div style="color:var(--muted);font-size:12px;">Risk rotation data loading…</div>';
+                container.innerHTML = '<div style="color:var(--muted);font-size:12px;">Risk rotation data loading...</div>';
                 return;
             }
 
@@ -1111,14 +1126,14 @@
             renderMethodology();
 
             const br = regime.bot_regime || {};
-            const regimeName = br.regime ?? regime.regime ?? '—';
+            const regimeName = br.regime ?? regime.regime ?? '-';
             const regimeColorVal = regimeColor(regimeName);
-            const exposure = br.exposure_target != null ? Math.round(br.exposure_target * 100) : '—';
+            const exposure = br.exposure_target != null ? Math.round(br.exposure_target * 100) : '-';
 
             // True Fear & Greed Index gauge (independent of Bot regime)
             const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
-            const fgiLabel = regime.fear_greed_label || '—';
-            const fgiSignal = regime.signal_label || '—';
+            const fgiLabel = regime.fear_greed_label || '-';
+            const fgiSignal = regime.signal_label || '-';
             document.getElementById('fgi-value').textContent = fmt(fgi, 1);
             document.getElementById('fgi-value').style.color = fgiColor(fgi);
             document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
@@ -1144,7 +1159,7 @@
             // Brief
             const briefEl = document.getElementById('brief-text');
             if (br.reason) {
-                briefEl.textContent = `${regimeName} — ${br.reason}. ${regime.market_brief || ''}`;
+                briefEl.textContent = `${regimeName} - ${br.reason}. ${regime.market_brief || ''}`;
             } else {
                 briefEl.textContent = regime.market_brief || regime.narrative || '';
             }
@@ -1237,11 +1252,11 @@
                     const qp200 = pc.QQQ?.price_vs_sma200_pct;
                     const slope = pc.SPY?.slope_sma50_20d;
                     return `<div class="lens-expanded-grid">` +
-                        stat('SPY vs 50 SMA', sp50 != null ? fmt(sp50,1)+'%' : '—', sp50 < 0 ? 'below' : 'above') +
-                        stat('SPY vs 200 SMA', sp200 != null ? fmt(sp200,1)+'%' : '—', sp200 < 0 ? 'below' : 'above') +
-                        stat('QQQ vs 50 SMA', qp50 != null ? fmt(qp50,1)+'%' : '—') +
-                        stat('QQQ vs 200 SMA', qp200 != null ? fmt(qp200,1)+'%' : '—') +
-                        stat('50 SMA slope', slope != null ? fmt(slope,2)+'%' : '—', 'SPY 50-day trend') +
+                        stat('SPY vs 50 SMA', sp50 != null ? fmt(sp50,1)+'%' : '-', sp50 < 0 ? 'below' : 'above') +
+                        stat('SPY vs 200 SMA', sp200 != null ? fmt(sp200,1)+'%' : '-', sp200 < 0 ? 'below' : 'above') +
+                        stat('QQQ vs 50 SMA', qp50 != null ? fmt(qp50,1)+'%' : '-') +
+                        stat('QQQ vs 200 SMA', qp200 != null ? fmt(qp200,1)+'%' : '-') +
+                        stat('50 SMA slope', slope != null ? fmt(slope,2)+'%' : '-', 'SPY 50-day trend') +
                         stat('Composite', Math.round(pc.composite_score ?? 50), 'trend weight 25%') +
                         `</div>`;
                 }
@@ -1250,19 +1265,19 @@
                     const ema200 = bc.ema200 || {};
                     const mc = bc.mcClellan_oscillator;
                     return `<div class="lens-expanded-grid">` +
-                        stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '—', `${ema50.above}/${ema50.total} stocks`) +
-                        stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '—', `${ema200.above}/${ema200.total} stocks`) +
-                        stat('McClellan', mc != null ? (mc>0?'+':'')+mc : '—', 'advances minus declines') +
-                        stat('52W highs/lows', `${bc.new_highs ?? '—'}/${bc.new_lows ?? '—'}`, `${fmt(bc.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
-                        stat('Change 5d', ema50.change_5d != null ? fmt(ema50.change_5d,1)+'%' : '—', 'vs 50 EMA breadth') +
+                        stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '-', `${ema50.above}/${ema50.total} stocks`) +
+                        stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '-', `${ema200.above}/${ema200.total} stocks`) +
+                        stat('McClellan', mc != null ? (mc>0?'+':'')+mc : '-', 'advances minus declines') +
+                        stat('52W highs/lows', `${bc.new_highs ?? '-'}/${bc.new_lows ?? '-'}`, `${fmt(bc.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
+                        stat('Change 5d', ema50.change_5d != null ? fmt(ema50.change_5d,1)+'%' : '-', 'vs 50 EMA breadth') +
                         `</div>`;
                 }
                 case 'vol_credit': {
                     return `<div class="lens-expanded-grid">` +
-                        stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '—', 'implied volatility') +
-                        stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '—', '20-day annualized') +
-                        stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '—', vc.vix_term_source || 'VIX/VIX3M proxy') +
-                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '—', 'high-yield vs IG credit') +
+                        stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '-', 'implied volatility') +
+                        stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '-', '20-day annualized') +
+                        stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '-', vc.vix_term_source || 'VIX/VIX3M proxy') +
+                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '-', 'high-yield vs IG credit') +
                         `</div>`;
                 }
                 case 'options_sentiment': {
@@ -1270,20 +1285,20 @@
                     const symb = os.symbols || {};
                     ['SPY','QQQ','IWM'].forEach(s => { if(symb[s]?.ratio != null) ratios.push(`${s} ${fmt(symb[s].ratio,2)}`); });
                     return `<div class="lens-expanded-grid">` +
-                        stat('Broad P/C ratio', os.ratio != null ? fmt(os.ratio,2) : '—', os.smoothed_days ? `${os.smoothed_days}-day avg` : '') +
-                        stat('Per symbol', ratios.length ? ratios.join(' · ') : '—', 'put/call ratios') +
-                        stat('Earnings momentum', em.overall_score != null ? Math.round(em.overall_score) : '—', 'revision/surprise mix') +
-                        stat('Bot readiness', c.bot_universe?.score != null ? Math.round(c.bot_universe.score) : '—', 'watchlist health') +
+                        stat('Broad P/C ratio', os.ratio != null ? fmt(os.ratio,2) : '-', os.smoothed_days ? `${os.smoothed_days}-day avg` : '') +
+                        stat('Per symbol', ratios.length ? ratios.join(' · ') : '-', 'put/call ratios') +
+                        stat('Earnings momentum', em.overall_score != null ? Math.round(em.overall_score) : '-', 'revision/surprise mix') +
+                        stat('Bot readiness', c.bot_universe?.score != null ? Math.round(c.bot_universe.score) : '-', 'watchlist health') +
                         `</div>`;
                 }
                 case 'fundamentals': {
                     return `<div class="lens-expanded-grid">` +
-                        stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '—', 'S&amp;P 500 YoY median') +
-                        stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '—', 'S&amp;P 500 YoY median') +
-                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '—', 'of S&amp;P 500') +
-                        stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '—', 'estimate-upgrade mix') +
-                        stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '—', 'revenue-upgrade mix') +
-                        stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '—', 'credit quality') +
+                        stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
+                        stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
+                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '-', 'of S&amp;P 500') +
+                        stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '-', 'estimate-upgrade mix') +
+                        stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '-', 'revenue-upgrade mix') +
+                        stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '-', 'credit quality') +
                         `</div>`;
                 }
             }
@@ -1303,7 +1318,7 @@
                     const dd = ms.spy_drawdown_20d_pct;
                     const spy20 = mt.SPY?.price_change_20d_pct;
                     const qqq20 = mt.QQQ?.price_change_20d_pct;
-                    return `SPY drawdown: ${dd != null ? fmtPct(dd) : '—'} · VIX: ${vol.vix_value != null ? fmt(vol.vix_value,2) : '—'} · SPY/QQQ 20d: ${spy20 != null ? fmtPct(spy20) : '—'} / ${qqq20 != null ? fmtPct(qqq20) : '—'}`;
+                    return `SPY drawdown: ${dd != null ? fmtPct(dd) : '-'} · VIX: ${vol.vix_value != null ? fmt(vol.vix_value,2) : '-'} · SPY/QQQ 20d: ${spy20 != null ? fmtPct(spy20) : '-'} / ${qqq20 != null ? fmtPct(qqq20) : '-'}`;
                 case 'breadth':
                     const parts = [];
                     if(br.sma20?.total) parts.push(`${fmt(br.sma20.pct)}% >20 SMA`);
@@ -1313,9 +1328,9 @@
                     if(br.equal_weight_spread_pct != null) parts.push(`RSP vs SPY ${br.equal_weight_spread_pct >= 0 ? '+' : ''}${fmt(br.equal_weight_spread_pct)}%`);
                     return parts.length ? parts.join(' · ') : 'Market breadth data unavailable';
                 case 'credit_rates':
-                    const src = cr.source || '—';
-                    const spread = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? `ratio ${fmt(cr.ratio,4)}` : '—');
-                    const t10y2y = sh.t10y2y_pct != null ? `T10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '—';
+                    const src = cr.source || '-';
+                    const spread = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? `ratio ${fmt(cr.ratio,4)}` : '-');
+                    const t10y2y = sh.t10y2y_pct != null ? `T10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '-';
                     return `HY OAS: ${spread} (${src}) · ${t10y2y}`;
                 case 'options_sentiment':
                     return opt.ratio != null ? `Broad equity P/C: ${fmt(opt.ratio,3)} · P vol ${fmt(opt.put_volume,0)} · C vol ${fmt(opt.call_volume,0)}` : 'Options flow data unavailable';
@@ -1354,11 +1369,11 @@
             const texts = {
                 'consumer-sentiment': {
                     title: 'Consumer Sentiment',
-                    body: 'A survey of US households asking how optimistic they feel about the economy. High readings usually mean people are confident and spending freely — often late in a cycle. Low readings mean households are worried, which can coincide with better future stock returns because the crowd has already turned cautious.'
+                    body: 'A survey of US households asking how optimistic they feel about the economy. High readings usually mean people are confident and spending freely - often late in a cycle. Low readings mean households are worried, which can coincide with better future stock returns because the crowd has already turned cautious.'
                 },
                 'market-breadth': {
                     title: 'Market Breadth',
-                    body: 'Counts how many stocks are rising vs falling, not just whether the big index names are up. A strong market is when many stocks participate. Weak breadth means only a few giants are holding the index up while the rest are deteriorating — a fragile setup.'
+                    body: 'Counts how many stocks are rising vs falling, not just whether the big index names are up. A strong market is when many stocks participate. Weak breadth means only a few giants are holding the index up while the rest are deteriorating - a fragile setup.'
                 },
                 'new-highs-lows': {
                     title: '52-Week Highs vs Lows',
@@ -1370,7 +1385,7 @@
                 },
                 'credit-stress': {
                     title: 'Credit Stress',
-                    body: 'Compares high-yield “junk" bonds (HYG) against safer investment-grade bonds (LQD). When junk debt underperforms, credit markets are warning that risky borrowers are under pressure — usually a bad sign for equities.'
+                    body: 'Compares high-yield "junk" bonds (HYG) against safer investment-grade bonds (LQD). When junk debt underperforms, credit markets are warning that risky borrowers are under pressure - usually a bad sign for equities.'
                 },
                 'earnings-momentum': {
                     title: 'Earnings Momentum',
@@ -1400,103 +1415,51 @@
             document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
         })();
 
-        function renderHistory(history){
-            const container = document.getElementById('history-chart');
-            const legend = document.getElementById('history-legend');
-            if(!container || !Array.isArray(history) || history.length < 2){
-                if(container) container.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:var(--muted);font-size:12px;">Building history…</div>';
+        function fgiTrendColor(fgi){
+            if(fgi > 80) return '#16A34A';
+            if(fgi > 60) return '#22C55E';
+            if(fgi > 40) return '#FACC15';
+            if(fgi > 20) return '#F97316';
+            return '#B91C1C';
+        }
+        function fgiTrendZone(fgi){
+            if(fgi > 80) return 'Extreme Greed';
+            if(fgi > 60) return 'Greed';
+            if(fgi > 40) return 'Neutral / Caution';
+            if(fgi > 20) return 'Fear';
+            return 'Extreme Fear';
+        }
+        function renderFGITrend(history){
+            const barsContainer = document.getElementById('fgi-trend-bars');
+            const currentEl = document.getElementById('fgi-trend-current');
+            const countEl = document.getElementById('fgi-trend-count');
+            if(!barsContainer) return;
+            if(!Array.isArray(history) || history.length < 2){
+                barsContainer.innerHTML = '<div style="color:var(--muted);font-size:12px;">Building history...</div>';
                 return;
             }
-            const data = history.slice(-90);
-            const w = container.clientWidth || 600;
-            const h = 160;
-            const pad = {top: 20, right: 16, bottom: 28, left: 28};
-            const innerW = w - pad.left - pad.right;
-            const innerH = h - pad.top - pad.bottom;
-            const values = data.map(d => d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50);
-            const minFgi = Math.min(...values);
-            const maxFgi = Math.max(...values);
-            const yMin = Math.max(0, Math.floor(minFgi / 10) * 10 - 5);
-            const yMax = Math.min(100, Math.ceil(maxFgi / 10) * 10 + 5);
-            const yRange = yMax - yMin || 1;
-            const xStep = innerW / (data.length - 1);
-            const yScale = v => pad.top + innerH - ((v - yMin) / yRange) * innerH;
-            const xScale = i => pad.left + i * xStep;
-
-            let pathD = '';
-            let areaD = `M${xScale(0)},${pad.top + innerH} `;
+            const data = history.slice(-14);
+            if(countEl) countEl.textContent = data.length;
+            barsContainer.innerHTML = '';
             data.forEach((d, i) => {
-                const x = xScale(i);
-                const y = yScale(d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50);
-                pathD += (i === 0 ? 'M' : 'L') + `${x},${y} `;
-                areaD += `L${x},${y} `;
+                const fgi = d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50;
+                const bar = document.createElement('div');
+                bar.className = 'fgi-trend-bar';
+                bar.style.height = `${Math.max(6, fgi)}%`;
+                bar.style.backgroundColor = fgiTrendColor(fgi);
+                const showLabel = i === 0 || i === data.length - 1 || (data.length > 8 && i % 3 === 0);
+                if(showLabel && d.date){
+                    const label = document.createElement('div');
+                    label.className = 'fgi-trend-bar-label';
+                    label.textContent = new Date(d.date).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+                    bar.appendChild(label);
+                }
+                barsContainer.appendChild(bar);
             });
-            areaD += `L${xScale(data.length - 1)},${pad.top + innerH} Z`;
-
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('width', '100%');
-            svg.setAttribute('height', h);
-            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-            svg.style.overflow = 'visible';
-
-            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-            defs.innerHTML = `<linearGradient id="historyGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d9ff" stop-opacity="0.35"/><stop offset="100%" stop-color="#00d9ff" stop-opacity="0"/></linearGradient>`;
-            svg.appendChild(defs);
-
-            // grid lines
-            [0, 25, 50, 75, 100].filter(v => v >= yMin && v <= yMax).forEach(v => {
-                const y = yScale(v);
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', pad.left);
-                line.setAttribute('x2', w - pad.right);
-                line.setAttribute('y1', y);
-                line.setAttribute('y2', y);
-                line.setAttribute('class', 'history-grid');
-                svg.appendChild(line);
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', pad.left - 8);
-                text.setAttribute('y', y + 3);
-                text.setAttribute('text-anchor', 'end');
-                text.setAttribute('class', 'history-axis');
-                text.textContent = v;
-                svg.appendChild(text);
-            });
-
-            // area
-            const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            area.setAttribute('d', areaD);
-            area.setAttribute('class', 'history-area');
-            svg.appendChild(area);
-
-            // line
-            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            path.setAttribute('d', pathD);
-            path.setAttribute('class', 'history-chart-path');
-            path.setAttribute('stroke', '#00d9ff');
-            svg.appendChild(path);
-
-            // x-axis labels (first, middle, last)
-            [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(i => {
-                const d = data[i];
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', xScale(i));
-                text.setAttribute('y', h - 8);
-                text.setAttribute('text-anchor', i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle');
-                text.setAttribute('class', 'history-axis');
-                text.textContent = d.date ? new Date(d.date).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
-                svg.appendChild(text);
-            });
-
-            container.innerHTML = '';
-            container.appendChild(svg);
-
-            if(legend){
-                const first = data[0].regime_score ?? data[0].fgi ?? data[0].risk_appetite_index ?? 50;
-                const last = data[data.length - 1].regime_score ?? data[data.length - 1].fgi ?? data[data.length - 1].risk_appetite_index ?? 50;
-                legend.innerHTML = `
-                    <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#00d9ff;"></span>Regime score ${Math.round(first)} → ${Math.round(last)}</span>
-                    <span style="color:var(--muted);">${data.length} days</span>
-                `;
+            const last = data[data.length - 1];
+            const lastFgi = last.regime_score ?? last.fgi ?? last.risk_appetite_index ?? 50;
+            if(currentEl){
+                currentEl.innerHTML = `<span class="fgi-trend-zone">${lastFgi.toFixed(1)}</span> · ${fgiTrendZone(lastFgi)}`;
             }
         }
 
@@ -1504,7 +1467,7 @@
             const container = document.getElementById('method-lenses');
             if(!container) return;
             if(!lastRegime || !lastRegime.bot_regime){
-                container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology…</div>';
+                container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology...</div>';
                 return;
             }
             const br = lastRegime.bot_regime;
