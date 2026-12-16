@@ -24,6 +24,33 @@ from typing import Dict, List, Tuple
 
 BASE = Path("/opt/stonk-ai")
 DATA = BASE / "dm_paper"
+ENV_FILE = BASE / ".env"
+
+
+def _load_dotenv(path: Path = ENV_FILE) -> None:
+    """Read env file so downstream guards/analyzers get API keys even if cron does not export them."""
+    try:
+        if not path.exists():
+            return
+        needed = {"FRED_API_KEY", "ALPACA_API_KEY", "ALPACA_SECRET_KEY",
+                  "STONKBOT_LLM_BASE", "STONKBOT_LLM_MODEL", "STONKBOT_LLM_KEY_FILE"}
+        missing = {k for k in needed if not os.getenv(k)}
+        if not missing:
+            return
+        content = path.read_text(encoding="utf-8")
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            if key in missing and val:
+                os.environ[key] = val.strip()
+    except Exception:
+        pass
+
+
+_load_dotenv()
 LOG = BASE / "logs"
 STATE_FILE = LOG / "radar_self_heal_state.json"
 STATUS_FILE = LOG / "radar_self_heal_latest.json"
@@ -125,7 +152,8 @@ def guard_env() -> Dict[str, str]:
     env = {
         "PYTHONDONTWRITEBYTECODE": "1",
     }
-    # Pull in the same LLM exports the canonical cron jobs use.
+    # Backstop: ensure env is populated before any guard/analyzer subprocess.
+    _load_dotenv()
     for k in ("FRED_API_KEY", "ALPACA_API_KEY", "STONKBOT_LLM_BASE",
               "STONKBOT_LLM_MODEL", "STONKBOT_LLM_KEY_FILE"):
         if os.environ.get(k):

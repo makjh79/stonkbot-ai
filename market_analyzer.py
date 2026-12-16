@@ -49,6 +49,32 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+def _load_dotenv(path: Path = Path("/opt/stonk-ai/.env")) -> None:
+    """Backstop: read env file if key variables are not already exported."""
+    try:
+        if not path.exists():
+            return
+        needed = {"FRED_API_KEY", "ALPACA_API_KEY", "ALPACA_SECRET_KEY"}
+        missing = {k for k in needed if not os.getenv(k)}
+        if not missing:
+            return
+        content = path.read_text(encoding="utf-8")
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            if key in missing and val:
+                os.environ[key] = val.strip()
+                logger.info("Loaded %s from %s", key, path)
+    except Exception as exc:
+        logger.warning("Could not load %s: %s", path, exc)
+
+
+_load_dotenv()
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
