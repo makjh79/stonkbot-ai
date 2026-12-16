@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v107-fundamentals-tidy';
+            window.__RADAR_VERSION='20261216-radar-v108-fundamentals-subscores';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v107-fundamentals-tidy">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v108-fundamentals-subscores">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -908,8 +908,15 @@
         }
 
         function fundamentalsDetail(c) {
-            // Short prompt so the visible line doesn't duplicate the expanded grid.
-            return 'Tap for the full earnings, credit, and cash-flow breakdown.';
+            // Show sub-lens scores on the card; raw metrics live in the expanded grid.
+            const fb = c.fmp_fundamental_breadth || {};
+            const em = c.fmp_earnings_momentum || {};
+            const cq = c.fmp_credit_quality || {};
+            const parts = [];
+            if (fb.overall_score != null) parts.push(`breadth score ${Math.round(fb.overall_score)}`);
+            if (em.overall_score != null) parts.push(`earnings momentum ${Math.round(em.overall_score)}`);
+            if (cq.overall_score != null) parts.push(`credit quality ${Math.round(cq.overall_score)}`);
+            return parts.length ? parts.join(' · ') : 'Tap for the full earnings, credit, and cash-flow breakdown.';
         }
 
         function renderMacroFlags(c){
