@@ -34,7 +34,10 @@ import os
 import re
 import sys
 import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -183,6 +186,12 @@ REGIME_DEFEND_MAX = 80
 VIX_PROXY_SYMBOL = "VIXY"
 VIX3M_PROXY_SYMBOL = "VIXM"  # mid-term VIX futures proxy
 CREDIT_PAIR = ("HYG", "LQD")
+ROTATION_PAIRS = (
+    ("QQQ", "RSP"),      # growth vs equal-weight
+    ("XLY", "XLP"),      # cyclicals vs defensives
+    ("HYG", "LQD"),      # high-yield vs investment-grade credit
+    ("GLD", "TLT"),      # gold vs long-duration Treasuries
+)
 
 # ---------------------------------------------------------------------------
 # New regime-engine configuration (2026-12-09)
@@ -1080,6 +1089,237 @@ def _slope(values: List[float], window: int) -> Optional[float]:
     if den == 0:
         return 0.0
     return num / den
+
+
+def _parse_market_cap(value: Optional[str]) -> Optional[float]:
+    """Convert a Nasdaq marketCap string like '$23,963,770,900' to billions."""
+    if not value or value == "N/A":
+        return None
+    s = value.replace("$", "").replace(",", "").strip()
+    try:
+        return float(s) / 1e9
+    except ValueError:
+        return None
+
+
+def _earnings_cache_path(output_dir: Path, date_str: str) -> Path:
+    return output_dir / f"earnings_calendar_cache_{date_str}.json"
+
+
+def _fetch_nasdaq_earnings_for_date(date_str: str, headers: Dict[str, str], timeout: int = 12) -> List[Dict]:
+    """Fetch earnings calendar rows from Nasdaq for a single YYYY-MM-DD date.
+    Uses urllib because requests has shown intermittent long hangs to the Nasdaq API.
+    """
+    url = f"https://api.nasdaq.com/api/calendar/earnings?date={date_str}"
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read())
+            return data.get("data", {}).get("rows", []) or []
+    except Exception as e:
+        logger.warning("Nasdaq earnings %s failed: %s", date_str, e)
+        return []
+
+
+def compute_earnings_calendar(sp500_universe: List[str], watchlist_symbols: List[str], output_dir: Path, days: int = 7) -> Dict:
+    """
+    Build a 'what to watch' earnings calendar from the free Nasdaq API.
+    Results are cached per-date in output_dir for 4 hours so repeated runs stay fast.
+    Returns totals, per-date breakdown, watchlist hits, and top S&P 500 reporters by market cap.
+    """
+    headers = {"User-Agent": "StonkBOT Market Radar/1.0", "Accept": "application/json"}
+    ny_now = datetime.now(ZoneInfo("America/New_York"))
+    today_str = ny_now.date().isoformat()
+    cache_ttl_sec = 4 * 3600
+    all_rows: List[Dict] = []
+    dates_to_fetch: List[str] = []
+
+    for offset in range(days):
+        date_str = (ny_now + timedelta(days=offset)).date().isoformat()
+        cache_file = _earnings_cache_path(output_dir, date_str)
+        if cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                cached_at = cached.get("cached_at")
+                if cached_at and (time.time() - cached_at) < cache_ttl_sec:
+                    all_rows.extend(cached.get("rows", []))
+                    continue
+            except Exception:
+                pass
+        dates_to_fetch.append(date_str)
+
+    if dates_to_fetch:
+        # Nasdaq rate-limits concurrent calls, so fetch sequentially.
+        for date_str in dates_to_fetch:
+            rows = _fetch_nasdaq_earnings_for_date(date_str, headers)
+            for r in rows:
+                r["date"] = date_str
+            all_rows.extend(rows)
+            try:
+                _earnings_cache_path(output_dir, date_str).write_text(
+                    json.dumps({"cached_at": time.time(), "rows": rows}), encoding="utf-8"
+                )
+            except Exception:
+                pass
+
+    sp500_set = {s.upper() for s in (sp500_universe or [])}
+    watch_set = {s.upper() for s in (watchlist_symbols or [])}
+
+    parsed = []
+    for row in all_rows:
+        symbol = (row.get("symbol") or "").upper()
+        if not symbol:
+            continue
+        cap_b = _parse_market_cap(row.get("marketCap"))
+        parsed.append({
+            "symbol": symbol,
+            "name": row.get("name", ""),
+            "date": row.get("date") or row.get("reportDate") or today_str,
+            "time": row.get("time", ""),
+            "epsForecast": row.get("epsForecast", ""),
+            "fiscalQuarterEnding": row.get("fiscalQuarterEnding", ""),
+            "marketCapBillions": round(cap_b, 1) if cap_b else None,
+            "is_sp500": symbol in sp500_set,
+            "in_watchlist": symbol in watch_set,
+        })
+
+    # Fallback: if the live Nasdaq feed returned too little data, blend in a manually-curated weekly seed.
+    MIN_LIVE_ROWS = 5
+    if len(parsed) < MIN_LIVE_ROWS:
+        seed_path = output_dir / "earnings_calendar_seed.json"
+        try:
+            if seed_path.exists():
+                seed_data = json.loads(seed_path.read_text(encoding="utf-8"))
+                seed_entries = seed_data.get("entries", [])
+                live_keys = {(p["symbol"], p.get("date")) for p in parsed}
+                for se in seed_entries:
+                    key = (se.get("symbol"), se.get("date"))
+                    if key not in live_keys:
+                        se.setdefault("is_sp500", True)
+                        if key[0]:
+                            se["symbol"] = key[0].upper()
+                            se["in_watchlist"] = se["symbol"] in watch_set
+                        parsed.append(se)
+                        live_keys.add(key)
+        except Exception as e:
+            logger.warning("Failed to load earnings seed: %s", e)
+
+    # Per-date buckets
+    by_date: Dict[str, Dict] = {}
+    for p in parsed:
+        d = p["date"]
+        if not d:
+            d = today_str
+        bucket = by_date.setdefault(d, {"date": d, "total": 0, "sp500": 0})
+        bucket["total"] += 1
+        if p["is_sp500"]:
+            bucket["sp500"] += 1
+
+    sp500_rows = [p for p in parsed if p["is_sp500"]]
+    watchlist_rows = [p for p in parsed if p["in_watchlist"]]
+    sp500_rows.sort(key=lambda x: (x["marketCapBillions"] or 0), reverse=True)
+
+    start_str = ny_now.date().isoformat()
+    end_str = (ny_now + timedelta(days=days - 1)).date().isoformat()
+
+    return {
+        "week_range": {"start": start_str, "end": end_str, "days": days},
+        "total_count": len(parsed),
+        "sp500_count": len(sp500_rows),
+        "sp500_marketcap_billions": round(sum(r["marketCapBillions"] or 0 for r in sp500_rows), 1),
+        "watchlist": watchlist_rows,
+        "by_date": sorted(by_date.values(), key=lambda x: x["date"]),
+        "top_sp500": [r for r in sp500_rows[:12] if r["marketCapBillions"]],
+    }
+
+
+def compute_risk_rotation(bars: Dict[str, List[Dict]], days: int = 20) -> Dict:
+    """
+    Compare normalized 20-day performance between risk-on / risk-off pairs.
+    Series starts at 0 and ends at the current spread (in percentage points).
+    """
+    pairs = []
+    labels = {
+        "QQQ_RSP": ("Growth", "Equal-Weight"),
+        "XLY_XLP": ("Cyclicals", "Defensives"),
+        "HYG_LQD": ("High Yield", "Inv Grade"),
+        "GLD_TLT": ("Gold", "Long Treasuries"),
+    }
+    for a, b in ROTATION_PAIRS:
+        key = f"{a}_{b}"
+        if a not in bars or b not in bars or len(bars[a]) < days + 1 or len(bars[b]) < days + 1:
+            logger.warning("Risk rotation pair %s/%s missing bars, skipping", a, b)
+            continue
+        pa = [float(d["c"]) for d in bars[a]]
+        pb = [float(d["c"]) for d in bars[b]]
+
+        diffs = []
+        for i in range(1, days + 1):
+            idx = -i
+            prev = idx - 1
+            ra = (pa[idx] - pa[prev]) / pa[prev] if pa[prev] else 0.0
+            rb = (pb[idx] - pb[prev]) / pb[prev] if pb[prev] else 0.0
+            diffs.append(ra - rb)
+        diffs.reverse()
+
+        cum = [0.0]
+        for d in diffs:
+            cum.append(cum[-1] + d)
+
+        leader, laggard = labels.get(key, (a, b))
+        spread_pct = cum[-1] * 100
+        if spread_pct < 0:
+            leader, laggard = laggard, leader
+
+        pairs.append({
+            "pair": key,
+            "leader": leader,
+            "laggard": laggard,
+            "spread_20d_pct": round(abs(spread_pct), 2),
+            "direction": "risk-on" if cum[-1] > 0 else "risk-off" if cum[-1] < 0 else "flat",
+            "series": [round(v * 100, 2) for v in cum],
+            "dates": days,
+        })
+
+    return {"pairs": pairs, "days": days}
+
+
+# ---------------------------------------------------------------------------
+# 2026 macro calendar: manually curated because reliable free future-release APIs are poor.
+# Keep these up to date; they are only used to populate the "What to Watch" panel.
+# ---------------------------------------------------------------------------
+MACRO_CALENDAR_2026: List[Dict] = [
+    {"date": "2026-12-15", "label": "FOMC decision", "type": "fomc", "span": "Dec 15-16"},
+    {"date": "2026-12-16", "label": "FOMC press conference", "type": "fomc"},
+    {"date": "2026-12-17", "label": "Retail sales", "type": "data"},
+    {"date": "2026-12-19", "label": "PCE inflation", "type": "data"},
+    {"date": "2026-01-08", "label": "FOMC minutes", "type": "fomc"},
+    {"date": "2026-01-09", "label": "Nonfarm payrolls", "type": "data"},
+    {"date": "2026-01-14", "label": "CPI inflation", "type": "data"},
+    {"date": "2026-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
+    {"date": "2026-01-28", "label": "FOMC press conference", "type": "fomc"},
+    {"date": "2026-02-11", "label": "CPI inflation", "type": "data"},
+    {"date": "2026-02-06", "label": "Nonfarm payrolls", "type": "data"},
+]
+
+
+def compute_macro_dates(lookahead_days: int = 14) -> Dict:
+    """Return known macro dates within the lookahead window."""
+    ny_now = datetime.now(ZoneInfo("America/New_York"))
+    end = ny_now + timedelta(days=lookahead_days)
+    events = []
+    for evt in MACRO_CALENDAR_2026:
+        try:
+            ed = datetime.strptime(evt["date"], "%Y-%m-%d").replace(tzinfo=ZoneInfo("America/New_York"))
+            if ny_now <= ed <= end:
+                events.append(evt)
+        except ValueError:
+            continue
+    return {
+        "lookahead_days": lookahead_days,
+        "events": events,
+        "next_after": [e for e in MACRO_CALENDAR_2026 if e["date"] > ny_now.strftime("%Y-%m-%d")][:3],
+    }
 
 
 def compute_primary_trend(bars: Dict[str, List[Dict]]) -> Dict:
@@ -2924,7 +3164,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Market data universe — full S&P 500 constituents for real breadth
     sp500_universe = load_sp500_universe()
     logger.info("S&P 500 breadth universe: %d constituents", len(sp500_universe))
-    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, VIX3M_PROXY_SYMBOL, "RSP", "IEF"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + sp500_universe
+    market_symbols = ["SPY", "QQQ", VIX_PROXY_SYMBOL, VIX3M_PROXY_SYMBOL, "RSP", "IEF", "GLD"] + list(CREDIT_PAIR) + list(SECTOR_ETFS.values()) + SAFE_HAVEN_SYMBOLS + BROAD_OPTIONS_SYMBOLS + sp500_universe
     all_symbols = list(set(market_symbols + watchlist_symbols))
 
     logger.info("Fetching daily bars for %d symbols", len(all_symbols))
@@ -3080,6 +3320,10 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         universe_symbols=sp500_universe,
     )
 
+    earnings_calendar = compute_earnings_calendar(sp500_universe, watchlist_symbols, output_dir)
+    risk_rotation = compute_risk_rotation(bars, days=20)
+    macro_dates = compute_macro_dates(lookahead_days=14)
+
     lenses = {
         "trend_stress": {
             "score": trend_stress_score,
@@ -3130,6 +3374,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "vol_credit": vol_credit,
         "fundamentals_score": fundamentals_score,
         "macro_snapshot": macro_snapshot,
+        "earnings_calendar": earnings_calendar,
+        "risk_rotation": risk_rotation,
+        "macro_dates": macro_dates,
         "fmp_fundamental_breadth": fmp_fundamental_breadth,
         "fmp_earnings_momentum": fmp_earnings_momentum,
         "fmp_credit_quality": fmp_credit_quality,

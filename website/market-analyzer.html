@@ -290,6 +290,28 @@
         .macro-bear{color:var(--red);}
         .macro-neutral{color:var(--text);}
 
+        .watch-card{border:1px solid var(--border);border-radius:14px;}
+        .watch-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+        @media(min-width:720px){.watch-grid{grid-template-columns:1fr 1fr;}}
+        .watch-col-title{font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+        .watch-list{display:flex;flex-direction:column;gap:6px;}
+        .watch-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;}
+        .watch-row-left{display:flex;align-items:center;gap:10px;}
+        .watch-date{font-size:10px;font-weight:700;color:var(--muted);min-width:44px;text-transform:uppercase;}
+        .watch-name{font-size:12px;font-weight:600;color:var(--text);}
+        .watch-sub{font-size:10px;color:var(--muted);}
+        .watch-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:12px;}
+        .watch-badge.type-fomc{background:rgba(181,107,255,.18);color:var(--purple);}
+        .watch-badge.type-data{background:rgba(0,217,255,.18);color:var(--cyan);}
+        .watch-foot{margin-top:8px;font-size:10px;color:var(--muted);line-height:1.4;}
+
+        .rotation-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+        @media(min-width:720px){.rotation-grid{grid-template-columns:repeat(2,1fr);}}
+        .rotation-chart-wrap{display:flex;flex-direction:column;gap:6px;}
+        .rotation-chart-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;}
+        .rotation-chart-sub{font-size:10px;color:var(--muted);}
+        .rotation-mini{height:90px;width:100%;background:rgba(255,255,255,.03);border-radius:8px;}
+
         /* Sector chart */
         .sector-chart{
             background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
@@ -573,6 +595,22 @@
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
+        <div class="section-title fade">What to Watch This Week</div>
+        <p class="section-subtitle fade">Forward macro releases and scheduled S&amp;P 500 earnings.</p>
+        <section class="card watch-card fade" id="watch-card" style="padding:18px;">
+            <div class="watch-grid" id="watch-grid">
+                <div class="watch-col" id="watch-macro">
+                    <div class="watch-col-title">Macro Calendar</div>
+                    <div class="watch-list" id="watch-macro-list">—</div>
+                </div>
+                <div class="watch-col" id="watch-earnings">
+                    <div class="watch-col-title">S&amp;P 500 Earnings</div>
+                    <div class="watch-list" id="watch-earnings-list">—</div>
+                    <div class="watch-foot" id="watch-earnings-foot"></div>
+                </div>
+            </div>
+        </section>
+
         <div class="section-title fade">Market Radar History</div>
         <section class="card fade" id="history-card" style="padding:18px;">
             <div id="history-chart" style="width:100%;height:160px;"></div>
@@ -590,6 +628,13 @@
         <div class="section-title fade">The 5 Lenses</div>
         <p class="section-subtitle fade">Each lens scores 0–100 and feeds the Market Radar. Together they show what the market is feeling beneath the headlines.</p>
         <section class="lenses fade" id="lenses"></section>
+
+        <div class="section-title fade">Risk Rotation</div>
+        <p class="section-subtitle fade">20-day performance spreads between risk-on and risk-off proxies.</p>
+        <section class="card fade" id="rotation-card" style="padding:18px;">
+            <div id="rotation-charts" style="width:100%;"></div>
+            <div class="rotation-legend" id="rotation-legend" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted);"></div>
+        </section>
 
         <div class="section-title fade">Sector Rotation</div>
         <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
@@ -705,6 +750,7 @@
         function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
         function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '—' : (n>=0?'+':'')+fmt(n,2)+'%'; }
         function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}) : '—'; }
+        function fmtDateShort(iso){ return iso ? new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—'; }
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
         function scoreColor(s){
@@ -897,6 +943,99 @@
             });
         }
 
+        function renderWhatToWatch(c){
+            const ec = c.earnings_calendar || {};
+            const md = c.macro_dates || {};
+
+            const macroList = document.getElementById('watch-macro-list');
+            const earningsList = document.getElementById('watch-earnings-list');
+            const earningsFoot = document.getElementById('watch-earnings-foot');
+
+            const events = md.events || [];
+            if (events.length === 0) {
+                const next = (md.next_after || []).slice(0, 3);
+                macroList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">—</span><div><div class="watch-name">No major macro releases in the next ${md.lookahead_days || 14} days</div></div></div></div>` +
+                    next.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
+            } else {
+                macroList.innerHTML = events.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}${e.span ? `<div class="watch-sub">${e.span}</div>` : ''}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
+            }
+
+            const watchlist = ec.watchlist || [];
+            const top = ec.top_sp500 || [];
+            const rows = [];
+            if (watchlist.length) {
+                rows.push(...watchlist.slice(0, 3).map(e => ({...e, badge: 'WATCHLIST'})));
+            }
+            const used = new Set(watchlist.map(e => e.symbol));
+            rows.push(...top.filter(e => !used.has(e.symbol)).slice(0, 7));
+
+            if (rows.length === 0) {
+                earningsList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">—</span><div><div class="watch-name">No scheduled S&amp;P 500 reporters this week</div></div></div></div>`;
+                if (ec.total_count != null) earningsFoot.textContent = 'Live earnings feed unavailable; seed will refresh weekly.';
+            } else {
+                earningsList.innerHTML = rows.map(e => {
+                    const timeLabel = (e.time || '').replace('time-', '').replace('pre-market','Pre').replace('after-hours','AH').replace('not-supplied','—');
+                    const dateStr = fmtDateShort(e.date || ec.week_range?.start);
+                    return `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${dateStr}</span><div><div class="watch-name">${e.symbol}${e.name ? ` · ${e.name.split(' ').slice(0,2).join(' ')}` : ''}</div><div class="watch-sub">${timeLabel}${e.epsForecast ? ` · EPS est ${e.epsForecast}` : ''}</div></div></div>${e.badge ? `<span class="watch-badge type-${e.badge === 'WATCHLIST' ? 'fomc' : 'data'}">${e.badge}</span>` : ''}</div>`;
+                }).join('');
+                const total = ec.total_count ?? rows.length;
+                const sp500Count = ec.sp500_count ?? rows.length;
+                earningsFoot.textContent = `${sp500Count} S&P 500 reporters through ${fmtDateShort(ec.week_range?.end)}${ec.sp500_marketcap_billions ? ` · ~$${ec.sp500_marketcap_billions}B market cap` : ''}. Live feed where available; gap-filled by weekly seed.`;
+            }
+        }
+
+        function renderRiskRotation(c){
+            const container = document.getElementById('rotation-charts');
+            const legend = document.getElementById('rotation-legend');
+            if (!container) return;
+            const data = c.risk_rotation || {};
+            const pairs = data.pairs || [];
+            if (pairs.length === 0) {
+                container.innerHTML = '<div style="color:var(--muted);font-size:12px;">Risk rotation data loading…</div>';
+                if (legend) legend.innerHTML = '';
+                return;
+            }
+
+            const pairTitles = {
+                'QQQ_RSP': {title: 'Growth vs Equal-Weight', on: 'Growth leads'},
+                'XLY_XLP': {title: 'Cyclicals vs Defensives', on: 'Cyclicals lead'},
+                'HYG_LQD': {title: 'High Yield vs IG Credit', on: 'Credit risk-on'},
+                'GLD_TLT': {title: 'Gold vs Long Treasuries', on: 'Gold leads'},
+            };
+
+            const chartEls = [];
+            const legendEls = [];
+
+            pairs.forEach(p => {
+                const meta = pairTitles[p.pair] || {title: p.pair.replace('_',' vs '), on: p.leader + ' leads'};
+                const value = p.spread_20d_pct ?? 0;
+                const isRiskOn = p.direction === 'risk-on';
+                const color = isRiskOn ? 'var(--green)' : 'var(--red)';
+                const sub = `${meta.on} · ${isRiskOn ? '+' : '-'}${fmt(value, 1)}pp`;
+                const svg = renderSparkline(p.series || [], color);
+                chartEls.push(`<div class="rotation-chart-wrap"><div class="rotation-chart-title"><span>${meta.title}</span><span style="color:${color};font-weight:800;">${fmt(value,1)}pp</span></div><div class="rotation-chart-sub">${sub}</div><div class="rotation-mini">${svg}</div></div>`);
+                legendEls.push(`<span style="color:${color};">●</span> ${meta.title}`);
+            });
+
+            container.innerHTML = `<div class="rotation-grid">${chartEls.join('')}</div>`;
+            if (legend) legend.innerHTML = legendEls.join('');
+        }
+
+        function renderSparkline(series, color){
+            if (!series || series.length < 2) return '';
+            const w = 300, h = 90, pad = {top: 6, right: 6, bottom: 6, left: 6};
+            const iw = w - pad.left - pad.right;
+            const ih = h - pad.top - pad.bottom;
+            const min = Math.min(...series), max = Math.max(...series);
+            const range = Math.max(max - min, 0.001);
+            const xStep = iw / (series.length - 1);
+            const xs = i => pad.left + i * xStep;
+            const ys = v => pad.top + ih - ((v - min) / range) * ih;
+            let d = `M${xs(0)},${ys(series[0])}`;
+            for (let i = 1; i < series.length; i++) d += ` L${xs(i)},${ys(series[i])}`;
+            return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        }
+
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
@@ -927,6 +1066,8 @@
             const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
 
             renderMacroSnapshot(comp, regime);
+            renderWhatToWatch(comp);
+            renderRiskRotation(comp);
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
             // Brief
