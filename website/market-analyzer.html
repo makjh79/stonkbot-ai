@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v106-breadth-contradictions';
+            window.__RADAR_VERSION='20261216-radar-v107-fundamentals-tidy';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v106-breadth-contradictions">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v107-fundamentals-tidy">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -908,18 +908,8 @@
         }
 
         function fundamentalsDetail(c) {
-            // Full lens detail: the complementary breakdown, avoiding exact repetition of the vital line.
-            const fb = c.fmp_fundamental_breadth?.aggregate || {};
-            const em = c.fmp_earnings_momentum || {};
-            const cq = c.fmp_credit_quality?.medians || {};
-            const parts = [];
-            if (fb.eps_growth != null) parts.push(`${Math.round(fb.eps_growth)}% EPS growth`);
-            if (em.eps_revision_score != null) parts.push(`EPS revisions ${Math.round(em.eps_revision_score)}`);
-            if (em.revenue_revision_score != null) parts.push(`revenue revisions ${Math.round(em.revenue_revision_score)}`);
-            if (cq.debt_equity != null) parts.push(`median D/E ${fmt(cq.debt_equity, 2)}`);
-            if (cq.current_ratio != null) parts.push(`current ratio ${fmt(cq.current_ratio, 2)}`);
-            if (cq.interest_coverage != null) parts.push(`interest coverage ${fmt(cq.interest_coverage, 1)}×`);
-            return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
+            // Short prompt so the visible line doesn't duplicate the expanded grid.
+            return 'Tap for the full earnings, credit, and cash-flow breakdown.';
         }
 
         function renderMacroFlags(c){
@@ -1179,7 +1169,7 @@
                         <div class="lens-right">
                             <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
                             <div class="lens-summary">${l.summary}</div>
-                            <div class="lens-detail">${l.detail}</div>
+                            ${l.detail ? `<div class="lens-detail">${l.detail}</div>` : ''}
                         </div>
                     </div>
                     <div class="lens-toggle">Tap to expand raw inputs</div>
