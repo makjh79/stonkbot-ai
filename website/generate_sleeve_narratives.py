@@ -1954,6 +1954,7 @@ def build_watchlist_sleeve_fields(symbol: str, data: dict) -> dict:
         buy_reason = "Outside current momentum sleeve."
 
     return {
+        "fmp": _fmp_fundamentals_snapshot(symbol),
         "readiness_score": round(readiness, 1),
         "confirmation_count": conf.get("confirmation_count", data.get("confirmation_count", 6)),
         "confirmations": conf_out,

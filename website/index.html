@@ -12777,130 +12777,127 @@ function updateDashboard(data, marketStatus) {
                 }
             }
 
-            const bodyHtml = `
+                        const bodyHtml = `
                 <div class="stock-detail-sheet">
                     <div class="stock-detail-handle"></div>
-                    <div class="stock-detail-body" style="padding: 1.25rem 1.25rem 1.5rem;">
-                        <!-- Header: symbol + close -->
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div class="stock-detail-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+
+                        <!-- Header -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                             <div>
                                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px;">${stock.symbol}</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${stock.company}</div>
-                                ${earningsChipHtml(symbol)}
+                                ${earningsChipHtml(stock.symbol)}
                             </div>
                             <button onclick="closeStockDetail()" style="background: rgba(255,255,255,0.05); border: none; color: var(--text-secondary); width: 32px; height: 32px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
                         </div>
 
-                        <!-- Entry gate note (popup only) -->
-                        ${entryGateNote ? `<div style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; background: rgba(251, 191, 36, 0.08); border-left: 3px solid rgba(251, 191, 36, 0.55); border-radius: 8px; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.9rem;"><span style="flex-shrink: 0; font-size: 0.85rem; line-height: 1.4;">i️</span><span>${entryGateNote}</span></div>` : ''}
+                        <!-- Context badges -->
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span class="popup-badge ${isHeld ? 'popup-badge-status' : 'popup-badge-watch'}">${tierLabel}</span>
+                            <span class="popup-badge">Rank #${stock.rank || '—'}</span>
+                            <span class="popup-badge">Score ${(stock.readinessScore || stock.readiness_score || 0).toFixed(0)}</span>
+                            ${stock.sector ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${stock.sector}</span>` : ''}
+                        </div>
 
-                        <!-- Price + change -->
-                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 0.4rem;">
+                        ${(() => {
+                            const factors = buildFactorChips(stock.confirmations || {}, stock.confirmation_count || 0, stock.momentum_score || null);
+                            return factors;
+                        })()}
+
+                        <!-- Price hero -->
+                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
                             <div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">$${stock.price.toFixed(2)}</div>
-                            </div>
-                            <div style="text-align: right;">
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: ${changeColor};">${stock.changePct >= 0 ? '▲' : '▼'} ${Math.abs(stock.changePct).toFixed(2)}%</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">
-                                    ${stock.premarket_change_pct != null ? `Pre-market <span style="color: ${stock.premarket_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${stock.premarket_change_pct >= 0 ? '+' : ''}${stock.premarket_change_pct}%</span>` : stock.afterhours_change_pct != null ? `After-hours <span style="color: ${stock.afterhours_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${stock.afterhours_change_pct >= 0 ? '+' : ''}${stock.afterhours_change_pct}%</span>` : 'today'}
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.85rem; font-weight: 800; color: var(--text-primary);">$${(stock.price || 0).toFixed(2)}</div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">
+                                    ${sessionLabel !== '-' ? `<span style="color:${sessionColor}">${sessionLabel}</span> · ${sessionSub}` : ''}
+                                    ${stock.premarket_change_pct != null || stock.afterhours_change_pct != null ? `<br>${stock.premarket_change_pct != null ? `Pre-market <span style="color: ${stock.premarket_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${stock.premarket_change_pct >= 0 ? '+' : ''}${stock.premarket_change_pct}%</span>` : stock.afterhours_change_pct != null ? `After-hours <span style="color: ${stock.afterhours_change_pct >= 0 ? '#22c55e' : '#ef4444'};">${stock.afterhours_change_pct >= 0 ? '+' : ''}${stock.afterhours_change_pct}%</span>` : ''}` : ''}
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Metrics grid: 3-up, consistent -->
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; margin-bottom: 0.9rem; align-items: stretch;">
-                            <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">Status</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 3px 0;">${BotScore.toFixed ? BotScore.toFixed(0) : BotScore}</div>
-                                <div style="font-size: 0.65rem; color: ${tierColor}; opacity: 0.75;">${tierLabel}</div>
-                            </div>
-                            <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">RSI</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 3px 0;">${rsi.toFixed(0)}</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted);">${rsi <= 35 ? 'OVERSOLD' : rsi >= 70 ? 'OVERBOUGHT' : 'NEUTRAL'}</div>
-                            </div>
-                            <div style="background: rgba(255,255,255,0.03); border: none; border-radius: 10px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-start; min-height: 4rem;">
-                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px;">Range</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: ${sessionColor}; margin: 3px 0;">${sessionLabel}</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted);">${sessionSub || 'no data'}${wlOptionsIV && wlOptionsIV > 0 ? ' · IV ' + (wlOptionsIV * 100).toFixed(0) + '%' : ''}</div>
-                            </div>
-                        </div>
-
-                        <!-- Entry rule + rank: honest for a rank-based momentum strategy -->
-                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.9rem;">
-                            <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
-                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Buy rule</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #22c55e; font-weight: 700;">Breaks into top 8</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 1px;">bought at next monthly review</div>
-                            </div>
-                            <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
-                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Current rank</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: #22c55e; font-weight: 700;">#${stock.rank || '—'}</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 1px;">${rankSub}</div>
+                            <div style="text-align: right;">
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: ${changeColor};">${stock.changePct >= 0 ? '▲' : '▼'} ${Math.abs(stock.changePct || 0).toFixed(2)}%</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">today</div>
                             </div>
                         </div>
 
                         ${(() => {
-                            const conf = { ...(stock.confirmations || {}) };
-                            const count = stock.confirmation_count || 0;
-                            return buildFactorChips(conf, count, stock.momentum_score || null);
+                            const fmp = (watchlistNarrativesCache[stock.symbol] || {}).fmp || {};
+                            return fmp.market_cap && fmp.market_cap !== '—' ? `
+                        <!-- Snapshot -->
+                        <div class="popup-card">
+                            <div class="popup-card-title">Snapshot</div>
+                            <div class="popup-grid popup-grid-4">
+                                <div class="popup-cell">
+                                    <div class="popup-label">Market cap</div>
+                                    <div class="popup-mono">${fmp.market_cap}</div>
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">Rev growth</div>
+                                    <div class="popup-mono" style="color: ${fmp.revenue_growth && String(fmp.revenue_growth).startsWith('+') ? '#22c55e' : 'var(--text-primary)'}">${fmp.revenue_growth}</div>
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">Net margin</div>
+                                    <div class="popup-mono">${fmp.net_margin}</div>
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">P/E (TTM)</div>
+                                    <div class="popup-mono">${fmp.pe_ratio}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ` : '';
                         })()}
 
-                        <!-- What it is -->
-                        <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                            <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">What it is</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${(watchlistNarrativesCache[symbol] || {}).whatItIs || (()=>{
-                                const info = (typeof companyInfo !== 'undefined' && companyInfo[symbol]) || {};
-                                const desc = stock.description || info.description || (info.company ? `${info.company} — ${info.strategy || symbol}` : null);
-                                if (desc) {
-                                    return `${desc} The stock is currently trading at $${stock.price.toFixed(2)}, ${stock.changePct >= 0 ? 'up' : 'down'} ${Math.abs(stock.changePct).toFixed(2)}% on the day, and sits at rank #${stock.rank || '-'} in our relative-strength scan with a momentum score of ${stock.score != null ? (stock.score * 100).toFixed(2) + '%' : '—'}.`;
-                                }
-                                return `${symbol} is currently trading at $${stock.price.toFixed(2)}, ${stock.changePct >= 0 ? 'up' : 'down'} ${Math.abs(stock.changePct).toFixed(2)}% on the day. It ranks #${stock.rank || '-'} in our relative-strength scan with a momentum score of ${stock.score != null ? (stock.score * 100).toFixed(2) + '%' : '—'}, based on trailing 21-day versus 252-day performance versus the S&P 500.`;
-                            })()}</div>
+                        <!-- Position levels -->
+                        <div class="popup-card">
+                            <div class="popup-card-title">Position levels</div>
+                            <div class="popup-grid popup-grid-4">
+                                <div class="popup-cell">
+                                    <div class="popup-label">Current rank</div>
+                                    <div class="popup-mono">#${stock.rank || '—'}</div>
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">To top 8</div>
+                                    <div class="popup-mono" style="color: ${stock.rank && stock.rank <= 8 ? '#22c55e' : 'var(--text-primary)'}">${stock.dist_to_top10 != null ? (stock.dist_to_top10 * 100).toFixed(1) + '%' : '—'}</div>
+                                    ${stock.dist_to_top10 != null && stock.rank > 8 ? '<div class="popup-sub">above cutoff</div>' : ''}
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">Stop reference</div>
+                                    <div class="popup-mono" style="color: var(--accent-red);">$${(stock.stopLoss || stock.hard_stop || stock.trailing_stop || 0).toFixed(2)}</div>
+                                </div>
+                                <div class="popup-cell">
+                                    <div class="popup-label">+50% target</div>
+                                    <div class="popup-mono" style="color: #22c55e;">$${(stock.profit50 || stock.targetAggressive || 0).toFixed(2)}</div>
+                                </div>
+                            </div>
+                            <div class="popup-note">Buy rule: breaks into top 8. Real entries are rank-based; levels are illustrative only.</div>
                         </div>
 
-                        <!-- Why on watchlist -->
-                        <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                            <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Why on watchlist</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${(watchlistNarrativesCache[symbol] || {}).whyOnWatchlist || (()=>{
-                                const info = (typeof companyInfo !== 'undefined' && companyInfo[symbol]) || {};
-                                let base = `We are watching ${symbol} because its price action over the trailing 252-day window has outperformed the broader market, placing it in the upper tier of our momentum screen.`;
-                                if (info.strategy) base += ` From a fundamental angle, ${info.strategy.toLowerCase()}, which is the type of operating story that tends to translate into sustained relative strength when the cycle is working.`;
-                                base += ` With a score of ${stock.score != null ? (stock.score * 100).toFixed(2) + '%' : '—'} and ${stock.dist_to_top10 != null ? (stock.dist_to_top10 * 100).toFixed(2) + '%' : '—'} to the current top-10 cutoff, this is a name we want to track closely.`;
-                                return base;
-                            })()}</div>
+                        ${tier === 'WATCHLIST' ? `
+                        <!-- Entry gate note -->
+                        <div style="padding: 0.5rem 0.7rem; background: rgba(251, 191, 36, 0.08); border-left: 3px solid rgba(251, 191, 36, 0.55); border-radius: 8px; font-size: 0.7rem; color: var(--text-secondary); line-height: 1.4;">
+                            <span style="margin-right: 0.4rem;">⚡</span>${entryGateNote}
                         </div>
+                        ` : ''}
 
-                        <!-- What triggers a buy -->
-                        <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                            <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">What triggers a buy</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${(watchlistNarrativesCache[symbol] || {}).whatTriggersBuy || `We buy ${symbol} if its 12-month momentum rank reaches 8 or stronger against the 35-name universe while the DM-6 gate stays risk-on. Current holdings keep their seats until they fall past rank 12.`}</div>
-                        </div>
-
-                        <!-- Catalyst -->
-                        <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                            <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Catalyst</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${(watchlistNarrativesCache[symbol] || {}).catalyst || (()=>{
-                                const info = (typeof companyInfo !== 'undefined' && companyInfo[symbol]) || {};
-                                let base = `The near-term driver is technical momentum: the stock is carrying a relative-strength score of ${stock.score != null ? (stock.score * 100).toFixed(2) + '%' : '—'} and is ${stock.dist_to_top10 != null ? (stock.dist_to_top10 * 100).toFixed(2) + '%' : '—'} from the momentum cutoff.`;
-                                if (info.catalyst) base += ` From a fundamentals standpoint, ${info.catalyst.toLowerCase()}.`;
-                                return base;
-                            })()}</div>
+                        <!-- Investment case -->
+                        <div class="popup-card">
+                            <div class="popup-card-title popup-card-title-blue">Why we're watching</div>
+                            <div class="popup-prose">
+                                ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs}</p>` : ''}
+                                ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist ? `<p><strong style="color: var(--text-primary);">Why on watchlist.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist}</p>` : ''}
+                                ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy ? `<p><strong style="color: var(--text-primary);">What triggers a buy.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy}</p>` : ''}
+                                ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst}</p>` : ''}
+                            </div>
                         </div>
 
                         <!-- Risk -->
-                        <div style="margin-bottom: 0.6rem; padding: 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 12px;">
-                            <div style="font-size: 0.65rem; color: var(--accent-red); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">⚠ Risk</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">${(watchlistNarrativesCache[symbol] || {}).risk || (()=>{
-                                const info = (typeof companyInfo !== 'undefined' && companyInfo[symbol]) || {};
-                                let base = `Relative-strength strategies can turn quickly. If ${symbol} loses momentum or the sector rotates, the stock could fall back down the ranks before an entry ever triggers.`;
-                                if (info.risk) base += ` Company-specific considerations include ${info.risk.toLowerCase()}.`;
-                                base += ` The stop and target levels shown are illustrative only and not a live recommendation.`;
-                                return base;
-                            })()}</div>
+                        <div class="popup-card">
+                            <div class="popup-card-title popup-card-title-red">Risk</div>
+                            <div class="popup-prose">${(watchlistNarrativesCache[stock.symbol] || {}).risk || `Relative-strength strategies can turn quickly. If ${stock.symbol} loses momentum or the sector rotates, the stock could fall back down the ranks before an entry ever triggers.`}</div>
                         </div>
 
-                        <!-- News: compact -->
+                        <!-- Latest news -->
                         <div id="sentiment-section">
                             <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Latest news</div>
                             <div id="sentiment-content">
@@ -12914,7 +12911,6 @@ function updateDashboard(data, marketStatus) {
                 </div>
 `;
 
-            modal.innerHTML = bodyHtml;
             document.body.appendChild(modal);
             modal.onclick = function(e) { if (e.target === modal) closeStockDetail(); };
             requestAnimationFrame(() => modal.classList.add('active'));
