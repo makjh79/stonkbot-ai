@@ -10129,7 +10129,7 @@ function updateDashboard(data, marketStatus) {
             }).join('');
             return `
                 <div style="margin-bottom: 0.9rem;">
-                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Factors  <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span></div>
+                    <div style="font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Signal health <span style="color: var(--text-muted); font-weight: 400;">${factors.filter(f => f.ok).length}/${factors.length}</span></div>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; max-height: 2.2em; overflow: hidden;">${chips}</div>
                 </div>
             `;
@@ -10303,6 +10303,8 @@ function updateDashboard(data, marketStatus) {
                         ${preGenerated.fmp && preGenerated.fmp.industry && preGenerated.fmp.industry !== '—' ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${preGenerated.fmp.industry}</span>` : ''}
                     </div>
 
+                    ${factorChipsHtml}
+
                     <!-- Price hero -->
                     ${position ? `
                     <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -10389,9 +10391,6 @@ function updateDashboard(data, marketStatus) {
                         const cooldownLine = getSymbolCooldownState(symbol, GUARDRAILS_CONFIG.stop_cooldown_hours);
                         return cooldownLine ? `<div style="padding: 0.5rem 0.7rem; background: rgba(255,255,255,0.03); border: none; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;"><span style="margin-right: 0.4rem;">⏱️</span>${cooldownLine}</div>` : '';
                     })()}
-
-                    ${factorChipsHtml}
-
                     <!-- Investment case: combine what/why/catalyst -->
                     <div class="popup-card">
                         <div class="popup-card-title popup-card-title-blue">Why this matters</div>
