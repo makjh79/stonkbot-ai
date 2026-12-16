@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261209-tier-borders" content="20261209-tier-borders">
-    <script>(function(){var v='20261209-tier-borders';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-confirmation-fix" content="20261217-confirmation-fix">
+    <script>(function(){var v='20261217-confirmation-fix';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -11930,7 +11930,7 @@ function updateDashboard(data, marketStatus) {
                     readinessScore: data.readinessScore || data.readiness_score || 0,
                     readinessTag: readinessTag,
                     tierReason: data.tier_reason || '',
-                    confirmationCount: data.confirmation_count || 0,
+                    confirmation_count: data.confirmation_count || 0,
                     confirmations: data.confirmations || {},
                     // Alpaca paid data fields - passed through to popup
                     tier: data.buy_status === 'hold' ? 'HELD' : 'WATCHLIST',
@@ -12612,10 +12612,6 @@ function updateDashboard(data, marketStatus) {
                         <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).whyOnWatchlist || stock.strategy}</div>
                     </div>
                     <div style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
-                        <div style="font-size: var(--text-xs); color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">What triggers a buy</div>
-                        <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).whatTriggersBuy || 'Bought when its 12-month momentum rank reaches 8 or better against the 35-name universe, while the DM-6 gate (QQQ vs SHY/GLD/TLT) is risk-on. Holdings exit past rank 12.'}</div>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
                         <div style="font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Catalyst</div>
                         <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">${(watchlistNarrativesCache[symbol] || {}).catalyst || 'No active catalyst - monitoring signal score and volume.'}</div>
                     </div>
@@ -12662,7 +12658,7 @@ function updateDashboard(data, marketStatus) {
             }
         }
 
-        function getWatchlistStatus(signal, BotScore, rsi) {
+        function getWatchlistStatus(signal, rsi) {
             const tier = stock.buy_status === 'hold' ? 'HELD' : 'WATCHLIST';
             if (tier === 'HELD') return { text: 'Held in strategy', color: '#06b6d4' };
             if (tier === 'WATCHLIST') return { text: 'Watchlist candidate', color: '#9ca3af' };
@@ -12682,7 +12678,131 @@ function updateDashboard(data, marketStatus) {
         }
 
         // Watchlist popup - clean trading brief
-        async function showStockDetail(symbol, isRefresh = false) {
+        function buildTechLevelsCard(stock) {
+            const conf = stock.confirmations || {};
+            const count = stock.confirmation_count || 0;
+            const rank = stock.rank || 40;
+            const price = stock.price || 0;
+            const rsi = stock.rsi || 50;
+            const rawP = (typeof aiWatchlistPrices !== 'undefined' ? aiWatchlistPrices[stock.symbol] : {}) || {};
+            const vwap = rawP.daily_vwap;
+            const sessionHigh = rawP.daily_high;
+            const sessionLow = rawP.daily_low;
+            const relVol = rawP.avg_volume > 0 ? (rawP.volume / rawP.avg_volume) : 0;
+            const ema200 = ((stock.indicators || {}).ema_200) || null;
+
+            // Collect passed / missing conditions for readable sentences
+            const hasMOM = conf.MOM === true;
+            const emaAbove = conf.EMA === true;
+            const vwapAbove = conf.VWAP === true;
+            const volSpike = conf.VOL === true;
+            const macdCross = conf.MACD === true;
+            const secStrong = conf.SEC === true;
+            const gateOpen = count >= 4 && hasMOM && rank <= 8;
+
+            // Build a flowing, analyst-style narrative for a retail trader
+            const sym = stock.symbol;
+            const isHeld = stock.buy_status === 'hold';
+
+            // Section 1: Setup sentence (rank, momentum, confirmation count)
+            let setup = [];
+            if (isHeld) {
+                setup.push(`${sym} is currently held in the sleeve, so the buy‑trigger question is settled; the relevant issue is whether it can maintain enough positive momentum to stay there.`);
+            } else {
+                if (gateOpen) {
+                    setup.push(`${sym} is setting up constructively.`);
+                } else {
+                    setup.push(`${sym} is not yet at a buy point.`);
+                }
+                setup.push(`It is ranked <strong>#${rank}</strong> in the current universe scan, ${rank <= 8 ? 'inside the top‑8 buy zone' : 'outside the top‑8 buy zone it needs to clear'}.`);
+            }
+
+            const momText = hasMOM
+                ? 'twelve‑month momentum is confirming positively'
+                : 'twelve‑month momentum has yet to confirm';
+            const confText = count >= 4
+                ? `${count} technical entry checks are passing`
+                : `only ${count} of the technical entry checks are passing`;
+            setup.push(`From a rules‑based read, ${momText}, and ${confText}.`);
+
+            const setupParagraph = setup.join(' ');
+
+            // Section 2: Trend-structure sentence (EMA, VWAP, session range)
+            let trendSentence = '';
+            if (ema200 || vwap || (sessionHigh != null && sessionLow != null)) {
+                const trendParts = [];
+                if (ema200) {
+                    trendParts.push(emaAbove
+                        ? `it is trading above the 200‑day EMA at $${ema200.toFixed(2)}`
+                        : `it remains below the 200‑day EMA at $${ema200.toFixed(2)}, so a reclaim would improve the picture`);
+                }
+                if (vwap) {
+                    const vwapPct = ((price - vwap) / vwap * 100).toFixed(2);
+                    trendParts.push(price >= vwap
+                        ? `the live VWAP is $${vwap.toFixed(2)} and price is holding ${vwapPct}% above it`
+                        : `the live VWAP is $${vwap.toFixed(2)} and price is ${Math.abs(vwapPct).toFixed(2)}% below it`);
+                }
+                if (sessionHigh != null && sessionLow != null) {
+                    const rangePos = ((price - sessionLow) / (sessionHigh - sessionLow) * 100).toFixed(1);
+                    trendParts.push(`today's range sits at $${sessionLow.toFixed(2)}–$${sessionHigh.toFixed(2)}, with price roughly at the ${rangePos}% mark`);
+                }
+                if (trendParts.length > 1) {
+                    const last = trendParts.pop();
+                    trendSentence = `Combine that with the tape: ${trendParts.join(', ')}, and ${last}.`;
+                } else {
+                    trendSentence = `On the tape, ${trendParts[0]}.`;
+                }
+            }
+
+            // Section 3: Volume / MACD / RSI sentence
+            let followThrough = [];
+            if (relVol > 0) {
+                followThrough.push(relVol >= 1.15
+                    ? `volume is running at roughly ${relVol.toFixed(1)}× the 20‑day average, suggesting genuine participation rather than thin‑market noise`
+                    : `volume is around ${relVol.toFixed(1)}× average, so a pickup in participation would add credibility to any breakout`);
+            }
+            if (macdCross) {
+                followThrough.push('MACD is turning bullish');
+            }
+            let followSentence = '';
+            if (followThrough.length) {
+                followSentence = `For follow‑through, ${followThrough.join(' and ')}.`;
+            }
+
+            let rsiSentence = '';
+            if (rsi < 30) {
+                rsiSentence = `RSI is near ${rsi.toFixed(1)}, which is getting oversold; a bounce is plausible, but the bot still needs rank and momentum confirmation before acting rather than buying purely on a mean-reversion cue.`;
+            } else if (rsi > 70) {
+                rsiSentence = `RSI is near ${rsi.toFixed(1)}, so the name is extended and the risk/reward of chasing here is unattractive; the bot would rather wait for a pullback into support.`;
+            }
+
+            // Section 4: Conclusion
+            let conclusion = '';
+            if (isHeld) {
+                conclusion = `Bottom line: no new buy is required, but a drop out of the top‑8 or a loss of support would flag the position for an exit review at the next close.`;
+            } else if (gateOpen) {
+                conclusion = `Bottom line: the conditions for entry are met, and the bot would look to open a position after the next close‑of‑day review unless the defensive macro gate shifts materially.`;
+            } else {
+                conclusion = `Bottom line: this is a wait‑and‑watch setup. A break into the top&nbsp;8, supported by clean momentum, better volume, and a hold above key technical levels, would be the point to flip the buy flag.`;
+            }
+
+            // Assemble into two cohesive paragraphs at most
+            let p1 = setupParagraph;
+            if (trendSentence) p1 += ` ${trendSentence}`;
+            if (followSentence) p1 += ` ${followSentence}`;
+            if (rsiSentence) p1 += ` ${rsiSentence}`;
+
+            const paragraphs = `<p style="margin-bottom:0.5rem;">${p1}</p><p style="margin-bottom:0.5rem;">${conclusion}</p>`;
+
+            return `<div class="popup-card">
+    <div class="popup-card-title popup-card-title-blue">What triggers a buy</div>
+    <div class="popup-prose" style="font-size:0.75rem; line-height:1.6;">
+        ${paragraphs}
+    </div>
+</div>`;
+        }
+
+async function showStockDetail(symbol, isRefresh = false) {
             if (Object.keys(watchlistNarrativesCache).length === 0) {
                 await fetchWatchlistNarratives().catch(() => {});
             }
@@ -12710,7 +12830,6 @@ function updateDashboard(data, marketStatus) {
             modal.className = 'stock-detail-overlay';
 
             const signal = stock.signal || 'WAIT';
-            const BotScore = stock.readinessScore || 50;
 
             // Build a portfolio positions map from latest portfolio data
             let portfolioPositions = {};
@@ -12728,27 +12847,13 @@ function updateDashboard(data, marketStatus) {
             const tierBg = tier === 'HELD' ? 'rgba(6,182,212,0.15)' : 'rgba(156,163,175,0.08)';
             const tierLabel = tier === 'HELD' ? 'HELD' : 'WATCHLIST';
 
-            // Derive a Bot weight for display: 10% for current/prime Bot positions,
-            // otherwise scale readinessScore toward a 5% max placeholder.
-            const BotWeight = isHeld
-                ? 0.10
-                : Math.max(0, Math.min(0.05, (BotScore / 100) * 0.05));
             const rsi = stock.rsi || 50;
             const changeColor = stock.changePct >= 0 ? '#22c55e' : '#ef4444';
             const strategyShort = simplifyStrategy(stock.strategy, symbol);
 
-            // Entry gate note (popup only)
-            const entryGateNote = tier === 'HELD'
-                ? 'Currently held in the strategy.'
-                : 'Not currently held in the strategy.';
 
-            // Exit levels
-            // Honest rank-based framing: a momentum strategy has no fixed stop/target
-            const rankSub = stock.buy_status === 'hold'
-                ? 'held in the current basket'
-                : (stock.rank && stock.rank <= 8)
-                    ? 'in the buy zone'
-                    : (stock.rank ? (stock.rank - 8) + ' spot' + (stock.rank - 8 === 1 ? '' : 's') + ' from the cut' : 'in the strength rankings');
+
+
 
             // Get options IV from watchlist data (not preGenerated which is holdings-only)
             const wlOptionsIV = stock.options_implied_vol || null;
@@ -12796,7 +12901,7 @@ function updateDashboard(data, marketStatus) {
                         <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                             ${isHeld ? `<span class="popup-badge popup-badge-status">${tierLabel}</span>` : ''}
                             <span class="popup-badge">Rank #${stock.rank || '—'}</span>
-                            <span class="popup-badge">Score ${(stock.readinessScore || stock.readiness_score || 0).toFixed(0)}</span>
+
                             ${stock.sector ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${stock.sector}</span>` : ''}
                         </div>
 
@@ -12848,41 +12953,18 @@ function updateDashboard(data, marketStatus) {
                         ` : '';
                         })()}
 
-                        <!-- Position levels -->
-                        <div class="popup-card">
-                            <div class="popup-card-title">Position levels</div>
-                            <div class="popup-grid popup-grid-4">
-                                <div class="popup-cell">
-                                    <div class="popup-label">Current rank</div>
-                                    <div class="popup-mono">#${stock.rank || '—'}</div>
-                                </div>
-                                <div class="popup-cell">
-                                    <div class="popup-label">To top 8</div>
-                                    <div class="popup-mono" style="color: ${stock.rank && stock.rank <= 8 ? '#22c55e' : 'var(--text-primary)'}">${stock.dist_to_top10 != null ? (stock.dist_to_top10 * 100).toFixed(1) + '%' : '—'}</div>
-                                    ${stock.dist_to_top10 != null && stock.rank > 8 ? '<div class="popup-sub">above cutoff</div>' : ''}
-                                </div>
-                                <div class="popup-cell">
-                                    <div class="popup-label">Stop reference</div>
-                                    <div class="popup-mono" style="color: var(--accent-red);">$${(stock.stopLoss || stock.hard_stop || stock.trailing_stop || 0).toFixed(2)}</div>
-                                </div>
-                                <div class="popup-cell">
-                                    <div class="popup-label">+50% target</div>
-                                    <div class="popup-mono" style="color: #22c55e;">$${(stock.profit50 || stock.targetAggressive || 0).toFixed(2)}</div>
-                                </div>
-                            </div>
-                            <div class="popup-note">Buy rule: breaks into top 8. Real entries are rank-based; levels are illustrative only.</div>
-                        </div>
-
                         <!-- Investment case -->
                         <div class="popup-card">
                             <div class="popup-card-title popup-card-title-blue">Why we're watching</div>
                             <div class="popup-prose">
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatItIs}</p>` : ''}
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist ? `<p><strong style="color: var(--text-primary);">Why on watchlist.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whyOnWatchlist}</p>` : ''}
-                                ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy ? `<p><strong style="color: var(--text-primary);">What triggers a buy.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy}</p>` : ''}
                                 ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${(watchlistNarrativesCache[stock.symbol] || {}).catalyst}</p>` : ''}
                             </div>
                         </div>
+
+                        <!-- What triggers a buy -->
+                        ${buildTechLevelsCard(stock)}
 
                         <!-- Risk -->
                         <div class="popup-card">
