@@ -928,7 +928,10 @@
                         const nh = ms.new_highs, nl = ms.new_lows, nhp = ms.new_highs_pct, nlp = ms.new_lows_pct;
                         if (nh == null || nl == null) return {value: '—', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
                         const cls = nl > nh * 3 ? 'macro-bear' : nh > nl * 3 ? 'macro-bull' : 'macro-neutral';
-                        return {value: `${nh}/${nl}`, sub: `${fmt(nhp ?? 0, 0)}% highs · ${fmt(nlp ?? 0, 0)}% lows`, cls};
+                        const sub = (nh === 0 && nl > 0)
+                            ? `${fmt(nlp ?? 0, 0)}% of S&P 500 at 52-week lows`
+                            : `${fmt(nhp ?? 0, 0)}% at highs · ${fmt(nlp ?? 0, 0)}% at lows`;
+                        return {value: `${nh} / ${nl}`, sub, cls};
                     }
                 },
                 {
