@@ -867,6 +867,154 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
     return breadth
 
 
+def _ema(values: List[float], span: int) -> float:
+    if not values:
+        return 0.0
+    alpha = 2.0 / (span + 1)
+    ema = values[0]
+    for v in values[1:]:
+        ema = alpha * v + (1 - alpha) * ema
+    return ema
+
+
+def _daily_returns(prices: List[float]) -> List[float]:
+    return [prices[i] / prices[i - 1] - 1 for i in range(1, len(prices))]
+
+
+def compute_macro_snapshot(
+    bars: Dict[str, List[Dict]],
+    fmp_cache: Dict,
+    fmp_earnings_momentum: Dict,
+    fred_key: Optional[str] = None,
+    universe_symbols: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """
+    Macro snapshot indicators for the Market Radar page.
+    Computes a mix of breadth, cross-asset, sentiment, and earnings momentum
+    using only data already loaded for the main analysis. Returns a compact dict
+    that the UI can render as a strip of headline tiles.
+    """
+    if universe_symbols is None:
+        universe_symbols = list(bars.keys())
+
+    # Build per-date closes for advance/decline analysis.
+    date_closes: Dict[str, Dict[str, float]] = {}
+    for sym in universe_symbols:
+        for bar in bars.get(sym, []):
+            c = bar.get("c")
+            date = bar.get("t", "")[:10]
+            if c is not None and date:
+                date_closes.setdefault(date, {})[sym] = c
+    sorted_dates = sorted(date_closes.keys())
+
+    # Advance/Decline line + McClellan Oscillator (19 EMA - 39 EMA of net advances).
+    net_advances: List[float] = []
+    ad_line = 0.0
+    ad_series = []
+    for i, d in enumerate(sorted_dates):
+        if i == 0:
+            continue
+        prev_closes = date_closes[sorted_dates[i - 1]]
+        curr_closes = date_closes[d]
+        advances = declines = 0
+        for sym, curr_close in curr_closes.items():
+            prev_close = prev_closes.get(sym)
+            if prev_close is None:
+                continue
+            if curr_close > prev_close:
+                advances += 1
+            elif curr_close < prev_close:
+                declines += 1
+        net = advances - declines
+        net_advances.append(float(net))
+        ad_line += net
+        ad_series.append(
+            {
+                "date": d,
+                "net": net,
+                "advances": advances,
+                "declines": declines,
+                "advance_decline_line": round(ad_line, 2),
+            }
+        )
+
+    mc_oscillator: Optional[float] = None
+    if len(net_advances) >= 39:
+        mc_oscillator = round(_ema(net_advances[-39:], 19) - _ema(net_advances[-39:], 39), 2)
+
+    # 52-week highs / lows.
+    new_highs = new_lows = with_data = 0
+    for sym in universe_symbols:
+        closes = [b["c"] for b in bars.get(sym, []) if b.get("c")]
+        if not closes:
+            continue
+        window = closes[-252:] if len(closes) >= 252 else closes
+        last = closes[-1]
+        if last >= max(window):
+            new_highs += 1
+        if last <= min(window):
+            new_lows += 1
+        with_data += 1
+
+    # SPY vs TLT 60-day correlation.
+    spy_tlt_corr: Optional[float] = None
+    spy_bars = bars.get("SPY", [])
+    tlt_bars = bars.get("TLT", [])
+    if len(spy_bars) >= 61 and len(tlt_bars) >= 61:
+        spy_prices = [b["c"] for b in spy_bars[-61:]]
+        tlt_prices = [b["c"] for b in tlt_bars[-61:]]
+        spy_rets = _daily_returns(spy_prices)
+        tlt_rets = _daily_returns(tlt_prices)
+        n = len(spy_rets)
+        if n >= 20:
+            mx = sum(spy_rets) / n
+            my = sum(tlt_rets) / n
+            sx = (sum((x - mx) ** 2 for x in spy_rets) / n) ** 0.5
+            sy = (sum((y - my) ** 2 for y in tlt_rets) / n) ** 0.5
+            if sx and sy:
+                cov = sum((spy_rets[i] - mx) * (tlt_rets[i] - my) for i in range(n)) / n
+                spy_tlt_corr = round(cov / (sx * sy), 2)
+
+    # Credit stress: HYG/LQD ratio 20-day change.
+    hyg_lqd_change: Optional[float] = None
+    hyg_bars = bars.get("HYG", [])
+    lqd_bars = bars.get("LQD", [])
+    if len(hyg_bars) >= 21 and len(lqd_bars) >= 21:
+        curr_ratio = hyg_bars[-1]["c"] / lqd_bars[-1]["c"]
+        prev_ratio = hyg_bars[-21]["c"] / lqd_bars[-21]["c"]
+        if prev_ratio:
+            hyg_lqd_change = round((curr_ratio / prev_ratio - 1) * 100, 2)
+
+    # Consumer sentiment (UMCSENT) from FRED.
+    umcsent: Optional[Dict] = None
+    if fred_key:
+        obs = fetch_fred_series("UMCSENT", fred_key)
+        if obs:
+            umcsent = {"value": obs["value"], "date": obs["date"]}
+
+    # Earnings momentum already computed; pass it through to avoid duplication.
+    earnings_momentum_summary = {
+        "overall_score": fmp_earnings_momentum.get("overall_score"),
+        "earnings_surprise_score": fmp_earnings_momentum.get("earnings_surprise_score"),
+        "eps_revision_score": fmp_earnings_momentum.get("eps_revision_score"),
+        "revenue_revision_score": fmp_earnings_momentum.get("revenue_revision_score"),
+        "coverage": fmp_earnings_momentum.get("coverage"),
+    }
+
+    return {
+        "advance_decline_line": ad_series[-1]["advance_decline_line"] if ad_series else None,
+        "mcClellan_oscillator": mc_oscillator,
+        "new_highs": new_highs,
+        "new_lows": new_lows,
+        "new_highs_pct": round(new_highs / with_data * 100, 2) if with_data else None,
+        "new_lows_pct": round(new_lows / with_data * 100, 2) if with_data else None,
+        "spy_tlt_correlation_60d": spy_tlt_corr,
+        "hyg_lqd_ratio_change_20d": hyg_lqd_change,
+        "umcsent": umcsent,
+        "earnings_momentum": earnings_momentum_summary,
+    }
+
+
 def compute_watchlist_breadth(bars: Dict[str, List[Dict]], watchlist_symbols: List[str]) -> Dict:
     """Legacy Bot-watchlist-only breadth (kept for diagnostics and Bot positioning context)."""
     ma_windows = {"sma20": 20, "sma50": 50, "sma200": 200}
@@ -2923,6 +3071,15 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     narrative = f"Fear & Greed reads {fg_label} ({fgi:.0f}). Bot regime: {regime}. Signal: {signal_label} ({signal})."
 
     # Add a fifth lens for fundamentals so the methodology matches the FGI weights.
+    fred_key = os.getenv("FRED_API_KEY")
+    macro_snapshot = compute_macro_snapshot(
+        bars,
+        fmp_cache,
+        fmp_earnings_momentum,
+        fred_key=fred_key,
+        universe_symbols=sp500_universe,
+    )
+
     lenses = {
         "trend_stress": {
             "score": trend_stress_score,
@@ -2972,6 +3129,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "internal_breadth": internal_breadth,
         "vol_credit": vol_credit,
         "fundamentals_score": fundamentals_score,
+        "macro_snapshot": macro_snapshot,
         "fmp_fundamental_breadth": fmp_fundamental_breadth,
         "fmp_earnings_momentum": fmp_earnings_momentum,
         "fmp_credit_quality": fmp_credit_quality,

@@ -278,6 +278,18 @@
         .lens-summary{font-size:13px;color:var(--muted);line-height:1.45;}
         .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
 
+        .macro-snapshot{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;}
+        @media(min-width:720px){.macro-snapshot{grid-template-columns:repeat(3,1fr);}}
+        @media(min-width:1100px){.macro-snapshot{grid-template-columns:repeat(6,1fr);}}
+        .macro-tile{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--border);border-radius:12px;padding:14px;transition:transform .15s ease,border-color .15s ease;}
+        .macro-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);}
+        .macro-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;}
+        .macro-value{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
+        .macro-sub{font-size:10px;color:var(--muted);line-height:1.35;}
+        .macro-bull{color:var(--green);}
+        .macro-bear{color:var(--red);}
+        .macro-neutral{color:var(--text);}
+
         /* Sector chart */
         .sector-chart{
             background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
@@ -549,37 +561,15 @@
 
         </section>
 
-        <section class="vitals fade-3" id="vitals">
-            <div class="vital">
-                <div class="vital-label">Regime</div>
-                <div class="vital-value" id="vital-regime">—</div>
-                <div class="vital-sub" id="vital-regime-sub">Trend + Vol + Breadth</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Trend Score</div>
-                <div class="vital-value" id="vital-trend">—</div>
-                <div class="vital-sub" id="vital-trend-sub">SPY/QQQ vs 50/200 SMA</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Breadth Score</div>
-                <div class="vital-value" id="vital-breadth">—</div>
-                <div class="vital-sub" id="vital-breadth-sub">% above 50/200 EMA</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Volatility &amp; Credit</div>
-                <div class="vital-value" id="vital-vix">—</div>
-                <div class="vital-sub" id="vital-vix-sub">VIX · HYG/IEF</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Options Sentiment</div>
-                <div class="vital-value" id="vital-fgi">—</div>
-                <div class="vital-sub" id="vital-fgi-sub">Put/call flow lens</div>
-            </div>
-            <div class="vital">
-                <div class="vital-label">Fundamentals</div>
-                <div class="vital-value" id="vital-fundamentals">—</div>
-                <div class="vital-sub" id="vital-fundamentals-sub">Earnings momentum, credit quality, corporate health</div>
-            </div>
+        <div class="section-title fade">Macro Snapshot</div>
+        <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
+        <section class="macro-snapshot fade-3" id="macro-snapshot">
+            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">U. Michigan monthly survey</div></div>
+            <div class="macro-tile" data-key="market-breadth"><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">McClellan oscillator</div></div>
+            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
+            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
+            <div class="macro-tile" data-key="credit-stress"><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
+            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
@@ -835,6 +825,78 @@
             return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
         }
 
+        function renderMacroSnapshot(c, regime) {
+            const ms = c.macro_snapshot || {};
+            const tileDefinitions = [
+                {
+                    key: 'consumer-sentiment',
+                    render() {
+                        const u = ms.umcsent;
+                        if (!u) return {value: '—', sub: 'U. Michigan monthly survey', cls: 'macro-neutral'};
+                        const v = typeof u.value === 'number' ? u.value : parseFloat(u.value);
+                        const cls = v >= 70 ? 'macro-bull' : v <= 45 ? 'macro-bear' : 'macro-neutral';
+                        return {value: v.toFixed(0), sub: `U. Michigan · ${u.date}`, cls};
+                    }
+                },
+                {
+                    key: 'market-breadth',
+                    render() {
+                        const mc = ms.mcClellan_oscillator;
+                        if (mc == null) return {value: '—', sub: 'McClellan oscillator', cls: 'macro-neutral'};
+                        const cls = mc > 0 ? 'macro-bull' : mc < -80 ? 'macro-bear' : 'macro-neutral';
+                        const ad = ms.advance_decline_line;
+                        return {value: (mc > 0 ? '+' : '') + mc, sub: ad != null ? `A/D line ${ad}` : 'McClellan oscillator', cls};
+                    }
+                },
+                {
+                    key: 'new-highs-lows',
+                    render() {
+                        const nh = ms.new_highs, nl = ms.new_lows, nhp = ms.new_highs_pct, nlp = ms.new_lows_pct;
+                        if (nh == null || nl == null) return {value: '—', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
+                        const cls = nl > nh * 3 ? 'macro-bear' : nh > nl * 3 ? 'macro-bull' : 'macro-neutral';
+                        return {value: `${nh}/${nl}`, sub: `${fmt(nhp ?? 0, 0)}% highs · ${fmt(nlp ?? 0, 0)}% lows`, cls};
+                    }
+                },
+                {
+                    key: 'stock-bond-corr',
+                    render() {
+                        const corr = ms.spy_tlt_correlation_60d;
+                        if (corr == null) return {value: '—', sub: 'SPY vs TLT, 60-day', cls: 'macro-neutral'};
+                        const cls = corr > 0.5 ? 'macro-bear' : corr < -0.3 ? 'macro-bull' : 'macro-neutral';
+                        return {value: fmt(corr, 2), sub: corr > 0 ? 'positive: bonds not hedging' : 'negative: normal hedge', cls};
+                    }
+                },
+                {
+                    key: 'credit-stress',
+                    render() {
+                        const chg = ms.hyg_lqd_ratio_change_20d;
+                        if (chg == null) return {value: '—', sub: 'HYG / LQD 20-day change', cls: 'macro-neutral'};
+                        const cls = chg < -3 ? 'macro-bear' : chg > 3 ? 'macro-bull' : 'macro-neutral';
+                        return {value: (chg > 0 ? '+' : '') + fmt(chg, 1) + '%', sub: 'HYG / LQD 20-day change', cls};
+                    }
+                },
+                {
+                    key: 'earnings-momentum',
+                    render() {
+                        const em = ms.earnings_momentum || {};
+                        const score = em.overall_score;
+                        if (score == null) return {value: '—', sub: 'S&P 500 beat/revision mix', cls: 'macro-neutral'};
+                        const cls = score >= 70 ? 'macro-bull' : score <= 45 ? 'macro-bear' : 'macro-neutral';
+                        return {value: Math.round(score), sub: `${Math.round(em.eps_revision_score ?? 0)} EPS rev · ${Math.round(em.revenue_revision_score ?? 0)} revenue rev`, cls};
+                    }
+                },
+            ];
+            tileDefinitions.forEach(def => {
+                const tile = document.querySelector(`.macro-tile[data-key="${def.key}"]`);
+                if (!tile) return;
+                const {value, sub, cls} = def.render();
+                const valEl = tile.querySelector('.macro-value');
+                valEl.textContent = value;
+                valEl.className = 'macro-value ' + cls;
+                if (sub) tile.querySelector('.macro-sub').textContent = sub;
+            });
+        }
+
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
@@ -857,10 +919,6 @@
             document.getElementById('fgi-signal-text').style.color = fgiColor(fgi);
 
             // Vitals - regime engine
-            document.getElementById('vital-regime').textContent = regimeName;
-            document.getElementById('vital-regime').style.color = regimeColorVal;
-            document.getElementById('vital-regime-sub').textContent = br.exposure_target != null ? `Target exposure ${Math.round(br.exposure_target * 100)}%` : 'Bot Regime derived from FGI';
-
             const comp = regime.components || br.components || {};
             const trendComp = comp.primary_trend || {};
             const breadthComp = comp.internal_breadth || {};
@@ -868,48 +926,7 @@
             const optionsSentimentScore = regime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score ?? 50;
             const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
 
-            document.getElementById('vital-trend').textContent = trendComp.composite_score != null ? fmt(trendComp.composite_score, 0) : '—';
-            document.getElementById('vital-trend').style.color = scoreColor(trendComp.composite_score ?? 50);
-            const spy200 = trendComp.SPY?.price_vs_sma200_pct;
-            const spyPrice = trendComp.SPY?.price;
-            document.getElementById('vital-trend-sub').textContent = spy200 != null
-                ? `SPY ${spyPrice != null ? '$' + fmt(spyPrice, 0) : ''} · ${fmt(Math.abs(spy200), 1)}% ${spy200 < 0 ? 'below' : 'above'} 200 SMA`
-                : 'SPY/QQQ vs 50/200 SMA';
-
-            document.getElementById('vital-breadth').textContent = breadthComp.overall_score != null ? fmt(breadthComp.overall_score, 0) : '—';
-            document.getElementById('vital-breadth').style.color = scoreColor(breadthComp.overall_score ?? 50);
-            const ema50 = breadthComp.ema50 || {};
-            document.getElementById('vital-breadth-sub').textContent = (ema50.above != null && ema50.total != null)
-                ? `${ema50.above}/${ema50.total} stocks above 50 EMA`
-                : '% above 50/200 EMA';
-
-            const vixVal = volComp.vix_value;
-            const vixTerm = volComp.vix_term_ratio;
-            const vixHasTerm = vixTerm != null && !isNaN(vixTerm);
-            const credit = volComp.credit || {};
-            const vcScore = volComp.score;
-            document.getElementById('vital-vix').textContent = vcScore != null ? fmt(vcScore, 0) : (vixVal != null ? fmt(vixVal, 1) : '—');
-            document.getElementById('vital-vix').style.color = scoreColor(vcScore ?? 50);
-            const vixLine = vixVal != null ? `VIX ${fmt(vixVal, 1)}` : '';
-            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio, 2)}` : '';
-            const vcParts = [vixLine, creditLine].filter(Boolean);
-            document.getElementById('vital-vix-sub').textContent = vcParts.length
-                ? vcParts.join(' · ')
-                : (vixHasTerm ? (volComp.vix_term_source || 'VIX / VIX3M term structure') : 'Volatility & credit');
-
-            // Options Sentiment vital - the 4th lens input (FGI itself is the big gauge above)
-            document.getElementById('vital-fgi').textContent = `${Math.round(optionsSentimentScore)}`;
-            document.getElementById('vital-fgi').style.color = scoreColor(optionsSentimentScore);
-            const optionsLensLabel = comp.options_sentiment?.label;
-            const topComp = regime.components || {};
-            const pcRatio = topComp.options_fear?.ratio;
-            const pcDays = topComp.options_fear?.smoothed_days;
-            document.getElementById('vital-fgi-sub').textContent = pcRatio != null
-                ? `Put/Call ${fmt(pcRatio, 2)}${pcDays ? ` · ${pcDays}-day avg` : ''}`
-                : (optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens');
-            document.getElementById('vital-fundamentals').textContent = `${Math.round(fundamentalsScore)}`;
-            document.getElementById('vital-fundamentals').style.color = scoreColor(fundamentalsScore);
-            document.getElementById('vital-fundamentals-sub').textContent = fundamentalsVital(comp);
+            renderMacroSnapshot(comp, regime);
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
             // Brief
