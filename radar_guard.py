@@ -151,6 +151,29 @@ def validate_signal_alignment(data: Dict[str, Any]) -> Tuple[bool, Failures, War
     return ok, failures, warnings
 
 
+def validate_macro_snapshot_completeness(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
+    """Fail if critical macro_snapshot fields are missing/null so self-heal notices."""
+    failures, warnings = [], []
+    ok = True
+    components = data.get("components", {})
+    ms = components.get("macro_snapshot", {})
+    required = {
+        "umcsent": lambda v: v is not None and v.get("value") is not None,
+        "mcClellan_oscillator": lambda v: v is not None,
+        "spy_tlt_correlation_60d": lambda v: v is not None,
+        "hyg_lqd_ratio_change_20d": lambda v: v is not None,
+        "new_highs": lambda v: v is not None,
+        "new_lows": lambda v: v is not None,
+    }
+    for key, check in required.items():
+        if not check(ms.get(key)):
+            ok = log_issue(ok, failures, warnings, f"macro_snapshot.{key} is missing; market_analyzer may need to rerun")
+    em = ms.get("earnings_momentum", {})
+    if em.get("overall_score") is None:
+        ok = log_issue(ok, failures, warnings, "macro_snapshot.earnings_momentum.overall_score is missing")
+    return ok, failures, warnings
+
+
 def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
     failures, warnings = [], []
     ok = True
@@ -264,15 +287,16 @@ def _expected_bot_regime_from_fgi(fgi: float, bot_regime: Dict[str, Any]) -> str
     """
     Reconstruct the expected Bot Regime from FGI (without persistence state).
     Mirrors the contrarian logic in market_analyzer.py derive_bot_regime.
+    Strict > boundaries match the on-page gauge zones.
     """
     details = bot_regime.get("details", {})
     if details.get("crash_override"):
         return "Defensive"
-    if fgi >= 80:
+    if fgi > 80:
         return "Defensive"
-    if fgi >= 60:
+    if fgi > 60:
         return "Trim"
-    if fgi >= 40:
+    if fgi > 40:
         return "Caution / Hold"
     if fgi > 20:
         return "Accumulate" if bot_regime.get("confirmed") else "Caution / Hold"
@@ -372,7 +396,7 @@ def run_all_checks(data_path: Path = DATA_FILE) -> Dict[str, Any]:
     else:
         try:
             data = json.loads(data_path.read_text(encoding="utf-8"))
-            for fn in (validate_schema, validate_ranges, validate_signal_alignment, validate_consistency):
+            for fn in (validate_schema, validate_ranges, validate_signal_alignment, validate_consistency, validate_macro_snapshot_completeness):
                 passed, f, w = fn(data)
                 ok = ok and passed
                 failures.extend(f)

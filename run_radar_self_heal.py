@@ -237,7 +237,9 @@ def heal_market_regime(report: Dict, state: Dict) -> bool:
     rg = report.get("radar_guard", {})
     stale_by_age = age > STALE_MARKET_SECONDS
     stale_by_guard = not rg.get("ok") and any_contains(
-        rg.get("failures", []), "stale", "market_regime", "timestamp"
+        rg.get("failures", []), "stale", "market_regime", "timestamp",
+        "macro_snapshot", "umcsent", "mcClellan", "hyg_lqd", "spy_tlt",
+        "earnings_momentum", "new_highs", "new_lows"
     )
     if not (stale_by_age or stale_by_guard):
         return False
