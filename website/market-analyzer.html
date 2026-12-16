@@ -293,8 +293,10 @@
         .macro-snapshot{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;}
         @media(min-width:720px){.macro-snapshot{grid-template-columns:repeat(3,1fr);}}
         @media(min-width:1100px){.macro-snapshot{grid-template-columns:repeat(6,1fr);}}
-        .macro-tile{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--border);border-radius:12px;padding:14px;transition:transform .15s ease,border-color .15s ease;}
+        .macro-tile{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--border);border-radius:12px;padding:14px;transition:transform .15s ease,border-color .15s ease;}
         .macro-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);}
+        .macro-help{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease;}
+        .macro-help:hover{background:rgba(255,255,255,.12);color:var(--text);}
         .macro-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;}
         .macro-value{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
         .macro-sub{font-size:10px;color:var(--muted);line-height:1.35;}
@@ -599,12 +601,12 @@
         <div class="section-title fade">Macro Snapshot</div>
         <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
         <section class="macro-snapshot fade-3" id="macro-snapshot">
-            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">U. Michigan monthly survey</div></div>
-            <div class="macro-tile" data-key="market-breadth"><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">McClellan oscillator</div></div>
-            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
-            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
-            <div class="macro-tile" data-key="credit-stress"><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
-            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
+            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-help" data-key="consumer-sentiment" title="What this means">?</div><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">U. Michigan monthly survey</div></div>
+            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">McClellan oscillator</div></div>
+            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
+            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-help" data-key="stock-bond-corr" title="What this means">?</div><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
+            <div class="macro-tile" data-key="credit-stress"><div class="macro-help" data-key="credit-stress" title="What this means">?</div><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
+            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-help" data-key="earnings-momentum" title="What this means">?</div><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">—</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
@@ -745,6 +747,21 @@
                 <div class="modal-foot">
                     <strong>Bot Regime:</strong> a contrarian application of the Fear & Greed Index. The Bot fades the crowd: high FGI (greed) means trim or raise cash; low FGI (fear) means accumulate. A VIX + term-structure crash override can force Defensive immediately. The target exposure is shown in the Regime vital card.
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="macro-help-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">
+                    <span id="macro-help-title">Macro Snapshot</span>
+                    <small>What this indicator means</small>
+                </div>
+                <button class="modal-close" id="macro-help-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-subtitle" id="macro-help-body">Select an indicator to learn more.</div>
             </div>
         </div>
     </div>
@@ -1283,6 +1300,56 @@
             function open(){ modal.classList.add('active'); }
             function hide(){ modal.classList.remove('active'); }
             btn.addEventListener('click', open);
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
+
+        (function(){
+            const texts = {
+                'consumer-sentiment': {
+                    title: 'Consumer Sentiment',
+                    body: 'A survey of US households asking how optimistic they feel about the economy. High readings usually mean people are confident and spending freely — often late in a cycle. Low readings mean households are worried, which can coincide with better future stock returns because the crowd has already turned cautious.'
+                },
+                'market-breadth': {
+                    title: 'Market Breadth',
+                    body: 'Counts how many stocks are rising vs falling, not just whether the big index names are up. A strong market is when many stocks participate. Weak breadth means only a few giants are holding the index up while the rest are deteriorating — a fragile setup.'
+                },
+                'new-highs-lows': {
+                    title: '52-Week Highs vs Lows',
+                    body: 'Tracks how many S&P 500 companies are hitting new one-year highs compared with new one-year lows. More lows than highs is a red flag: weakness is spreading even if the headline index still looks okay.'
+                },
+                'stock-bond-corr': {
+                    title: 'Stock-Bond Correlation',
+                    body: 'Measures whether stocks (SPY) and long-duration government bonds (TLT) are moving together. Normally they move opposite, so bonds act as a cushion. Positive correlation means bonds stop hedging stocks and risk-off protection becomes harder to find.'
+                },
+                'credit-stress': {
+                    title: 'Credit Stress',
+                    body: 'Compares high-yield “junk" bonds (HYG) against safer investment-grade bonds (LQD). When junk debt underperforms, credit markets are warning that risky borrowers are under pressure — usually a bad sign for equities.'
+                },
+                'earnings-momentum': {
+                    title: 'Earnings Momentum',
+                    body: 'Tracks whether S&P 500 companies are beating earnings estimates and whether analysts are raising future forecasts. Rising momentum supports the case for higher prices; falling momentum warns that profit growth is slowing.'
+                }
+            };
+            const modal = document.getElementById('macro-help-modal');
+            const title = document.getElementById('macro-help-title');
+            const body = document.getElementById('macro-help-body');
+            const close = document.getElementById('macro-help-modal-close');
+            function open(key){
+                const t = texts[key];
+                if (!t) return;
+                title.textContent = t.title;
+                body.textContent = t.body;
+                modal.classList.add('active');
+            }
+            function hide(){ modal.classList.remove('active'); }
+            document.getElementById('macro-snapshot').addEventListener('click', e => {
+                const el = e.target.closest('.macro-help');
+                if (!el) return;
+                e.stopPropagation();
+                open(el.dataset.key);
+            });
             close.addEventListener('click', hide);
             modal.addEventListener('click', e => { if(e.target === modal) hide(); });
             document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
