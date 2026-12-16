@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261216-radar-v105-sector-audit';
+            window.__RADAR_VERSION='20261216-radar-v106-breadth-contradictions';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261216-radar-v105-sector-audit">
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v106-breadth-contradictions">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -308,6 +308,16 @@
         .macro-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);}
         .macro-help{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease;}
         .macro-help:hover{background:rgba(255,255,255,.12);color:var(--text);}
+
+        .macro-flags{display:grid;gap:10px;margin:8px 0 20px;}
+        .macro-flag{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);}
+        .macro-flag-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;}
+        .macro-flag.warning{border-color:rgba(255,77,94,.3);background:rgba(255,77,94,.08);}
+        .macro-flag.warning .macro-flag-icon{background:rgba(255,77,94,.18);color:var(--red);}
+        .macro-flag.info{border-color:rgba(0,217,255,.3);background:rgba(0,217,255,.08);}
+        .macro-flag.info .macro-flag-icon{background:rgba(0,217,255,.18);color:var(--cyan);}
+        .macro-flag-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;}
+        .macro-flag-text{font-size:11px;color:var(--muted);line-height:1.4;}
         .macro-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;}
         .macro-value{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
         .macro-sub{font-size:10px;color:var(--muted);line-height:1.35;}
@@ -621,6 +631,8 @@
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
 
+        <div class="macro-flags" id="macro-flags"></div>
+
         <div class="section-title fade">Market Brief</div>
         <section class="brief-card fade" id="brief-card">
             <div class="brief-label">Daily take</div>
@@ -910,6 +922,25 @@
             return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
         }
 
+        function renderMacroFlags(c){
+            const container = document.getElementById('macro-flags');
+            if (!container) return;
+            const flags = c.macro_contradictions || [];
+            if (flags.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = flags.map(f => `
+                <div class="macro-flag ${f.severity}">
+                    <div class="macro-flag-icon">${f.severity === 'warning' ? '!' : 'i'}</div>
+                    <div>
+                        <div class="macro-flag-title">${f.title}</div>
+                        <div class="macro-flag-text">${f.text}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function renderMacroSnapshot(c, regime) {
             const ms = c.macro_snapshot || {};
             const tileDefinitions = [
@@ -1108,6 +1139,7 @@
             const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
 
             renderMacroSnapshot(comp, regime);
+            renderMacroFlags(comp);
             renderWhatToWatch(comp);
             renderRiskRotation(comp);
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
@@ -1219,11 +1251,13 @@
                 case 'internal_breadth': {
                     const ema50 = bc.ema50 || {};
                     const ema200 = bc.ema200 || {};
+                    const mc = bc.mcClellan_oscillator;
                     return `<div class="lens-expanded-grid">` +
                         stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '—', `${ema50.above}/${ema50.total} stocks`) +
                         stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '—', `${ema200.above}/${ema200.total} stocks`) +
+                        stat('McClellan', mc != null ? (mc>0?'+':'')+mc : '—', 'advances minus declines') +
+                        stat('52W highs/lows', `${bc.new_highs ?? '—'}/${bc.new_lows ?? '—'}`, `${fmt(bc.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
                         stat('Change 5d', ema50.change_5d != null ? fmt(ema50.change_5d,1)+'%' : '—', 'vs 50 EMA breadth') +
-                        stat('52W highs/lows', `${ms.new_highs ?? '—'}/${ms.new_lows ?? '—'}`, `${fmt(ms.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
                         `</div>`;
                 }
                 case 'vol_credit': {

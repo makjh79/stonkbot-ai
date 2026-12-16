@@ -862,6 +862,15 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
             ema50_change_5d = ema50_series[-1] - ema50_series[-5]
     breadth["ema50"]["change_5d"] = round(ema50_change_5d, 2) if ema50_change_5d is not None else None
 
+    extras = _compute_advance_decline_and_highs_lows(bars, universe_symbols=universe)
+    breadth["advances"] = extras["advances"]
+    breadth["declines"] = extras["declines"]
+    breadth["mcClellan_oscillator"] = extras["mcClellan_oscillator"]
+    breadth["new_highs"] = extras["new_highs"]
+    breadth["new_lows"] = extras["new_lows"]
+    breadth["new_highs_pct"] = extras["new_highs_pct"]
+    breadth["new_lows_pct"] = extras["new_lows_pct"]
+
     # 50 EMA = tactical participation 60%, 200 EMA = structural health 40%
     total_w = 0.0
     overall = 0.0
@@ -870,8 +879,26 @@ def compute_internal_breadth(bars: Dict[str, List[Dict]], output_dir: Optional[P
         if breadth[k]["total"] > 0:
             overall += breadth[k]["score"] * w
             total_w += w
-    overall_score = overall / total_w if total_w else 50.0
+    ema_score = overall / total_w if total_w else 50.0
+
+    # Blend in McClellan oscillator (25%) and 52-week highs/lows breadth (25%).
+    mc = extras["mcClellan_oscillator"] or 0.0
+    mc_clamped = max(-200, min(200, mc))
+    mc_score = 50.0 + (mc_clamped / 200.0) * 25.0
+
+    nh = extras["new_highs"]
+    nl = extras["new_lows"]
+    total_nh_nl = max((nh or 0) + (nl or 0), 1)
+    nh_nl_score = 50.0 + 50.0 * (((nh or 0) - (nl or 0)) / total_nh_nl)
+
+    overall_score = (0.50 * ema_score) + (0.25 * mc_score) + (0.25 * nh_nl_score)
+
     breadth["overall_score"] = round(max(0, min(100, overall_score)), 2)
+    breadth["sub_scores"] = {
+        "ema": round(ema_score, 2),
+        "mcClellan": round(mc_score, 2),
+        "new_highs_lows": round(nh_nl_score, 2),
+    }
     breadth["universe_size"] = len(universe)
     return breadth
 
@@ -888,6 +915,50 @@ def _ema(values: List[float], span: int) -> float:
 
 def _daily_returns(prices: List[float]) -> List[float]:
     return [prices[i] / prices[i - 1] - 1 for i in range(1, len(prices))]
+
+
+def _compute_advance_decline_and_highs_lows(
+    bars: Dict[str, List[Dict]],
+    universe_symbols: Optional[List[str]],
+    min_bars: int = 252,
+) -> Dict:
+    """
+    Compute next-day advance/decline counts and 52-week highs/lows for a universe.
+    Uses 252 trading days as a proxy for a 52-week lookback.
+    """
+    universe = [s for s in (universe_symbols or []) if s in bars]
+    advances = declines = 0
+    new_highs = new_lows = 0
+    total = 0
+    for sym in universe:
+        closes = [b["c"] for b in bars[sym] if b.get("c")]
+        if len(closes) < 2:
+            continue
+        total += 1
+        prev = closes[-2]
+        last = closes[-1]
+        if last > prev:
+            advances += 1
+        elif last < prev:
+            declines += 1
+        window = closes[-min_bars:] if len(closes) >= min_bars else closes
+        high_52w = max(window)
+        low_52w = min(window)
+        if last >= high_52w:
+            new_highs += 1
+        elif last <= low_52w:
+            new_lows += 1
+    return {
+        "advances": advances,
+        "declines": declines,
+        "new_highs": new_highs,
+        "new_lows": new_lows,
+        "total": total,
+        "advance_decline_line": advances - declines,
+        "mcClellan_oscillator": round((advances - declines), 2),
+        "new_highs_pct": round((new_highs / total) * 100, 2) if total else 0.0,
+        "new_lows_pct": round((new_lows / total) * 100, 2) if total else 0.0,
+    }
 
 
 def compute_macro_snapshot(
@@ -951,19 +1022,11 @@ def compute_macro_snapshot(
     if len(net_advances) >= 39:
         mc_oscillator = round(_ema(net_advances[-39:], 19) - _ema(net_advances[-39:], 39), 2)
 
-    # 52-week highs / lows.
-    new_highs = new_lows = with_data = 0
-    for sym in universe_symbols:
-        closes = [b["c"] for b in bars.get(sym, []) if b.get("c")]
-        if not closes:
-            continue
-        window = closes[-252:] if len(closes) >= 252 else closes
-        last = closes[-1]
-        if last >= max(window):
-            new_highs += 1
-        if last <= min(window):
-            new_lows += 1
-        with_data += 1
+    # 52-week highs / lows using the shared helper (consistent with Internal Breadth lens).
+    extras = _compute_advance_decline_and_highs_lows(bars, universe_symbols=universe_symbols)
+    new_highs = extras["new_highs"]
+    new_lows = extras["new_lows"]
+    with_data = extras["total"]
 
     # SPY vs TLT 60-day correlation.
     spy_tlt_corr: Optional[float] = None
@@ -1320,6 +1383,61 @@ def compute_macro_dates(lookahead_days: int = 14) -> Dict:
         "events": events,
         "next_after": [e for e in MACRO_CALENDAR_2026 if e["date"] > ny_now.strftime("%Y-%m-%d")][:3],
     }
+
+
+def compute_macro_contradictions(
+    fgi: float,
+    macro_snapshot: Dict,
+    vol_credit: Dict,
+    internal_breadth: Dict,
+) -> List[Dict]:
+    """
+    Flag when the headline Fear & Greed reading is at odds with underlying
+    cross-checks. Returns a list of warning messages shown on the dashboard.
+    """
+    flags = []
+    ms = macro_snapshot or {}
+    vc = vol_credit or {}
+
+    mc = ms.get("mcClellan_oscillator")
+    hyg_lqd_change = ms.get("hyg_lqd_ratio_change_20d")
+    vix = vc.get("vix_value")
+    new_lows = ms.get("new_lows")
+    new_lows_pct = ms.get("new_lows_pct")
+
+    # Complacency trap: FGI neutral/optimistic but credit, VIX, breadth all soft.
+    if fgi >= 55 and (
+        (hyg_lqd_change is not None and hyg_lqd_change < -2.5)
+        or (vix is not None and vix > 25)
+        or (mc is not None and mc < -100)
+    ):
+        flags.append({
+            "severity": "warning",
+            "title": "Headline looks calm, internals don’t",
+            "text": "FGI reads neutral/optimistic, but credit stress, VIX, or breadth are flashing risk-off. Distrust the calm until internals confirm it.",
+        })
+
+    # False fear: FGI fearful but credit and breadth holding.
+    if fgi <= 45 and (
+        (hyg_lqd_change is not None and hyg_lqd_change > 2.5)
+        and (mc is not None and mc > 50)
+        and (new_lows is not None and new_lows <= 10)
+    ):
+        flags.append({
+            "severity": "info",
+            "title": "Fearful headline, stable internals",
+            "text": "FGI is in fear territory, but credit and breadth look stable. The selloff may be narrow rather than systemic.",
+        })
+
+    # Capitulation check: lots of new lows while FGI is still above extreme fear.
+    if fgi > 30 and new_lows_pct is not None and new_lows_pct >= 10:
+        flags.append({
+            "severity": "warning",
+            "title": "Broad washout beneath the index",
+            "text": f"Over {new_lows_pct:.1f}% of the S&P 500 is at 52-week lows while the headline FGI is only {fgi:.0f}. The index is hiding real pain.",
+        })
+
+    return flags
 
 
 def compute_primary_trend(bars: Dict[str, List[Dict]]) -> Dict:
@@ -3320,6 +3438,13 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         universe_symbols=sp500_universe,
     )
 
+    macro_contradictions = compute_macro_contradictions(
+        fgi,
+        macro_snapshot,
+        vol_credit,
+        internal_breadth,
+    )
+
     earnings_calendar = compute_earnings_calendar(sp500_universe, watchlist_symbols, output_dir)
     risk_rotation = compute_risk_rotation(bars, days=20)
     macro_dates = compute_macro_dates(lookahead_days=14)
@@ -3374,6 +3499,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "vol_credit": vol_credit,
         "fundamentals_score": fundamentals_score,
         "macro_snapshot": macro_snapshot,
+        "macro_contradictions": macro_contradictions,
         "earnings_calendar": earnings_calendar,
         "risk_rotation": risk_rotation,
         "macro_dates": macro_dates,
