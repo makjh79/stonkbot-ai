@@ -28,6 +28,7 @@ SLEEVE_WATCHLIST_FILE = DATA_DIR / "dm_paper" / "sleeve_watchlist.json"
 SLEEVE_REBALANCE_SIGNAL_FILE = DATA_DIR / "dm_paper" / "sleeve_rebalance_signal.json"
 TRADES_LOG_FILE = DATA_DIR / "trades_log.json"
 KNOWLEDGE_FILE = DATA_DIR / "company_knowledge.json"
+FMP_CACHE_FILE = DATA_DIR / "data" / "fmp_cache.json"
 WATCHLIST_OUT = WEB_DIR / "watchlist_narratives.json"
 POPUP_OUT = WEB_DIR / "popup_content.json"
 
@@ -1426,6 +1427,116 @@ def _merge_holding_data(symbol: str, fresh: dict | None, cached: dict | None) ->
     return merged
 
 
+_FMP_CACHE: dict[str, dict] | None = None
+
+
+def _load_fmp_cache() -> dict[str, dict]:
+    """Load the FMP cache and flatten records keyed by SYMBOL:endpoint."""
+    global _FMP_CACHE
+    if _FMP_CACHE is not None:
+        return _FMP_CACHE
+    cache: dict[str, dict] = {}
+    payload = load_json(FMP_CACHE_FILE) or {}
+    for key, record in payload.items():
+        if not isinstance(record, dict):
+            continue
+        if ":" not in key:
+            continue
+        symbol, endpoint = key.split(":", 1)
+        cache.setdefault(symbol, {})[endpoint] = record
+    _FMP_CACHE = cache
+    return cache
+
+
+def _fmt_billions(value: float | None) -> str:
+    if value is None:
+        return "—"
+    abs_v = abs(value)
+    if abs_v >= 1e12:
+        return f"${value/1e12:.2f}T"
+    if abs_v >= 1e9:
+        return f"${value/1e9:.1f}B"
+    if abs_v >= 1e6:
+        return f"${value/1e6:.1f}M"
+    return f"${value:,.0f}"
+
+
+def _safe_pct_to_str(value: float | None, digits: int = 1) -> str:
+    if value is None:
+        return "—"
+    sign = "+" if value > 0 else ""
+    return f"{sign}{value:.{digits}f}%"
+
+
+def _fmp_fundamentals_snapshot(symbol: str) -> dict:
+    """Build a concise fundamentals card from the local FMP cache."""
+    cache = _load_fmp_cache().get(symbol, {})
+    snap: dict[str, Any] = {
+        "market_cap": "—",
+        "revenue": "—",
+        "net_income": "—",
+        "net_margin": "—",
+        "revenue_growth": "—",
+        "net_income_growth": "—",
+        "pe_ratio": "—",
+        "roe": "—",
+        "fcf_yield": "—",
+        "industry": "—",
+        "sector": "—",
+        "fiscal_period": "—",
+    }
+
+    profile_rec = cache.get("profile", {}).get("data", {}) if cache.get("profile") else {}
+    if profile_rec:
+        snap["market_cap"] = _fmt_billions(profile_rec.get("marketCap"))
+        if profile_rec.get("industry"):
+            snap["industry"] = profile_rec["industry"]
+        if profile_rec.get("sector"):
+            snap["sector"] = profile_rec["sector"]
+
+    inc_list = cache.get("income-statement-quarter-4", {}).get("data", []) if cache.get("income-statement-quarter-4") else []
+    if inc_list and isinstance(inc_list, list) and len(inc_list) > 0:
+        latest_inc = inc_list[0]
+        revenue = latest_inc.get("revenue")
+        net_income = latest_inc.get("netIncome")
+        if revenue and revenue > 0:
+            snap["revenue"] = _fmt_billions(revenue)
+            if net_income is not None:
+                margin = (net_income / revenue) * 100
+                snap["net_margin"] = f"{margin:.1f}%"
+        if net_income is not None:
+            snap["net_income"] = _fmt_billions(net_income)
+        if latest_inc.get("date"):
+            snap["fiscal_period"] = latest_inc["date"]
+
+    growth_list = cache.get("financial-growth-quarter-4", {}).get("data", []) if cache.get("financial-growth-quarter-4") else []
+    if growth_list and isinstance(growth_list, list) and len(growth_list) > 0:
+        latest_growth = growth_list[0]
+        rg = latest_growth.get("revenueGrowth")
+        if rg is not None:
+            snap["revenue_growth"] = _safe_pct_to_str(rg * 100)
+        nig = latest_growth.get("netIncomeGrowth")
+        if nig is not None:
+            snap["net_income_growth"] = _safe_pct_to_str(nig * 100)
+        if latest_growth.get("date"):
+            snap["fiscal_period"] = latest_growth["date"]
+
+    km = cache.get("key-metrics-ttm", {}).get("data", {}) if cache.get("key-metrics-ttm") else {}
+    if km:
+        ey = km.get("earningsYieldTTM")
+        if ey:
+            pe = 1.0 / ey
+            snap["pe_ratio"] = f"{pe:.1f}"
+        roe = km.get("returnOnEquityTTM")
+        if roe is not None:
+            snap["roe"] = _safe_pct_to_str(roe * 100)
+        fcfy = km.get("freeCashFlowYieldTTM")
+        if fcfy is not None:
+            snap["fcf_yield"] = _safe_pct_to_str(fcfy * 100)
+
+    return snap
+
+
 def _enrich_with_cached_fundamentals(item: dict) -> dict:
     """Merge slow-moving cached fundamentals (smart_money_breakdown, momentum_XXd)
     into a sleeve watchlist item. Safe: rank/price/session fields are untouched —
@@ -1645,9 +1756,11 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, portfol
         hard_stop = trailing_stop = profit_50 = profit_25 = 0.0
 
     # For holdings scheduled to exit, return neutral/empty chips.
+    fmp_snap = _fmp_fundamentals_snapshot(symbol)
     if is_exiting:
         return {
             "sleeve_weight": round(weight, 4),
+            "fmp": fmp_snap,
             "rank": (sleeve_holding or {}).get("rank"),
             "thesis": f"{symbol} is scheduled to exit the Bot basket.",
             "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,
@@ -1707,6 +1820,7 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, portfol
         confs["momentum_score"] = normalized_momentum
         return {
             "sleeve_weight": round(weight, 4),
+            "fmp": fmp_snap,
             "rank": (sleeve_holding or {}).get("rank"),
             "thesis": f"Equal-weight position in the {symbol} momentum sleeve component.",
             "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,
@@ -1727,6 +1841,7 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, portfol
 
     return {
         "sleeve_weight": round(weight, 4),
+        "fmp": fmp_snap,
         "rank": (sleeve_holding or {}).get("rank"),
         "thesis": f"Equal-weight position in the {symbol} momentum sleeve component.",
         "avgEntry": round(avg_entry, 2) if avg_entry else 0.0,

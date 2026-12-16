@@ -10159,13 +10159,16 @@ function updateDashboard(data, marketStatus) {
             const status = getHoldingStatus(parseFloat(plValue), BotWeight);
             const thesisShort = simplifyThesis(preGenerated.thesis || (staticData ? staticData.thesis : ''), symbol);
 
-            // Exit levels - only show the relevant one
+            // Key levels for the holdings popup — reference only, not trade instructions.
             const hardStop = preGenerated.hardStop || (position ? position.avg_entry * 0.95 : 0);
             const trailingStop = preGenerated.trailingStop || 0;
             const currentStop = trailingStop > hardStop ? trailingStop : hardStop;
-            const stopDist = livePrice > 0 ? ((currentStop - livePrice) / livePrice * 100).toFixed(1) : 0;
+            const stopDistNum = livePrice > 0 ? ((currentStop - livePrice) / livePrice * 100) : 0;
             const profitTarget = preGenerated.profit50 || (position ? position.avg_entry * 1.50 : 0);
-            const targetDist = livePrice > 0 ? ((profitTarget - livePrice) / livePrice * 100).toFixed(1) : 0;
+            const targetDistNum = livePrice > 0 ? ((profitTarget - livePrice) / livePrice * 100) : 0;
+            const stopDist = stopDistNum.toFixed(1);
+            const targetDist = targetDistNum.toFixed(1);
+            const rrRatio = stopDistNum ? (Math.abs(targetDistNum / stopDistNum)).toFixed(1) : '—';
 
             // Range context: range position + relative volume + VWAP distance (Alpaca SIP data)
             let sessionLabel = '-';
@@ -10249,12 +10252,56 @@ function updateDashboard(data, marketStatus) {
                         </div>
                     </div>
 
-                    <!-- Key levels: always both, same layout -->
+                    ${preGenerated.fmp && preGenerated.fmp.market_cap !== '—' ? `
+                    <!-- Fundamentals snapshot -->
+                    <div style="margin-bottom: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px;">
+                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.5rem;">Fundamentals · ${preGenerated.fmp.industry || 'Latest quarter'}</div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Market cap</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.market_cap}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Rev growth</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: ${preGenerated.fmp.revenue_growth && String(preGenerated.fmp.revenue_growth).startsWith('+') ? '#22c55e' : 'var(--text-primary)'}">${preGenerated.fmp.revenue_growth}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Net margin</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.net_margin}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">P/E (TTM)</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.pe_ratio}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">ROE</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.roe}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">FCF yield</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${preGenerated.fmp.fcf_yield}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <!-- Key levels + rank -->
                     <div style="display: flex; gap: 0.5rem; margin-bottom: 0.9rem;">
                         <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Exit rule</div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent-red); font-weight: 700;">Rank slips past 12</div>
-                            <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 1px;">sold at next monthly review</div>
+                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Key levels</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 2px;">
+                                <span style="color: var(--text-muted);">Stop ref</span>
+                                <span style="font-family: 'JetBrains Mono', monospace; color: var(--accent-red); font-weight: 700;">${stopDist}% ${parseFloat(stopDist) > 0 ? 'above' : 'below'}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 2px;">
+                                <span style="color: var(--text-muted);">+50% target</span>
+                                <span style="font-family: 'JetBrains Mono', monospace; color: #22c55e; font-weight: 700;">+${targetDist}% above</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem;">
+                                <span style="color: var(--text-muted);">Risk / reward</span>
+                                <span style="font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-weight: 700;">1:${rrRatio}</span>
+                            </div>
+                            <div style="font-size: 0.55rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Real exits are rank-based (past 12 out); these are reference levels.</div>
                         </div>
                         <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
                             <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Current rank</div>
