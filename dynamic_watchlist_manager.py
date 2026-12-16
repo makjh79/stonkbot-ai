@@ -597,10 +597,10 @@ def build_watchlist(signals: List[Dict], regime: Optional[Dict] = None) -> Dict:
     }
 
     # Build tiers from composite tier engine output
-    tiers = {"PRIME": [], "CONVICTION": [], "SETUP": [], "DIP": [], "TRACKER": []}
+    tiers = {"PRIME": [], "CONVICTION": [], "SETUP": [], "DIP": [], "TRACKER": [], "MONITOR": []}
     for s in top:
         tier = s.get("tier", "TRACKER")
-        tiers[tier].append(s["symbol"])
+        tiers.setdefault(tier, []).append(s["symbol"])
 
     # Detect tier changes
     tier_changes = detect_tier_changes(top, previous_tiers)
