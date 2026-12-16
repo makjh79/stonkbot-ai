@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>
+        (function(){try{
+            window.__RADAR_VERSION='20261216-radar-v110-fgi-trend';
+            var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
+            if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
+        }catch(e){}})();
+    </script>
+    <script>
+        // Clear any stale service worker / browser cache that may be holding an old copy.
+        (function(){
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(regs) { regs.forEach(function(reg) { reg.unregister(); }); });
+            }
+            if ('caches' in window) {
+                caches.keys().then(function(names) { names.forEach(function(n) { caches.delete(n); }); });
+            }
+        })();
+    </script>
+    <meta name="stonkbot-cache-buster" content="20261216-radar-v110-fgi-trend">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <title>StonkBOT Market Radar</title>
+    <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2300d9ff'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#05070a;
+            --panel:#0d1117;
+            --panel-2:#141a24;
+            --text:#f4f6fb;
+            --muted:#8b95a7;
+            --green:#22d47c;
+            --red:#ff4d5e;
+            --cyan:#00d9ff;
+            --amber:#ffbe46;
+            --orange:#ff8f46;
+            --purple:#b56bff;
+            --border:rgba(255,255,255,.08);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        img,embed,object,video,iframe{max-width:100%}
+        html,body{height:100%}
+        body{
+            font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            -webkit-font-smoothing:antialiased;
+            overflow-x:hidden;
+            line-height:1.5;
+        }
+        .aurora{
+            position:fixed;inset:0;pointer-events:none;z-index:0;
+            background:
+                radial-gradient(1200px 600px at 20% -5%, rgba(0,217,255,.10), transparent 60%),
+                radial-gradient(1200px 600px at 90% 5%, rgba(181,107,255,.07), transparent 60%),
+                radial-gradient(1000px 500px at 70% 110%, rgba(34,212,124,.07), transparent 60%);
+            opacity:.7;
+        }
+        .grain{
+            position:fixed;inset:0;pointer-events:none;z-index:1;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            opacity:.35;
+        }
+        .wrap{position:relative;z-index:2;max-width:840px;margin:0 auto;padding:32px 18px 60px;min-width:0;width:100%;}
+
+        /* Topbar */
+        .topbar{
+            display:flex;align-items:center;justify-content:space-between;
+            margin-bottom:34px;flex-wrap:wrap;gap:12px;
+        }
+        .logo{display:flex;align-items:center;gap:12px;}
+        .logo-mark{
+            width:38px;height:38px;border-radius:11px;
+            background:linear-gradient(135deg,rgba(0,217,255,.18),rgba(181,107,255,.14));
+            border:1px solid rgba(0,217,255,.3);
+            display:grid;place-items:center;font-weight:900;font-size:18px;
+        }
+        .logo-text{font-size:15px;font-weight:800;letter-spacing:-.02em;}
+        .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
+        .live-dot{
+            display:inline-flex;align-items:center;gap:7px;
+            padding:6px 12px;border-radius:999px;
+            background:rgba(34,212,124,.10);border:1px solid rgba(34,212,124,.25);
+            color:var(--green);font-size:11px;font-weight:700;letter-spacing:.05em;
+        }
+        .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+        /* Hero */
+        .hero{text-align:center;margin:0 0 34px;}
+        .hero-kicker{
+            display:inline-flex;align-items:center;gap:8px;
+            padding:7px 14px;border-radius:999px;
+            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+            color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.04em;
+            margin-bottom:18px;
+        }
+        .hero-title{
+            font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:-.03em;line-height:1.08;
+            margin-bottom:12px;
+        }
+        .hero-subtitle{
+            font-size:clamp(15px,3.5vw,18px);color:var(--muted);font-weight:400;max-width:560px;margin:0 auto 24px;
+        }
+
+
+        /* Status banner */
+        #status-banner{
+            display:none;margin:0 0 22px 0;padding:14px 16px;border-radius:14px;
+            background:rgba(255,77,94,.10);border:1px solid rgba(255,77,94,.35);
+            color:#ff8a95;font-size:13px;
+        }
+
+        /* Cards */
+        .card{
+            background:linear-gradient(180deg,var(--panel),rgba(13,17,23,.7));
+            border:1px solid var(--border);border-radius:24px;
+            padding:32px;backdrop-filter:blur(12px);
+            box-shadow:0 24px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+            position:relative;overflow:hidden;
+        }
+        .card::before{
+            content:'';position:absolute;inset:0;pointer-events:none;
+            background:radial-gradient(500px 220px at 50% -30%, rgba(0,217,255,.08), transparent 70%);
+        }
+        .gauge-actions{
+            position:absolute;top:18px;right:18px;
+            display:flex;align-items:center;gap:8px;z-index:10;
+        }
+        .gauge-help{
+            width:28px;height:28px;border-radius:50%;
+            background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+            color:var(--muted);font-size:12px;font-weight:700;
+            display:grid;place-items:center;cursor:pointer;
+            transition:background .15s ease,color .15s ease,border-color .15s ease;
+        }
+        .gauge-help:hover{background:rgba(255,255,255,.14);color:var(--text);border-color:rgba(255,255,255,.18);}
+        @media(max-width:560px){
+            .gauge-actions{top:14px;right:14px;gap:6px;}
+            .gauge-help{width:24px;height:24px;font-size:11px;}
+        }
+        @media(max-width:360px){
+            .gauge-actions{top:12px;right:12px;gap:5px;}
+            .gauge-help{width:22px;height:22px;font-size:10px;}
+        }
+
+        /* Gauge - labels in legend below bar, marker above */
+        .gauge-hero{text-align:center;padding:30px 0 22px;}
+        .gauge-wrap{max-width:600px;margin:0 auto;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;}
+        .gauge-bar{
+            position:relative;width:100%;height:34px;border-radius:17px;
+            background:
+                linear-gradient(90deg,
+                    var(--green) 0%, var(--green) 20%,
+                    var(--cyan) 20%, var(--cyan) 40%,
+                    var(--amber) 40%, var(--amber) 60%,
+                    var(--orange) 60%, var(--orange) 80%,
+                    var(--red) 80%, var(--red) 100%);
+            box-shadow:
+                inset 0 4px 10px rgba(0,0,0,.45),
+                0 0 0 1px rgba(255,255,255,.10),
+                0 12px 36px rgba(0,0,0,.35);
+            overflow:visible;
+        }
+        .gauge-bar::after{
+            content:'';position:absolute;inset:0;border-radius:17px;
+            background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 55%);
+            pointer-events:none;z-index:1;
+        }
+        .gauge-marker{
+            position:absolute;bottom:100%;left:50%;
+            width:0;height:0;
+            margin-left:-9px;margin-bottom:4px;
+            border-left:9px solid transparent;
+            border-right:9px solid transparent;
+            border-top:12px solid #fff;
+            filter:drop-shadow(0 0 5px rgba(255,255,255,.75)) drop-shadow(0 2px 4px rgba(0,0,0,.4));
+            transition:left .8s cubic-bezier(.22,1,.36,1);
+            z-index:3;
+        }
+        .gauge-ticks{
+            width:100%;display:flex;justify-content:space-between;
+            padding:0 6px;font-size:10px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace;
+        }
+        .gauge-ticks span:nth-child(2),
+        .gauge-ticks span:nth-child(4){display:none;}
+
+        .gauge-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:30px;letter-spacing:-.01em;}
+        .gauge-title .brand{position:relative;display:inline-block;padding-right:13px;}
+        .gauge-title .brand::after{content:'';position:absolute;right:2px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--cyan);}
+        .gauge-legend{
+            width:100%;display:flex;justify-content:space-between;align-items:flex-start;
+            padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
+        }
+        .gauge-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+        .gauge-legend .dot{
+            width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c);
+            box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 6px var(--c);
+        }
+
+        .fgi-reading{
+            display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+            width:100%;min-width:0;margin-top:6px;
+        }
+        .fgi-number{font-size:clamp(52px,14vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.85;}
+        .fgi-meta{text-align:left;min-width:0;}
+        .fgi-feeling{font-size:clamp(20px,5vw,30px);font-weight:800;letter-spacing:-.02em;}
+        .fgi-signal{
+            display:inline-block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+        }
+
+        /* Vitals strip */
+        .vitals{
+            display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;
+        }
+        @media(max-width:520px){.vitals{grid-template-columns:repeat(2,1fr);}}
+        .vital{
+            display:flex;flex-direction:column;align-items:center;gap:3px;
+            padding:14px 10px;border-radius:16px;
+            background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+            text-align:center;
+        }
+        .vital-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;}
+        .vital-value{font-size:18px;font-weight:800;letter-spacing:-.02em;}
+        .vital-sub{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+        /* Market Brief - editorial, readable narrative card */
+        .brief-card{
+            background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(13,17,23,.88));
+            border:1px solid rgba(255,255,255,.09);border-radius:20px;
+            padding:28px 26px;margin-bottom:28px;
+            backdrop-filter:blur(12px);
+            box-shadow:0 18px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+            position:relative;overflow:hidden;
+            text-align:center;
+        }
+        .brief-card::before{display:none;}
+        .brief-card::after{
+            content:'';position:absolute;left:0;top:28px;bottom:28px;width:3px;
+            background:linear-gradient(180deg, var(--cyan), transparent);border-radius:0 2px 2px 0;opacity:.45;
+        }
+        .brief-label{
+            position:relative;z-index:1;
+            font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;
+        }
+        .brief-text{
+            position:relative;z-index:1;display:inline-block;text-align:left;
+            font-size:clamp(15px,3.4vw,18px);line-height:1.65;font-weight:450;letter-spacing:.005em;
+            color:rgba(255,255,255,.90);text-wrap:balance;max-width:720px;
+        }
+
+        /* Section titles */
+        .section-title{
+            font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text);
+            margin:38px 0 14px;
+        }
+        .section-subtitle{
+            font-size:13px;color:var(--muted);margin:-10px 0 16px;line-height:1.45;
+        }
+
+        /* Lenses */
+        .lenses{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;}
+        @media(min-width:720px){.lenses{grid-template-columns:repeat(2,1fr);}}
+        .lens{
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px;
+            display:flex;flex-direction:column;gap:12px;
+        }
+        .lens-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+        .lens-name{font-size:15px;font-weight:700;}
+        .lens-status{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;
+            white-space:nowrap;
+        }
+        .lens-status::before{content:'';width:6px;height:6px;border-radius:50%;}
+        .lens-body{display:flex;align-items:center;gap:14px;}
+        .lens-score{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1;min-width:48px;}
+        .lens-right{flex:1;display:flex;flex-direction:column;gap:6px;}
+        .lens-bar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
+        .lens-bar-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+        .lens-summary{font-size:13px;color:var(--muted);line-height:1.45;}
+        .lens-detail{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.45;}
+        .lens{cursor:pointer;transition:transform .15s ease,border-color .15s ease;}
+        .lens:hover{border-color:rgba(255,255,255,.14);}
+        .lens.expanded{border-color:var(--cyan);}
+        .lens-detail-expanded{max-height:0;overflow:hidden;transition:max-height .25s ease,opacity .2s ease;opacity:0;}
+        .lens.expanded .lens-detail-expanded{max-height:400px;opacity:1;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+        .lens-toggle{font-size:10px;color:var(--cyan);margin-top:6px;font-weight:600;}
+        .lens-expanded-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+        .lens-expanded-grid.wide{grid-template-columns:1fr;}
+        .lens-stat{padding:8px;background:rgba(255,255,255,.04);border-radius:8px;}
+        .lens-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+        .lens-stat-value{font-size:13px;font-weight:800;color:var(--text);margin-top:2px;}
+        .lens-stat-sub{font-size:9px;color:var(--muted);line-height:1.3;margin-top:2px;}
+
+        .macro-snapshot{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;}
+        @media(min-width:720px){.macro-snapshot{grid-template-columns:repeat(3,1fr);}}
+        @media(min-width:1100px){.macro-snapshot{grid-template-columns:repeat(6,1fr);}}
+        .macro-tile{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--border);border-radius:12px;padding:14px;transition:transform .15s ease,border-color .15s ease;}
+        .macro-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);}
+        .macro-help{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease;}
+        .macro-help:hover{background:rgba(255,255,255,.12);color:var(--text);}
+
+        .macro-flags{display:grid;gap:10px;margin:8px 0 20px;}
+        .macro-flag{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);}
+        .fgi-trend{margin:18px 0;padding:18px;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;}
+        .fgi-trend-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+        .fgi-trend-title{font-size:14px;font-weight:700;color:var(--text);}
+        .fgi-trend-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+        .fgi-trend-current{font-size:14px;font-weight:700;color:var(--text);text-align:right;}
+        .fgi-trend-current .fgi-trend-zone{color:#00d9ff;}
+        .fgi-trend-count{color:var(--muted);}
+        .fgi-trend-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;height:78px;padding:0 2px 20px;overflow-x:auto;}
+        .fgi-trend-bar{flex:1 1 auto;min-width:6px;max-width:36px;border-radius:3px 3px 0 0;background:#444;position:relative;transition:height .4s ease,background-color .4s ease;}
+        .fgi-trend-bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap;}
+        @media(max-width:720px){
+            .fgi-trend-bars{gap:3px;}
+            .fgi-trend-bar-label{font-size:8px;}
+        }
+        .macro-flag-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;}
+        .macro-flag.warning{border-color:rgba(255,77,94,.3);background:rgba(255,77,94,.08);}
+        .macro-flag.warning .macro-flag-icon{background:rgba(255,77,94,.18);color:var(--red);}
+        .macro-flag.info{border-color:rgba(0,217,255,.3);background:rgba(0,217,255,.08);}
+        .macro-flag.info .macro-flag-icon{background:rgba(0,217,255,.18);color:var(--cyan);}
+        .macro-flag-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;}
+        .macro-flag-text{font-size:11px;color:var(--muted);line-height:1.4;}
+        .macro-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;}
+        .macro-value{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
+        .macro-sub{font-size:10px;color:var(--muted);line-height:1.35;}
+        .macro-bull{color:var(--green);}
+        .macro-bear{color:var(--red);}
+        .macro-neutral{color:var(--text);}
+
+        .watch-card{border:1px solid var(--border);border-radius:14px;}
+        .watch-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+        @media(min-width:720px){.watch-grid{grid-template-columns:1fr 1fr;}}
+        .watch-col-title{font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+        .watch-list{display:flex;flex-direction:column;gap:6px;}
+        .watch-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;}
+        .watch-row-left{display:flex;align-items:center;gap:10px;}
+        .watch-date{font-size:10px;font-weight:700;color:var(--muted);min-width:44px;text-transform:uppercase;}
+        .watch-name{font-size:12px;font-weight:600;color:var(--text);}
+        .watch-sub{font-size:10px;color:var(--muted);}
+        .watch-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:12px;}
+        .watch-badge.type-fomc{background:rgba(181,107,255,.18);color:var(--purple);}
+        .watch-badge.type-data{background:rgba(0,217,255,.18);color:var(--cyan);}
+        .watch-foot{margin-top:8px;font-size:10px;color:var(--muted);line-height:1.4;}
+
+        .rotation-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+        @media(min-width:720px){.rotation-grid{grid-template-columns:repeat(2,1fr);}}
+        .rotation-chart-wrap{display:flex;flex-direction:column;gap:6px;}
+        .rotation-chart-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;}
+        .rotation-chart-sub{font-size:10px;color:var(--muted);}
+        .rotation-mini{height:90px;width:100%;background:rgba(255,255,255,.03);border-radius:8px;}
+        .rotation-explainer{margin-top:12px;font-size:11px;color:var(--muted);text-align:center;line-height:1.45;}
+
+        /* Sector chart */
+        .sector-chart{
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px 20px;
+        }
+        .sector-row{
+            display:grid;grid-template-columns:minmax(90px,1fr) 2fr minmax(48px,auto);align-items:center;gap:10px;
+            padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);
+        }
+        .sector-row:last-child{border-bottom:none;}
+        .sector-row-name{font-size:13px;font-weight:700;}
+        .sector-row-tkr{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+        .sector-bar-wrap{position:relative;height:18px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden;}
+        .sector-bar-zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.2);z-index:1;}
+        .sector-bar{
+            position:absolute;top:0;bottom:0;border-radius:9px;
+            transition:left .6s ease, right .6s ease, width .6s ease;
+        }
+        .sector-row-pct{text-align:right;font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+        /* Footer */
+        .footer{margin-top:48px;text-align:center;color:var(--muted);font-size:12px;}
+        .footer a{color:var(--cyan);text-decoration:none;font-weight:600;}
+        .footer p+p{margin-top:6px;}
+        .footer-cta{
+            display:inline-flex;align-items:center;gap:8px;
+            padding:10px 18px;border-radius:999px;
+            background:rgba(0,217,255,.10);border:1px solid rgba(0,217,255,.25);
+            color:var(--text);font-size:13px;font-weight:700;
+            margin-bottom:14px;transition:transform .15s ease,background .15s ease;
+        }
+        .footer-cta:hover{transform:translateY(-1px);background:rgba(0,217,255,.16);}
+
+        
+        /* Modal */
+        /* Modal - scrolls to fit long content */
+        .modal-overlay{
+            position:fixed;inset:0;background:rgba(5,7,10,.82);
+            display:none;align-items:flex-start;justify-content:center;
+            z-index:100;padding:20px 16px;backdrop-filter:blur(14px) saturate(120%);
+            transition:opacity .25s ease;
+            overflow-y:auto;
+            overscroll-behavior:contain;
+        }
+        @supports (align-items: safe center) {
+            .modal-overlay{align-items:safe center;padding:16px;}
+        }
+        .modal-overlay.active{display:flex;}
+        .modal{
+            background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
+            border:1px solid rgba(255,255,255,.12);border-radius:28px;
+            max-width:560px;width:100%;min-width:0;padding:28px;
+            max-height:calc(100vh - 40px);
+            overflow-y:auto;
+            overscroll-behavior:contain;
+            margin:auto;
+            box-shadow:
+                0 0 0 1px rgba(0,217,255,.08),
+                0 32px 100px rgba(0,0,0,.55),
+                0 0 60px rgba(0,217,255,.06);
+            animation:scaleIn .28s cubic-bezier(.22,1,.36,1);
+            position:relative;
+        }
+        .modal::before{
+            content:'';position:absolute;inset:0;border-radius:28px;
+            padding:1px;background:linear-gradient(135deg, rgba(0,217,255,.35), rgba(181,107,255,.25), rgba(34,212,124,.18));
+            -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite:xor;mask-composite:exclude;
+            pointer-events:none;z-index:0;
+        }
+        @keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .modal-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;}
+        .modal-title{position:relative;z-index:1;font-size:18px;font-weight:800;letter-spacing:-.02em;word-break:break-word;padding-right:10px;}
+        .modal-title small{
+            display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px;letter-spacing:0;
+        }
+        .modal-close{
+            width:32px;height:32px;border-radius:50%;
+            background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);
+            color:var(--muted);font-size:20px;display:grid;place-items:center;cursor:pointer;
+            transition:all .15s ease;flex-shrink:0;
+        }
+        .modal-close:hover{color:var(--text);background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18);transform:rotate(90deg);}
+        .modal-body{position:relative;z-index:1;}
+        .modal-subtitle{
+            font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px;
+            word-break:break-word;overflow-wrap:anywhere;
+        }
+        .zone-list{display:flex;flex-direction:column;gap:10px;}
+        .zone-row{
+            display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);align-items:center;gap:12px;
+            padding:12px 14px;border-radius:14px;min-width:0;
+            background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+            transition:transform .15s ease, background .15s ease;
+        }
+        .method-lens-row{grid-template-columns:18px minmax(0,1fr);}
+        .zone-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.06);}
+        .zone-dot{
+            width:12px;height:12px;border-radius:50%;
+            box-shadow:0 0 10px currentColor;
+        }
+        .zone-info{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%;box-sizing:border-box;}
+        .zone-title{font-size:13px;font-weight:700;color:var(--text);word-break:break-word;overflow-wrap:anywhere;}
+        .zone-desc{font-size:11px;color:var(--muted);line-height:1.45;word-break:break-word;overflow-wrap:anywhere;white-space:normal;}
+        .zone-signal{
+            justify-self:end;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+            padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--text);
+        }
+        .zone-signal.buy{background:rgba(34,212,124,.14);color:var(--green);}
+        .zone-signal.sell{background:rgba(255,77,94,.14);color:var(--red);}
+        .modal-foot{
+            position:relative;z-index:1;margin-top:20px;padding-top:16px;
+            border-top:1px solid rgba(255,255,255,.08);
+            font-size:11px;color:var(--muted);line-height:1.5;
+            word-break:break-word;overflow-wrap:anywhere;
+        }
+        .modal-foot strong{color:var(--text);font-weight:600;}
+
+        .fade{animation:fadeIn .7s ease both;}
+        .fade-2{animation:fadeIn .7s ease .1s both;}
+        .fade-3{animation:fadeIn .7s ease .2s both;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+
+        /* Mobile polish */
+        @media(max-width:560px){
+            .wrap{padding:22px 16px 48px;}
+            .topbar{margin-bottom:24px;}
+            .hero{margin-bottom:24px;}
+            .hero-title{font-size:clamp(28px,9vw,48px);line-height:1.0;letter-spacing:-.03em;margin:0;word-break:break-word;}
+            .hero-subtitle{font-size:14px;margin-bottom:16px;}
+            .hero-kicker{padding:6px 12px;font-size:10px;margin-bottom:12px;}
+            .card{padding:22px;border-radius:20px;}
+            .gauge-hero{padding:26px 0 16px;}
+            .gauge-bar{height:28px;border-radius:14px;}
+            .gauge-title{font-size:15px;margin-bottom:22px;}
+            .gauge-marker{margin-left:-8px;border-left-width:8px;border-right-width:8px;border-top-width:11px;}
+            .gauge-ticks{font-size:8px;padding:0 4px;}
+            .gauge-legend{font-size:10px;gap:6px;padding:6px 0 0;}
+            .gauge-legend .dot{width:8px;height:8px;}
+            .gauge-ticks span:nth-child(2),
+            .gauge-ticks span:nth-child(4){display:none;}
+            .fgi-reading{margin-top:28px;gap:10px;}
+            .fgi-meta{text-align:center;}
+            .fgi-feeling{font-size:clamp(18px,5.5vw,24px);}
+            .fgi-signal{font-size:11px;}
+            .vitals{gap:8px;margin-top:16px;}
+            .vital{padding:12px 8px;border-radius:13px;}
+            .vital-value{font-size:16px;}
+            .lens{padding:14px;}
+            .lens-name{font-size:14px;}
+            .lens-score{font-size:30px;min-width:42px;}
+            .section-title{margin:30px 0 12px;}
+            .brief-card{padding:22px 18px;}
+            .brief-text{font-size:clamp(15px,3.6vw,17px);line-height:1.6;max-width:100%;}
+            .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
+            .sector-row-name{font-size:12px;}
+            .sector-row-pct{font-size:11px;}
+            .modal{padding:22px 16px;border-radius:24px;max-width:100%;width:100%;margin:0;}
+            .modal-title{font-size:16px;}
+            .modal-subtitle{font-size:12px;}
+            .zone-signal{padding:3px 8px;font-size:10px;}
+            .zone-row{padding:10px 12px;gap:10px;}
+            .zone-title{font-size:12px;}
+            .zone-desc{font-size:10px;}
+        }
+        @media(max-width:360px){
+            .wrap{padding:18px 12px 36px;}
+            .topbar{margin-bottom:18px;}
+            .hero{margin-bottom:18px;}
+            .hero-title{font-size:clamp(22px,9vw,30px);}
+            .hero-subtitle{font-size:13px;}
+            .card{padding:18px;border-radius:18px;}
+            .gauge-hero{padding:22px 0 12px;}
+            .gauge-bar{height:24px;border-radius:12px;}
+            .gauge-title{font-size:14px;margin-bottom:18px;}
+            .gauge-marker{margin-left:-7px;border-left-width:7px;border-right-width:7px;border-top-width:10px;}
+            .gauge-ticks{font-size:7px;padding:0 2px;}
+            .gauge-legend{font-size:9px;gap:4px;padding:4px 0 0;}
+            .gauge-legend .dot{width:7px;height:7px;}
+            .gauge-ticks span:nth-child(2),
+            .gauge-ticks span:nth-child(4){display:none;}
+            .fgi-reading{gap:8px;}
+            .fgi-reading{margin-top:22px;gap:8px;}
+            .fgi-number{font-size:clamp(44px,13vw,64px);}
+            .fgi-feeling{font-size:clamp(16px,5vw,20px);}
+            .fgi-signal{font-size:10px;}
+            .vitals{grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px;}
+            .vital{padding:10px 6px;border-radius:11px;}
+            .vital-label{font-size:9px;}
+            .vital-value{font-size:14px;}
+            .vital-sub{font-size:9px;}
+            .lens{padding:12px;gap:10px;}
+            .lens-top{gap:8px;}
+            .lens-name{font-size:13px;}
+            .lens-score{font-size:26px;min-width:36px;}
+            .lens-status{padding:3px 8px;font-size:10px;}
+            .lens-summary{font-size:12px;}
+            .lens-detail{font-size:9px;}
+            .lens-expanded-grid{grid-template-columns:1fr;}
+            .sector-row{grid-template-columns:minmax(68px,1fr) 2fr minmax(40px,auto);gap:6px;}
+            .sector-row-name{font-size:11px;}
+            .sector-row-pct{font-size:10px;}
+            .footer-cta{padding:8px 14px;font-size:12px;}
+            .footer{font-size:11px;}
+            .modal{padding:18px 14px;border-radius:20px;max-width:100%;width:100%;margin:0;}
+            .zone-row{gap:10px;padding:10px 12px;}
+            .zone-title{font-size:12px;}
+            .zone-desc{font-size:10px;}
+            .zone-signal{padding:3px 7px;font-size:9px;}
+            .modal-title{font-size:15px;}
+            .modal-subtitle{font-size:11px;}
+            .zone-row{padding:9px 10px;gap:8px;}
+            .zone-title{font-size:11px;}
+            .zone-desc{font-size:9px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="aurora"></div>
+    <div class="grain"></div>
+
+    <div class="wrap">
+        <div id="status-banner"></div>
+
+        <header class="hero fade">
+            <h1 class="hero-title">Market Radar.</h1>
+        </header>
+
+        <section class="card gauge-hero fade-2">
+            <div class="gauge-title"><span class="brand">StonkBOT</span> Fear and Greed Index</div>
+            <div class="gauge-actions">
+                <div class="gauge-help" id="method-btn" title="Methodology & weights">M</div>
+                <div class="gauge-help" id="help-btn" title="How to read this radar">?</div>
+            </div>
+
+            <div class="gauge-wrap">
+                <div class="gauge-bar" style="background:linear-gradient(90deg,#7c1e1e 0%,#7c1e1e 20%,var(--red) 20%,var(--red) 40%,var(--amber) 40%,var(--amber) 60%,#c7e86a 60%,#c7e86a 80%,var(--green) 80%,var(--green) 100%);">
+                    <div class="gauge-marker" id="fgi-marker"></div>
+                </div>
+                <div class="gauge-ticks">
+                    <span>0</span>
+                    <span>20</span>
+                    <span>40</span>
+                    <span>60</span>
+                    <span>80</span>
+                    <span>100</span>
+                </div>
+                <div class="gauge-legend">
+                    <span><i class="dot" style="--c:#7c1e1e"></i>Extreme Fear</span>
+                    <span><i class="dot" style="--c:var(--red)"></i>Fear</span>
+                    <span><i class="dot" style="--c:var(--amber)"></i>Neutral</span>
+                    <span><i class="dot" style="--c:#c7e86a"></i>Greed</span>
+                    <span><i class="dot" style="--c:var(--green)"></i>Extreme Greed</span>
+                </div>
+            </div>
+
+            <div class="fgi-reading">
+                <div class="fgi-number" id="fgi-value">-</div>
+                <div class="fgi-meta">
+                    <div class="fgi-feeling" id="fgi-feeling">-</div>
+                    <div class="fgi-signal" id="fgi-signal-text">-</div>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="section-title fade">Macro Snapshot</div>
+        <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
+        <section class="macro-snapshot fade-3" id="macro-snapshot">
+            <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-help" data-key="consumer-sentiment" title="What this means">?</div><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">U. Michigan monthly survey</div></div>
+            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">McClellan oscillator</div></div>
+            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
+            <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-help" data-key="stock-bond-corr" title="What this means">?</div><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
+            <div class="macro-tile" data-key="credit-stress"><div class="macro-help" data-key="credit-stress" title="What this means">?</div><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
+            <div class="macro-tile" data-key="earnings-momentum"><div class="macro-help" data-key="earnings-momentum" title="What this means">?</div><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
+        </section>
+        <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: -</div>
+
+        <div class="macro-flags" id="macro-flags"></div>
+
+        <div class="section-title fade">FGI Trend</div>
+        <p class="section-subtitle fade">Fear &amp; Greed movement over the last sessions.</p>
+        <section class="card fade fgi-trend" id="fgi-trend-card" style="padding:18px;">
+            <div class="fgi-trend-head">
+                <div>
+                    <div class="fgi-trend-title">Last <span class="fgi-trend-count" id="fgi-trend-count">-</span> sessions</div>
+                    <div class="fgi-trend-sub">Color = FGI zone</div>
+                </div>
+                <div class="fgi-trend-current" id="fgi-trend-current">-</div>
+            </div>
+            <div class="fgi-trend-bars" id="fgi-trend-bars"></div>
+        </section>
+
+        <div class="section-title fade">Market Brief</div>
+        <section class="brief-card fade" id="brief-card">
+            <div class="brief-label">Daily take</div>
+            <div class="brief-text" id="brief-text">Loading market brief...</div>
+        </section>
+
+        <div class="section-title fade">The Story Ahead</div>
+        <p class="section-subtitle fade">Macro dates and scheduled S&amp;P 500 earnings worth watching.</p>
+        <section class="card watch-card fade" id="watch-card" style="padding:18px;">
+            <div class="watch-grid" id="watch-grid">
+                <div class="watch-col" id="watch-macro">
+                    <div class="watch-col-title">Macro Calendar</div>
+                    <div class="watch-list" id="watch-macro-list">-</div>
+                </div>
+                <div class="watch-col" id="watch-earnings">
+                    <div class="watch-col-title">S&amp;P 500 Earnings</div>
+                    <div class="watch-list" id="watch-earnings-list">-</div>
+                    <div class="watch-foot" id="watch-earnings-foot"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-title fade">The 5 Lenses</div>
+        <p class="section-subtitle fade">Tap any card to expand the raw inputs under the score.</p>
+        <section class="lenses fade" id="lenses"></section>
+
+        <div class="section-title fade">Risk Rotation</div>
+        <p class="section-subtitle fade">20-day performance spreads between risk-on and risk-off proxies.</p>
+        <section class="card fade" id="rotation-card" style="padding:18px;">
+            <div id="rotation-charts" style="width:100%;"></div>
+            <div class="rotation-explainer" id="rotation-explainer">
+                20-day return spread. A rising green line means the first-named asset is leading; red means the second-named asset is leading.
+            </div>
+        </section>
+
+        <div class="section-title fade">Sector Rotation</div>
+        <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
+        <section class="sector-chart fade" id="sectors"></section>
+
+        <footer class="footer fade">
+            <a href="/" class="footer-cta">See the live trading experiment →</a>
+            <p>Not investment advice. The Market Radar is the research layer behind the live trading Bot; the Bot may act on its own momentum rules independently.</p>
+            <p>Data from Alpaca SIP + FRED (St. Louis Fed). Built for transparency, not hype.</p>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="method-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">
+                    Methodology & weights
+                    <small>How market intelligence is built</small>
+                </div>
+                <button class="modal-close" id="method-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-subtitle">The radar publishes a single <strong>Fear & Greed Index</strong> (0-100) from five macro pillars: primary trend, internal breadth, volatility/credit, options sentiment, and fundamentals. The Bot Regime is a contrarian, filtered application of this score: it fades the crowd by raising exposure when the market is fearful and cutting it when the market is greedy. FGI shows what the market feels; Bot Regime shows what the Bot does next.</div>
+                <div class="zone-list" id="method-lenses"></div>
+                <div class="modal-foot">
+                    <strong>Fear & Greed Index zones:</strong>
+                    <br>• Extreme Fear (0-20): panic pricing - historically attractive for patient buyers.
+                    <br>• Fear (21-40): weak sentiment, elevated volatility or credit stress.
+                    <br>• Neutral (41-60): balanced, no strong fear or greed signal.
+                    <br>• Greed (61-80): complacency, trend intact but risk/reward fading.
+                    <br>• Extreme Greed (81-100): euphoria, high probability of reversal - protect capital.
+                    <br><br><strong>Bot Regime & exposure logic (contrarian):</strong>
+                    <br>• Aggressive Accumulate (FGI 0-20 after 2-day confirmation): target 90% equity exposure.
+                    <br>• Accumulate (FGI 21-40 after 2-day confirmation): target 70% exposure.
+                    <br>• Caution / Hold (FGI 41-60): target 50% exposure.
+                    <br>• Trim (FGI 61-80): target 35% exposure.
+                    <br>• Defensive (FGI 81-100, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
+                    <br>Accumulate / Defensive moves require 2 consecutive days in the new FGI zone; Caution / Hold is the default unconfirmed stance.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="help-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">
+                    How to read the radar
+                    <small>Trend + breadth + volatility + credit regime</small>
+                </div>
+                <button class="modal-close" id="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-subtitle">The score is a standard 0-100 Fear &amp; Greed reading built from five macro lenses. Low values mean fear is dominant - prices are discounted but the crowd is scared. High values mean greed is dominant - the crowd is confident and risk/reward is usually poor. The Bot Regime is a contrarian application of this score: it raises exposure when others are fearful and cuts it when others are greedy.</div>
+                <div class="zone-list">
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--green);background:var(--green)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Extreme Greed (81-100)</div>
+                            <div class="zone-desc">Euphoria and FOMO dominate. Risk/reward is poor; protect capital and raise cash.</div>
+                        </div>
+                        <div class="zone-signal sell">Protect</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:#c7e86a;background:#c7e86a"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Greed (61-80)</div>
+                            <div class="zone-desc">Complacency, trend intact, breadth still supportive but becoming fragile.</div>
+                        </div>
+                        <div class="zone-signal">Hold</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Neutral (41-60)</div>
+                            <div class="zone-desc">Balanced sentiment. No strong fear or greed; wait for a clear edge.</div>
+                        </div>
+                        <div class="zone-signal">Wait</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:var(--red);background:var(--red)"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Fear (21-40)</div>
+                            <div class="zone-desc">Weak sentiment, elevated volatility or credit stress. Good setups may begin appearing.</div>
+                        </div>
+                        <div class="zone-signal">Watch</div>
+                    </div>
+                    <div class="zone-row">
+                        <div class="zone-dot" style="color:#7c1e1e;background:#7c1e1e"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">Extreme Fear (0-20)</div>
+                            <div class="zone-desc">Panic pricing. Historically attractive for patient, disciplined buyers.</div>
+                        </div>
+                        <div class="zone-signal buy">Accumulate</div>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <strong>Bot Regime:</strong> a contrarian application of the Fear & Greed Index. The Bot fades the crowd: high FGI (greed) means trim or raise cash; low FGI (fear) means accumulate. A VIX + term-structure crash override can force Defensive immediately. The target exposure is shown in the Regime vital card.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="macro-help-modal">
+        <div class="modal">
+            <div class="modal-head">
+                <div class="modal-title">
+                    <span id="macro-help-title">Macro Snapshot</span>
+                    <small>What this indicator means</small>
+                </div>
+                <button class="modal-close" id="macro-help-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-subtitle" id="macro-help-body">Select an indicator to learn more.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DATA_BASE = window.location.hostname === 'localhost' ? '' : '/dm_paper';
+        const REGIME_URL = `${DATA_BASE}/market_regime.json`;
+        const SECTOR_URL = `${DATA_BASE}/sector_conviction.json`;
+        const SIGNAL_URL = `${DATA_BASE}/sleeve_rebalance_signal.json`;
+        const HISTORY_URL = `${DATA_BASE}/market_radar_history.json`;
+
+        const SIGNAL_COLORS = {buy:'#22d47c',hold:'#00d9ff',sell:'#ff4d5e'};
+
+        function fmt(n, d=2){ return n===null||n===undefined||isNaN(n) ? '-' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+        function fmtPct(n){ return n===null||n===undefined||isNaN(n) ? '-' : (n>=0?'+':'')+fmt(n,2)+'%'; }
+        function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}) : '-'; }
+        function fmtDateShort(iso){ return iso ? new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '-'; }
+        function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
+
+        function scoreColor(s){
+            // For macro composite 0-100 regime score: higher = risk-on (green), lower = defensive (red)
+            if(s >= 70) return '#22d47c';
+            if(s >= 50) return '#00d9ff';
+            if(s >= 30) return '#ffbe46';
+            return '#ff4d5e';
+        }
+        function regimeColor(label){
+            return {
+                'Aggressive Accumulate':'#22d47c',
+                'Accumulate':'#00d9ff',
+                'Caution / Hold':'#ffbe46',
+                'Trim':'#ff8f46',
+                'Defensive':'#ff4d5e'
+            }[label] || '#8b95a7';
+        }
+        function fgiColor(fgi){
+            // For traditional Fear & Greed Index: lower = fear/cheap (green), higher = greed/expensive (red)
+            if(fgi <= 25) return '#22d47c';
+            if(fgi <= 40) return '#00d9ff';
+            if(fgi <= 60) return '#ffbe46';
+            if(fgi <= 80) return '#ff8f46';
+            return '#ff4d5e';
+        }
+
+        let lastRegime = null;
+
+        async function loadData(){
+            const banner = document.getElementById('status-banner');
+            banner.style.display='none'; banner.textContent='';
+            try{
+                const ts = Date.now();
+                const [rRes, sRes, hRes, sigRes] = await Promise.all([
+                    fetch(REGIME_URL + '?v=' + window.__RADAR_VERSION + '&_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
+                    fetch(SECTOR_URL + '?v=' + window.__RADAR_VERSION + '&_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}),
+                    fetch(HISTORY_URL + '?v=' + window.__RADAR_VERSION + '&_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null),
+                    fetch(SIGNAL_URL + '?v=' + window.__RADAR_VERSION + '&_cb=' + ts, {cache:'no-store', headers:{Accept:'application/json'}}).catch(() => null)
+                ]);
+                if(!rRes.ok) throw new Error(`Regime HTTP ${rRes.status}`);
+                const regime = await rRes.json();
+                const sectors = sRes.ok ? await sRes.json() : {sectors:[]};
+                let history = [];
+                if(hRes && hRes.ok){
+                    try { history = await hRes.json(); } catch(e){ history = []; }
+                }
+                let signal = null;
+                if(sigRes && sigRes.ok){
+                    try { signal = await sigRes.json(); } catch(e){ signal = null; }
+                }
+                renderFGITrend(history);
+                renderAll(regime, sectors, signal);
+            }catch(err){
+                console.error('[Radar] load failed:', err);
+                banner.innerHTML = 'Unable to load market data. ' +
+                    'Try opening in a fresh browser tab or incognito window. ' +
+                    '<a href="https://stonkbot.ai/market-analyzer.html?v=' + window.__RADAR_VERSION + '&_=' + Date.now() + '" style="color:#00d9ff;text-decoration:underline;">Click here to retry</a>.';
+                banner.style.display='block';
+            }
+        }
+
+        function trendDetail(t) {
+            const spy = t.SPY || {};
+            const qqq = t.QQQ || {};
+            const spy50 = spy.price_vs_sma50_pct != null ? fmtPct(spy.price_vs_sma50_pct) : null;
+            const qqq50 = qqq.price_vs_sma50_pct != null ? fmtPct(qqq.price_vs_sma50_pct) : null;
+            return `SPY ${spy50 || '-'} vs 50 SMA · QQQ ${qqq50 || '-'} vs 50 SMA`;
+        }
+        function breadthDetail(b) {
+            const ema50 = b.ema50 || {};
+            const ema200 = b.ema200 || {};
+            return `${fmt(ema50.pct)}% above 50 EMA · ${fmt(ema200.pct)}% above 200 EMA · ${ema50.total || 0} constituents`;
+        }
+        function volCreditDetail(v) {
+            const credit = v.credit || {};
+            const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '-'}`;
+            const realized = v.spy_realized_annual_pct;
+            const realizedLine = realized != null ? `SPY realized vol ${fmt(realized,1)}%` : null;
+            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : null;
+            return [vixLine, realizedLine, creditLine].filter(Boolean).join(' · ');
+        }
+        function optionsDetail(score, regime) {
+            const of = regime.components?.options_fear || {};
+            const symbols = of.symbols || {};
+            const top = of.ratio != null ? `Equity P/C ${fmt(of.ratio, 2)}${of.smoothed_days ? ` (${of.smoothed_days}-day avg)` : ''}` : '';
+            const etfs = ['SPY', 'QQQ', 'IWM']
+                .filter(sym => symbols[sym]?.ratio != null)
+                .map(sym => `${sym} P/C ${fmt(symbols[sym].ratio, 2)}`)
+                .join(' · ');
+            const parts = [top, etfs].filter(Boolean);
+            return parts.length ? parts.join(' · ') : `Options/futures score ${Math.round(score)}`;
+        }
+
+        function fundamentalsVital(c) {
+            // Vital sub-line: only the headline 2-3 stats. The lens card carries the full breakdown.
+            const fb = c.fmp_fundamental_breadth?.aggregate || {};
+            const em = c.fmp_earnings_momentum || {};
+            const parts = [];
+            if (fb.revenue_growth != null) parts.push(`${Math.round(fb.revenue_growth)}% revenue growth`);
+            if (fb.fcf_positive != null) parts.push(`${Math.round(fb.fcf_positive)}% FCF positive`);
+            if (em.overall_score != null) parts.push(`earnings momentum ${Math.round(em.overall_score)}`);
+            return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
+        }
+
+        function fundamentalsDetail(c) {
+            // Show sub-lens scores on the card; raw metrics live in the expanded grid.
+            const fb = c.fmp_fundamental_breadth || {};
+            const em = c.fmp_earnings_momentum || {};
+            const cq = c.fmp_credit_quality || {};
+            const parts = [];
+            if (fb.overall_score != null) parts.push(`breadth score ${Math.round(fb.overall_score)}`);
+            if (em.overall_score != null) parts.push(`earnings momentum ${Math.round(em.overall_score)}`);
+            if (cq.overall_score != null) parts.push(`credit quality ${Math.round(cq.overall_score)}`);
+            return parts.length ? parts.join(' · ') : 'Tap for the full earnings, credit, and cash-flow breakdown.';
+        }
+
+        function renderMacroFlags(c){
+            const container = document.getElementById('macro-flags');
+            if (!container) return;
+            const flags = c.macro_contradictions || [];
+            if (flags.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = flags.map(f => `
+                <div class="macro-flag ${f.severity}">
+                    <div class="macro-flag-icon">${f.severity === 'warning' ? '!' : 'i'}</div>
+                    <div>
+                        <div class="macro-flag-title">${f.title}</div>
+                        <div class="macro-flag-text">${f.text}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMacroSnapshot(c, regime) {
+            const ms = c.macro_snapshot || {};
+            const tileDefinitions = [
+                {
+                    key: 'consumer-sentiment',
+                    render() {
+                        const u = ms.umcsent;
+                        if (!u) return {value: '-', sub: 'U. Michigan monthly survey', cls: 'macro-neutral'};
+                        const v = typeof u.value === 'number' ? u.value : parseFloat(u.value);
+                        const cls = v >= 70 ? 'macro-bull' : v <= 45 ? 'macro-bear' : 'macro-neutral';
+                        return {value: v.toFixed(0), sub: `U. Michigan · ${u.date}`, cls};
+                    }
+                },
+                {
+                    key: 'market-breadth',
+                    render() {
+                        const mc = ms.mcClellan_oscillator;
+                        if (mc == null) return {value: '-', sub: 'McClellan oscillator', cls: 'macro-neutral'};
+                        const cls = mc > 0 ? 'macro-bull' : mc < -80 ? 'macro-bear' : 'macro-neutral';
+                        const ad = ms.advance_decline_line;
+                        return {value: (mc > 0 ? '+' : '') + mc, sub: ad != null ? `A/D line ${ad}` : 'McClellan oscillator', cls};
+                    }
+                },
+                {
+                    key: 'new-highs-lows',
+                    render() {
+                        const nh = ms.new_highs, nl = ms.new_lows, nhp = ms.new_highs_pct, nlp = ms.new_lows_pct;
+                        if (nh == null || nl == null) return {value: '-', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
+                        const cls = nl > nh * 3 ? 'macro-bear' : nh > nl * 3 ? 'macro-bull' : 'macro-neutral';
+                        const sub = (nh === 0 && nl > 0)
+                            ? `${fmt(nlp ?? 0, 0)}% of S&P 500 at 52-week lows`
+                            : `${fmt(nhp ?? 0, 0)}% at highs · ${fmt(nlp ?? 0, 0)}% at lows`;
+                        return {value: `${nh} / ${nl}`, sub, cls};
+                    }
+                },
+                {
+                    key: 'stock-bond-corr',
+                    render() {
+                        const corr = ms.spy_tlt_correlation_60d;
+                        if (corr == null) return {value: '-', sub: 'SPY vs TLT, 60-day', cls: 'macro-neutral'};
+                        const cls = corr > 0.5 ? 'macro-bear' : corr < -0.3 ? 'macro-bull' : 'macro-neutral';
+                        return {value: fmt(corr, 2), sub: corr > 0 ? 'positive: bonds not hedging' : 'negative: normal hedge', cls};
+                    }
+                },
+                {
+                    key: 'credit-stress',
+                    render() {
+                        const chg = ms.hyg_lqd_ratio_change_20d;
+                        if (chg == null) return {value: '-', sub: 'HYG / LQD 20-day change', cls: 'macro-neutral'};
+                        const cls = chg < -3 ? 'macro-bear' : chg > 3 ? 'macro-bull' : 'macro-neutral';
+                        return {value: (chg > 0 ? '+' : '') + fmt(chg, 1) + '%', sub: 'HYG / LQD 20-day change', cls};
+                    }
+                },
+                {
+                    key: 'earnings-momentum',
+                    render() {
+                        const em = ms.earnings_momentum || {};
+                        const score = em.overall_score;
+                        if (score == null) return {value: '-', sub: 'S&P 500 beat/revision mix', cls: 'macro-neutral'};
+                        const cls = score >= 70 ? 'macro-bull' : score <= 45 ? 'macro-bear' : 'macro-neutral';
+                        return {value: Math.round(score), sub: `${Math.round(em.eps_revision_score ?? 0)} EPS rev · ${Math.round(em.revenue_revision_score ?? 0)} revenue rev`, cls};
+                    }
+                },
+            ];
+            tileDefinitions.forEach(def => {
+                const tile = document.querySelector(`.macro-tile[data-key="${def.key}"]`);
+                if (!tile) return;
+                const {value, sub, cls} = def.render();
+                const valEl = tile.querySelector('.macro-value');
+                valEl.textContent = value;
+                valEl.className = 'macro-value ' + cls;
+                if (sub) tile.querySelector('.macro-sub').textContent = sub;
+            });
+        }
+
+        function renderWhatToWatch(c){
+            const ec = c.earnings_calendar || {};
+            const md = c.macro_dates || {};
+
+            const macroList = document.getElementById('watch-macro-list');
+            const earningsList = document.getElementById('watch-earnings-list');
+            const earningsFoot = document.getElementById('watch-earnings-foot');
+
+            const events = md.events || [];
+            if (events.length === 0) {
+                const next = (md.next_after || []).slice(0, 3);
+                macroList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">-</span><div><div class="watch-name">No major macro releases in the next ${md.lookahead_days || 14} days</div></div></div></div>` +
+                    next.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
+            } else {
+                macroList.innerHTML = events.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}${e.span ? `<div class="watch-sub">${e.span}</div>` : ''}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
+            }
+
+            const watchlist = ec.watchlist || [];
+            const top = ec.top_sp500 || [];
+            const rows = [];
+            if (watchlist.length) {
+                rows.push(...watchlist.slice(0, 3).map(e => ({...e, badge: 'WATCHLIST'})));
+            }
+            const used = new Set(watchlist.map(e => e.symbol));
+            rows.push(...top.filter(e => !used.has(e.symbol)).slice(0, 7));
+
+            if (rows.length === 0) {
+                earningsList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">-</span><div><div class="watch-name">No scheduled S&amp;P 500 reporters this week</div></div></div></div>`;
+                if (ec.total_count != null) earningsFoot.textContent = 'Live earnings feed unavailable; seed will refresh weekly.';
+            } else {
+                earningsList.innerHTML = rows.map(e => {
+                    const timeLabel = (e.time || '').replace('time-', '').replace('pre-market','Pre').replace('after-hours','AH').replace('not-supplied','-');
+                    const dateStr = fmtDateShort(e.date || ec.week_range?.start);
+                    return `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${dateStr}</span><div><div class="watch-name">${e.symbol}${e.name ? ` · ${e.name.split(' ').slice(0,2).join(' ')}` : ''}</div><div class="watch-sub">${timeLabel}${e.epsForecast ? ` · EPS est ${e.epsForecast}` : ''}</div></div></div>${e.badge ? `<span class="watch-badge type-${e.badge === 'WATCHLIST' ? 'fomc' : 'data'}">${e.badge}</span>` : ''}</div>`;
+                }).join('');
+                const total = ec.total_count ?? rows.length;
+                const sp500Count = ec.sp500_count ?? rows.length;
+                earningsFoot.textContent = `${sp500Count} S&P 500 reporters through ${fmtDateShort(ec.week_range?.end)}${ec.sp500_marketcap_billions ? ` · ~$${ec.sp500_marketcap_billions}B market cap` : ''}. Live feed where available; gap-filled by weekly seed.`;
+            }
+        }
+
+        function renderRiskRotation(c){
+            const container = document.getElementById('rotation-charts');
+            if (!container) return;
+            const data = c.risk_rotation || {};
+            const pairs = data.pairs || [];
+            if (pairs.length === 0) {
+                container.innerHTML = '<div style="color:var(--muted);font-size:12px;">Risk rotation data loading...</div>';
+                return;
+            }
+
+            const pairTitles = {
+                'QQQ_RSP': {title: 'Growth vs Equal-Weight', a: 'Growth', b: 'Equal-Weight'},
+                'XLY_XLP': {title: 'Cyclicals vs Defensives', a: 'Cyclicals', b: 'Defensives'},
+                'HYG_LQD': {title: 'High Yield vs IG Credit', a: 'High Yield', b: 'IG Credit'},
+                'GLD_TLT': {title: 'Gold vs Long Treasuries', a: 'Gold', b: 'Long Treasuries'},
+            };
+
+            const chartEls = [];
+
+            pairs.forEach(p => {
+                const meta = pairTitles[p.pair] || {title: p.pair.replace('_',' vs '), a: p.pair.split('_')[0], b: p.pair.split('_')[1]};
+                const value = p.spread_20d_pct ?? 0;
+                const isRiskOn = p.direction === 'risk-on';
+                const color = isRiskOn ? 'var(--green)' : 'var(--red)';
+                const leader = isRiskOn ? meta.a : meta.b;
+                const laggard = isRiskOn ? meta.b : meta.a;
+                const sub = `${leader} is leading ${laggard} by ${fmt(value, 1)}pp`;
+                const svg = renderSparkline(p.series || [], color);
+                chartEls.push(`<div class="rotation-chart-wrap"><div class="rotation-chart-title"><span>${meta.title}</span><span style="color:${color};font-weight:800;">${fmt(value,1)}pp</span></div><div class="rotation-chart-sub">${sub}</div><div class="rotation-mini">${svg}</div></div>`);
+            });
+
+            container.innerHTML = `<div class="rotation-grid">${chartEls.join('')}</div>`;
+        }
+
+        function renderSparkline(series, color){
+            if (!series || series.length < 2) return '';
+            const w = 300, h = 90, pad = {top: 6, right: 6, bottom: 6, left: 6};
+            const iw = w - pad.left - pad.right;
+            const ih = h - pad.top - pad.bottom;
+            const min = Math.min(...series), max = Math.max(...series);
+            const range = Math.max(max - min, 0.001);
+            const xStep = iw / (series.length - 1);
+            const xs = i => pad.left + i * xStep;
+            const ys = v => pad.top + ih - ((v - min) / range) * ih;
+            let d = `M${xs(0)},${ys(series[0])}`;
+            for (let i = 1; i < series.length; i++) d += ` L${xs(i)},${ys(series[i])}`;
+            return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        }
+
+        function renderAll(regime, sectors, signal){
+            lastRegime = regime;
+            renderMethodology();
+
+            const br = regime.bot_regime || {};
+            const regimeName = br.regime ?? regime.regime ?? '-';
+            const regimeColorVal = regimeColor(regimeName);
+            const exposure = br.exposure_target != null ? Math.round(br.exposure_target * 100) : '-';
+
+            // True Fear & Greed Index gauge (independent of Bot regime)
+            const fgi = regime.fear_greed_index ?? regime.risk_appetite_index ?? 0;
+            const fgiLabel = regime.fear_greed_label || '-';
+            const fgiSignal = regime.signal_label || '-';
+            document.getElementById('fgi-value').textContent = fmt(fgi, 1);
+            document.getElementById('fgi-value').style.color = fgiColor(fgi);
+            document.getElementById('fgi-marker').style.left = `${Math.max(2, Math.min(98, fgi))}%`;
+            document.getElementById('fgi-feeling').textContent = fgiLabel;
+            document.getElementById('fgi-feeling').style.color = fgiColor(fgi);
+            document.getElementById('fgi-signal-text').textContent = fgiSignal;
+            document.getElementById('fgi-signal-text').style.color = fgiColor(fgi);
+
+            // Vitals - regime engine
+            const comp = regime.components || br.components || {};
+            const trendComp = comp.primary_trend || {};
+            const breadthComp = comp.internal_breadth || {};
+            const volComp = comp.vol_credit || {};
+            const optionsSentimentScore = regime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score ?? 50;
+            const fundamentalsScore = regime.lenses?.fundamentals?.score ?? comp.fundamentals_score ?? 50;
+
+            renderMacroSnapshot(comp, regime);
+            renderMacroFlags(comp);
+            renderWhatToWatch(comp);
+            renderRiskRotation(comp);
+            document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
+
+            // Brief
+            const briefEl = document.getElementById('brief-text');
+            if (br.reason) {
+                briefEl.textContent = `${regimeName} - ${br.reason}. ${regime.market_brief || ''}`;
+            } else {
+                briefEl.textContent = regime.market_brief || regime.narrative || '';
+            }
+
+            // Lenses: now show new engine components + legacy lenses
+            const container = document.getElementById('lenses');
+            container.innerHTML = '';
+
+            const engineLenses = [
+                { key: 'primary_trend', name: 'Primary Trend', score: trendComp.composite_score ?? 50, summary: 'SPY/QQQ vs 50/200 SMA + slope of 50 SMA.', detail: trendDetail(trendComp) },
+                { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
+                { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX, realized volatility and a HY/IG credit proxy.', detail: volCreditDetail(volComp) },
+                { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow.', detail: optionsDetail(optionsSentimentScore, regime) },
+                { key: 'fundamentals', name: 'Fundamentals', score: fundamentalsScore ?? 50, summary: 'Earnings momentum, credit quality and corporate-health breadth.', detail: fundamentalsDetail(comp) },
+            ];
+
+            engineLenses.forEach(l => {
+                const col = scoreColor(l.score);
+                const expanded = expandedLensDetail(l.key, comp);
+                const div = document.createElement('div');
+                div.className = 'lens';
+                div.innerHTML = `
+                    <div class="lens-top">
+                        <div class="lens-name">${l.name}</div>
+                        <div class="lens-status" style="background:${hexToRgba(col,0.12)};color:${col};border:1px solid ${hexToRgba(col,0.3)}"><span style="background:${col}"></span>${l.score >= 70 ? 'Favorable' : l.score >= 50 ? 'Neutral' : l.score >= 30 ? 'Caution' : 'Stress'}</div>
+                    </div>
+                    <div class="lens-body">
+                        <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>
+                        <div class="lens-right">
+                            <div class="lens-bar"><div class="lens-bar-fill" style="width:${Math.max(0,Math.min(100,l.score))}%;background:${col}"></div></div>
+                            <div class="lens-summary">${l.summary}</div>
+                            ${l.detail ? `<div class="lens-detail">${l.detail}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="lens-toggle">Tap to expand raw inputs</div>
+                    <div class="lens-detail-expanded">${expanded}</div>
+                `;
+                div.addEventListener('click', () => div.classList.toggle('expanded'));
+                container.appendChild(div);
+            });
+
+            // Sectors
+            const secContainer = document.getElementById('sectors');
+            secContainer.innerHTML = '';
+            const allSectors = (sectors.sectors || []);
+            if(allSectors.length){
+                const maxC = Math.max(...allSectors.map(s => Math.abs(s.conviction || 0)));
+                const scale = maxC > 0 ? maxC : 1;
+                allSectors.forEach(s => {
+                    const conv = s.conviction || 0;
+                    const isPos = conv >= 0;
+                    const pct = Math.abs(conv);
+                    const width = (pct / scale) * 50;
+                    const color = isPos ? '#22d47c' : '#ff4d5e';
+                    const row = document.createElement('div');
+                    row.className = 'sector-row';
+                    row.innerHTML = `
+                        <div>
+                            <div class="sector-row-name">${s.sector}</div>
+                            <div class="sector-row-tkr">${s.symbol || s.ticker || 'ETF'}</div>
+                        </div>
+                        <div class="sector-bar-wrap">
+                            <div class="sector-bar-zero"></div>
+                            <div class="sector-bar" style="${isPos ? `left:50%;width:${width}%;background:${color};box-shadow:0 0 12px ${hexToRgba(color,0.25)}` : `right:50%;width:${width}%;background:${color};box-shadow:0 0 12px ${hexToRgba(color,0.25)}`}"></div>
+                        </div>
+                        <div class="sector-row-pct" style="color:${color}">${conv > 0 ? '+' : ''}${fmt(conv,1)}%</div>
+                    `;
+                    secContainer.appendChild(row);
+                });
+            } else {
+                secContainer.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Sector rotation data unavailable</div>';
+            }
+        }
+
+        function expandedLensDetail(key, c){
+            const pc = c.primary_trend || {};
+            const bc = c.internal_breadth || {};
+            const vc = c.vol_credit || {};
+            const os = c.options_fear || {};
+            const em = c.fmp_earnings_momentum || {};
+            const fb = c.fmp_fundamental_breadth?.aggregate || {};
+            const cq = c.fmp_credit_quality?.medians || {};
+            const ms = c.macro_snapshot || {};
+            const stat = (label, val, sub) => `<div class="lens-stat"><div class="lens-stat-label">${label}</div><div class="lens-stat-value">${val}</div>${sub ? `<div class="lens-stat-sub">${sub}</div>` : ''}</div>`;
+            switch(key){
+                case 'primary_trend': {
+                    const sp50 = pc.SPY?.price_vs_sma50_pct;
+                    const sp200 = pc.SPY?.price_vs_sma200_pct;
+                    const qp50 = pc.QQQ?.price_vs_sma50_pct;
+                    const qp200 = pc.QQQ?.price_vs_sma200_pct;
+                    const slope = pc.SPY?.slope_sma50_20d;
+                    return `<div class="lens-expanded-grid">` +
+                        stat('SPY vs 50 SMA', sp50 != null ? fmt(sp50,1)+'%' : '-', sp50 < 0 ? 'below' : 'above') +
+                        stat('SPY vs 200 SMA', sp200 != null ? fmt(sp200,1)+'%' : '-', sp200 < 0 ? 'below' : 'above') +
+                        stat('QQQ vs 50 SMA', qp50 != null ? fmt(qp50,1)+'%' : '-') +
+                        stat('QQQ vs 200 SMA', qp200 != null ? fmt(qp200,1)+'%' : '-') +
+                        stat('50 SMA slope', slope != null ? fmt(slope,2)+'%' : '-', 'SPY 50-day trend') +
+                        stat('Composite', Math.round(pc.composite_score ?? 50), 'trend weight 25%') +
+                        `</div>`;
+                }
+                case 'internal_breadth': {
+                    const ema50 = bc.ema50 || {};
+                    const ema200 = bc.ema200 || {};
+                    const mc = bc.mcClellan_oscillator;
+                    return `<div class="lens-expanded-grid">` +
+                        stat('Above 50 EMA', ema50.above != null ? `${fmt(ema50.pct,0)}%` : '-', `${ema50.above}/${ema50.total} stocks`) +
+                        stat('Above 200 EMA', ema200.above != null ? `${fmt(ema200.pct,0)}%` : '-', `${ema200.above}/${ema200.total} stocks`) +
+                        stat('McClellan', mc != null ? (mc>0?'+':'')+mc : '-', 'advances minus declines') +
+                        stat('52W highs/lows', `${bc.new_highs ?? '-'}/${bc.new_lows ?? '-'}`, `${fmt(bc.new_lows_pct ?? 0,1)}% of S&amp;P 500 at lows`) +
+                        stat('Change 5d', ema50.change_5d != null ? fmt(ema50.change_5d,1)+'%' : '-', 'vs 50 EMA breadth') +
+                        `</div>`;
+                }
+                case 'vol_credit': {
+                    return `<div class="lens-expanded-grid">` +
+                        stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '-', 'implied volatility') +
+                        stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '-', '20-day annualized') +
+                        stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '-', vc.vix_term_source || 'VIX/VIX3M proxy') +
+                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '-', 'high-yield vs IG credit') +
+                        `</div>`;
+                }
+                case 'options_sentiment': {
+                    const ratios = [];
+                    const symb = os.symbols || {};
+                    ['SPY','QQQ','IWM'].forEach(s => { if(symb[s]?.ratio != null) ratios.push(`${s} ${fmt(symb[s].ratio,2)}`); });
+                    return `<div class="lens-expanded-grid">` +
+                        stat('Broad P/C ratio', os.ratio != null ? fmt(os.ratio,2) : '-', os.smoothed_days ? `${os.smoothed_days}-day avg` : '') +
+                        stat('Per symbol', ratios.length ? ratios.join(' · ') : '-', 'put/call ratios') +
+                        stat('Earnings momentum', em.overall_score != null ? Math.round(em.overall_score) : '-', 'revision/surprise mix') +
+                        stat('Bot readiness', c.bot_universe?.score != null ? Math.round(c.bot_universe.score) : '-', 'watchlist health') +
+                        `</div>`;
+                }
+                case 'fundamentals': {
+                    return `<div class="lens-expanded-grid">` +
+                        stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
+                        stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
+                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '-', 'of S&amp;P 500') +
+                        stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '-', 'estimate-upgrade mix') +
+                        stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '-', 'revenue-upgrade mix') +
+                        stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '-', 'credit quality') +
+                        `</div>`;
+                }
+            }
+            return '';
+        }
+
+        function lensDetail(key, c){
+            const br = c.breadth || {};
+            const ms = c.market_stress || {};
+            const mt = c.market_trend || {};
+            const vol = c.volatility || {};
+            const cr = c.credit || {};
+            const sh = c.safe_haven || {};
+            const opt = c.options_fear || {};
+            switch(key){
+                case 'trend_stress':
+                    const dd = ms.spy_drawdown_20d_pct;
+                    const spy20 = mt.SPY?.price_change_20d_pct;
+                    const qqq20 = mt.QQQ?.price_change_20d_pct;
+                    return `SPY drawdown: ${dd != null ? fmtPct(dd) : '-'} · VIX: ${vol.vix_value != null ? fmt(vol.vix_value,2) : '-'} · SPY/QQQ 20d: ${spy20 != null ? fmtPct(spy20) : '-'} / ${qqq20 != null ? fmtPct(qqq20) : '-'}`;
+                case 'breadth':
+                    const parts = [];
+                    if(br.sma20?.total) parts.push(`${fmt(br.sma20.pct)}% >20 SMA`);
+                    if(br.sma50?.total) parts.push(`${fmt(br.sma50.pct)}% >50 SMA`);
+                    // 200-day breadth suppressed when unavailable (Alpaca SIP history <200 days)
+                    if(br.sma200?.total) parts.push(`${fmt(br.sma200.pct)}% >200 SMA`);
+                    if(br.equal_weight_spread_pct != null) parts.push(`RSP vs SPY ${br.equal_weight_spread_pct >= 0 ? '+' : ''}${fmt(br.equal_weight_spread_pct)}%`);
+                    return parts.length ? parts.join(' · ') : 'Market breadth data unavailable';
+                case 'credit_rates':
+                    const src = cr.source || '-';
+                    const spread = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? `ratio ${fmt(cr.ratio,4)}` : '-');
+                    const t10y2y = sh.t10y2y_pct != null ? `T10Y-2Y ${fmt(sh.t10y2y_pct,2)}%` : '-';
+                    return `HY OAS: ${spread} (${src}) · ${t10y2y}`;
+                case 'options_sentiment':
+                    return opt.ratio != null ? `Broad equity P/C: ${fmt(opt.ratio,3)} · P vol ${fmt(opt.put_volume,0)} · C vol ${fmt(opt.call_volume,0)}` : 'Options flow data unavailable';
+            }
+            return '';
+        }
+
+        loadData();
+        setInterval(loadData, 60000);
+
+        (function(){
+            const modal = document.getElementById('help-modal');
+            const btn = document.getElementById('help-btn');
+            const close = document.getElementById('modal-close');
+            function open(){ modal.classList.add('active'); }
+            function hide(){ modal.classList.remove('active'); }
+            btn.addEventListener('click', open);
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
+
+        (function(){
+            const modal = document.getElementById('method-modal');
+            const btn = document.getElementById('method-btn');
+            const close = document.getElementById('method-modal-close');
+            function open(){ modal.classList.add('active'); }
+            function hide(){ modal.classList.remove('active'); }
+            btn.addEventListener('click', open);
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
+
+        (function(){
+            const texts = {
+                'consumer-sentiment': {
+                    title: 'Consumer Sentiment',
+                    body: 'A survey of US households asking how optimistic they feel about the economy. High readings usually mean people are confident and spending freely - often late in a cycle. Low readings mean households are worried, which can coincide with better future stock returns because the crowd has already turned cautious.'
+                },
+                'market-breadth': {
+                    title: 'Market Breadth',
+                    body: 'Counts how many stocks are rising vs falling, not just whether the big index names are up. A strong market is when many stocks participate. Weak breadth means only a few giants are holding the index up while the rest are deteriorating - a fragile setup.'
+                },
+                'new-highs-lows': {
+                    title: '52-Week Highs vs Lows',
+                    body: 'Tracks how many S&P 500 companies are hitting new one-year highs compared with new one-year lows. More lows than highs is a red flag: weakness is spreading even if the headline index still looks okay.'
+                },
+                'stock-bond-corr': {
+                    title: 'Stock-Bond Correlation',
+                    body: 'Measures whether stocks (SPY) and long-duration government bonds (TLT) are moving together. Normally they move opposite, so bonds act as a cushion. Positive correlation means bonds stop hedging stocks and risk-off protection becomes harder to find.'
+                },
+                'credit-stress': {
+                    title: 'Credit Stress',
+                    body: 'Compares high-yield "junk" bonds (HYG) against safer investment-grade bonds (LQD). When junk debt underperforms, credit markets are warning that risky borrowers are under pressure - usually a bad sign for equities.'
+                },
+                'earnings-momentum': {
+                    title: 'Earnings Momentum',
+                    body: 'Tracks whether S&P 500 companies are beating earnings estimates and whether analysts are raising future forecasts. Rising momentum supports the case for higher prices; falling momentum warns that profit growth is slowing.'
+                }
+            };
+            const modal = document.getElementById('macro-help-modal');
+            const title = document.getElementById('macro-help-title');
+            const body = document.getElementById('macro-help-body');
+            const close = document.getElementById('macro-help-modal-close');
+            function open(key){
+                const t = texts[key];
+                if (!t) return;
+                title.textContent = t.title;
+                body.textContent = t.body;
+                modal.classList.add('active');
+            }
+            function hide(){ modal.classList.remove('active'); }
+            document.getElementById('macro-snapshot').addEventListener('click', e => {
+                const el = e.target.closest('.macro-help');
+                if (!el) return;
+                e.stopPropagation();
+                open(el.dataset.key);
+            });
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', e => { if(e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+        })();
+
+        function fgiTrendColor(fgi){
+            if(fgi > 80) return '#16A34A';
+            if(fgi > 60) return '#22C55E';
+            if(fgi > 40) return '#FACC15';
+            if(fgi > 20) return '#F97316';
+            return '#B91C1C';
+        }
+        function fgiTrendZone(fgi){
+            if(fgi > 80) return 'Extreme Greed';
+            if(fgi > 60) return 'Greed';
+            if(fgi > 40) return 'Neutral / Caution';
+            if(fgi > 20) return 'Fear';
+            return 'Extreme Fear';
+        }
+        function renderFGITrend(history){
+            const barsContainer = document.getElementById('fgi-trend-bars');
+            const currentEl = document.getElementById('fgi-trend-current');
+            const countEl = document.getElementById('fgi-trend-count');
+            if(!barsContainer) return;
+            if(!Array.isArray(history) || history.length < 2){
+                barsContainer.innerHTML = '<div style="color:var(--muted);font-size:12px;">Building history...</div>';
+                return;
+            }
+            const data = history.slice(-14);
+            if(countEl) countEl.textContent = data.length;
+            barsContainer.innerHTML = '';
+            data.forEach((d, i) => {
+                const fgi = d.regime_score ?? d.fgi ?? d.risk_appetite_index ?? 50;
+                const bar = document.createElement('div');
+                bar.className = 'fgi-trend-bar';
+                bar.style.height = `${Math.max(6, fgi)}%`;
+                bar.style.backgroundColor = fgiTrendColor(fgi);
+                const showLabel = i === 0 || i === data.length - 1 || (data.length > 8 && i % 3 === 0);
+                if(showLabel && d.date){
+                    const label = document.createElement('div');
+                    label.className = 'fgi-trend-bar-label';
+                    label.textContent = new Date(d.date).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+                    bar.appendChild(label);
+                }
+                barsContainer.appendChild(bar);
+            });
+            const last = data[data.length - 1];
+            const lastFgi = last.regime_score ?? last.fgi ?? last.risk_appetite_index ?? 50;
+            if(currentEl){
+                currentEl.innerHTML = `<span class="fgi-trend-zone">${lastFgi.toFixed(1)}</span> · ${fgiTrendZone(lastFgi)}`;
+            }
+        }
+
+        function renderMethodology(){
+            const container = document.getElementById('method-lenses');
+            if(!container) return;
+            if(!lastRegime || !lastRegime.bot_regime){
+                container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading methodology...</div>';
+                return;
+            }
+            const br = lastRegime.bot_regime;
+            const weights = lastRegime.weights || {};
+            const comp = lastRegime.components || br.components || {};
+
+            const items = [
+                {
+                    key: 'primary_trend',
+                    name: 'Primary Trend',
+                    weight: weights.primary_trend,
+                    score: comp.primary_trend?.composite_score,
+                    formula: 'SPY vs 50/200 SMA (±1.5% buffer) + 20-day slope of 50 SMA, with QQQ confirmation.',
+                    freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'internal_breadth',
+                    name: 'Internal Breadth',
+                    weight: weights.internal_breadth,
+                    score: comp.internal_breadth?.overall_score,
+                    formula: '% of S&P 500 constituents above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
+                    freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'vol_credit',
+                    name: 'Volatility & Credit',
+                    weight: weights.volatility_credit,
+                    score: comp.vol_credit?.score,
+                    formula: 'VIX level + VIX/VIX3M term structure + HY OAS (or HYG/IEF proxy).',
+                    freshness: 'CBOE live / FRED T+1 · Alpaca SIP proxy fallback'
+                },
+                {
+                    key: 'options_sentiment',
+                    name: 'Options Sentiment',
+                    weight: weights.options_sentiment,
+                    score: lastRegime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score,
+                    formula: 'SPY + QQQ + IWM options put/call flow, plus Bot universe readiness and earnings momentum.',
+                    freshness: 'Daily close · Alpaca SIP'
+                },
+                {
+                    key: 'fundamentals',
+                    name: 'Fundamentals',
+                    weight: weights.fundamentals,
+                    score: lastRegime.lenses?.fundamentals?.score ?? comp.fundamentals_score,
+                    formula: 'Earnings momentum, credit quality, and corporate-health breadth.',
+                    freshness: 'S&P 500 fundamentals · data via FMP'
+                }
+            ];
+
+            container.innerHTML = items.map(item => {
+                const col = scoreColor(item.score || 50);
+                return `
+                    <div class="zone-row method-lens-row">
+                        <div class="zone-dot" style="color:${col};background:${col}"></div>
+                        <div class="zone-info">
+                            <div class="zone-title">${item.name}</div>
+                            <div class="zone-desc" style="margin-top:1px;">Weight: ${Math.round(item.weight*100)}% · Score: ${Math.round(item.score || 0)}/100</div>
+                            <div class="zone-desc">${item.formula}</div>
+                            <div class="zone-desc" style="margin-top:2px;color:var(--muted)">${item.freshness}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
