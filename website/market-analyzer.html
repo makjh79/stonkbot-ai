@@ -505,17 +505,6 @@
     <div class="grain"></div>
 
     <div class="wrap">
-        <div class="topbar fade">
-            <div class="logo">
-                <div class="logo-mark">S</div>
-                <div class="logo-text">
-                    StonkBOT
-                    <span>AI Market Radar</span>
-                </div>
-            </div>
-            <div class="live-dot">Live</div>
-        </div>
-
         <div id="status-banner"></div>
 
         <header class="hero fade">
@@ -589,7 +578,7 @@
             <div class="vital">
                 <div class="vital-label">Fundamentals</div>
                 <div class="vital-value" id="vital-fundamentals">—</div>
-                <div class="vital-sub" id="vital-fundamentals-sub">FMP earnings, credit, health</div>
+                <div class="vital-sub" id="vital-fundamentals-sub">Earnings momentum, credit quality, corporate health</div>
             </div>
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: —</div>
@@ -820,6 +809,32 @@
             return parts.length ? parts.join(' · ') : `Options/futures score ${Math.round(score)}`;
         }
 
+        function fundamentalsVital(c) {
+            // Vital sub-line: only the headline 2-3 stats. The lens card carries the full breakdown.
+            const fb = c.fmp_fundamental_breadth?.aggregate || {};
+            const em = c.fmp_earnings_momentum || {};
+            const parts = [];
+            if (fb.revenue_growth != null) parts.push(`${Math.round(fb.revenue_growth)}% revenue growth`);
+            if (fb.fcf_positive != null) parts.push(`${Math.round(fb.fcf_positive)}% FCF positive`);
+            if (em.overall_score != null) parts.push(`earnings momentum ${Math.round(em.overall_score)}`);
+            return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
+        }
+
+        function fundamentalsDetail(c) {
+            // Full lens detail: the complementary breakdown, avoiding exact repetition of the vital line.
+            const fb = c.fmp_fundamental_breadth?.aggregate || {};
+            const em = c.fmp_earnings_momentum || {};
+            const cq = c.fmp_credit_quality?.medians || {};
+            const parts = [];
+            if (fb.eps_growth != null) parts.push(`${Math.round(fb.eps_growth)}% EPS growth`);
+            if (em.eps_revision_score != null) parts.push(`EPS revisions ${Math.round(em.eps_revision_score)}`);
+            if (em.revenue_revision_score != null) parts.push(`revenue revisions ${Math.round(em.revenue_revision_score)}`);
+            if (cq.debt_equity != null) parts.push(`median D/E ${fmt(cq.debt_equity, 2)}`);
+            if (cq.current_ratio != null) parts.push(`current ratio ${fmt(cq.current_ratio, 2)}`);
+            if (cq.interest_coverage != null) parts.push(`interest coverage ${fmt(cq.interest_coverage, 1)}×`);
+            return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
+        }
+
         function renderAll(regime, sectors, signal){
             lastRegime = regime;
             renderMethodology();
@@ -894,12 +909,7 @@
                 : (optionsLensLabel ? `${optionsLensLabel} · put/call flow lens` : 'Put/call flow lens');
             document.getElementById('vital-fundamentals').textContent = `${Math.round(fundamentalsScore)}`;
             document.getElementById('vital-fundamentals').style.color = scoreColor(fundamentalsScore);
-            const fcfPct = Math.round(comp.fmp_fundamental_breadth?.aggregate?.fcf_positive ?? 0);
-            const epsRevPct = Math.round(comp.fmp_earnings_momentum?.eps_revision_score ?? 0);
-            document.getElementById('vital-fundamentals-sub').textContent =
-                fcfPct && epsRevPct
-                    ? `${fcfPct}% FCF-positive · EPS rev ${epsRevPct}% positive`
-                    : 'FMP earnings, credit, health';
+            document.getElementById('vital-fundamentals-sub').textContent = fundamentalsVital(comp);
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
             // Brief
@@ -919,7 +929,7 @@
                 { key: 'internal_breadth', name: 'Internal Breadth', score: breadthComp.overall_score ?? 50, summary: '% of S&P 500 constituents above 50/200 EMA.', detail: breadthDetail(breadthComp) },
                 { key: 'vol_credit', name: 'Volatility & Credit', score: volComp.score ?? 50, summary: 'VIX, realized volatility and a HY/IG credit proxy.', detail: volCreditDetail(volComp) },
                 { key: 'options_sentiment', name: 'Options Sentiment', score: optionsSentimentScore ?? 50, summary: 'SPY+QQQ+IWM put/call flow.', detail: optionsDetail(optionsSentimentScore, regime) },
-                { key: 'fundamentals', name: 'Fundamentals', score: fundamentalsScore ?? 50, summary: 'FMP earnings momentum, credit quality and corporate-health breadth.', detail: `FMP fundamentals score ${Math.round(fundamentalsScore)}` },
+                { key: 'fundamentals', name: 'Fundamentals', score: fundamentalsScore ?? 50, summary: 'Earnings momentum, credit quality and corporate-health breadth.', detail: fundamentalsDetail(comp) },
             ];
 
             engineLenses.forEach(l => {
@@ -1177,7 +1187,7 @@
                     name: 'Options Sentiment',
                     weight: weights.options_sentiment,
                     score: lastRegime.lenses?.options_sentiment?.score ?? comp.options_sentiment?.score,
-                    formula: 'SPY + QQQ + IWM options put/call flow, plus Bot universe readiness and FMP earnings momentum.',
+                    formula: 'SPY + QQQ + IWM options put/call flow, plus Bot universe readiness and earnings momentum.',
                     freshness: 'Daily close · Alpaca SIP'
                 },
                 {
@@ -1185,8 +1195,8 @@
                     name: 'Fundamentals',
                     weight: weights.fundamentals,
                     score: lastRegime.lenses?.fundamentals?.score ?? comp.fundamentals_score,
-                    formula: 'FMP earnings momentum, credit quality, and corporate-health breadth.',
-                    freshness: 'FMP fundamentals cache'
+                    formula: 'Earnings momentum, credit quality, and corporate-health breadth.',
+                    freshness: 'S&P 500 fundamentals · data via FMP'
                 }
             ];
 

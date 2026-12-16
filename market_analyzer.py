@@ -2861,19 +2861,19 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "score": breadth_score,
             "label": lens_label(breadth_score),
             "name": "Market Breadth",
-            "summary": "Price participation, equal-weight vs cap-weight spread, and FMP corporate-health breadth.",
+            "summary": "Price participation, equal-weight vs cap-weight spread, and corporate-health breadth.",
         },
         "credit_rates": {
             "score": credit_rates_score,
             "label": lens_label(credit_rates_score),
             "name": "Credit & Rates",
-            "summary": "Corporate credit spreads, Treasury yield curve, and FMP balance-sheet stress.",
+            "summary": "Corporate credit spreads, Treasury yield curve, and balance-sheet stress.",
         },
         "options_sentiment": {
             "score": options_sentiment_score,
             "label": lens_label(options_sentiment_score),
             "name": "Options Sentiment",
-            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and FMP earnings momentum.",
+            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and earnings momentum.",
         },
     }
 
@@ -2934,25 +2934,25 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "score": breadth_score,
             "label": lens_label(breadth_score),
             "name": "Market Breadth",
-            "summary": "Price participation, equal-weight vs cap-weight spread, and FMP corporate-health breadth.",
+            "summary": "Price participation, equal-weight vs cap-weight spread, and corporate-health breadth.",
         },
         "credit_rates": {
             "score": credit_rates_score,
             "label": lens_label(credit_rates_score),
             "name": "Credit & Rates",
-            "summary": "Corporate credit spreads, Treasury yield curve, and FMP balance-sheet stress.",
+            "summary": "Corporate credit spreads, Treasury yield curve, and balance-sheet stress.",
         },
         "options_sentiment": {
             "score": options_sentiment_score,
             "label": lens_label(options_sentiment_score),
             "name": "Options Sentiment",
-            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and FMP earnings momentum.",
+            "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and earnings momentum.",
         },
         "fundamentals": {
             "score": fundamentals_score,
             "label": lens_label(fundamentals_score),
             "name": "Fundamentals",
-            "summary": "FMP earnings momentum, credit quality, and corporate-health breadth.",
+            "summary": "Earnings momentum, credit quality, and corporate-health breadth.",
         },
     }
 
