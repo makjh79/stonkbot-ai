@@ -13,6 +13,17 @@
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
     </script>
+    <script>
+        // Clear any stale service worker / browser cache that may be holding an old copy.
+        (function(){
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(regs) { regs.forEach(function(reg) { reg.unregister(); }); });
+            }
+            if ('caches' in window) {
+                caches.keys().then(function(names) { names.forEach(function(n) { caches.delete(n); }); });
+            }
+        })();
+    </script>
     <meta name="stonkbot-cache-buster" content="20261216-radar-v105-sector-audit">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
