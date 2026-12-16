@@ -11927,7 +11927,7 @@ function updateDashboard(data, marketStatus) {
                         : '-',
                     sentiment: { bullish: sentiment, bearish: 100 - sentiment },
                     aiScore: aiScore,
-                    readinessScore: data.readiness_score || 0,
+                    readinessScore: data.readinessScore || data.readiness_score || 0,
                     readinessTag: readinessTag,
                     tierReason: data.tier_reason || '',
                     confirmationCount: data.confirmation_count || 0,
@@ -12794,7 +12794,7 @@ function updateDashboard(data, marketStatus) {
 
                         <!-- Context badges -->
                         <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                            <span class="popup-badge ${isHeld ? 'popup-badge-status' : 'popup-badge-watch'}">${tierLabel}</span>
+                            ${isHeld ? `<span class="popup-badge popup-badge-status">${tierLabel}</span>` : ''}
                             <span class="popup-badge">Rank #${stock.rank || '—'}</span>
                             <span class="popup-badge">Score ${(stock.readinessScore || stock.readiness_score || 0).toFixed(0)}</span>
                             ${stock.sector ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${stock.sector}</span>` : ''}
@@ -12872,13 +12872,6 @@ function updateDashboard(data, marketStatus) {
                             </div>
                             <div class="popup-note">Buy rule: breaks into top 8. Real entries are rank-based; levels are illustrative only.</div>
                         </div>
-
-                        ${tier === 'WATCHLIST' ? `
-                        <!-- Entry gate note -->
-                        <div style="padding: 0.5rem 0.7rem; background: rgba(251, 191, 36, 0.08); border-left: 3px solid rgba(251, 191, 36, 0.55); border-radius: 8px; font-size: 0.7rem; color: var(--text-secondary); line-height: 1.4;">
-                            <span style="margin-right: 0.4rem;">⚡</span>${entryGateNote}
-                        </div>
-                        ` : ''}
 
                         <!-- Investment case -->
                         <div class="popup-card">
