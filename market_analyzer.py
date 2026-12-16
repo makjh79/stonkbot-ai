@@ -3175,11 +3175,24 @@ def _llm_provider_chain() -> list[tuple[str, str, str]]:
 
 
 def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
-    """Find all numeric values paired with Fear & Greed labels in generated text."""
+    """Find explicit Fear & Greed Index / FGI numeric mentions and their labels."""
     import re
     mentions = []
+    fgi_keyword = (
+        r"\b(?:fear\s*(?:&|and)\s*greed(?:\s+(?:index|indicator|gauge|reading|level))?|fgi)\b"
+    )
+    label_alts = r"Extreme\s+(?:Fear|Greed)|Euphoria|Greed|Neutral|Fear"
+    # Label-aware pattern: tolerates qualifiers like "exactly" and labels in quotes/parens.
     pattern = re.compile(
-        r"(?:fear\s*(?:&|and)?\s*greed|fgi|index).*?(?:at|is|sits|reads|of|=)\s*([0-9]+(?:\.[0-9]+)?).*?(?:\()?\b(Greed|Euphoria|Neutral|Fear|Extreme\s+(?:Fear|Greed))?\b",
+        f"{fgi_keyword}"
+        r".*?"
+        r"(?:at|is|sits|reads|of|=\s*)"
+        r"\s*(?:exactly|approximately|about|roughly|around|near)?\s*"
+        r"<?([0-9]+(?:\.[0-9]+)?)>?"
+        r".*?"
+        r"(?:\(|['\"])?\s*"
+        f"\\b({label_alts})\\b"
+        r"(?:\)|['\"])?",
         re.IGNORECASE,
     )
     for m in pattern.finditer(text):
@@ -3189,10 +3202,22 @@ def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
             continue
         label = (m.group(2) or "").strip()
         mentions.append((val, label))
-    for m in re.finditer(r"(?:fear\s*(?:&|and)?\s*greed|fgi).*?([0-9]+(?:\.[0-9]+)?)", text, re.IGNORECASE):
+    # Fallback: value-only mentions when no label is present; ignore percent values.
+    fallback = re.compile(
+        f"{fgi_keyword}"
+        r".*?"
+        r"(?:at|is|sits|reads|of|=\s*)"
+        r"\s*(?:exactly|approximately|about|roughly|around|near)?\s*"
+        r"<?([0-9]+(?:\.[0-9]+)?)>?",
+        re.IGNORECASE,
+    )
+    for m in fallback.finditer(text):
         try:
             val = float(m.group(1))
         except (TypeError, ValueError):
+            continue
+        end = m.end(1)
+        if end < len(text) and text[end] == "%":
             continue
         mentions.append((val, ""))
     return mentions
@@ -3236,18 +3261,25 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
     or if the generated brief hallucinates the Fear & Greed level.
     """
     system_prompt = (
-        "You are a senior market analyst. Write ONE concise but substantive paragraph for a retail investor. "
-        "Use trader/analyst/economist tone. Interpret the data; don't just list numbers. "
-        "Tell the reader what the market is doing, why it matters, and what to watch. "
-        "4-7 sentences. No hype, no platitudes, no bullet points. "
+        "You are the lead market strategist for a disciplined quantitative investment firm, "
+        "writing an elegant morning market note for sophisticated retail investors. "
+        "Compose ONE flowing, analytically rich paragraph in a polished investment-analyst voice. "
+        "The prose should be measured, articulate, and structurally integrated — not a recitation of figures, "
+        "but a narrative that explains what the market is doing, why it matters, and what a disciplined investor "
+        "should watch next. Use 8–14 sentences (roughly 180–260 words). Vary sentence length and rhythm; "
+        "employ precise, elevated vocabulary without needless jargon. Avoid hype, platitudes, bullet points, "
+        "lists, and exclamation marks. End with a clear, forward-looking observation rather than a generic summary. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN."
     )
     user_prompt = (
-        f"Summarize this market radar in 4-7 tight, narrative sentences:\n\n{metrics_summary}\n\n"
-        f"The Fear & Greed index is {fgi} with label '{fg_label}'. "
-        "Mention that exact level and label, then explain the most important market story. "
-        "Use plain English that a non-professional investor can understand."
+        f"Write a refined market radar brief. The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
+        f"Begin the paragraph by citing that exact value and label once, then weave the data below into a cohesive, "
+        f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between lenses, "
+        f"and close with what to watch.\n\n{metrics_summary}\n\n"
+        "Rules: one uninterrupted paragraph, 8–14 sentences, sophisticated but accessible tone. "
+        "Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
+        "Do not use the abbreviation CNN."
     )
 
     headers_base = {"Content-Type": "application/json"}
@@ -3256,8 +3288,8 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "temperature": 0.4,
-        "max_tokens": 400,
+        "temperature": 0.45,
+        "max_tokens": 650,
     }
 
     for base_url, model, key_file_or_key in _llm_provider_chain():
