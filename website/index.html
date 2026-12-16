@@ -10160,6 +10160,7 @@ function updateDashboard(data, marketStatus) {
             const thesisShort = simplifyThesis(preGenerated.thesis || (staticData ? staticData.thesis : ''), symbol);
 
             // Key levels for the holdings popup — reference only, not trade instructions.
+            const avgEntry = preGenerated.avgEntry || (position ? position.avg_entry : 0);
             const hardStop = preGenerated.hardStop || (position ? position.avg_entry * 0.95 : 0);
             const trailingStop = preGenerated.trailingStop || 0;
             const currentStop = trailingStop > hardStop ? trailingStop : hardStop;
@@ -10285,29 +10286,39 @@ function updateDashboard(data, marketStatus) {
                     </div>
                     ` : ''}
 
-                    <!-- Key levels + rank -->
-                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.9rem;">
-                        <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Key levels</div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 2px;">
-                                <span style="color: var(--text-muted);">Stop ref</span>
-                                <span style="font-family: 'JetBrains Mono', monospace; color: var(--accent-red); font-weight: 700;">${stopDist}% ${parseFloat(stopDist) > 0 ? 'above' : 'below'}</span>
+                    <!-- Position math: rank + entry + levels in one grid -->
+                    <div style="margin-bottom: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px;">
+                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.5rem;">Position math</div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.4rem;">
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Rank</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #22c55e;">#${preGenerated.rank || '—'}</div>
+                                <div style="font-size: 0.55rem; color: var(--text-muted);">strength score</div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 2px;">
-                                <span style="color: var(--text-muted);">+50% target</span>
-                                <span style="font-family: 'JetBrains Mono', monospace; color: #22c55e; font-weight: 700;">+${targetDist}% above</span>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Avg entry</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">$${(avgEntry || 0).toFixed(2) || '—'}</div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem;">
-                                <span style="color: var(--text-muted);">Risk / reward</span>
-                                <span style="font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-weight: 700;">1:${rrRatio}</span>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Current</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: ${plColor}">$${(livePrice || 0).toFixed(2) || '—'}</div>
                             </div>
-                            <div style="font-size: 0.55rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Real exits are rank-based (past 12 out); these are reference levels.</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Stop reference</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--accent-red);">$${(currentStop || 0).toFixed(2)}</div>
+                                <div style="font-size: 0.55rem; color: var(--text-muted);">${stopDist}% ${parseFloat(stopDist) > 0 ? 'above' : 'below'}</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">+50% target</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #22c55e;">$${(profitTarget || 0).toFixed(2)}</div>
+                                <div style="font-size: 0.55rem; color: var(--text-muted);">+${targetDist}% above</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase;">Risk / reward</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">1:${rrRatio}</div>
+                            </div>
                         </div>
-                        <div style="flex: 1; padding: 0.7rem 0.8rem; background: rgba(255,255,255,0.03); border: none; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-start;">
-                            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px;">Current rank</div>
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: #22c55e; font-weight: 700;">#${preGenerated.rank || '—'}</div>
-                            <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 1px;">in the strength rankings</div>
-                        </div>
+                        <div style="font-size: 0.55rem; color: var(--text-muted); line-height: 1.3;">Real exits are rank-based (drop below rank 12). Stops and targets are reference levels only.</div>
                     </div>
 
                     <!-- Cooldown / trim state -->
