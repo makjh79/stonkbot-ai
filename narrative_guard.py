@@ -85,19 +85,14 @@ def extract_numbers(text: str) -> list[float]:
 def extract_fear_greed_mentions(text: str) -> list[tuple[float, str]]:
     """Find FGI value/label mentions in generated text."""
     mentions = []
+    # Match "Fear & Greed Index registers at exactly 35.94" or "FGI is 35.94" forms,
+    # but keep the value close to the verb to avoid capturing unrelated numbers later
+    # in the same sentence.
     pattern = re.compile(
-        r"(?:fear\s*(?:&|and)?\s*greed|fgi|index).*?(?:at|is|sits|reads|of|=)\s*([0-9]+(?:\.[0-9]+)?).*?(?:\()?\b(Greed|Euphoria|Neutral|Fear|Extreme\s+(?:Fear|Greed))?\b",
+        r"(?:fear\s*(?:&|and)?\s*greed\s*index|fgi\b)(?:[^.,;!?]{0,30})?(?:at|is|sits|reads|of|=)\s+(?:exactly\s+)?([0-9]+(?:\.[0-9]+)?)\b",
         re.IGNORECASE,
     )
     for m in pattern.finditer(text):
-        try:
-            val = float(m.group(1))
-        except (TypeError, ValueError):
-            continue
-        label = (m.group(2) or "").strip()
-        mentions.append((val, label))
-    # Fallback: any number near "fear & greed"
-    for m in re.finditer(r"(?:fear\s*(?:&|and)?\s*greed|fgi).*?([0-9]+(?:\.[0-9]+)?)", text, re.IGNORECASE):
         try:
             val = float(m.group(1))
         except (TypeError, ValueError):
