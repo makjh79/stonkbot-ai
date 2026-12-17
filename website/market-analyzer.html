@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261217-radar-v116-permanent';
+            window.__RADAR_VERSION='20261217-radar-v117-responsive-font';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261217-radar-v116-permanent">
+    <meta name="stonkbot-cache-buster" content="20261217-radar-v117-responsive-font">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -254,7 +254,7 @@
         .brief-text{
             position:relative;z-index:1;display:block;margin:0 auto;text-align:left;
             font-family:'Crimson Text', Georgia, 'Times New Roman', serif;
-            font-size:clamp(19px,4.6vw,26px);line-height:1.62;font-weight:400;letter-spacing:0;
+            font-size:clamp(17px,1.55vw,21px);line-height:1.6;font-weight:400;letter-spacing:0.01em;
             color:rgba(255,255,255,.94);text-wrap:balance;max-width:780px;
             overflow-wrap:break-word;
         }
@@ -262,11 +262,11 @@
             content:'“';
             position:absolute;left:-20px;top:-8px;
             font-family:'Crimson Text', Georgia, serif;
-            font-size:clamp(48px,10vw,72px);line-height:1;color:var(--cyan);opacity:.18;
+            font-size:clamp(30px,3.5vw,44px);line-height:1;color:var(--cyan);opacity:.14;
             pointer-events:none;
         }
         @media(min-width:760px){
-            .brief-text::before{left:-34px;top:-14px;}
+            .brief-text::before{left:-30px;top:-12px;}
         }
         .brief-text p{margin-top:1.1em;margin-bottom:0;}
         .brief-text p:first-child{margin-top:0;}
@@ -530,8 +530,8 @@
             .lens-score{font-size:30px;min-width:42px;}
             .section-title{margin:30px 0 12px;}
             .brief-card{padding:24px 22px;}
-            .brief-text{font-family:'Crimson Text', Georgia, 'Times New Roman', serif;font-size:clamp(16px,4.2vw,20px);line-height:1.55;max-width:100%;padding-left:18px;overflow-wrap:break-word;}
-            .brief-text::before{left:0;top:-2px;font-size:clamp(28px,6vw,40px);opacity:.14;}
+            .brief-text{font-family:'Crimson Text', Georgia, 'Times New Roman', serif;font-size:clamp(16px,4vw,19px);line-height:1.55;max-width:100%;padding-left:16px;overflow-wrap:break-word;}
+            .brief-text::before{left:0;top:-2px;font-size:clamp(24px,5vw,34px);opacity:.14;}
             .sector-row{grid-template-columns:minmax(76px,1fr) 2fr minmax(44px,auto);gap:8px;padding:8px 0;}
             .sector-row-name{font-size:12px;}
             .sector-row-pct{font-size:11px;}
