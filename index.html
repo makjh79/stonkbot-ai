@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261217-ndx100-expansion" content="20261217-ndx100-expansion">
-    <script>(function(){var v='20261217-ndx100-expansion';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-copy-alignment" content="20261217-copy-alignment">
+    <script>(function(){var v='20261217-copy-alignment';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -10048,7 +10048,7 @@ function updateDashboard(data, marketStatus) {
             tooltip.innerHTML = `
                 <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px; font-size: 0.75rem;">Bot signal ${score.toFixed(0)}/100 - ${label}</div>
                 <div>${desc}</div>
-                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.65rem; color: var(--text-muted);">Bot stocks are the full Nasdaq-100 ranked by 12-month momentum (latest month skipped). The top 10 equal-weight names are held while the DM-6 gate (QQQ vs SHY/GLD/TLT) is risk-on. In at rank 8, out past rank 12. No intraday entry scoring is used.</div>
+                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.65rem; color: var(--text-muted);">Bot stocks are the full Nasdaq-100, ranked by 12-month momentum (latest month skipped). Up to ten equal-weight leaders are held — in at rank 8, out past rank 12. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest. No intraday entry scoring is used.</div>
             `;
 
             document.body.appendChild(tooltip);
@@ -11479,7 +11479,7 @@ function updateDashboard(data, marketStatus) {
                         macd_line: (c.macd || {}).line,
                         macd_signal: (c.macd || {}).signal,
                         macd_histogram: (c.macd || {}).histogram,
-                        strategy: companyStrategy || 'Potential Bot candidate ranked by 12-month momentum against 34 other mega-caps.',
+                        strategy: companyStrategy || 'Potential Bot candidate ranked by 12-month momentum against the rest of the Nasdaq-100.',
                         catalyst: companyCatalyst || `Rank ${c.rank} with score ${(c.score * 100).toFixed(2)}% — ${c.rank <= 8 ? 'within the top-8 entry zone' : c.rank <= 12 ? 'in the hold buffer' : 'still behind the current strategy names'}.`,
                         risk: companyRisk || 'May enter the strategy at the next signal-triggered rebalance, or fall further behind.',
                         stopLoss: c.price ? c.price * 0.85 : null,
@@ -11818,19 +11818,19 @@ function updateDashboard(data, marketStatus) {
             const isETF = ['SQQQ', 'TQQQ', 'XLE'].includes(symbol);
 
             if (isETF) {
-                return `Not in the Bot's 35-name universe. Defensive exposure comes from the DM-6 gate (SHY/GLD/TLT), not traded ETFs.`;
+                return `Not in the Bot's Nasdaq-100 universe. Defensive exposure comes from the regime-sized anchor (QQQ/SHY/GLD/TLT), not from trading these ETFs.`;
             } else if (rsi <= 30) {
                 return `Deeply oversold (RSI ${rsi.toFixed(1)}), but RSI is not an entry trigger here. ${symbol} is bought only if its 12-month momentum rank reaches the top 8.`;
             } else if (rsi <= 40) {
-                return `RSI ${rsi.toFixed(1)} — not used for entry. Entries and exits come from the daily momentum rank (top 8 in, past 12 out) and the DM-6 gate.`;
+                return `RSI ${rsi.toFixed(1)} — not used for entry. Entries and exits come from the daily momentum rank (top 8 in, past 12 out); the Fear & Greed regime sizes how much of the book is in stocks at all.`;
             } else if (rsi >= 70) {
                 return `Overbought (RSI ${rsi.toFixed(1)}), but stretched readings don't force an exit. A holding keeps its seat until its momentum rank falls past 12.`;
             } else if (changePct >= 5) {
                 return `Strong day (+${changePct.toFixed(1)}%), but one day barely moves a 12-month rank. The Bot doesn't chase; entry requires a top-8 rank at the daily check.`;
             } else if (changePct <= -5) {
-                return `Heavy day (-${Math.abs(changePct).toFixed(1)}%), but one day doesn't force an exit. A holding leaves only when its rank falls past 12 — or the gate flips defensive.`;
+                return `Heavy day (-${Math.abs(changePct).toFixed(1)}%), but one day doesn't force an exit. A holding leaves only when its rank falls past 12 — or the drawdown circuit breaker moves the book to T-bills.`;
             } else {
-                return `Ranked by 12-month momentum against 34 other mega-caps, re-checked after every US close. Bought at rank 8 or better; held until rank 12.`;
+                return `Ranked by 12-month momentum against the rest of the Nasdaq-100, re-checked after every US close. Bought at rank 8 or better; held until it falls past rank 12.`;
             }
         }
 
@@ -12699,7 +12699,7 @@ function updateDashboard(data, marketStatus) {
             const volSpike = conf.VOL === true;
             const macdCross = conf.MACD === true;
             const secStrong = conf.SEC === true;
-            const gateOpen = count >= 4 && hasMOM && rank <= 8;
+            const buyZone = rank <= 8;
 
             // Build a flowing, analyst-style narrative for a retail trader
             const sym = stock.symbol;
@@ -12710,8 +12710,8 @@ function updateDashboard(data, marketStatus) {
             if (isHeld) {
                 setup.push(`${sym} is currently held in the sleeve, so the buy‑trigger question is settled; the relevant issue is whether it can maintain enough positive momentum to stay there.`);
             } else {
-                if (gateOpen) {
-                    setup.push(`${sym} is setting up constructively.`);
+                if (buyZone) {
+                    setup.push(`${sym} is in the buy zone.`);
                 } else {
                     setup.push(`${sym} is not yet at a buy point.`);
                 }
@@ -12724,7 +12724,7 @@ function updateDashboard(data, marketStatus) {
             const confText = count >= 4
                 ? `${count} technical entry checks are passing`
                 : `only ${count} of the technical entry checks are passing`;
-            setup.push(`From a rules‑based read, ${momText}, and ${confText}.`);
+            setup.push(`The rank is the trigger — the technical checks are supporting evidence: ${momText}, and ${confText}.`);
 
             const setupParagraph = setup.join(' ');
 
