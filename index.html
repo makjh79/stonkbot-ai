@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261217-copy-alignment" content="20261217-copy-alignment">
-    <script>(function(){var v='20261217-copy-alignment';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-copy-alignment-v2" content="20261217-copy-alignment-v2">
+    <script>(function(){var v='20261217-copy-alignment-v2';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -24,7 +24,7 @@
     })();
     </script>
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
-    <meta name="description" content="A transparent, paper-trading momentum Bot guided by a live Market Radar. Dual-momentum stock selection, regime-gated ETF defense, weekly risk exits, and radar-aware position sizing. Not investment advice.">
+    <meta name="description" content="A transparent, paper-trading momentum Bot guided by a live Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -7354,7 +7354,7 @@ function updateDashboard(data, marketStatus) {
                         description: 'Signal-triggered rebalancing active',
                         badge: 'System',
                         badgeClass: 'bot',
-                        rationale: 'Alpaca paper account running a Market Radar-guided momentum Bot. Dual-momentum stock selection (60% long-term + 40% short-term), weekly rebalances, 21-day risk exits and 15% trailing stops, DM-6 gate (QQQ vs SHY/GLD/TLT), and radar-aware cash reserves. Goal: participate in equity uptrends, cut losers fast, rotate to safety when the gate or radar turns defensive. Not investment advice.'
+                        rationale: 'Alpaca paper account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
                     }
                 ];
 
@@ -7633,10 +7633,10 @@ function updateDashboard(data, marketStatus) {
                           <strong>Bot Active</strong>
                         </div>
                         <div>• <strong>Market Radar first:</strong> rule-based contrarian read of trend, breadth, credit, and options sentiment feeds the Bot’s risk dial.</div>
-                        <div>• <strong>Dual-momentum stock selection:</strong> 60% long-term (252-day) + 40% short-term (21-day) momentum, re-ranked daily.</div>
-                        <div>• <strong>Weekly rebalances + risk exits:</strong> 21-day momentum below -10% or 15% trailing stop forces a sell.</div>
-                        <div>• <strong>Regime-gated defense:</strong> DM-6 gate rotates the basket into SHY/GLD/TLT when market momentum turns defensive.</div>
-                        <div>• <strong>Radar-aware position sizing:</strong> cash reserve scales with the radar signal and trend regime.</div>
+                        <div>• <strong>Momentum stock selection:</strong> the full Nasdaq-100, ranked by 12-month momentum (latest month skipped), re-ranked after every US close.</div>
+                        <div>• <strong>Rank-based entries and exits:</strong> buy at rank 8 or better, hold while rank 12 or better — most days, nothing trades.</div>
+                        <div>• <strong>Always-on defense:</strong> whatever isn't in stocks rides in the strongest of QQQ, T-bills, gold or long bonds; a drawdown circuit breaker can move everything to T-bills.</div>
+                        <div>• <strong>Regime-sized equity exposure:</strong> the Fear & Greed regime sets the equity throttle — leaning in on fear, pulling back on greed.</div>
                     </div>
                 </div>
             `;
