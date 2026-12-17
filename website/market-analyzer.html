@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261217-radar-v121-modal-frame';
+            window.__RADAR_VERSION='20261217-radar-v122-method-borderless';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261217-radar-v121-modal-frame">
+    <meta name="stonkbot-cache-buster" content="20261217-radar-v122-method-borderless">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -471,12 +471,12 @@
             transition:transform .15s ease, background .15s ease;
         }
         .method-lens-row{grid-template-columns:18px minmax(0,1fr);}
-        /* Methodology modal: clean divided list, no box-within-box borders */
+        /* Methodology modal: fully borderless pillar list — whitespace only */
+        #method-lenses{gap:4px;}
         #method-lenses .zone-row{
             background:transparent;border:none;border-radius:0;
-            padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.07);
+            padding:10px 2px;
         }
-        #method-lenses .zone-row:last-child{border-bottom:none;}
         #method-lenses .zone-row:hover{transform:none;background:transparent;}
         .zone-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.06);}
         .zone-dot{
