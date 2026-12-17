@@ -3082,42 +3082,57 @@ def compose_market_brief(
     trend_regime: str = "unknown",
 ) -> str:
     """
-    Compose a punchy, reader-friendly market brief.
-    One headline sentence + one supporting sentence max. No data recitation.
+    Compose a refined, two-paragraph market brief.
+    This fallback mirrors the structured, measured voice of the LLM brief so that
+    a guard rejection does not make the page appear to revert to a dated style.
     """
     br = components.get("breadth", {})
     vol = components.get("volatility", {})
     opt = components.get("options_fear", {})
     cr = components.get("credit", {})
-    sh = components.get("safe_haven", {})
 
     breadth_pct = br.get("sma50", {}).get("pct")
     vix_val = vol.get("vix_value")
     pcr = opt.get("ratio")
     hy_oas = cr.get("spread_bp") or cr.get("ratio")
 
+    # Paragraph one: open with the exact FGI value and label, set the mood.
     if fgi <= 25:
         if trend_regime == "bear":
-            headline = "Fear is running hot, but the trend is still damaged."
-            hook = "Wait for the trend to stabilize before treating the washout as a buy."
+            para1 = (
+                f"The Fear & Greed Index is {fgi}, deep in Extreme Fear territory, and the "
+                "trend is still damaged. Fear is running hot, but this is not yet a green light; "
+                "wait for the trend to stabilize before treating the washout as a buy."
+            )
         else:
-            headline = "Fear is running hot — the market is washing out weak hands."
-            hook = "That's usually when the best entry prices appear before the crowd feels safe again."
+            para1 = (
+                f"The Fear & Greed Index is {fgi}, deep in Extreme Fear territory, and the market "
+                "is washing out weak hands. That's usually when the best entry prices appear, even "
+                "before the crowd feels safe again."
+            )
     elif fgi <= 40:
-        headline = "The tape is shaky, but it isn't broken."
-        hook = "This is the wait-and-see zone: keep cash ready and don't force trades."
+        para1 = (
+            f"The Fear & Greed Index is {fgi} in Fear territory, so the tape is shaky without being "
+            "broken. This is the wait-and-see zone: keep cash ready and resist the urge to force trades."
+        )
     elif fgi <= 60:
         if trend_regime == "bear":
-            headline = "Sentiment looks neutral, but the bigger trend is under pressure."
-            hook = "Don't confuse a quiet tape with safety — rallies are still suspect."
+            para1 = (
+                f"The Fear & Greed Index is {fgi} in Neutral territory, but the bigger trend is "
+                "under pressure. Don't confuse a quiet tape with safety — rallies here remain suspect."
+            )
         else:
-            headline = "The market is calm and the media agrees — classic complacency."
-            hook = "Rallies here tend to be fragile, so hold but don't chase."
+            para1 = (
+                f"The Fear & Greed Index is {fgi} in Neutral territory, and the market is calm enough "
+                "to breed complacency. Rallies in this mood tend to be fragile, so hold positions but don't chase."
+            )
     else:
-        headline = "Greed is in charge and euphoria rarely ends cleanly."
-        hook = "This is the time to raise cash and protect gains, not swing for more."
+        para1 = (
+            f"The Fear & Greed Index is {fgi} in Greed territory, and euphoria rarely ends cleanly. "
+            "This is the time to raise cash and protect gains, not swing for more."
+        )
 
-    # Find one conflicting signal that sharpens the story
+    # Paragraph two: conflicting signals, rotation, dispersion.
     conflict = None
     if vix_val is not None:
         if vix_val >= 25 and fgi > 55:
@@ -3145,16 +3160,29 @@ def compose_market_brief(
     if leading:
         rotation = f" Rotation favors {', '.join(leading)}."
 
-    # Dispersion note: equal-weight vs cap-weight gap
-    disp_note = ""
     ew_spread = br.get("equal_weight_spread_pct")
+    disp_note = ""
     if ew_spread is not None:
         direction = "broadening" if ew_spread >= 0 else "narrowing"
         disp_note = f" Equal-weight breadth is {direction} ({ew_spread:+.1f}% vs SPY)."
 
-    if conflict:
-        return f"{headline} {conflict}{rotation}{disp_note}"
-    return f"{headline} {hook}{rotation}{disp_note}"
+    para2 = (conflict or "").strip()
+    if not para2:
+        if fgi <= 25:
+            para2 = "Until breadth expands and the trend turns, patience is the only position worth adding."
+        elif fgi <= 40:
+            para2 = "Let the market prove it can hold support before committing new capital."
+        elif fgi <= 60:
+            para2 = "Watch whether leadership broadens or narrows from here; that will reveal the next leg."
+        else:
+            para2 = "Tighten stops and watch for the first cracks in high-beta leadership."
+
+    if rotation:
+        para2 = f"{para2}{rotation}"
+    if disp_note:
+        para2 = f"{para2}{disp_note}"
+
+    return f"{para1}\n\n{para2}"
 
 
 # Provider for LLM market briefs: DeepInfra DeepSeek-V4-Flash.
@@ -3271,6 +3299,33 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "max_tokens": 650,
     }
 
+    template_opening = (
+        f"The Fear & Greed Index is {fgi}, firmly in '{fg_label}' territory, "
+        if fg_label else
+        f"The Fear & Greed Index is {fgi}. "
+    )
+
+    def _make_payload(retry: int) -> dict:
+        """Build the payload; retry 1 forces the exact opening template."""
+        sp, up = system_prompt, user_prompt
+        if retry > 0:
+            sp = (
+                system_prompt +
+                "\n\nMANDATORY OPENING: Start the first paragraph with EXACTLY this sentence: "
+                f"'{template_opening.strip()}'"
+            )
+            up = (
+                f"The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
+                "Begin the brief with the MANDATORY OPENING sentence above. "
+                "Then continue with 2–3 flowing paragraphs, 8–14 sentences, roughly 180–260 words, "
+                "in an elegant investment-analyst voice. Do not round, re-label, or repeat the index later.\n\n" +
+                metrics_summary
+            )
+        payload = {**payload_base, "messages": [{"role": "system", "content": sp}, {"role": "user", "content": up}]}
+        if model:
+            payload["model"] = model
+        return payload
+
     for base_url, model, key_file_or_key in _llm_provider_chain():
         api_key = key_file_or_key
         if api_key and not api_key.startswith("sk-") and Path(api_key).is_file():
@@ -3281,31 +3336,30 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         if not api_key:
             continue
         headers = {**headers_base, "Authorization": f"Bearer {api_key}"}
-        payload = {**payload_base}
-        if model:
-            payload["model"] = model
         endpoint = base_url.rstrip("/") + "/chat/completions"
-        try:
-            resp = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
-            if resp.status_code != 200:
-                logger.warning("LLM brief %s HTTP %s: %s", endpoint, resp.status_code, resp.text[:200])
-                continue
-            data = resp.json()
-            text = None
-            if "choices" in data and data["choices"]:
-                text = data["choices"][0].get("message", {}).get("content", "").strip()
-            elif "response" in data:
-                text = data["response"].strip()
-            elif "content" in data:
-                text = data["content"].strip()
-            if text:
+        for attempt in range(2):
+            try:
+                resp = requests.post(endpoint, json=_make_payload(attempt), headers=headers, timeout=timeout)
+                if resp.status_code != 200:
+                    logger.warning("LLM brief %s HTTP %s: %s", endpoint, resp.status_code, resp.text[:200])
+                    break
+                data = resp.json()
+                text = None
+                if "choices" in data and data["choices"]:
+                    text = data["choices"][0].get("message", {}).get("content", "").strip()
+                elif "response" in data:
+                    text = data["response"].strip()
+                elif "content" in data:
+                    text = data["content"].strip()
+                if not text:
+                    break
                 if _llm_brief_is_hallucinated(text, fgi, fg_label):
-                    logger.warning("LLM brief rejected for FGI hallucination: %s", text[:200])
+                    logger.warning("LLM brief attempt %s rejected for FGI hallucination: %s", attempt + 1, text[:200])
                     continue
                 return text
-        except Exception as e:
-            logger.warning("LLM brief %s failed: %s", endpoint, e)
-            continue
+            except Exception as e:
+                logger.warning("LLM brief %s attempt %s failed: %s", endpoint, attempt + 1, e)
+                break
     return None
 
 
