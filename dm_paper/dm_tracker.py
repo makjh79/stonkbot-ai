@@ -19,10 +19,20 @@ from typing import Any
 import requests
 
 BASE = "/opt/stonk-ai/dm_paper"
-STOCKS = ["AAPL","MSFT","AMZN","GOOGL","META","NVDA","AVGO","NFLX","ADBE","CSCO",
-          "ORCL","QCOM","TXN","INTC","AMD","AMAT","MU","CRM","NOW","INTU",
-          "AMGN","GILD","BKNG","ISRG","ADP","PAYX","COST","PEP","SBUX","MDLZ",
-          "MNST","VRTX","REGN","ILMN","MRVL"]
+# Nasdaq-100 constituents (101 tickers incl. Alphabet dual class), as of 2026-10-22.
+# Replaces the legacy 35-name mega-cap list. Short-history names (recent IPOs/spins)
+# are auto-skipped by _stock_cands until they have 252 trading days of history.
+# Dropped from the old list (not in NDX): ORCL, CRM, NOW, ILMN.
+STOCKS = ["AAPL","MSFT","AMZN","GOOGL","GOOG","META","NVDA","AVGO","NFLX","TSLA",
+          "ADBE","AMD","ABNB","ALNY","AEP","AMGN","ADI","AMAT","APP","ARM",
+          "ASML","ALAB","ADSK","ADP","AXON","BKR","BKNG","CDNS","CTAS","CSCO",
+          "CCEP","CMCSA","CEG","CPRT","CRWV","COST","CRWD","CSX","DDOG","DXCM",
+          "FANG","DASH","EXC","FAST","FER","FTNT","GEHC","GILD","HONA","HON",
+          "IDXX","INTC","INTU","ISRG","KDP","KLAC","LRCX","LIN","LITE","MAR",
+          "MRVL","MELI","MCHP","MU","MSTR","MRNA","MDLZ","MPWR","MNST","NBIS",
+          "NXPI","ORLY","ODFL","PCAR","PLTR","PANW","PAYX","PYPL","PDD","PEP",
+          "QCOM","REGN","RKLB","ROP","ROST","SNDK","STX","SHOP","SPCX","SBUX",
+          "SNPS","TMUS","TTWO","TER","TXN","TRI","VRTX","WMT","WDC","WDAY","XEL"]
 ETFS = ["QQQ","GLD","TLT","SHY"]
 ALL = STOCKS + ETFS
 LOOKBACK_DAYS = 320  # fetch window (covers 252-trading-day momentum)
