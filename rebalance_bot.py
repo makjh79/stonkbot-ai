@@ -16,12 +16,9 @@ from typing import Dict, List, Tuple
 
 from strategy_config import DIP_WEIGHT_MULTIPLIER
 
-# Known stock universe (from dm_paper/dm_tracker.py) so we can distinguish
-# blended stock sleeves from single-asset defensive/cash sleeves.
-STOCKS = ["AAPL","MSFT","AMZN","GOOGL","META","NVDA","AVGO","NFLX","ADBE","CSCO",
-          "ORCL","QCOM","TXN","INTC","AMD","AMAT","MU","CRM","NOW","INTU",
-          "AMGN","GILD","BKNG","ISRG","ADP","PAYX","COST","PEP","SBUX","MDLZ",
-          "MNST","VRTX","REGN","ILMN","MRVL"]
+# The canonical stock universe lives in dm_paper/dm_tracker.py (Nasdaq-100 as of
+# 2026-12-17). A stale hardcoded copy used to live here — removed to prevent
+# universe drift. Import from dm_tracker if ever needed.
 
 
 if os.geteuid() == 0:
