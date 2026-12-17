@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261216-final" content="20261216-final">
-    <script>(function(){var v='20261216-final';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-watchlist-narrative-v2" content="20261217-watchlist-narrative-v2">
+    <script>(function(){var v='20261217-watchlist-narrative-v2';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3581,6 +3581,7 @@
         }
         .popup-card-title-blue { color: var(--accent-cyan); }
         .popup-card-title-red { color: var(--accent-red); }
+        .popup-card-title-green { color: var(--accent-green); }
         .popup-grid {
             display: grid;
             gap: 0.5rem;
@@ -4299,7 +4300,7 @@
 
             <!-- Jeeves -->
             <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
-              <img src="images/jeeves.jpg" alt="Jeeves" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(6,182,212,0.3);">
+              <img src="images/jeeves.png" alt="Jeeves" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(6,182,212,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Jeeves</div>
                 <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:0.4rem;">The Valet · Bot &amp; Infrastructure</div>
@@ -4314,7 +4315,7 @@
 
             <!-- Einstein -->
             <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
-              <img src="images/einstein.jpg" alt="Einstein" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(167,139,250,0.3);">
+              <img src="images/einstein.png" alt="Einstein" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(167,139,250,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Einstein</div>
                 <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:0.4rem;">Nightshift · Operations &amp; Monitoring</div>
@@ -4329,7 +4330,7 @@
 
             <!-- The Boss -->
             <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
-              <img src="images/boss.jpg" alt="The Boss" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(251,191,36,0.3);">
+              <img src="images/boss.png" alt="The Boss" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(251,191,36,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">The Boss</div>
                 <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:0.4rem;">Architect · Vision &amp; Capital</div>
@@ -11930,7 +11931,7 @@ function updateDashboard(data, marketStatus) {
                     readinessScore: data.readinessScore || data.readiness_score || 0,
                     readinessTag: readinessTag,
                     tierReason: data.tier_reason || '',
-                    confirmationCount: data.confirmation_count || 0,
+                    confirmation_count: data.confirmation_count || 0,
                     confirmations: data.confirmations || {},
                     // Alpaca paid data fields - passed through to popup
                     tier: data.buy_status === 'hold' ? 'HELD' : 'WATCHLIST',
@@ -12721,8 +12722,8 @@ function updateDashboard(data, marketStatus) {
                 ? 'twelve‑month momentum is confirming positively'
                 : 'twelve‑month momentum has yet to confirm';
             const confText = count >= 4
-                ? `${count} of the technical confirmation slots are green`
-                : `only ${count} of the required four-plus confirmation slots are green`;
+                ? `${count} technical entry checks are passing`
+                : `only ${count} of the technical entry checks are passing`;
             setup.push(`From a rules‑based read, ${momText}, and ${confText}.`);
 
             const setupParagraph = setup.join(' ');
@@ -12964,7 +12965,12 @@ async function showStockDetail(symbol, isRefresh = false) {
                         </div>
 
                         <!-- What triggers a buy -->
-                        ${buildTechLevelsCard(stock)}
+                        ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy ? `
+                        <div class="popup-card">
+                            <div class="popup-card-title popup-card-title-green">What triggers a buy</div>
+                            <div class="popup-prose">${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy}</div>
+                        </div>
+                        ` : buildTechLevelsCard(stock)}
 
                         <!-- Risk -->
                         <div class="popup-card">
