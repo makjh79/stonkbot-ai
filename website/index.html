@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261217-watchlist-narrative-v2" content="20261217-watchlist-narrative-v2">
-    <script>(function(){var v='20261217-watchlist-narrative-v2';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-about-rewrite" content="20261217-about-rewrite">
+    <script>(function(){var v='20261217-about-rewrite';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -4198,8 +4198,8 @@
         </div>
         <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-secondary);">
-            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">paper trading portfolio</strong>. Every call — what to buy, what to hold, when to step aside — is made by a proprietary momentum engine. No gut feel, no hunches, no 3 a.m. panic trades.</p>
-            <p style="margin:0 0 0.75rem 0;">The strategy hunts for strength: it owns the handful of stocks leading the market right now, and rotates to safety when the tide turns. This site is the live scoreboard — every position, decision and dollar of P&amp;L is published as it happens, with full reasoning in the <a href="thinking.html" style="color:var(--accent-cyan);text-decoration:none;">Bot Thinking Log</a>.</p>
+            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">paper trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
+            <p style="margin:0 0 0.75rem 0;">The idea is simple: own the handful of stocks leading the market while they lead, and let a defensive anchor carry the weight when leadership thins. This site is the live scoreboard — every position, trade and dollar of P&amp;L, published as it happens. The reasoning lives in the <a href="thinking.html" style="color:var(--accent-cyan);text-decoration:none;">Bot Thinking Log</a>, and the market context behind each call lives in the <a href="market-analyzer.html" style="color:var(--accent-cyan);text-decoration:none;">Market Radar</a>.</p>
             <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Paper account. Automated, but owner-supervised. Not investment advice.</p>
           </div>
         </div>
@@ -4259,11 +4259,11 @@
               <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px dashed rgba(255,255,255,0.07);text-align:center;font-size:0.59rem;color:var(--text-muted);"><span style="color:#06b6d4;">↺</span> Re-ranked after every US close — most days, nothing trades</div>
             </div>
 
-            <p style="margin:0 0 0.75rem 0;">The engine tracks 35 of the market's largest names and ranks them by 12-month momentum, skipping the most recent month to filter out short-term reversal noise — then holds the ten strongest, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
+            <p style="margin:0 0 0.75rem 0;">The engine follows 35 of the market's biggest names and scores each one on 12-month momentum, deliberately skipping the most recent month to filter out short-term reversal noise. The ten strongest earn a seat in the portfolio, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
 
-            <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat while it ranks in the top 12, but a challenger only takes over by breaking into the top 8. That gap filters out noise and keeps turnover low.</p>
+            <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat as long as it ranks in the top 12, but a challenger must break into the top 8 to take one. That gap keeps day-to-day noise from triggering trades — which is why most days, nothing happens at all.</p>
 
-            <p style="margin:0 0 0.75rem 0;">And when the broad market loses its edge — when safe havens like Treasury bills, gold and long-term bonds start outmuscling stocks — the bot steps aside and parks in defensive assets until strength returns. Preservation first, upside second.</p>
+            <p style="margin:0 0 0.75rem 0;">The portfolio is always fully invested — just not always fully in stocks. The Market Radar's Fear &amp; Greed regime sets the equity throttle: the bot leans in when fear runs high and prices are washed out, and pulls back when greed takes over. Whatever isn't in stocks rides in a defensive anchor — Treasury bills, gold, long bonds or QQQ, whichever is strongest at the time. And if losses breach the circuit breaker, everything moves to T-bills until the storm passes. Preservation first, upside second.</p>
 
             
           </div>
@@ -4273,8 +4273,8 @@
             <div class="risk-items" style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;font-size:0.68rem;color:var(--text-secondary);">
               <div id="risk-cell-poscap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Up to 10 leaders, equal-weighted</div>
               <div id="rg-sector-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">No forced diversification — leaders only</div>
-              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Swaps to safe havens when momentum fades</div>
-              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Nearly fully deployed after each rebalance</div>
+              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor always on; sized by the Fear &amp; Greed regime</div>
+              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Always invested — leaders plus a defensive anchor</div>
               <div id="rg-earnings-blackout" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Trades only when the rules trigger</div>
               <div id="rg-beta-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Built to beat the market, not hug it</div>
             </div>
