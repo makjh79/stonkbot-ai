@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -31,6 +32,20 @@ DM = BASE / "dm_paper"
 EXEC_LOG = DM / "rebalance_executions.json"
 MARKET_REGIME_FILE = DM / "market_regime.json"
 SIGNAL_FILE = BASE / "dm_paper" / "sleeve_rebalance_signal.json"
+SLIPPAGE_LOG = DM / "execution_slippage.json"
+
+# Execution quality guards (2026-12-17):
+# - Capture the arrival quote before each order for the slippage journal.
+# - Defer (skip) an order whose spread is wider than MAX_SPREAD_PCT or whose
+#   quote is stale; the 13:35 ET catch-up or next run will retry it. This is
+#   the bad-print insurance layer. NOTE: Alpaca only supports fractional /
+#   notional orders on MARKET day orders, so true marketable-limit orders
+#   would force whole-share rounding into a fractional book; the quote guard
+#   delivers the same protective intent without the tracking error.
+MAX_SPREAD_PCT = 0.5
+QUOTE_MAX_AGE_SECONDS = 900
+FILL_TIMEOUT_SECONDS = 150
+FILL_POLL_INTERVAL_SECONDS = 5
 
 # Radar-aware cash reserve table (rule-based, transparent)
 # Maps FGI regime + trend regime + trend-stress lens score to a cash reserve %.
@@ -223,6 +238,47 @@ class AlpacaClient:
         r = self.session.post(f"{self.base_url}/v2/orders", json=payload, timeout=45)
         r.raise_for_status()
         return r.json()
+
+    def get_order(self, order_id: str) -> Dict:
+        r = self.session.get(f"{self.base_url}/v2/orders/{order_id}", timeout=30)
+        r.raise_for_status()
+        return r.json()
+
+    def cancel_order(self, order_id: str) -> None:
+        r = self.session.delete(f"{self.base_url}/v2/orders/{order_id}", timeout=30)
+        if r.status_code not in (200, 204, 404, 422):
+            r.raise_for_status()
+
+    def get_latest_quote(self, symbol: str) -> Dict:
+        """Best-effort latest NBBO quote from the Alpaca data API.
+
+        Returns {'mid','spread_pct','age_seconds','bid','ask'} or {'error': ...}.
+        Never raises — execution must not die because a quote lookup failed.
+        """
+        try:
+            r = self.session.get(
+                f"https://data.alpaca.markets/v2/stocks/{symbol}/quotes/latest",
+                timeout=20,
+            )
+            if r.status_code != 200:
+                return {"error": f"http {r.status_code}"}
+            q = (r.json() or {}).get("quote") or {}
+            bid, ask = float(q.get("bp") or 0), float(q.get("ap") or 0)
+            if bid <= 0 or ask <= 0 or ask < bid:
+                return {"error": "no usable quote"}
+            mid = (bid + ask) / 2.0
+            spread_pct = (ask - bid) / mid * 100.0
+            age = None
+            ts = q.get("t")
+            if ts:
+                try:
+                    qt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                    age = (datetime.now(timezone.utc) - qt).total_seconds()
+                except Exception:
+                    age = None
+            return {"mid": mid, "spread_pct": spread_pct, "age_seconds": age, "bid": bid, "ask": ask}
+        except Exception as e:
+            return {"error": str(e)}
 
 
 def get_account_summary(client: AlpacaClient) -> Tuple[float, float, Dict[str, float], Dict[str, float]]:
@@ -431,6 +487,134 @@ def append_execution_record(
     atomic_write(EXEC_LOG, json.dumps(existing, indent=2) + "\n")
 
 
+def _quote_ok(quote: Dict) -> Tuple[bool, str]:
+    """Quote guard: refuse to cross an abnormally wide or stale market."""
+    if not quote or quote.get("error"):
+        return True, "no quote (proceeding without guard)"
+    spread = quote.get("spread_pct")
+    if spread is not None and spread > MAX_SPREAD_PCT:
+        return False, f"spread {spread:.2f}% > {MAX_SPREAD_PCT}% guard"
+    age = quote.get("age_seconds")
+    if age is not None and age > QUOTE_MAX_AGE_SECONDS:
+        return False, f"quote stale ({age/60:.0f} min old)"
+    return True, f"spread {spread:.3f}%" if spread is not None else "quote ok"
+
+
+def _submit_phase(client: AlpacaClient, phase_orders: List[Dict], use_extended: bool,
+                  order_results: List[Dict]) -> List[Dict]:
+    """Submit one phase (sells or buys) with quote guard + arrival capture."""
+    submissions = []
+    for o in phase_orders:
+        sym = o["symbol"]
+        quote = client.get_latest_quote(sym)
+        ok, guard_note = _quote_ok(quote)
+        entry = {
+            "symbol": sym, "side": o["side"], "notional": o.get("notional"),
+            "arrival_mid": (quote or {}).get("mid"),
+            "arrival_spread_pct": (quote or {}).get("spread_pct"),
+        }
+        if not ok:
+            entry["status"] = "deferred"
+            entry["reason"] = f"quote guard: {guard_note}"
+            order_results.append(entry)
+            print(f"  DEFERRED {o['side']} {sym}: {guard_note} — will retry on a later run")
+            continue
+        try:
+            if o["side"] == "buy":
+                result = client.submit_order(sym, o["side"], notional=o["notional"], extended_hours=use_extended)
+            else:
+                result = client.submit_order(sym, o["side"], qty=o["qty"], extended_hours=use_extended)
+            entry.update({"status": "submitted", "order_id": result.get("id"),
+                          "submitted_status": result.get("status"), "guard": guard_note})
+            order_results.append(entry)
+            submissions.append({"order_id": result.get("id"), "entry": entry, "order": o})
+            print(f"  Submitted {o['side']} {sym}: id={result.get('id')} ({guard_note})")
+        except Exception as e:
+            entry["status"] = "failed"
+            entry["error"] = str(e)
+            order_results.append(entry)
+            print(f"  FAILED {o['side']} {sym}: {e}")
+    return submissions
+
+
+def _await_fills(client: AlpacaClient, submissions: List[Dict]) -> None:
+    """Poll submitted orders to terminal state; cancel stragglers on timeout."""
+    pending = {s["order_id"]: s for s in submissions if s.get("order_id")}
+    deadline = time.time() + FILL_TIMEOUT_SECONDS
+    while pending and time.time() < deadline:
+        for oid, s in list(pending.items()):
+            try:
+                o = client.get_order(oid)
+            except Exception as e:
+                s["entry"]["poll_error"] = str(e)
+                continue
+            status = (o.get("status") or "").lower()
+            if status == "filled":
+                fill_price = o.get("filled_avg_price")
+                fill_qty = o.get("filled_qty")
+                s["entry"]["status"] = "filled"
+                s["entry"]["fill_price"] = float(fill_price) if fill_price else None
+                s["entry"]["filled_qty"] = float(fill_qty) if fill_qty else None
+                s["entry"]["filled_at"] = o.get("filled_at")
+                mid = s["entry"].get("arrival_mid")
+                fp = s["entry"]["fill_price"]
+                if mid and fp:
+                    # Side-normalized execution cost in bps: positive = we paid/received worse than arrival mid.
+                    if s["order"]["side"] == "buy":
+                        s["entry"]["slippage_bps"] = round((fp - mid) / mid * 1e4, 2)
+                    else:
+                        s["entry"]["slippage_bps"] = round((mid - fp) / mid * 1e4, 2)
+                print(f"  Filled {s['order']['side']} {s['order']['symbol']}: "
+                      f"px={s['entry']['fill_price']} slip={s['entry'].get('slippage_bps')} bps")
+                del pending[oid]
+            elif status in ("canceled", "expired", "rejected", "suspended", "done_for_day"):
+                s["entry"]["status"] = f"unfilled_{status}"
+                print(f"  {s['order']['side'].upper()} {s['order']['symbol']} ended as {status}")
+                del pending[oid]
+        if pending:
+            time.sleep(FILL_POLL_INTERVAL_SECONDS)
+    for oid, s in pending.items():
+        try:
+            client.cancel_order(oid)
+        except Exception:
+            pass
+        s["entry"]["status"] = "unfilled_timeout_canceled"
+        print(f"  TIMEOUT {s['order']['side']} {s['order']['symbol']}: canceled after {FILL_TIMEOUT_SECONDS}s; a later run will retry")
+
+
+def append_slippage_journal(order_results: List[Dict], signal_date: str, session: str) -> None:
+    """Append-only journal of per-order execution quality (arrival mid vs fill)."""
+    entries = []
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for r in order_results:
+        if r.get("status") not in ("filled", "deferred") and not r.get("status", "").startswith("unfilled"):
+            continue
+        entries.append({
+            "timestamp": ts,
+            "signal_date": signal_date,
+            "session": session,
+            "symbol": r.get("symbol"),
+            "side": r.get("side"),
+            "notional": r.get("notional"),
+            "status": r.get("status"),
+            "arrival_mid": r.get("arrival_mid"),
+            "arrival_spread_pct": r.get("arrival_spread_pct"),
+            "fill_price": r.get("fill_price"),
+            "filled_qty": r.get("filled_qty"),
+            "slippage_bps": r.get("slippage_bps"),
+        })
+    if not entries:
+        return
+    existing = []
+    if SLIPPAGE_LOG.exists():
+        try:
+            existing = json.loads(SLIPPAGE_LOG.read_text())
+        except Exception:
+            existing = []
+    existing.extend(entries)
+    atomic_write(SLIPPAGE_LOG, json.dumps(existing, indent=2) + "\n")
+
+
 def main():
     if not _acquire_instance_lock():
         return
@@ -541,18 +725,32 @@ def main():
     use_extended = current_session != "regular"
 
     print(f"\nSubmitting orders... (session={current_session}, extended_hours={use_extended})")
-    order_results = []
-    for o in orders:
-        try:
-            if o["side"] == "buy":
-                result = client.submit_order(o["symbol"], o["side"], notional=o["notional"], extended_hours=use_extended)
-            else:
-                result = client.submit_order(o["symbol"], o["side"], qty=o["qty"], extended_hours=use_extended)
-            order_results.append({"symbol": o["symbol"], "side": o["side"], "status": "submitted", "order_id": result.get("id"), "status": result.get("status")})
-            print(f"  Submitted {o['side']} {o['symbol']}: id={result.get('id')} status={result.get('status')} ext={use_extended}")
-        except Exception as e:
-            order_results.append({"symbol": o["symbol"], "side": o["side"], "status": "failed", "error": str(e)})
-            print(f"  FAILED {o['side']} {o['symbol']}: {e}")
+    order_results: List[Dict] = []
+
+    # Phase 1: sells first, verified to terminal state before sizing buys.
+    sells = [o for o in orders if o["side"] == "sell"]
+    buys = [o for o in orders if o["side"] == "buy"]
+    if sells:
+        print(f"  -- phase 1: {len(sells)} sell(s)")
+        sell_subs = _submit_phase(client, sells, use_extended, order_results)
+        _await_fills(client, sell_subs)
+
+    # Phase 2: size buys off ACTUAL post-sale cash, not estimates.
+    _, cash_after_sells, _, _ = get_account_summary(client)
+    planned_buy = sum(b["notional"] for b in buys)
+    actual_budget = max(0.0, cash_after_sells - reserve_cash)
+    if planned_buy > 0 and actual_budget < planned_buy:
+        scale = actual_budget / planned_buy
+        print(f"  -- re-scaling buys x{scale:.3f} to actual post-sale cash ${cash_after_sells:,.2f}")
+        for b in buys:
+            b["notional"] = round(b["notional"] * scale, 2)
+        buys = [b for b in buys if b["notional"] > 50]
+    if buys:
+        print(f"  -- phase 2: {len(buys)} buy(s), budget ${min(planned_buy, actual_budget):,.2f}")
+        buy_subs = _submit_phase(client, buys, use_extended, order_results)
+        _await_fills(client, buy_subs)
+
+    append_slippage_journal(order_results, signal_date, current_session)
 
     if not args.skip_log:
         append_execution_record(
@@ -567,7 +765,11 @@ def main():
             reason=signal.get("reason", "executed rebalance") + f" | Radar: {radar_reason} | Session: {current_session} | Extended: {use_extended}",
         )
 
-    print("\nDone. Allow a few minutes for fills and sync before refreshing the site.")
+    filled_n = sum(1 for r in order_results if r.get("status") == "filled")
+    slips = [r["slippage_bps"] for r in order_results if r.get("slippage_bps") is not None]
+    avg_slip = round(sum(slips) / len(slips), 2) if slips else None
+    print(f"\nExecution summary: {filled_n}/{len(order_results)} orders filled"
+          + (f", avg slippage {avg_slip:+.2f} bps vs arrival mid." if avg_slip is not None else "."))
 
 
 if __name__ == "__main__":
