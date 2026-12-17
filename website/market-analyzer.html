@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261217-radar-v112-mobile-brief';
+            window.__RADAR_VERSION='20261217-radar-v113-paragraphs';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261217-radar-v112-mobile-brief">
+    <meta name="stonkbot-cache-buster" content="20261217-radar-v113-paragraphs">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -268,6 +268,9 @@
         @media(min-width:760px){
             .brief-text::before{left:-34px;top:-14px;}
         }
+        .brief-text p{margin-top:1.1em;margin-bottom:0;}
+        .brief-text p:first-child{margin-top:0;}
+        .brief-text p:last-child{margin-bottom:0;}
 
         /* Section titles */
         .section-title{
@@ -1169,12 +1172,20 @@
             renderRiskRotation(comp);
             document.getElementById('vital-timestamp').textContent = `Last refresh: ${fmtDate(regime.timestamp)}`;
 
-            // Brief
+            // Brief — split multi-paragraph LLM output into <p> tags
             const briefEl = document.getElementById('brief-text');
-            if (br.reason) {
-                briefEl.textContent = `${regimeName} - ${br.reason}. ${regime.market_brief || ''}`;
+            const rawBrief = (br.reason ? `${regimeName} - ${br.reason}. ${regime.market_brief || ''}` : (regime.market_brief || regime.narrative || ''));
+            briefEl.innerHTML = '';
+            const paras = rawBrief.split(/\n\n+/).filter(p => p.trim());
+            if (paras.length <= 1) {
+                briefEl.textContent = rawBrief;
             } else {
-                briefEl.textContent = regime.market_brief || regime.narrative || '';
+                paras.forEach((p, i) => {
+                    const node = document.createElement('p');
+                    node.textContent = p.trim();
+                    node.style.marginTop = i ? '1.1em' : '0';
+                    briefEl.appendChild(node);
+                });
             }
 
             // Lenses: now show new engine components + legacy lenses

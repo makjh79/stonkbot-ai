@@ -3263,22 +3263,24 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
     system_prompt = (
         "You are the lead market strategist for a disciplined quantitative investment firm, "
         "writing an elegant morning market note for sophisticated retail investors. "
-        "Compose ONE flowing, analytically rich paragraph in a polished investment-analyst voice. "
+        "Compose 2–3 concise, flowing paragraphs in a polished investment-analyst voice. "
         "The prose should be measured, articulate, and structurally integrated — not a recitation of figures, "
         "but a narrative that explains what the market is doing, why it matters, and what a disciplined investor "
-        "should watch next. Use 8–14 sentences (roughly 180–260 words). Vary sentence length and rhythm; "
-        "employ precise, elevated vocabulary without needless jargon. Avoid hype, platitudes, bullet points, "
-        "lists, and exclamation marks. End with a clear, forward-looking observation rather than a generic summary. "
+        "should watch next. Use a total of 8–14 sentences across the paragraphs (roughly 180–260 words). "
+        "Vary sentence length and rhythm; employ precise, elevated vocabulary without needless jargon. "
+        "Avoid hype, platitudes, bullet points, lists, and exclamation marks. "
+        "Close with a clear, forward-looking observation rather than a generic summary. "
+        "Separate paragraphs with a blank line. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN."
     )
     user_prompt = (
         f"Write a refined market radar brief. The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
-        f"Begin the paragraph by citing that exact value and label once, then weave the data below into a cohesive, "
+        f"Begin the brief by citing that exact value and label once, then weave the data below into a cohesive, "
         f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between lenses, "
         f"and close with what to watch.\n\n{metrics_summary}\n\n"
-        "Rules: one uninterrupted paragraph, 8–14 sentences, sophisticated but accessible tone. "
-        "Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
+        "Rules: write 2–3 concise, flowing paragraphs separated by blank lines, 8–14 sentences in total and roughly 180–260 words. "
+        "Use a sophisticated but accessible tone. Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
         "Do not use the abbreviation CNN."
     )
 
