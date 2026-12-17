@@ -276,7 +276,9 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
             "allowed_percentages": sorted(allowed_pcts),
             "watchlist_writing_brief": (
                 "For whyOnWatchlist, interpret the rank with one or two verified price figures and the verified business figures. "
-                "For whatTriggersBuy, lead with one key verified price figure plus business context, then give the exact next step. "
+                "For whatTriggersBuy, write a stock-specific entry narrative: open with the most important verified price or business observation shaping the buy case, "
+                "then give the exact mechanical condition (top-8 rank at after-close review; held names stay until they fall past top-12). "
+                "If market_mode is defensive, explain that new stock buys are blocked until risk-on returns, name the defensive asset, and describe what reopens the gate. "
                 "Business figures are context, never a standalone buy signal. If market_mode is defensive, no new stock can be added until risk-on returns."
             ),
         })
@@ -413,8 +415,9 @@ def _validate_field_with_reason(text, sym: str, rank, prev_rank=None, field: str
             print(f"[WARN] validate_field: {sym}:{field}: {reason} | text='{preview}'", file=sys.stderr)
         return False, reason
 
-    if not (30 <= len(t) <= 700):
-        return _reject(f"length {len(t)} out of range [30,700]")
+    max_len = 1500 if field == "whatTriggersBuy" else 700
+    if not (30 <= len(t) <= max_len):
+        return _reject(f"length {len(t)} out of range [30,{max_len}]")
     low = t.lower()
     banned = _first_banned_token(low)
     if banned:
@@ -546,13 +549,17 @@ def _build_pass_prompt(symbols: list[str], fields: list[str], facts: dict, stric
         "WATCHLIST FIELDS — a candidate note on a stock the strategy is stalking, written by an investment analyst for a retail investor:\n"
         "- whyOnWatchlist: KEY MESSAGE first — how close this name is to earning a spot and whether the business data underneath supports it. "
         "Then interpret one or two verified price figures and the verified business figures: what do they say about the company's trajectory?\n"
-        "- whatTriggersBuy: the exact condition in plain English — a top 8 rank at the after-close review to enter; held names stay until they fall past the top 12. "
-        "Give the verified gap to the entry zone when supplied, and if market_mode is defensive, say clearly that no new buys happen until risk-on returns and name the defensive asset in plain English.\n"
+        "- whatTriggersBuy: write a refined, stock-specific entry narrative. Open with the single most important verified price or business observation that shapes the buy case today, framed in a way that is unique to this company's situation. "
+        "Then state the exact mechanical condition — a top-8 rank at the after-close review to enter; held names stay until they fall past the top-12. "
+        "Use the exact term 'after-close' at least once, even for held names. "
+        "When market_mode is defensive, explain clearly that new stock buys are blocked until risk-on returns, name the defensive asset in plain English, and describe what would reopen the gate. "
+        "Give the verified gap to the entry zone when supplied. Use 'top 8' and 'top 12' with numerals exactly.\n"
         "Business figures are context, never a standalone buy signal. Never promise a purchase: say 'buy candidate'. Never invent a price target. "
-        "Use 'top 8' and 'top 12' with numerals and the exact term 'after-close'.\n"
         "Use only percentages listed in allowed_percentages, exactly as supplied (a standard 10% portfolio slot is also allowed in buy text).\n"
         "DATA GAPS: when a data block is absent, write from the facts that exist and never mention data coverage (no 'unavailable', 'limited', 'chart-led' commentary).\n"
-        "Keep whyOnWatchlist and whatTriggersBuy to 3-5 sentences and up to 120 words each. "
+        "Each stock must get a materially different angle rooted in its own price action, business figures, and news; never reuse sentence skeletons across symbols. "
+        "Keep whyOnWatchlist to 3-5 sentences and up to 120 words. "
+        "Write whatTriggersBuy as a fuller 5-8 sentence paragraph of 150-220 words with a polished analyst voice — varied rhythm, precise vocabulary, and a forward-looking close. "
     ) if "whatTriggersBuy" in fields else ""
     holdings_brief = (
         "HOLDINGS FIELDS — a live position note for a client who owns this stock through the strategy:\n"

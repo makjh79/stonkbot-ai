@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261217-confirmation-fix" content="20261217-confirmation-fix">
-    <script>(function(){var v='20261217-confirmation-fix';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261217-what-triggers-buy" content="20261217-what-triggers-buy">
+    <script>(function(){var v='20261217-what-triggers-buy';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3581,6 +3581,7 @@
         }
         .popup-card-title-blue { color: var(--accent-cyan); }
         .popup-card-title-red { color: var(--accent-red); }
+        .popup-card-title-green { color: var(--accent-green); }
         .popup-grid {
             display: grid;
             gap: 0.5rem;
@@ -12964,7 +12965,12 @@ async function showStockDetail(symbol, isRefresh = false) {
                         </div>
 
                         <!-- What triggers a buy -->
-                        ${buildTechLevelsCard(stock)}
+                        ${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy ? `
+                        <div class="popup-card">
+                            <div class="popup-card-title popup-card-title-green">What triggers a buy</div>
+                            <div class="popup-prose">${(watchlistNarrativesCache[stock.symbol] || {}).whatTriggersBuy}</div>
+                        </div>
+                        ` : buildTechLevelsCard(stock)}
 
                         <!-- Risk -->
                         <div class="popup-card">
