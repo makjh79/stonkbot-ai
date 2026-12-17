@@ -3178,21 +3178,16 @@ def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
     """Find explicit Fear & Greed Index / FGI numeric mentions and their labels."""
     import re
     mentions = []
-    fgi_keyword = (
-        r"\b(?:fear\s*(?:&|and)\s*greed(?:\s+(?:index|indicator|gauge|reading|level))?|fgi)\b"
-    )
     label_alts = r"Extreme\s+(?:Fear|Greed)|Euphoria|Greed|Neutral|Fear"
-    # Label-aware pattern: tolerates qualifiers like "exactly" and labels in quotes/parens.
+    # Match the FGI keyword (with optional suffix) followed tightly by a value
+    # verb and the number, so unrelated numbers later in the same sentence don't match.
     pattern = re.compile(
-        f"{fgi_keyword}"
-        r".*?"
-        r"(?:at|is|sits|reads|of|=\s*)"
+        r"(?:fear\s*(?:&|and)\s*greed(?:\s+(?:index|indicator|gauge|reading|level))?|fgi\b)"
+        r"(?:\s+(?:at|is|sits|reads|stands|registers|shows|measures|of|=))?"
         r"\s*(?:exactly|approximately|about|roughly|around|near)?\s*"
-        r"<?([0-9]+(?:\.[0-9]+)?)>?"
-        r".*?"
-        r"(?:\(|['\"])?\s*"
-        f"\\b({label_alts})\\b"
-        r"(?:\)|['\"])?",
+        r"([0-9]+(?:\.[0-9]+)?)"
+        r"(?:[^.,;!?]{0,20})?"
+        f"(?:\\b({label_alts})\\b)?",
         re.IGNORECASE,
     )
     for m in pattern.finditer(text):
@@ -3202,24 +3197,6 @@ def _extract_fgi_mentions(text: str) -> list[tuple[float, str]]:
             continue
         label = (m.group(2) or "").strip()
         mentions.append((val, label))
-    # Fallback: value-only mentions when no label is present; ignore percent values.
-    fallback = re.compile(
-        f"{fgi_keyword}"
-        r".*?"
-        r"(?:at|is|sits|reads|of|=\s*)"
-        r"\s*(?:exactly|approximately|about|roughly|around|near)?\s*"
-        r"<?([0-9]+(?:\.[0-9]+)?)>?",
-        re.IGNORECASE,
-    )
-    for m in fallback.finditer(text):
-        try:
-            val = float(m.group(1))
-        except (TypeError, ValueError):
-            continue
-        end = m.end(1)
-        if end < len(text) and text[end] == "%":
-            continue
-        mentions.append((val, ""))
     return mentions
 
 
