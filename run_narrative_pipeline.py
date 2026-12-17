@@ -261,16 +261,16 @@ def main() -> int:
     except Exception as exc:
         log(f"score_narrative_quality failed: {exc}")
 
-    # Mirror final repo outputs to web root for deploy pipeline.
+    # Sync final web outputs back to the repo so git can track the latest.
     try:
         for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-            src_repo = REPO_WEB / name
-            dst_web = WEB / name
-            if src_repo.exists():
-                mirror_to_web(src_repo, dst_web)
-                log(f"final mirror {name}")
+            src_web = WEB / name
+            dst_repo = REPO_WEB / name
+            if src_web.exists():
+                mirror_to_web(src_web, dst_repo)
+                log(f"final web->repo sync {name}")
     except Exception as exc:
-        msg = f"final mirror failed: {exc}"
+        msg = f"final web->repo sync failed: {exc}"
         log(msg)
         _send_failure_alert(msg)
         return 1
