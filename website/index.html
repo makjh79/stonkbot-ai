@@ -8953,6 +8953,14 @@ function updateDashboard(data, marketStatus) {
         // Info Tooltip System
         let activeTooltip = null;
 
+        function daysActiveTooltipText() {
+            // Derive from SLEEVE_ERA_START so this text can never drift from the number.
+            const d = new Date(SLEEVE_ERA_START + 'T00:00:00');
+            const fmt = d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            return '<strong>Days Active:</strong> Calendar days since the bot\'s current trading era began — baseline Sunday, ' + fmt + ' (day 1); first live trades executed Monday, December 7, 2026.<br><br>' +
+                   'Includes weekends — total elapsed time, not trading days. Recomputed on every page load.';
+        }
+
         function showInfoTooltip(event, text) {
             // Remove any existing
             if (activeTooltip) {
@@ -13196,7 +13204,7 @@ async function showStockDetail(symbol, isRefresh = false) {
                             <div id="detail-day-change" style="font-size: 1.25rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">--</div>
                         </div>
                         <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.875rem; text-align: center;">
-                            <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem; display: flex; align-items: center; justify-content: center; gap: 4px;">Days Active <span class="info-icon" onclick="showInfoTooltip(event, '<strong>Days Active:</strong> Calendar days since bot started trading (July 7, 2026).<br><br>Includes weekends. Updates daily at market open.<br><br>Not trading days-total elapsed time.')">i</span></div>
+                            <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem; display: flex; align-items: center; justify-content: center; gap: 4px;">Days Active <span class="info-icon" onclick="showInfoTooltip(event, daysActiveTooltipText())">i</span></div>
                             <div id="detail-days-active" style="font-size: 1.25rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">--</div>
                         </div>
                     </div>
