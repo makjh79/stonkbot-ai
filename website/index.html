@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261218-bulletin-card-v4';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261218-bulletin-uniform-v5';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3917,9 +3917,8 @@
                 .bulletin-row:hover{background:rgba(6,182,212,0.07);}
                 .bulletin-icon{width:34px;height:34px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
-                .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;}
+                .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;color:var(--text-primary);}
                 .bulletin-line{font-size:0.78rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
-                .bulletin-pill{font-size:0.52rem;font-weight:800;padding:0.08rem 0.32rem;border-radius:5px;background:rgba(6,182,212,0.16);color:var(--accent-cyan,#06b6d4);letter-spacing:0.5px;vertical-align:1px;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
             </style>
             <div class="bulletin-card">
@@ -3928,7 +3927,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                 </div>
                 <div class="bulletin-text">
-                    <div class="bulletin-title" style="color:var(--accent-cyan,#06b6d4);">Bot's day note · <span id="bot-voice-date"></span></div>
+                    <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
                     <div class="bulletin-line" id="bot-voice-text"></div>
                 </div>
                 <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -3938,7 +3937,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                 </div>
                 <div class="bulletin-text">
-                    <div class="bulletin-title" style="color:var(--text-primary);">Market Radar <span class="bulletin-pill">NEW</span></div>
+                    <div class="bulletin-title">Market Radar</div>
                     <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
                 </div>
                 <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
