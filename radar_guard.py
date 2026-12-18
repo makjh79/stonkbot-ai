@@ -144,7 +144,7 @@ def validate_signal_alignment(data: Dict[str, Any]) -> Tuple[bool, Failures, War
             fail_msg=(
                 f"Sleeve signal alignment mismatch: market_regime exposure={exposure_target:.2%}, "
                 f"sleeve stock_pct={stock_pct:.2%} (diff={diff:.2%}). "
-                f"dm_tracker may still be discounting the Bot Regime target."
+                f"sleeve_rebalance_signal.json is stale; self-heal should re-run dm_tracker."
             ),
         )
 

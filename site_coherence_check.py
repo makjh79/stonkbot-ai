@@ -62,6 +62,20 @@ def items_of(container):
     return container or []
 
 
+def outgoing_today() -> set:
+    """Symbols scheduled to exit at the next rebalance.
+
+    A holding that is outgoing may legitimately have no momentum rank for the
+    day (out of the trading universe or below the scan window) — it is being
+    sold precisely because it no longer qualifies. Exempt those names from the
+    rank-required checks; they stop being holdings once the rebalance executes.
+    """
+    sig = load(BASE / "dm_paper" / "sleeve_rebalance_signal.json")
+    if sig.get("__load_error__"):
+        return set()
+    return set(sig.get("outgoing") or [])
+
+
 def check_watchlist_is_sleeve_owned():
     """The sleeve engine must be the writer; holdings must be ranked."""
     w = load(BASE / "dm_paper" / "sleeve_watchlist.json")
@@ -72,11 +86,14 @@ def check_watchlist_is_sleeve_owned():
     state = load(BASE / "dm_paper" / "sleeve_state.json")
     holdings = [s for s in (state.get("holdings") or {}) if s != "CASH"]
     ranks = {i.get("symbol"): i.get("rank") for i in w.get("watchlist", [])}
-    missing = [s for s in holdings if s != "SHY" and not ranks.get(s)]
+    outgoing = outgoing_today()
+    missing = [s for s in holdings if s != "SHY" and not ranks.get(s) and s not in outgoing]
     if missing:
         fail("sleeve_watchlist", f"holdings without a verified rank: {', '.join(missing)}")
     else:
-        ok("sleeve_watchlist", f"source=sleeve, {len(holdings) - 1} ranked holdings + SHY")
+        exempt = [s for s in holdings if s != "SHY" and not ranks.get(s)]
+        note = f" ({len(exempt)} outgoing exempt: {', '.join(sorted(exempt))})" if exempt else ""
+        ok("sleeve_watchlist", f"source=sleeve, {len(holdings) - 1} ranked holdings + SHY{note}")
 
 
 def check_trades_log_fractional():
@@ -128,10 +145,13 @@ def check_popups():
     if age is None or age > 30:
         fail("popup_content", f"stale ({age and round(age, 1)}h)")
     holdings = items_of(d.get("holdings"))
+    outgoing = outgoing_today()
     no_rank = []
     zero_shares = []
     for e in holdings:
         sym = e.get("symbol")
+        if sym in outgoing:
+            continue  # exiting at next rebalance; rank line legitimately absent
         hid = e.get("howItsDoing") or ""
         if sym == "SHY":
             if "not part of the momentum screen" not in hid:

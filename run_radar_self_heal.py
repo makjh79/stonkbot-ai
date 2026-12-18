@@ -234,7 +234,7 @@ def any_contains(strings: List[str], *needles: str) -> bool:
 
 def heal_market_regime(report: Dict, state: Dict) -> bool:
     age = file_age_seconds(MARKET_REGIME)
-    rg = report.get("radar_guard", {})
+    rg = report.get("checks", {}).get("radar_guard", {})
     stale_by_age = age > STALE_MARKET_SECONDS
     stale_by_guard = not rg.get("ok") and any_contains(
         rg.get("failures", []), "stale", "market_regime", "timestamp",
@@ -260,7 +260,7 @@ def heal_market_regime(report: Dict, state: Dict) -> bool:
 
 
 def heal_signal_alignment(report: Dict, state: Dict) -> bool:
-    rg = report.get("radar_guard", {})
+    rg = report.get("checks", {}).get("radar_guard", {})
     if rg.get("ok"):
         return False
     if not any_contains(rg.get("failures", []), "Sleeve signal alignment", "exposure", "stock_pct"):
@@ -292,7 +292,7 @@ def narrative_files_age() -> float:
 
 
 def heal_narratives(report: Dict, state: Dict) -> bool:
-    ng = report.get("narrative_guard", {})
+    ng = report.get("checks", {}).get("narrative_guard", {})
     failures = ng.get("failures", [])
     warnings = ng.get("warnings", [])
     drift = any_contains(warnings, "radar FGI drift")
@@ -316,7 +316,7 @@ def heal_narratives(report: Dict, state: Dict) -> bool:
 
 
 def heal_web_mirror(report: Dict, state: Dict) -> bool:
-    sc = report.get("site_coherence", {})
+    sc = report.get("checks", {}).get("site_coherence", {})
     if sc.get("ok"):
         return False
     if not any_contains(sc.get("failures", []), "web", "mirror", "sync"):
