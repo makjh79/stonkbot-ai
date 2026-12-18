@@ -83,8 +83,11 @@
             border:1px solid rgba(0,217,255,.3);
             display:grid;place-items:center;font-weight:900;font-size:18px;
         }
-        .logo-text{font-size:15px;font-weight:800;letter-spacing:-.02em;}
-        .logo-text span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
+        .logo-wordmark{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--text);}
+        .logo-wordmark .logo-accent{color:var(--cyan);}
+        .logo-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
+        .back-link{font-size:12px;color:var(--muted);text-decoration:none;font-weight:600;transition:color .2s;}
+        .back-link:hover{color:var(--cyan);}
         .live-dot{
             display:inline-flex;align-items:center;gap:7px;
             padding:6px 12px;border-radius:999px;
@@ -612,6 +615,17 @@
     <div class="grain"></div>
 
     <div class="wrap">
+        <div class="topbar fade">
+            <div class="logo" style="cursor:pointer;" onclick="window.location.href='index.html'" title="StonkBOT home">
+                <div class="logo-mark">S</div>
+                <div>
+                    <div class="logo-wordmark">Stonk<span class="logo-accent">BOT.AI</span></div>
+                    <div class="logo-sub">Market Radar</div>
+                </div>
+            </div>
+            <a class="back-link" href="index.html">← Back to StonkBOT</a>
+        </div>
+
         <div id="status-banner"></div>
 
         <header class="hero fade">
