@@ -1218,13 +1218,23 @@ def compute_earnings_calendar(sp500_universe: List[str], watchlist_symbols: List
     """
     headers = {"User-Agent": "StonkBOT Market Radar/1.0", "Accept": "application/json"}
     ny_now = datetime.now(ZoneInfo("America/New_York"))
+    # Roll the "story ahead" window past events that have already reported:
+    # at/after 19:00 ET the close has passed and after-hours reporters are done,
+    # so the forward-looking window starts tomorrow; at/after 13:00 ET this
+    # morning's pre-market reporters are done, so those drop out of today.
+    start_date = ny_now.date()
+    include_today_premarket = ny_now.hour < 13
+    if ny_now.hour >= 19:
+        start_date = start_date + timedelta(days=1)
+        include_today_premarket = False
     today_str = ny_now.date().isoformat()
+    start_str = start_date.isoformat()
     cache_ttl_sec = 4 * 3600
     all_rows: List[Dict] = []
     dates_to_fetch: List[str] = []
 
     for offset in range(days):
-        date_str = (ny_now + timedelta(days=offset)).date().isoformat()
+        date_str = (start_date + timedelta(days=offset)).isoformat()
         cache_file = _earnings_cache_path(output_dir, date_str)
         if cache_file.exists():
             try:
@@ -1293,6 +1303,15 @@ def compute_earnings_calendar(sp500_universe: List[str], watchlist_symbols: List
         except Exception as e:
             logger.warning("Failed to load earnings seed: %s", e)
 
+    # Drop anything already reported so the page never advertises past events
+    # as 'ahead': dates before the effective window start, plus this morning's
+    # pre-market names once the cash session is underway.
+    parsed = [
+        p for p in parsed
+        if p["date"] >= start_str
+        and (p["date"] != today_str or include_today_premarket or p.get("time") != "time-pre-market")
+    ]
+
     # Per-date buckets
     by_date: Dict[str, Dict] = {}
     for p in parsed:
@@ -1308,8 +1327,7 @@ def compute_earnings_calendar(sp500_universe: List[str], watchlist_symbols: List
     watchlist_rows = [p for p in parsed if p["in_watchlist"]]
     sp500_rows.sort(key=lambda x: (x["marketCapBillions"] or 0), reverse=True)
 
-    start_str = ny_now.date().isoformat()
-    end_str = (ny_now + timedelta(days=days - 1)).date().isoformat()
+    end_str = (start_date + timedelta(days=days - 1)).isoformat()
 
     return {
         "week_range": {"start": start_str, "end": end_str, "days": days},
@@ -3279,6 +3297,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN."
     )
+    et_today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     user_prompt = (
         f"Write a refined market radar brief. The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
         f"Begin the brief by citing that exact value and label once, then weave the data below into a cohesive, "
@@ -3286,6 +3305,8 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         f"and close with what to watch.\n\n{metrics_summary}\n\n"
         "Rules: write 2–3 concise, flowing paragraphs separated by blank lines, 8–14 sentences in total and roughly 180–260 words. "
         "Use a sophisticated but accessible tone. Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
+        f"Today is {et_today} US Eastern; the earnings_calendar and macro_dates in the data list ONLY upcoming events — "
+        "refer to them strictly in future tense and never frame an already-reported event (e.g. earnings dated before today) as upcoming. "
         "Do not use the abbreviation CNN."
     )
 
@@ -3318,7 +3339,9 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
                 f"The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
                 "Begin the brief with the MANDATORY OPENING sentence above. "
                 "Then continue with 2–3 flowing paragraphs, 8–14 sentences, roughly 180–260 words, "
-                "in an elegant investment-analyst voice. Do not round, re-label, or repeat the index later.\n\n" +
+                "in an elegant investment-analyst voice. Do not round, re-label, or repeat the index later. "
+                f"Today is {et_today} US Eastern: earnings_calendar and macro_dates list only upcoming events; "
+                "never frame an already-reported event as upcoming.\n\n" +
                 metrics_summary
             )
         payload = {**payload_base, "messages": [{"role": "system", "content": sp}, {"role": "user", "content": up}]}

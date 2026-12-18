@@ -18,6 +18,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+try:
+    from zoneinfo import ZoneInfo
+except Exception:  # pragma: no cover
+    ZoneInfo = None
+
 BASE = Path("/opt/stonk-ai")
 WEB = Path("/var/www/hedge-fund-website")
 LOG_DIR = BASE / "logs"
@@ -147,6 +152,115 @@ def validate_signal_alignment(data: Dict[str, Any]) -> Tuple[bool, Failures, War
                 f"sleeve_rebalance_signal.json is stale; self-heal should re-run dm_tracker."
             ),
         )
+
+    return ok, failures, warnings
+
+
+def validate_story_ahead_freshness(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings]:
+    """The 'Story Ahead' calendar and market brief must not advertise already-reported events.
+
+    Mirrors the roll-forward rule in market_analyzer.compute_earnings_calendar:
+    at/after 19:00 ET the window starts tomorrow; at/after 13:00 ET today's
+    pre-market reporters are done. Catches the 2026-12-18 failure where the
+    brief and calendar still framed Micron (reported Dec 17 AH) as upcoming.
+    """
+    failures, warnings = [], []
+    ok = True
+
+    if ZoneInfo is None:
+        warnings.append("ZoneInfo unavailable; skipping story-ahead freshness check")
+        return ok, failures, warnings
+    ny_now = datetime.now(ZoneInfo("America/New_York"))
+    start = ny_now.date()
+    premarket_done = ny_now.hour >= 13
+    if ny_now.hour >= 19:
+        from datetime import timedelta as _td
+        start = start + _td(days=1)
+    start_str = start.isoformat()
+    today_str = ny_now.date().isoformat()
+
+    components = data.get("components", {})
+    ec = components.get("earnings_calendar", {}) or {}
+
+    stale_events = []
+    all_events = list(ec.get("watchlist") or []) + list(ec.get("top_sp500") or [])
+    for e in all_events:
+        d = e.get("date") or ""
+        sym = e.get("symbol") or "?"
+        if d and d < start_str:
+            stale_events.append(f"{sym} {d}")
+        elif d == today_str and premarket_done and e.get("time") == "time-pre-market":
+            stale_events.append(f"{sym} {d} (pre-market, already reported)")
+    if stale_events:
+        ok = log_issue(
+            ok,
+            failures,
+            warnings,
+            fail_msg=(
+                "story-ahead earnings_calendar lists already-reported events: "
+                + ", ".join(sorted(set(stale_events)))
+                + f" (effective window start {start_str}); market_analyzer needs a re-run"
+            ),
+        )
+
+    # Sparsity warning: with the live Nasdaq feed unreliable and the weekly
+    # seed manually curated, the calendar can silently dwindle to almost
+    # nothing. Not wrong enough to fail the pipeline, but a human should
+    # refresh the seed (dm_paper/earnings_calendar_seed.json).
+    total = ec.get("total_count")
+    if isinstance(total, int) and total < 3:
+        warnings.append(
+            f"earnings_calendar thin ({total} events in next {ec.get('week_range', {}).get('days', 7)}d); "
+            "Nasdaq feed likely down and weekly seed stale — refresh earnings_calendar_seed.json"
+        )
+
+    # Brief date mentions: warn on explicit past dates; fail if the brief cites
+    # a date the calendar itself says has already been reported.
+    brief = data.get("market_brief") or ""
+    if isinstance(brief, str) and brief:
+        mentioned: List[str] = []
+        for m in re.finditer(r"\b(\d{4})-(\d{2})-(\d{2})\b", brief):
+            mentioned.append(m.group(0))
+        month_re = re.compile(
+            r"\b(January|February|March|April|May|June|July|August|September|October|November|December|"
+            r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b"
+        )
+        month_map = {
+            "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
+            "april": 4, "apr": 4, "may": 5, "june": 6, "jun": 6, "july": 7, "jul": 7,
+            "august": 8, "aug": 8, "september": 9, "sep": 9, "sept": 9, "october": 10,
+            "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+        }
+        ref_year = ny_now.year
+        for mm in month_re.finditer(brief):
+            mon = month_map[mm.group(1).lower()]
+            day = int(mm.group(2))
+            year = ref_year
+            # Roll to the most plausible occurrence near now (±6 months).
+            if mon > ny_now.month + 6:
+                year -= 1
+            elif mon < ny_now.month - 6:
+                year += 1
+            mentioned.append(f"{year:04d}-{mon:02d}-{day:02d}")
+        past_mentions = sorted({d for d in mentioned if d < today_str})
+        if past_mentions:
+            stale_cal_dates = {e.get("date") for e in all_events if e.get("date") and e["date"] < start_str}
+            hard = [d for d in past_mentions if d in stale_cal_dates]
+            if hard:
+                ok = log_issue(
+                    ok,
+                    failures,
+                    warnings,
+                    fail_msg=(
+                        "market_brief references already-reported event dates as current: "
+                        + ", ".join(hard)
+                        + "; market_analyzer needs a re-run"
+                    ),
+                )
+            else:
+                warnings.append(
+                    "market_brief mentions past dates (verify past-tense context): " + ", ".join(past_mentions)
+                )
 
     return ok, failures, warnings
 
@@ -396,7 +510,7 @@ def run_all_checks(data_path: Path = DATA_FILE) -> Dict[str, Any]:
     else:
         try:
             data = json.loads(data_path.read_text(encoding="utf-8"))
-            for fn in (validate_schema, validate_ranges, validate_signal_alignment, validate_consistency, validate_macro_snapshot_completeness):
+            for fn in (validate_schema, validate_ranges, validate_signal_alignment, validate_consistency, validate_macro_snapshot_completeness, validate_story_ahead_freshness):
                 passed, f, w = fn(data)
                 ok = ok and passed
                 failures.extend(f)
