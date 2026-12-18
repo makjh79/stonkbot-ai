@@ -3909,10 +3909,12 @@
                 <span id="race-spread" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace;">--</span>
             </div>
 
-            <!-- Bulletin: today's two key highlights, notification-style -->
+            <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
-                .bulletin-row{display:flex;align-items:center;gap:0.75rem;padding:0.68rem 0.85rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;text-decoration:none;transition:border-color .2s ease,background .2s ease,transform .15s ease;}
-                .bulletin-row:hover{border-color:rgba(6,182,212,0.45);background:rgba(6,182,212,0.06);transform:translateY(-1px);}
+                .bulletin-card{margin-top:0.75rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;}
+                .bulletin-row{display:flex;align-items:center;gap:0.75rem;padding:0.68rem 0.85rem;text-decoration:none;transition:background .2s ease;}
+                .bulletin-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.06);}
+                .bulletin-row:hover{background:rgba(6,182,212,0.07);}
                 .bulletin-icon{width:34px;height:34px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
                 .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;}
@@ -3920,7 +3922,8 @@
                 .bulletin-pill{font-size:0.52rem;font-weight:800;padding:0.08rem 0.32rem;border-radius:5px;background:rgba(6,182,212,0.16);color:var(--accent-cyan,#06b6d4);letter-spacing:0.5px;vertical-align:1px;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
             </style>
-            <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;margin-top:0.75rem;">
+            <div class="bulletin-card">
+            <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
                 <div class="bulletin-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                 </div>
@@ -3930,7 +3933,7 @@
                 </div>
                 <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
-            <a href="market-analyzer.html" class="bulletin-row" style="margin-top:0.5rem;">
+            <a href="market-analyzer.html" class="bulletin-row">
                 <div class="bulletin-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                 </div>
@@ -3940,6 +3943,7 @@
                 </div>
                 <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
+            </div>
 
         </div>
 
