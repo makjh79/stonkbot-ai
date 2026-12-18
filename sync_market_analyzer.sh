@@ -18,3 +18,10 @@ for file in sleeve_rebalance_signal.json sleeve_state.json sleeve_equity.csv sle
         chmod 0644 "/var/www/hedge-fund-website/dm_paper/$file"
     fi
 done
+
+# Ticker -> company name map (lives at repo root; the site fetches ./company_names.json)
+if [ -f "/opt/stonk-ai/company_names.json" ]; then
+    cp -f "/opt/stonk-ai/company_names.json" "/var/www/hedge-fund-website/company_names.json"
+    chown stonkai:stonkai "/var/www/hedge-fund-website/company_names.json"
+    chmod 0644 "/var/www/hedge-fund-website/company_names.json"
+fi
