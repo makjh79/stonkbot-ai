@@ -5730,9 +5730,12 @@ async function loadPnlAttribution() {
                     .sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
                 if (!digests.length) return;
                 const latest = digests[0];
-                const parts = latest.text.match(/[^.!?]+[.!?]+/g) || [latest.text];
-                let teaser = parts.slice(0, 2).join(' ').trim(); // two-sentence highlight, clamped to 2 lines by CSS
-                if (teaser.length > 220) teaser = teaser.slice(0, 217).trimEnd() + '…';
+                let teaser = (latest.headline || '').trim(); // telegraphic one-liner when available
+                if (!teaser) {
+                    const parts = latest.text.match(/[^.!?]+[.!?]+/g) || [latest.text];
+                    teaser = parts.slice(0, 2).join(' ').trim();
+                }
+                if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
                 document.getElementById('bot-voice-text').textContent = teaser;
                 const d = new Date((latest.et_date || '') + 'T12:00:00');
                 document.getElementById('bot-voice-date').textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -9198,17 +9201,16 @@ function updateDashboard(data, marketStatus) {
                 if (!teaser || !data.regime) return;
                 const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
                 const conf = data.confidence ?? 'Medium';
-                const colorMap = {
-                    'Accumulate': '#00d084',
-                    'Hold': '#00d9ff',
-                    'Reduce': '#ffc107',
-                    'Defend': '#ff4757'
-                };
-                const color = colorMap[data.regime] || 'var(--text-secondary)';
-                const label = data.signal_label || data.regime;
+                const regime = data.regime || data.signal_label || '—';
+                const sigWord = String(data.signal || regime).toLowerCase();
+                const color = sigWord.includes('accumul') || sigWord.includes('buy') ? '#00d084'
+                    : sigWord.includes('trim') || sigWord.includes('reduce') ? '#ffc107'
+                    : sigWord.includes('defend') || sigWord.includes('sell') ? '#ff4757'
+                    : '#00d9ff';
+                const fgShort = String(data.fear_greed_label || '').split('/')[0].trim();
                 teaser.innerHTML = `
-                    <span style="color:${color};font-weight:700;">${label}</span>
-                    &middot; Market Radar ${fgi.toFixed(1)}
+                    <span style="color:${color};font-weight:700;">${regime}</span>
+                    &middot; FGI ${Math.round(fgi)}${fgShort ? ' ' + fgShort : ''}
                     <span style="color:var(--text-muted);margin-left:0.4rem;">${conf} confidence</span>
                 `;
             } catch (e) {

@@ -110,7 +110,9 @@ Rules:
 - Do not reuse openings or phrasing from recent notes:
 {prior}
 
-Return JSON: {{"note": "..."}}"""
+Also write 'headline': one telegraphic line of at most 70 characters summarizing the day for a notification glance — e.g. 'Trimmed AMD for cash; defensive posture held' or 'Quiet day, no trades; accumulate posture continues'. Lead with the action (or the absence of one), then the posture. No period at the end, no jargon, no emojis.
+
+Return JSON: {{"note": "...", "headline": "..."}}"""
     try:
         resp = requests.post(
             LLM_BASE + "/chat/completions",
@@ -124,7 +126,8 @@ Return JSON: {{"note": "..."}}"""
             return None
         content = resp.json()["choices"][0]["message"]["content"]
         m = re.search(r"\{.*\}", content, re.DOTALL)
-        note = (json.loads(m.group(0)).get("note") or "").strip() if m else ""
+        data = json.loads(m.group(0)) if m else {}
+        note = (data.get("note") or "").strip()
         low = note.lower()
         if not (120 <= len(note) <= 1200):
             print(f"[WARN] day-note LLM length {len(note)} out of range; falling back", file=sys.stderr)
@@ -133,7 +136,10 @@ Return JSON: {{"note": "..."}}"""
         if banned_found:
             print(f"[WARN] day-note LLM used banned jargon {banned_found}; note preview: {note[:200]}; falling back", file=sys.stderr)
             return None
-        return note
+        headline = (data.get("headline") or "").strip()
+        if len(headline) > 80:
+            headline = headline[:77].rsplit(" ", 1)[0].rstrip(" ,;—-") + "…"
+        return {"note": note, "headline": headline}
     except Exception as exc:
         print(f"[WARN] day-note LLM failed: {exc}", file=sys.stderr)
         return None
@@ -470,6 +476,16 @@ def main() -> None:
     parts.append(f"The book holds {n_held} names with {cash_pct:.1f}% in cash, and {stance}.")
 
     det_text = "".join(parts)
+    posture_word = "defensive" if stock_pct < 0.55 else ("balanced" if stock_pct < 0.70 else "accumulate")
+    if trades_today and (trades_today["SELL"] or trades_today["BUY"]):
+        _bits = []
+        if trades_today["SELL"]:
+            _bits.append("sold " + "/".join(trades_today["SELL"]))
+        if trades_today["BUY"]:
+            _bits.append("bought " + "/".join(trades_today["BUY"]))
+        det_headline = ("; ".join(_bits)).capitalize() + f" — {posture_word} posture held"
+    else:
+        det_headline = f"Quiet day, no trades — {posture_word} posture held"
     existing_digest = next((e for e in entries if e.get("id") == f"digest-{today}"), None)
     digest_stale = False
     if existing_digest:
@@ -496,8 +512,10 @@ def main() -> None:
             "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
             "trade_recap": todays_trade_summary,
         }
-        llm_text = llm_day_note(facts, prior_notes)
+        llm_res = llm_day_note(facts, prior_notes)
+        llm_text = (llm_res or {}).get("note")
         note_text = llm_text or det_text
+        headline = ((llm_res or {}).get("headline") or "").strip() or det_headline
         if llm_text:
             add(f"digest-{today}", "digest", llm_text)
             for e in new_entries:
@@ -507,6 +525,9 @@ def main() -> None:
         else:
             add(f"digest-{today}", "digest", det_text)
             print("[thinking-sleeve] day note: deterministic fallback")
+        for e in new_entries:
+            if e.get("id") == f"digest-{today}":
+                e["headline"] = headline
 
     # Tag the digest with the regime so we can detect stale notes on future runs.
     for e in new_entries:

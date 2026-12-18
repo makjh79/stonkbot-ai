@@ -1,12 +1,70 @@
 {
-  "timestamp": "2026-12-17T06:17:22.124673+00:00",
-  "generated_at": "2026-12-17T06:17:22.124673+00:00",
-  "generated_at_ts": 1797488242,
+  "timestamp": "2026-12-18T03:54:42.026112+00:00",
+  "generated_at": "2026-12-18T03:54:42.026112+00:00",
+  "generated_at_ts": 1797566083,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-17",
+      "ts": "2026-12-18T03:54:42.026112+00:00",
+      "et_date": "2026-12-17",
+      "type": "digest",
+      "text": "We trimmed a small piece of AMD today, selling about 78 dollars' worth, to free up cash for new purchases. The strategy is in a defensive posture right now, roughly half in stocks and half in short-term Treasuries, so new stock buys are on hold until conditions improve. A planned rotation to buy LITE, MRNA, SNDK, and STX did not fill because the defensive gate is keeping new names out. Meanwhile, INTC, GILD, AMGN, and AMAT have all dropped past the retention line, meaning they are no longer strong enough to hold, but we have not sold them yet. COST also fell out of the top 10, so it is no longer in the buy zone. We will continue to manage risk and wait for clearer signals before making bigger moves.",
+      "rule_text": "Dec 17 close: Here's what we did today, and why: trimmed a small slice of AMD (0.1548 shares for $78) to free up cash for new purchases. At the next scheduled execution we'll sell AMAT, AMGN, GILD, ILMN, INTC and buy LITE, MRNA, SNDK, STX, per the latest after-close review. The book holds 10 names with 5.3% in cash, and the strategy is leaning defensive, with a smaller stock sleeve and the rest parked in short-term Treasuries (SHY).",
+      "headline": "Trimmed AMD for cash; defensive posture held",
+      "stock_pct": 0.5,
+      "gate": "SHY"
+    },
+    {
+      "id": "boundary-exit-2026-12-17-INTC",
+      "ts": "2026-12-17T22:17:10.415561+00:00",
+      "et_date": "2026-12-17",
+      "type": "boundary",
+      "symbol": "INTC",
+      "text": "INTC crossed the exit line at #13 (was #5). It leaves the basket at the next execution."
+    },
+    {
+      "id": "boundary-exit-2026-12-17-GILD",
+      "ts": "2026-12-17T22:17:10.415561+00:00",
+      "et_date": "2026-12-17",
+      "type": "boundary",
+      "symbol": "GILD",
+      "text": "GILD crossed the exit line at #15 (was #8). It leaves the basket at the next execution."
+    },
+    {
+      "id": "boundary-exit-2026-12-17-AMGN",
+      "ts": "2026-12-17T22:17:10.415561+00:00",
+      "et_date": "2026-12-17",
+      "type": "boundary",
+      "symbol": "AMGN",
+      "text": "AMGN crossed the exit line at #16 (was #7). It leaves the basket at the next execution."
+    },
+    {
+      "id": "boundary-exit-2026-12-17-AMAT",
+      "ts": "2026-12-17T22:17:10.415561+00:00",
+      "et_date": "2026-12-17",
+      "type": "boundary",
+      "symbol": "AMAT",
+      "text": "AMAT crossed the exit line at #22 (was #9). It leaves the basket at the next execution."
+    },
+    {
+      "id": "boundary-top10-out-2026-12-17-COST",
+      "ts": "2026-12-17T22:17:10.415561+00:00",
+      "et_date": "2026-12-17",
+      "type": "boundary",
+      "symbol": "COST",
+      "text": "COST dropped out of the top 10 (#10 \u2192 #25)."
+    },
+    {
+      "id": "decision-2026-12-17",
+      "ts": "2026-12-17T18:35:03.854006Z",
+      "et_date": "2026-12-17",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed a small slice of AMD (0.1548 shares for $78) to free up cash for new purchases. The book now stands at 10 names."
+    },
     {
       "id": "boundary-top10-2026-12-16-COST",
       "ts": "2026-12-16T22:17:49.663159+00:00",
