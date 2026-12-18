@@ -3916,7 +3916,7 @@
                 .bulletin-icon{width:34px;height:34px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
                 .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;}
-                .bulletin-line{font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+                .bulletin-line{font-size:0.78rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
                 .bulletin-pill{font-size:0.52rem;font-weight:800;padding:0.08rem 0.32rem;border-radius:5px;background:rgba(6,182,212,0.16);color:var(--accent-cyan,#06b6d4);letter-spacing:0.5px;vertical-align:1px;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
             </style>
@@ -5731,8 +5731,8 @@ async function loadPnlAttribution() {
                 if (!digests.length) return;
                 const latest = digests[0];
                 const parts = latest.text.match(/[^.!?]+[.!?]+/g) || [latest.text];
-                let teaser = parts[0].trim(); // one-line bulletin highlight
-                if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+                let teaser = parts.slice(0, 2).join(' ').trim(); // two-sentence highlight, clamped to 2 lines by CSS
+                if (teaser.length > 220) teaser = teaser.slice(0, 217).trimEnd() + '…';
                 document.getElementById('bot-voice-text').textContent = teaser;
                 const d = new Date((latest.et_date || '') + 'T12:00:00');
                 document.getElementById('bot-voice-date').textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
