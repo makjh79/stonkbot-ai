@@ -262,6 +262,25 @@ def validate_story_ahead_freshness(data: Dict[str, Any]) -> Tuple[bool, Failures
                     "market_brief mentions past dates (verify past-tense context): " + ", ".join(past_mentions)
                 )
 
+    # Macro releases never land on weekends — a Sat/Sun date in the hardcoded
+    # MACRO_CALENDAR means the entry is wrong (caught 2026-12-18: PCE listed
+    # Sat Dec 19; real BEA slot was Tue Dec 23). Warn so a human fixes the seed;
+    # re-running the analyzer can't repair a hardcoded date, so don't fail.
+    md = components.get("macro_dates", {}) or {}
+    weekend_events = []
+    for e in list(md.get("events") or []) + list(md.get("next_after") or []):
+        d = e.get("date") or ""
+        try:
+            if datetime.strptime(d, "%Y-%m-%d").weekday() >= 5:
+                weekend_events.append(f"{e.get('label', '?')} {d}")
+        except ValueError:
+            continue
+    if weekend_events:
+        warnings.append(
+            "macro_dates entries fall on a weekend (likely wrong dates in MACRO_CALENDAR_2026): "
+            + ", ".join(sorted(set(weekend_events)))
+        )
+
     return ok, failures, warnings
 
 

@@ -1403,7 +1403,7 @@ MACRO_CALENDAR_2026: List[Dict] = [
     {"date": "2026-12-15", "label": "FOMC decision", "type": "fomc", "span": "Dec 15-16"},
     {"date": "2026-12-16", "label": "FOMC press conference", "type": "fomc"},
     {"date": "2026-12-17", "label": "Retail sales", "type": "data"},
-    {"date": "2026-12-19", "label": "PCE inflation", "type": "data"},
+    {"date": "2026-12-23", "label": "PCE inflation", "type": "data"},
     {"date": "2026-01-08", "label": "FOMC minutes", "type": "fomc"},
     {"date": "2026-01-09", "label": "Nonfarm payrolls", "type": "data"},
     {"date": "2026-01-14", "label": "CPI inflation", "type": "data"},
