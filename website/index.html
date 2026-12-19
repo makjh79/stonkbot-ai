@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261219-pnl-percent-fix-v7';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-closed-market-ux-v8';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3844,6 +3844,7 @@
         <div id="tab-overview" class="tab-panel active">
         <!-- WORLD-CLASS HERO CARD / UNIFIED OVERVIEW -->
         <div id="overview" class="section-anchor"></div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--text-muted);letter-spacing:0.05em;margin-bottom:0.55rem;">Autonomous paper-trading momentum bot · live scoreboard vs. S&amp;P 500</div>
         <div class="hero-card" style="background: rgba(22, 24, 34, 0.72); border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 0.75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);">
             <!-- Account Value - BIG -->
             <!-- Eyebrow label: what this number is -->
@@ -3862,7 +3863,7 @@
 
             <!-- Return Badge -->
             <div id="portfolio-return-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.25); border-radius: 10px; font-size: 0.95rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent-red); margin-bottom: 1rem;">
-                <span style="font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;">today</span>
+                <span id="hero-badge-label" style="font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;">today</span>
                 <span id="portfolio-return" class="skeleton skeleton-badge" style="min-width: 60px;">&nbsp;</span>
                 <span id="portfolio-pnl-wrapper" style="color: var(--text-muted); font-weight: 400; font-size: 0.8rem;">(<span id="portfolio-pnl" class="skeleton skeleton-badge" style="min-width: 50px;">&nbsp;</span>)</span>
             </div>
@@ -5775,6 +5776,15 @@ async function loadPnlAttribution() {
                 // went daily in v89 — race card is where the total lives)
                 const totalRet = ((equity - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
                 const totalPos = totalRet >= 0;
+                // Closed-market: Alpaca sets equity == last_equity after the close, so the
+                // daily delta paints +$0 all weekend and the bot looks frozen. Swap the
+                // hero badge to the sleeve-era return until the bell rings again.
+                const _et = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
+                const _etH = _et.getHours() + _et.getMinutes() / 60;
+                const _mktOpen = _et.getDay() >= 1 && _et.getDay() <= 5 && _etH >= 9.5 && _etH < 16;
+                const dispRet = _mktOpen ? botRet : totalRet;
+                const dispPnl = _mktOpen ? pnl : (equity - SLEEVE_ERA_BASELINE);
+                const dispPos = dispRet >= 0;
                 _SleeveDashboardLoaded = true;
                 window._SleeveDashboardSettled = true;
                 
@@ -5803,20 +5813,22 @@ async function loadPnlAttribution() {
                 const retBadge = document.getElementById('portfolio-return-badge');
                 const retEl = document.getElementById('portfolio-return');
                 const pnlEl = document.getElementById('portfolio-pnl');
+                const badgeLabel = document.getElementById('hero-badge-label');
+                if (badgeLabel) badgeLabel.textContent = _mktOpen ? 'today' : 'since reset';
                 if (retEl) {
-                    retEl.textContent = (isPos ? '▲ +' : '▼ ') + botRet.toFixed(2) + '%';
-                    retEl.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    retEl.textContent = (dispPos ? '▲ +' : '▼ ') + dispRet.toFixed(2) + '%';
+                    retEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
                     rmSkeleton(retEl);
                 }
                 if (pnlEl) {
-                    pnlEl.textContent = (pnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(pnl)).toLocaleString('en-US');
-                    pnlEl.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    pnlEl.textContent = (dispPnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(dispPnl)).toLocaleString('en-US');
+                    pnlEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
                     rmSkeleton(pnlEl);
                 }
                 if (retBadge) {
-                    retBadge.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    retBadge.style.background = isPos ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
-                    retBadge.style.borderColor = isPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
+                    retBadge.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    retBadge.style.background = dispPos ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
+                    retBadge.style.borderColor = dispPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
                 }
 
                 const dayCounter = document.getElementById('day-counter');
@@ -5995,17 +6007,20 @@ async function loadPnlAttribution() {
                 }
 
                 if (!isMarketOpen) {
-                    const ts = data.timestamp ? new Date(data.timestamp) : null;
-                    let agoText = '';
-                    if (ts) {
-                        const diffMs = Date.now() - ts.getTime();
-                        const diffH = Math.floor(diffMs / 3600000);
-                        const diffM = Math.floor((diffMs % 3600000) / 60000);
-                        if (diffH > 0) agoText = diffH + 'h ' + diffM + 'm ago';
-                        else agoText = diffM + 'm ago';
+                    // Next regular session (weekday 9:30 ET; exchange holidays not
+                    // modeled — worst case it's a day early on a holiday Monday).
+                    // Replaces the ticking 'last updated 38h ago' clock, which made a
+                    // healthy bot look frozen all weekend.
+                    const etNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
+                    const etH = etNow.getHours() + etNow.getMinutes() / 60;
+                    const nxt = new Date(etNow);
+                    if (!(nxt.getDay() >= 1 && nxt.getDay() <= 5 && etH < 9.5)) {
+                        do { nxt.setDate(nxt.getDate() + 1); } while (nxt.getDay() === 0 || nxt.getDay() === 6);
                     }
+                    const sameDay = nxt.toDateString() === etNow.toDateString();
+                    const dayLbl = sameDay ? 'today' : nxt.toLocaleDateString('en-US', {weekday: 'short'});
                     const text = document.getElementById('market-banner-text');
-                    if (text) text.textContent = 'Market closed \u2014 last updated ' + (agoText || 'recently');
+                    if (text) text.textContent = 'Market closed · reopens ' + dayLbl + ' 9:30 AM ET';
                     banner.classList.add('show');
                 } else {
                     banner.classList.remove('show');
@@ -6718,6 +6733,11 @@ function updateDashboard(data, marketStatus) {
                 });
             }
 
+            // Portfolio weight denominator: true account equity when available
+            // (portfolio_data.json), else invested market value as fallback.
+            const totalPV = (window.lastPortfolioData && window.lastPortfolioData.portfolio_value) ||
+                positions.reduce((s, p) => s + (p.market_value || 0), 0);
+
             // Sort by P&L percentage (best performers first)
             positions.sort((a, b) => b.unrealized_plpc - a.unrealized_plpc);
 
@@ -6745,6 +6765,7 @@ function updateDashboard(data, marketStatus) {
                     <div class="holding-metrics">
                         <div class="holding-price" data-live-price>$${pos.current.toFixed(2)}</div>
                         <div class="holding-pl ${plClass}" data-live-pl>${sign}${(pos.unrealized_plpc * 100).toFixed(2)}%</div>
+                        ${pos.market_value && totalPV ? `<div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px;">$${Math.round(pos.market_value).toLocaleString('en-US')} · ${(pos.market_value / totalPV * 100).toFixed(1)}%</div>` : ''}
                     </div>
                 </div>
                 `;
