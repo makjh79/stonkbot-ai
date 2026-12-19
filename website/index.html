@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261219-badge-basis-fix-v12';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-badge-daily-always-v13';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -5470,15 +5470,6 @@ async function loadPnlAttribution() {
         // from today's reset value so the comparison is clean.
         const SLEEVE_ERA_START = '2026-12-06';
         const SLEEVE_ERA_BASELINE = 100000.0; // reset account equity
-        // Shared hero-badge rule: outside US market hours the daily delta is
-        // meaningless (Alpaca pins equity == last_equity), so every badge writer
-        // shows the sleeve-era return instead. Single source of truth — four
-        // different code paths paint this badge.
-        function _isUsMarketOpen() {
-            const et = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
-            const h = et.getHours() + et.getMinutes() / 60;
-            return et.getDay() >= 1 && et.getDay() <= 5 && h >= 9.5 && h < 16;
-        }
         let priceHistoryLoaded = false;
 
         function seededNoise(seed) {
@@ -5758,13 +5749,12 @@ async function loadPnlAttribution() {
                 // went daily in v89 — race card is where the total lives)
                 const totalRet = ((equity - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
                 const totalPos = totalRet >= 0;
-                // Closed-market: Alpaca sets equity == last_equity after the close, so the
-                // daily delta paints +$0 all weekend and the bot looks frozen. Swap the
-                // hero badge to the sleeve-era return until the bell rings again.
-                const _mktOpen = _isUsMarketOpen();
-                const dispRet = _mktOpen ? botRet : totalRet;
-                const dispPnl = _mktOpen ? pnl : (equity - SLEEVE_ERA_BASELINE);
-                const dispPos = dispRet >= 0;
+                // Owner preference (2026-12-19): hero badge always shows the daily P&L
+                // vs Alpaca last_equity, labeled "today" — even on weekends (+$0 when
+                // closed). Era return lives on the Bot vs. Market race card.
+                const dispRet = botRet;
+                const dispPnl = pnl;
+                const dispPos = isPos;
                 _SleeveDashboardLoaded = true;
                 window._SleeveDashboardSettled = true;
                 
@@ -5794,7 +5784,7 @@ async function loadPnlAttribution() {
                 const retEl = document.getElementById('portfolio-return');
                 const pnlEl = document.getElementById('portfolio-pnl');
                 const badgeLabel = document.getElementById('hero-badge-label');
-                if (badgeLabel) badgeLabel.textContent = _mktOpen ? 'today' : 'since reset';
+                if (badgeLabel) badgeLabel.textContent = 'today';
                 if (retEl) {
                     retEl.textContent = (dispPos ? '▲ +' : '▼ ') + dispRet.toFixed(2) + '%';
                     retEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
@@ -6093,12 +6083,11 @@ function updateDashboard(data, marketStatus) {
             if (data.account) {
                 window._lastEquity = data.account.last_equity || window._lastEquity || 0;
                 const portfolioValue = (liveQuotesFresh() ? _liveQuotes.portfolio_value : data.account.portfolio_value) || 0;
-                const badgeOpen = _isUsMarketOpen();
-                const basis = badgeOpen ? window._lastEquity : SLEEVE_ERA_BASELINE;
+                const basis = window._lastEquity; // daily basis vs Alpaca last_equity (owner preference)
                 const totalPl = basis ? portfolioValue - basis : 0;
                 const totalReturn = basis ? (totalPl / basis) * 100 : 0;
                 const badgeLbl = document.getElementById('hero-badge-label');
-                if (badgeLbl) badgeLbl.textContent = badgeOpen ? 'today' : 'since reset';
+                if (badgeLbl) badgeLbl.textContent = 'today';
                 const isPositive = totalReturn >= 0;
                 if (returnBadge) {
                     returnBadge.style.color = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
@@ -6374,10 +6363,9 @@ function updateDashboard(data, marketStatus) {
                         `Last updated: Jun 6, 3:50 PM ET • <span style="color: var(--accent-green);">Live Data</span>`;
                 }
 
-                // Calculate total P&L (closed market: sleeve-era basis, not daily)
+                // Calculate total P&L (daily basis vs Alpaca last_equity — owner preference)
                 const portfolioValue = data.account.portfolio_value;
-                const badgeOpenX = _isUsMarketOpen();
-                const basisX = badgeOpenX ? (data.account.last_equity || 0) : SLEEVE_ERA_BASELINE;
+                const basisX = data.account.last_equity || 0;
                 const totalPnL = basisX ? portfolioValue - basisX : 0;
                 const totalReturn = (basisX ? (totalPnL / basisX) * 100 : 0).toFixed(2);
                 const cash = data.account.cash;
@@ -6407,7 +6395,7 @@ function updateDashboard(data, marketStatus) {
                     returnBadge.style.borderColor = totalReturn >= 0 ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
                     returnBadge.style.color = totalReturn >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
                     const badgeLblX = document.getElementById('hero-badge-label');
-                    if (badgeLblX) badgeLblX.textContent = badgeOpenX ? 'today' : 'since reset';
+                    if (badgeLblX) badgeLblX.textContent = 'today';
                 }
 
                 // Update stats bar
@@ -8478,7 +8466,7 @@ function updateDashboard(data, marketStatus) {
             // live_quotes' total_pl/total_return_pct — those are era-baseline
             // numbers and would flip the hero. If the daily basis isn't known yet,
             // leave the hero badge to the canonical writer (loadSleeveDashboard).
-            const lastEqLive = _isUsMarketOpen() ? (window._lastEquity || 0) : 0; // closed: leave badge to loadSleeveDashboard's since-reset paint
+            const lastEqLive = window._lastEquity || 0;
             const totalPl = lastEqLive ? portfolioValue - lastEqLive : null;
             const totalReturn = lastEqLive ? (totalPl / lastEqLive) * 100 : null;
             const isPositive = (totalReturn || 0) >= 0;
