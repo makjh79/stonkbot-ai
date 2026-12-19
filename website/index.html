@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261219-nav-consolidated-v10';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-tabs-restored-v11';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3834,6 +3834,16 @@
                 </button>
             </div>
         </div>
+            <!-- STICKY SECTION TABS -->
+        <nav class="section-tabs">
+            <div class="section-tabs-inner">
+                <button class="section-tab" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+                <button class="section-tab" data-tab="holdings" onclick="switchTab('holdings')">Holdings</button>
+                <button class="section-tab" data-tab="watchlist" onclick="switchTab('watchlist')">Watchlist</button>
+                <!-- Orders tab hidden: Bot trades on rank-trigger signals; no staged orders -->
+                <button class="section-tab" data-tab="about" onclick="switchTab('about')">About</button>
+            </div>
+        </nav>
 
         </header>
 
@@ -5901,7 +5911,9 @@ async function loadPnlAttribution() {
 
         function switchTab(tabName, pushState = true) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
             document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelector('.section-tab[data-tab="' + tabName + '"]').classList.add('active');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // Persist active tab in URL hash
