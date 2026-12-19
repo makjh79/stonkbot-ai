@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261219-hero-declutter-v17';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-live-not-paper-v18';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -24,7 +24,7 @@
     })();
     </script>
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
-    <meta name="description" content="A transparent, paper-trading momentum Bot guided by a live Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
+    <meta name="description" content="A transparent, live-trading momentum Bot guided by a real-time Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -4237,9 +4237,9 @@
         </div>
         <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-secondary);">
-            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">paper trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
+            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">live trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
             <p style="margin:0 0 0.75rem 0;">The idea is simple: own the handful of stocks leading the market while they lead, and let a defensive anchor carry the weight when leadership thins. This site is the live scoreboard — every position, trade and dollar of P&amp;L, published as it happens. The reasoning lives in the <a href="thinking.html" style="color:var(--accent-cyan);text-decoration:none;">Bot Thinking Log</a>, and the market context behind each call lives in the <a href="market-analyzer.html" style="color:var(--accent-cyan);text-decoration:none;">Market Radar</a>.</p>
-            <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Paper account. Automated, but owner-supervised. Not investment advice.</p>
+            <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Live trading. Automated, but owner-supervised. Not investment advice.</p>
           </div>
         </div>
       </div>
@@ -4381,7 +4381,7 @@
                 <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.5;margin:0 0 0.5rem;">Funds the experiment, spots misaligned pixels from across the room, and answers "what should we build next?" Usually with another excellent question.</p>
                 <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
                   <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">Vision</span>
-                  <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">PAPER</span>
+                  <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">LIVE</span>
                   <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">QA</span>
                 </div>
               </div>
@@ -5979,7 +5979,7 @@ async function loadPnlAttribution() {
                     if (isMarketOpen) {
                         liveEl.classList.remove('closed');
                         liveText.textContent = 'LIVE';
-                        liveEl.title = 'Market open · Alpaca paper';
+                        liveEl.title = 'Market open · Alpaca live';
                     } else {
                         liveEl.classList.add('closed');
                         liveText.textContent = 'MKT CLOSED';
@@ -6779,7 +6779,7 @@ function updateDashboard(data, marketStatus) {
                 if (isMarketOpen) {
                     liveEl.classList.remove('closed');
                     liveText.textContent = 'LIVE';
-                    liveEl.title = 'Market open · Alpaca paper';
+                    liveEl.title = 'Market open · Alpaca live';
                 } else {
                     liveEl.classList.add('closed');
                     liveText.textContent = 'MKT CLOSED';
@@ -7457,7 +7457,7 @@ function updateDashboard(data, marketStatus) {
                         description: 'Signal-triggered rebalancing active',
                         badge: 'System',
                         badgeClass: 'bot',
-                        rationale: 'Alpaca paper account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
+                        rationale: 'Alpaca live account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
                     }
                 ];
 
@@ -10987,7 +10987,7 @@ function updateDashboard(data, marketStatus) {
                                 order_id: trade.order_id
                             },
                             rationale: trade.rationale || `Trade executed via Alpaca API${trade.source ? ` (${trade.source})` : ''}`,
-                            marketContext: trade.source || 'Alpaca Paper Trading'
+                            marketContext: trade.source || 'Alpaca Live Trading'
                         }));
 
                         activities.push(...realTrades);
@@ -11380,7 +11380,7 @@ function updateDashboard(data, marketStatus) {
         function shareOnTwitter() {
             const r = timeRangeData && timeRangeData[currentTimeRange];
             const ret = r && r.data.length ? r.data[r.data.length - 1] : 0;
-            const text = `StonkBOT.AI Performance: ${currentTimeRange} return ${ret}%\n\nRules-based momentum Bot on Alpaca paper - transparent, owner-supervised.\n\nSee live performance:`;
+            const text = `StonkBOT.AI Performance: ${currentTimeRange} return ${ret}%\n\nRules-based momentum Bot trading live on Alpaca - transparent, owner-supervised.\n\nSee live performance:`;
             window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`, '_blank');
         }
 
