@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261219-hook-wording-v16';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-hero-declutter-v17';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3876,6 +3876,7 @@
                 <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;">Portfolio Value</span>
             </div>
             <div id="portfolio-value" class="skeleton skeleton-value hero-glow" style="font-size: 2.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; margin-bottom: 0.5rem; min-height: 2.6rem; margin-left: auto; margin-right: auto; width: 200px;">&nbsp;</div>
+            <div id="hero-cash-line" style="font-size:0.72rem;color:var(--text-muted);margin:-0.2rem 0 0.55rem;min-height:1rem;">&nbsp;</div>
             <!-- Era equity sparkline: bot vs S&P 500 (since the Dec 6 reset) -->
             <div id="hero-spark-wrap" style="display:none;margin:0.1rem auto 0.65rem;max-width:340px;">
                 <canvas id="hero-spark" style="width:100%;height:56px;display:block;"></canvas>
@@ -3892,24 +3893,6 @@
                 <span id="portfolio-pnl-wrapper" style="color: var(--text-muted); font-weight: 400; font-size: 0.8rem;">(<span id="portfolio-pnl" class="skeleton skeleton-badge" style="min-width: 50px;">&nbsp;</span>)</span>
             </div>
 
-            <!-- Quick Stats Row -->
-            <div class="hero-stats" style="display: flex; justify-content: center; gap: 1.75rem; padding-top: 0.875rem; border-top: 1px solid var(--border); margin-bottom: 1rem;">
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Day</div>
-                    <div style="display: flex; align-items: baseline; justify-content: center; gap: 2px;">
-                        <span id="day-counter" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 35px;">&nbsp;</span>
-                        <span style="font-size: 0.6rem; color: var(--text-muted); opacity: 0.6;">/ 180</span>
-                    </div>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Positions</div>
-                    <div id="position-count" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 35px; margin: 0 auto;">&nbsp;</div>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Cash</div>
-                    <div id="cash-available" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 60px; margin: 0 auto;">&nbsp;</div>
-                </div>
-            </div>
 
             <!-- Bot vs Market comparison -->
             <div style="text-align: left; margin-bottom: 0.4rem;">
@@ -5812,35 +5795,17 @@ async function loadPnlAttribution() {
                     retBadge.style.borderColor = dispPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
                 }
 
-                const dayCounter = document.getElementById('day-counter');
-                if (dayCounter) {
-                    // Day counts from the sleeve-era start (Dec 6), not the raw sleeve
-                    // inception (Aug 24) — same formula as updateDashboard.
-                    const startDate = new Date((s.era_start || SLEEVE_ERA_START) + 'T00:00:00');
-                    const today = new Date();
-                    const dayNumber = Math.max(1, Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1);
-                    dayCounter.textContent = dayNumber;
-                    rmSkeleton(dayCounter);
-                }
-
-                const positionCount = document.getElementById('position-count');
-                if (positionCount) {
-                    // holdings includes a CASH pseudo-entry — don't count it as a position
-                    positionCount.textContent = Object.keys(s.holdings || {}).filter(k => k !== 'CASH').length;
-                    rmSkeleton(positionCount);
-                }
-
-                const cashAvailable = document.getElementById('cash-available');
-                if (cashAvailable) {
-                    // Prefer the explicit cash field — holdings contains a CASH pseudo-entry,
-                    // so equity - sum(holdings) double-subtracts cash and shows ~$0.
+                // Cash sub-line under the hero value (Robinhood 'buying power' pattern) —
+                // the only stat the owner keeps; day counter and position count removed.
+                const cashLine = document.getElementById('hero-cash-line');
+                if (cashLine) {
                     const invested = Object.entries(s.holdings || {})
                         .filter(([k]) => k !== 'CASH')
                         .reduce((a, [, v]) => a + v, 0);
                     const cash = (typeof s.cash === 'number') ? s.cash : (equity - invested);
-                    cashAvailable.textContent = '$' + Math.floor(cash).toLocaleString('en-US');
-                    cashAvailable.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
-                    rmSkeleton(cashAvailable);
+                    const cashPct = equity > 0 ? (cash / equity) * 100 : 0;
+                    cashLine.textContent = '$' + Math.round(cash).toLocaleString('en-US') + ' in cash · ' + cashPct.toFixed(0) + '% of book';
+                    cashLine.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--text-muted)';
                 }
 
                 let sp = null, spRet = null, spValue = null;
@@ -6121,25 +6086,13 @@ function updateDashboard(data, marketStatus) {
                 }
             }
 
-            // Update new stats
-            const dayCounter = document.getElementById('day-counter');
-            if (dayCounter) {
-                const startDate = new Date(SLEEVE_ERA_START + 'T00:00:00'); // local midnight, matches loadSleeveDashboard
-                const today = new Date();
-                const dayNumber = Math.max(1, Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1);
-                setValue('day-counter', dayNumber);
-            }
-
-            const positionCount = document.getElementById('position-count');
-            if (positionCount && data.positions) {
-                setValue('position-count', data.positions.length);
-            }
-
-            const cashAvailable = document.getElementById('cash-available');
-            if (cashAvailable && data.account) {
-                const cash = data.account.cash;
-                setValue('cash-available', '$' + Math.floor(cash).toLocaleString());
-                cashAvailable.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+            // Cash sub-line (legacy fallback path — same content as loadSleeveDashboard)
+            const cashLineL = document.getElementById('hero-cash-line');
+            if (cashLineL && data.account) {
+                const cashL = data.account.cash || 0;
+                const pvL = data.account.portfolio_value || 0;
+                const pctL = pvL > 0 ? (cashL / pvL) * 100 : 0;
+                cashLineL.textContent = '$' + Math.round(cashL).toLocaleString('en-US') + ' in cash · ' + pctL.toFixed(0) + '% of book';
             }
 
             // Update last updated timestamp
