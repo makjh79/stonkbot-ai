@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261218-bulletin-friendly-v6';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261219-pnl-percent-fix-v7';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -6462,7 +6462,7 @@ function updateDashboard(data, marketStatus) {
                         const pct = (agg.value / agg.weight);
 
                         // Format display
-                        valEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                        valEl.textContent = (pct >= 0 ? '+' : '') + (pct * 100).toFixed(1) + '%';
 
                         // Color coding and border
                         if (pct >= 0) {
@@ -6744,7 +6744,7 @@ function updateDashboard(data, marketStatus) {
                     <div class="holding-sparkline" aria-hidden="true">${generateSparkline(pos)}</div>
                     <div class="holding-metrics">
                         <div class="holding-price" data-live-price>$${pos.current.toFixed(2)}</div>
-                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${pos.unrealized_plpc.toFixed(2)}%</div>
+                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${(pos.unrealized_plpc * 100).toFixed(2)}%</div>
                     </div>
                 </div>
                 `;
@@ -8017,7 +8017,7 @@ function updateDashboard(data, marketStatus) {
                             html += '</div>';
                             html += '<div style="text-align: right; flex-shrink: 0;">';
                             html += '<div style="font-weight: 500; color: var(--text-primary); font-size: 0.75rem;">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + pos.unrealized_plpc.toFixed(1) + '%</div>';
+                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
                             html += '</div></div>';
                         });
                         html += '</div></div>';
@@ -8206,7 +8206,7 @@ function updateDashboard(data, marketStatus) {
                     html += '</div>';
                     html += '<div style="text-align: right;">';
                     html += '<div style="font-weight: 500; color: var(--text-primary);">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                    html += '<div style="font-size: 0.75rem; color: ' + plColor + '">' + plSign + pos.unrealized_plpc.toFixed(1) + '%</div>';
+                    html += '<div style="font-size: 0.75rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
                     html += '</div></div>';
                 });
                 html += '</div></div>';
@@ -8954,7 +8954,7 @@ function updateDashboard(data, marketStatus) {
                             </div>
                         </div>
                         <div class="sector-holding-return">
-                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${p.unrealized_plpc.toFixed(2)}%</div>
+                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${(p.unrealized_plpc * 100).toFixed(2)}%</div>
                             <div style="font-size: 0.65rem; color: var(--text-muted);">$${p.market_value.toLocaleString('en-US', {maximumFractionDigits:0})}</div>
                         </div>
                     </div>
@@ -8978,7 +8978,7 @@ function updateDashboard(data, marketStatus) {
                             <div class="sector-popup-icon ${returnColor}">${config.icon}</div>
                             <div>
                                 <div class="sector-popup-name">${config.name}</div>
-                                <div class="sector-popup-return ${returnColor}">${returnSign}${liveReturn.toFixed(2)}%</div>
+                                <div class="sector-popup-return ${returnColor}">${returnSign}${(liveReturn * 100).toFixed(2)}%</div>
                             </div>
                         </div>
                         <button class="sector-popup-close" onclick="closeSectorPopup()">✕</button>
@@ -8991,7 +8991,7 @@ function updateDashboard(data, marketStatus) {
                                 <div class="sector-metric-label">Portfolio</div>
                             </div>
                             <div class="sector-metric">
-                                <div class="sector-metric-value ${returnColor}">${returnSign}${liveReturn.toFixed(2)}%</div>
+                                <div class="sector-metric-value ${returnColor}">${returnSign}${(liveReturn * 100).toFixed(2)}%</div>
                                 <div class="sector-metric-label">Return</div>
                             </div>
                             <div class="sector-metric">
@@ -10456,7 +10456,7 @@ function updateDashboard(data, marketStatus) {
 
             const isPositive = position ? position.unrealized_plpc >= 0 : (liveData.change_pct || 0) >= 0;
             const plColor = isPositive ? '#22c55e' : '#ef4444';
-            const plValue = position ? position.unrealized_plpc.toFixed(2) : (liveData.change_pct || 0).toFixed(2);
+            const plValue = position ? (position.unrealized_plpc * 100).toFixed(2) : (liveData.change_pct || 0).toFixed(2);
             const plDollar = position ? position.unrealized_pl : 0;
             const plSign = isPositive ? '+' : '';
 
