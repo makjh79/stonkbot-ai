@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261217-radar-v123-help-modal-clean';
+            window.__RADAR_VERSION='20261220-radar-v126-footer-disclaimer';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261217-radar-v123-help-modal-clean">
+    <meta name="stonkbot-cache-buster" content="20261220-radar-v126-footer-disclaimer">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -653,6 +653,11 @@
 
         </section>
 
+        <div class="section-title fade">Daily Market Brief</div>
+        <section class="brief-card fade" id="brief-card">
+            <div class="brief-text" id="brief-text">Loading market brief...</div>
+        </section>
+
         <div class="section-title fade">Macro Snapshot</div>
         <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
         <section class="macro-snapshot fade-3" id="macro-snapshot">
@@ -680,28 +685,6 @@
             <div class="fgi-trend-bars" id="fgi-trend-bars"></div>
         </section>
 
-        <div class="section-title fade">Market Brief</div>
-        <section class="brief-card fade" id="brief-card">
-            <div class="brief-label">Daily take</div>
-            <div class="brief-text" id="brief-text">Loading market brief...</div>
-        </section>
-
-        <div class="section-title fade">The Story Ahead</div>
-        <p class="section-subtitle fade">Macro dates and scheduled S&amp;P 500 earnings worth watching.</p>
-        <section class="card watch-card fade" id="watch-card" style="padding:18px;">
-            <div class="watch-grid" id="watch-grid">
-                <div class="watch-col" id="watch-macro">
-                    <div class="watch-col-title">Macro Calendar</div>
-                    <div class="watch-list" id="watch-macro-list">-</div>
-                </div>
-                <div class="watch-col" id="watch-earnings">
-                    <div class="watch-col-title">S&amp;P 500 Earnings</div>
-                    <div class="watch-list" id="watch-earnings-list">-</div>
-                    <div class="watch-foot" id="watch-earnings-foot"></div>
-                </div>
-            </div>
-        </section>
-
         <div class="section-title fade">The 5 Lenses</div>
         <p class="section-subtitle fade">Tap any card to expand the raw inputs under the score.</p>
         <section class="lenses fade" id="lenses"></section>
@@ -719,8 +702,25 @@
         <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
         <section class="sector-chart fade" id="sectors"></section>
 
+        <div class="section-title fade">The Story Ahead</div>
+        <p class="section-subtitle fade">Macro dates and scheduled S&amp;P 500 earnings worth watching.</p>
+        <section class="card watch-card fade" id="watch-card" style="padding:18px;">
+            <div class="watch-grid" id="watch-grid">
+                <div class="watch-col" id="watch-macro">
+                    <div class="watch-col-title">Macro Calendar</div>
+                    <div class="watch-list" id="watch-macro-list">-</div>
+                </div>
+                <div class="watch-col" id="watch-earnings">
+                    <div class="watch-col-title">S&amp;P 500 Earnings</div>
+                    <div class="watch-list" id="watch-earnings-list">-</div>
+                    <div class="watch-foot" id="watch-earnings-foot"></div>
+                </div>
+            </div>
+        </section>
+
         <footer class="footer fade">
             <a href="/" class="footer-cta">Back to StonkBOT →</a>
+            <p style="max-width:680px;margin:0 auto;line-height:1.55;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</p>
         </footer>
     </div>
 
