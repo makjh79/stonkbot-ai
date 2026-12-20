@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261217-copy-alignment-v3" content="20261217-copy-alignment-v3">
-    <script>(function(){var v='20261218-bulletin-friendly-v6';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261220-footer-social-v20" content="20261220-footer-social-v20">
+    <script>(function(){var v='20261220-footer-social-v20';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -24,7 +24,7 @@
     })();
     </script>
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
-    <meta name="description" content="A transparent, paper-trading momentum Bot guided by a live Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
+    <meta name="description" content="A transparent, live-trading momentum Bot guided by a real-time Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3644,6 +3644,54 @@
             border-left: 3px solid var(--accent-cyan);
         }
 
+        /* Footer social links */
+        .footer-social-label {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.45rem;
+        }
+        .footer-social {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.75rem;
+        }
+        .footer-social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: 34px;
+            padding: 0.35rem 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+        .footer-social-link svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+        .footer-social-link:hover {
+            color: var(--accent-cyan);
+            border-color: rgba(0,217,255,0.35);
+            background: rgba(0,217,255,0.08);
+            transform: translateY(-1px);
+        }
+        .footer-social-link:focus-visible {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
+        }
+
         </style>
 </head>
 <body>
@@ -3682,7 +3730,7 @@
                     </a>
                 </div>
                 <div class="nav-item">
-                    <a class="nav-link" href="#bot-performance" onclick="switchTab('about'); window.location.hash='bot-performance'; return false;" data-nav="performance">
+                    <a class="nav-link" href="performance.html" data-nav="performance">
                         <span>Performance</span>
                     </a>
                 </div>
@@ -3715,7 +3763,7 @@
                 <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
                 <span class="label">Home</span>
             </a>
-            <a class="mobile-nav-item" href="#bot-performance" onclick="switchTab('about'); window.location.hash='bot-performance'; return false;" data-section="performance">
+            <a class="mobile-nav-item" href="performance.html" data-section="performance">
                 <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></span>
                 <span class="label">Performance</span>
             </a>
@@ -3804,6 +3852,7 @@
                             <span class="menu-sub">Bot decision stream</span>
                         </span>
                     </a>
+
                 </div>
             </div>
         </div>
@@ -3844,6 +3893,19 @@
         <div id="tab-overview" class="tab-panel active">
         <!-- WORLD-CLASS HERO CARD / UNIFIED OVERVIEW -->
         <div id="overview" class="section-anchor"></div>
+        <style>
+            /* Hero hook: eyebrow + tagline (Linear/Stripe-style hierarchy — one accent,
+               status dot for aliveness, two-tone line so the claim pops over the detail) */
+            .hero-hook{text-align:center;margin:0.15rem 0 0.95rem;}
+            .hero-hook-eyebrow{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.66rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent-cyan,#06b6d4);}
+            .hero-hook-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-cyan,#06b6d4);box-shadow:0 0 8px rgba(6,182,212,0.75);}
+            .hero-hook-tagline{font-size:0.92rem;font-weight:500;color:var(--text-secondary);line-height:1.5;max-width:340px;margin:0.4rem auto 0;text-wrap:balance;}
+            .hero-hook-tagline strong{color:var(--text-primary);font-weight:600;}
+        </style>
+        <div class="hero-hook">
+            <div class="hero-hook-eyebrow"><span class="hero-hook-dot"></span>Autonomous Trading Bot</div>
+            <div class="hero-hook-tagline"><strong>Live vs. the S&amp;P 500</strong> — every position, every decision, in the open.</div>
+        </div>
         <div class="hero-card" style="background: rgba(22, 24, 34, 0.72); border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 0.75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);">
             <!-- Account Value - BIG -->
             <!-- Eyebrow label: what this number is -->
@@ -3851,6 +3913,7 @@
                 <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;">Portfolio Value</span>
             </div>
             <div id="portfolio-value" class="skeleton skeleton-value hero-glow" style="font-size: 2.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; margin-bottom: 0.5rem; min-height: 2.6rem; margin-left: auto; margin-right: auto; width: 200px;">&nbsp;</div>
+            <div id="hero-cash-line" style="font-size:0.72rem;color:var(--text-muted);margin:-0.2rem 0 0.55rem;min-height:1rem;">&nbsp;</div>
             <!-- Era equity sparkline: bot vs S&P 500 (since the Dec 6 reset) -->
             <div id="hero-spark-wrap" style="display:none;margin:0.1rem auto 0.65rem;max-width:340px;">
                 <canvas id="hero-spark" style="width:100%;height:56px;display:block;"></canvas>
@@ -3862,29 +3925,11 @@
 
             <!-- Return Badge -->
             <div id="portfolio-return-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.25); border-radius: 10px; font-size: 0.95rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent-red); margin-bottom: 1rem;">
-                <span style="font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;">today</span>
+                <span id="hero-badge-label" style="font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;">today</span>
                 <span id="portfolio-return" class="skeleton skeleton-badge" style="min-width: 60px;">&nbsp;</span>
                 <span id="portfolio-pnl-wrapper" style="color: var(--text-muted); font-weight: 400; font-size: 0.8rem;">(<span id="portfolio-pnl" class="skeleton skeleton-badge" style="min-width: 50px;">&nbsp;</span>)</span>
             </div>
 
-            <!-- Quick Stats Row -->
-            <div class="hero-stats" style="display: flex; justify-content: center; gap: 1.75rem; padding-top: 0.875rem; border-top: 1px solid var(--border); margin-bottom: 1rem;">
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Day</div>
-                    <div style="display: flex; align-items: baseline; justify-content: center; gap: 2px;">
-                        <span id="day-counter" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 35px;">&nbsp;</span>
-                        <span style="font-size: 0.6rem; color: var(--text-muted); opacity: 0.6;">/ 180</span>
-                    </div>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Positions</div>
-                    <div id="position-count" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 35px; margin: 0 auto;">&nbsp;</div>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; font-weight: 500;">Cash</div>
-                    <div id="cash-available" class="skeleton skeleton-text" style="font-weight: 700; font-size: 0.9rem; min-width: 60px; margin: 0 auto;">&nbsp;</div>
-                </div>
-            </div>
 
             <!-- Bot vs Market comparison -->
             <div style="text-align: left; margin-bottom: 0.4rem;">
@@ -4121,7 +4166,7 @@
                 <div id="watchlist-tab-content" style="min-height: 200px;">
                     <div class="wl-section">
                         <div class="wl-header"><div class="wl-updated">Loading watchlist...</div></div>
-                        <div class="wl-explainer">Composite ranking from Alpaca technicals + FMP fundamentals + flow + risk. Tiers: PRIME, CONVICTION, SETUP, DIP, TRACKER.</div>
+                        <div class="wl-explainer">The same daily 12-1 momentum ranking that drives the portfolio — holders plus the challengers closest to breaking in. Re-ranked after every US close. Tiers: PRIME, CONVICTION, SETUP, DIP, TRACKER.</div>
                         <div class="wl-empty">
                             <svg class="wl-empty-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:pulse 1.5s infinite;"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
                             <div style="font-size: var(--text-base); font-weight: 600; margin-bottom: 4px;">Scanning the universe...</div>
@@ -4229,9 +4274,9 @@
         </div>
         <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-secondary);">
-            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">paper trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
+            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">live trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
             <p style="margin:0 0 0.75rem 0;">The idea is simple: own the handful of stocks leading the market while they lead, and let a defensive anchor carry the weight when leadership thins. This site is the live scoreboard — every position, trade and dollar of P&amp;L, published as it happens. The reasoning lives in the <a href="thinking.html" style="color:var(--accent-cyan);text-decoration:none;">Bot Thinking Log</a>, and the market context behind each call lives in the <a href="market-analyzer.html" style="color:var(--accent-cyan);text-decoration:none;">Market Radar</a>.</p>
-            <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Paper account. Automated, but owner-supervised. Not investment advice.</p>
+            <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Live trading. Automated, but owner-supervised. Not investment advice.</p>
           </div>
         </div>
       </div>
@@ -4263,14 +4308,14 @@
                 <div style="text-align:center;">
                   <div style="width:1.45rem;height:1.45rem;margin:0 auto 0.3rem;border:1px solid rgba(6,182,212,0.45);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#06b6d4;font-weight:700;">1</div>
                   <div style="font-size:0.68rem;font-weight:700;color:var(--text-primary);margin-bottom:0.12rem;">Scan</div>
-                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">the Nasdaq-100, every close</div>
+                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">101 liquid names, every close</div>
                 </div>
                 <div class="hiw-arrow-h" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">→</div>
                 <div class="hiw-arrow-v" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">↓</div>
                 <div style="text-align:center;">
                   <div style="width:1.45rem;height:1.45rem;margin:0 auto 0.3rem;border:1px solid rgba(6,182,212,0.45);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#06b6d4;font-weight:700;">2</div>
                   <div style="font-size:0.68rem;font-weight:700;color:var(--text-primary);margin-bottom:0.12rem;">Rank</div>
-                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">the 10 strongest leaders</div>
+                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">up to 10 strongest leaders</div>
                 </div>
                 <div class="hiw-arrow-h" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">→</div>
                 <div class="hiw-arrow-v" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">↓</div>
@@ -4290,7 +4335,7 @@
               <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px dashed rgba(255,255,255,0.07);text-align:center;font-size:0.59rem;color:var(--text-muted);"><span style="color:#06b6d4;">↺</span> Re-ranked after every US close — most days, nothing trades</div>
             </div>
 
-            <p style="margin:0 0 0.75rem 0;">The engine follows the full Nasdaq-100 — the hundred largest non-financial companies on the exchange — and scores each one on 12-month momentum, deliberately skipping the most recent month to filter out short-term reversal noise. The ten strongest earn a seat in the portfolio, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
+            <p style="margin:0 0 0.75rem 0;">The engine follows a universe of 101 large, liquid Nasdaq names and scores each one on 12-month momentum, deliberately skipping the most recent month to filter out short-term reversal noise. Up to ten of the strongest earn a seat in the portfolio, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
 
             <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat as long as it ranks in the top 12, but a challenger must break into the top 8 to take one. That gap keeps day-to-day noise from triggering trades — which is why most days, nothing happens at all.</p>
 
@@ -4313,6 +4358,11 @@
 
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-secondary);">
             <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">The strategy is evaluated after each US close; trades execute only when the signal triggers. Automated, but owner-supervised. Not investment advice.</p>
+          </div>
+
+          <div style="margin-top:0.6rem;padding-top:0.55rem;border-top:1px dashed rgba(255,255,255,0.07);">
+            <div id="sleeve-status" style="font-size:0.68rem;color:#22c55e;">● ACTIVE</div>
+            <div id="sleeve-signal" style="font-size:0.68rem;color:var(--text-muted);margin-top:0.35rem;line-height:1.5;">--</div>
           </div>
         </div>
       </div>
@@ -4368,7 +4418,7 @@
                 <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.5;margin:0 0 0.5rem;">Funds the experiment, spots misaligned pixels from across the room, and answers "what should we build next?" Usually with another excellent question.</p>
                 <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
                   <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">Vision</span>
-                  <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">PAPER</span>
+                  <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">LIVE</span>
                   <span style="padding:0.15rem 0.4rem;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:4px;font-size:0.6rem;font-weight:600;">QA</span>
                 </div>
               </div>
@@ -4376,48 +4426,6 @@
           </div>
         </div>
       </div>
-
-      <!-- ───────── Section 4: Bot Performance ───────── -->
-      <div id="bot-performance" class="about-section" style="margin-bottom:0.5rem;background:rgba(22,24,34,0.45);border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
-        <div class="about-section-header" onclick="toggleAboutSection(this)" style="padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:rgba(255,255,255,0.02);">
-          <div style="display:flex;align-items:center;gap:0.5rem;">
-            <span class="about-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#f59e0b28;color:#f59e0b;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
-            <span style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">Bot Performance</span>
-          </div>
-          <span class="about-chevron" style="font-size:0.7rem;color:var(--text-muted);transition:transform 0.2s;">▼</span>
-        </div>
-        <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
-          <div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.55;margin:0.75rem 0 0.5rem;">
-            <p style="margin:0 0 0.45rem 0;">A concentrated basket of the market&#39;s strongest stocks, refreshed when the rankings change. Holders keep their seats until they fade; challengers only get in by clearly breaking ahead. When market momentum breaks, the whole basket rotates into defensive assets.</p>
-            <p style="margin:0;">No day trading, no discretionary overrides. The bot acts only when its rules say so — and everything it does is tracked below.</p>
-          </div>
-
-          <div id="sleeve-status" style="font-size:0.68rem;color:#22c55e;margin:0.5rem 0 0.75rem;">● ACTIVE</div>
-
-          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:0.75rem 0 0.35rem;">Scoreboard <span id="sleeve-scoreboard-label" style="text-transform:none;">· since launch</span></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.75rem;text-align:center;">
-              <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">Bot</div>
-              <div id="sleeve-ret" style="font-size:1.1rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text-primary);">--</div>
-            </div>
-            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.75rem;text-align:center;">
-              <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">S&amp;P 500</div>
-              <div id="sleeve-sp-ret" style="font-size:1.1rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text-primary);">--</div>
-            </div>
-          </div>
-          
-          <div id="sleeve-meta" style="font-size:0.6rem;color:var(--text-muted);margin-top:0.2rem;text-align:center;"></div>
-
-          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:0.9rem 0 0.35rem;">Current Basket</div>
-          <div id="sleeve-holdings" style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.4rem;"></div>
-
-          <div id="sleeve-signal" style="font-size:0.68rem;color:var(--text-muted);margin-top:0.75rem;line-height:1.5;">--</div>
-
-          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:0.9rem 0 0.35rem;">Equity Curve</div>
-          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.75rem;">
-            <svg id="sleeve-chart" width="100%" height="80" style="display:block;"></svg>
-            <div id="sleeve-chart-caption" style="font-size:0.62rem;color:var(--text-muted);margin-top:0.4rem;text-align:center;"></div>
-          </div>
 
           <!-- Bot Performance: sleeve state + equity JS -->
 <script>
@@ -4584,10 +4592,8 @@ function toggleAboutSection(header) {
     if (body.style.display === 'none') {
         body.style.display = 'block';
         chevron.style.transform = 'rotate(180deg)';
-        if (header.closest('#bot-performance')) {
+        if (header.closest('#how-it-works')) {
             if (document.getElementById('sleeve-status')) loadSleevePerformance();
-            if (document.getElementById('attr-total-pnl')) loadPnlAttribution();
-            if (document.getElementById('perf-bot-ret')) loadPerformanceStats();
         }
     } else {
         body.style.display = 'none';
@@ -4701,7 +4707,6 @@ async function loadPnlAttribution() {
                     <span style="font-size: 1.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></span>
                     <div>
                         <span class="chart-modal-title" style="font-size: 1rem;">Performance History</span>
-                        <div style="font-size: 0.65rem; color: var(--text-secondary); font-weight: 500;">Sleeve era · Dec 6 baseline</div>
                     </div>
                 </div>
                 <button class="chart-modal-close" onclick="closePerformanceLog()">✕</button>
@@ -5775,6 +5780,12 @@ async function loadPnlAttribution() {
                 // went daily in v89 — race card is where the total lives)
                 const totalRet = ((equity - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
                 const totalPos = totalRet >= 0;
+                // Owner preference (2026-12-19): hero badge always shows the daily P&L
+                // vs Alpaca last_equity, labeled "today" — even on weekends (+$0 when
+                // closed). Era return lives on the Bot vs. Market race card.
+                const dispRet = botRet;
+                const dispPnl = pnl;
+                const dispPos = isPos;
                 _SleeveDashboardLoaded = true;
                 window._SleeveDashboardSettled = true;
                 
@@ -5803,51 +5814,35 @@ async function loadPnlAttribution() {
                 const retBadge = document.getElementById('portfolio-return-badge');
                 const retEl = document.getElementById('portfolio-return');
                 const pnlEl = document.getElementById('portfolio-pnl');
+                const badgeLabel = document.getElementById('hero-badge-label');
+                if (badgeLabel) badgeLabel.textContent = 'today';
                 if (retEl) {
-                    retEl.textContent = (isPos ? '▲ +' : '▼ ') + botRet.toFixed(2) + '%';
-                    retEl.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    retEl.textContent = (dispPos ? '▲ +' : '▼ ') + dispRet.toFixed(2) + '%';
+                    retEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
                     rmSkeleton(retEl);
                 }
                 if (pnlEl) {
-                    pnlEl.textContent = (pnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(pnl)).toLocaleString('en-US');
-                    pnlEl.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    pnlEl.textContent = (dispPnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(dispPnl)).toLocaleString('en-US');
+                    pnlEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
                     rmSkeleton(pnlEl);
                 }
                 if (retBadge) {
-                    retBadge.style.color = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    retBadge.style.background = isPos ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
-                    retBadge.style.borderColor = isPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
+                    retBadge.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    retBadge.style.background = dispPos ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
+                    retBadge.style.borderColor = dispPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
                 }
 
-                const dayCounter = document.getElementById('day-counter');
-                if (dayCounter) {
-                    // Day counts from the sleeve-era start (Dec 6), not the raw sleeve
-                    // inception (Aug 24) — same formula as updateDashboard.
-                    const startDate = new Date((s.era_start || SLEEVE_ERA_START) + 'T00:00:00');
-                    const today = new Date();
-                    const dayNumber = Math.max(1, Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1);
-                    dayCounter.textContent = dayNumber;
-                    rmSkeleton(dayCounter);
-                }
-
-                const positionCount = document.getElementById('position-count');
-                if (positionCount) {
-                    // holdings includes a CASH pseudo-entry — don't count it as a position
-                    positionCount.textContent = Object.keys(s.holdings || {}).filter(k => k !== 'CASH').length;
-                    rmSkeleton(positionCount);
-                }
-
-                const cashAvailable = document.getElementById('cash-available');
-                if (cashAvailable) {
-                    // Prefer the explicit cash field — holdings contains a CASH pseudo-entry,
-                    // so equity - sum(holdings) double-subtracts cash and shows ~$0.
+                // Cash sub-line under the hero value (Robinhood 'buying power' pattern) —
+                // the only stat the owner keeps; day counter and position count removed.
+                const cashLine = document.getElementById('hero-cash-line');
+                if (cashLine) {
                     const invested = Object.entries(s.holdings || {})
                         .filter(([k]) => k !== 'CASH')
                         .reduce((a, [, v]) => a + v, 0);
                     const cash = (typeof s.cash === 'number') ? s.cash : (equity - invested);
-                    cashAvailable.textContent = '$' + Math.floor(cash).toLocaleString('en-US');
-                    cashAvailable.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
-                    rmSkeleton(cashAvailable);
+                    const cashPct = equity > 0 ? (cash / equity) * 100 : 0;
+                    cashLine.textContent = '$' + Math.round(cash).toLocaleString('en-US') + ' in cash · ' + cashPct.toFixed(0) + '% of book';
+                    cashLine.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--text-muted)';
                 }
 
                 let sp = null, spRet = null, spValue = null;
@@ -5995,17 +5990,20 @@ async function loadPnlAttribution() {
                 }
 
                 if (!isMarketOpen) {
-                    const ts = data.timestamp ? new Date(data.timestamp) : null;
-                    let agoText = '';
-                    if (ts) {
-                        const diffMs = Date.now() - ts.getTime();
-                        const diffH = Math.floor(diffMs / 3600000);
-                        const diffM = Math.floor((diffMs % 3600000) / 60000);
-                        if (diffH > 0) agoText = diffH + 'h ' + diffM + 'm ago';
-                        else agoText = diffM + 'm ago';
+                    // Next regular session (weekday 9:30 ET; exchange holidays not
+                    // modeled — worst case it's a day early on a holiday Monday).
+                    // Replaces the ticking 'last updated 38h ago' clock, which made a
+                    // healthy bot look frozen all weekend.
+                    const etNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
+                    const etH = etNow.getHours() + etNow.getMinutes() / 60;
+                    const nxt = new Date(etNow);
+                    if (!(nxt.getDay() >= 1 && nxt.getDay() <= 5 && etH < 9.5)) {
+                        do { nxt.setDate(nxt.getDate() + 1); } while (nxt.getDay() === 0 || nxt.getDay() === 6);
                     }
+                    const sameDay = nxt.toDateString() === etNow.toDateString();
+                    const dayLbl = sameDay ? 'today' : nxt.toLocaleDateString('en-US', {weekday: 'short'});
                     const text = document.getElementById('market-banner-text');
-                    if (text) text.textContent = 'Market closed \u2014 last updated ' + (agoText || 'recently');
+                    if (text) text.textContent = 'Market closed · reopens ' + dayLbl + ' 9:30 AM ET';
                     banner.classList.add('show');
                 } else {
                     banner.classList.remove('show');
@@ -6018,7 +6016,7 @@ async function loadPnlAttribution() {
                     if (isMarketOpen) {
                         liveEl.classList.remove('closed');
                         liveText.textContent = 'LIVE';
-                        liveEl.title = 'Market open · Alpaca paper';
+                        liveEl.title = 'Market open · Alpaca live';
                     } else {
                         liveEl.classList.add('closed');
                         liveText.textContent = 'MKT CLOSED';
@@ -6098,9 +6096,11 @@ function updateDashboard(data, marketStatus) {
             if (data.account) {
                 window._lastEquity = data.account.last_equity || window._lastEquity || 0;
                 const portfolioValue = (liveQuotesFresh() ? _liveQuotes.portfolio_value : data.account.portfolio_value) || 0;
-                const lastEquity = window._lastEquity;
-                const totalPl = lastEquity ? portfolioValue - lastEquity : 0;
-                const totalReturn = lastEquity ? (totalPl / lastEquity) * 100 : 0;
+                const basis = window._lastEquity; // daily basis vs Alpaca last_equity (owner preference)
+                const totalPl = basis ? portfolioValue - basis : 0;
+                const totalReturn = basis ? (totalPl / basis) * 100 : 0;
+                const badgeLbl = document.getElementById('hero-badge-label');
+                if (badgeLbl) badgeLbl.textContent = 'today';
                 const isPositive = totalReturn >= 0;
                 if (returnBadge) {
                     returnBadge.style.color = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
@@ -6123,25 +6123,13 @@ function updateDashboard(data, marketStatus) {
                 }
             }
 
-            // Update new stats
-            const dayCounter = document.getElementById('day-counter');
-            if (dayCounter) {
-                const startDate = new Date(SLEEVE_ERA_START + 'T00:00:00'); // local midnight, matches loadSleeveDashboard
-                const today = new Date();
-                const dayNumber = Math.max(1, Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1);
-                setValue('day-counter', dayNumber);
-            }
-
-            const positionCount = document.getElementById('position-count');
-            if (positionCount && data.positions) {
-                setValue('position-count', data.positions.length);
-            }
-
-            const cashAvailable = document.getElementById('cash-available');
-            if (cashAvailable && data.account) {
-                const cash = data.account.cash;
-                setValue('cash-available', '$' + Math.floor(cash).toLocaleString());
-                cashAvailable.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+            // Cash sub-line (legacy fallback path — same content as loadSleeveDashboard)
+            const cashLineL = document.getElementById('hero-cash-line');
+            if (cashLineL && data.account) {
+                const cashL = data.account.cash || 0;
+                const pvL = data.account.portfolio_value || 0;
+                const pctL = pvL > 0 ? (cashL / pvL) * 100 : 0;
+                cashLineL.textContent = '$' + Math.round(cashL).toLocaleString('en-US') + ' in cash · ' + pctL.toFixed(0) + '% of book';
             }
 
             // Update last updated timestamp
@@ -6376,11 +6364,11 @@ function updateDashboard(data, marketStatus) {
                         `Last updated: Jun 6, 3:50 PM ET • <span style="color: var(--accent-green);">Live Data</span>`;
                 }
 
-                // Calculate total P&L
+                // Calculate total P&L (daily basis vs Alpaca last_equity — owner preference)
                 const portfolioValue = data.account.portfolio_value;
-                const lastEquity = data.account.last_equity || 0;
-                const totalPnL = lastEquity ? portfolioValue - lastEquity : 0;
-                const totalReturn = (lastEquity ? (totalPnL / lastEquity) * 100 : 0).toFixed(2);
+                const basisX = data.account.last_equity || 0;
+                const totalPnL = basisX ? portfolioValue - basisX : 0;
+                const totalReturn = (basisX ? (totalPnL / basisX) * 100 : 0).toFixed(2);
                 const cash = data.account.cash;
 
                 // Update hero metrics
@@ -6407,8 +6395,8 @@ function updateDashboard(data, marketStatus) {
                     returnBadge.style.background = totalReturn >= 0 ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
                     returnBadge.style.borderColor = totalReturn >= 0 ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
                     returnBadge.style.color = totalReturn >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
-                    const arrowSpan = returnBadge.querySelector('span:first-child');
-                    if (arrowSpan) arrowSpan.textContent = totalReturn >= 0 ? '▲' : '▼';
+                    const badgeLblX = document.getElementById('hero-badge-label');
+                    if (badgeLblX) badgeLblX.textContent = 'today';
                 }
 
                 // Update stats bar
@@ -6462,7 +6450,7 @@ function updateDashboard(data, marketStatus) {
                         const pct = (agg.value / agg.weight);
 
                         // Format display
-                        valEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                        valEl.textContent = (pct >= 0 ? '+' : '') + (pct * 100).toFixed(1) + '%';
 
                         // Color coding and border
                         if (pct >= 0) {
@@ -6718,6 +6706,11 @@ function updateDashboard(data, marketStatus) {
                 });
             }
 
+            // Portfolio weight denominator: true account equity when available
+            // (portfolio_data.json), else invested market value as fallback.
+            const totalPV = (window.lastPortfolioData && window.lastPortfolioData.portfolio_value) ||
+                positions.reduce((s, p) => s + (p.market_value || 0), 0);
+
             // Sort by P&L percentage (best performers first)
             positions.sort((a, b) => b.unrealized_plpc - a.unrealized_plpc);
 
@@ -6744,7 +6737,8 @@ function updateDashboard(data, marketStatus) {
                     <div class="holding-sparkline" aria-hidden="true">${generateSparkline(pos)}</div>
                     <div class="holding-metrics">
                         <div class="holding-price" data-live-price>$${pos.current.toFixed(2)}</div>
-                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${pos.unrealized_plpc.toFixed(2)}%</div>
+                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${(pos.unrealized_plpc * 100).toFixed(2)}%</div>
+                        ${pos.market_value && totalPV ? `<div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px;">$${Math.round(pos.market_value).toLocaleString('en-US')} · ${(pos.market_value / totalPV * 100).toFixed(1)}%</div>` : ''}
                     </div>
                 </div>
                 `;
@@ -6822,7 +6816,7 @@ function updateDashboard(data, marketStatus) {
                 if (isMarketOpen) {
                     liveEl.classList.remove('closed');
                     liveText.textContent = 'LIVE';
-                    liveEl.title = 'Market open · Alpaca paper';
+                    liveEl.title = 'Market open · Alpaca live';
                 } else {
                     liveEl.classList.add('closed');
                     liveText.textContent = 'MKT CLOSED';
@@ -7500,7 +7494,7 @@ function updateDashboard(data, marketStatus) {
                         description: 'Signal-triggered rebalancing active',
                         badge: 'System',
                         badgeClass: 'bot',
-                        rationale: 'Alpaca paper account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
+                        rationale: 'Alpaca live account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
                     }
                 ];
 
@@ -8017,7 +8011,7 @@ function updateDashboard(data, marketStatus) {
                             html += '</div>';
                             html += '<div style="text-align: right; flex-shrink: 0;">';
                             html += '<div style="font-weight: 500; color: var(--text-primary); font-size: 0.75rem;">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + pos.unrealized_plpc.toFixed(1) + '%</div>';
+                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
                             html += '</div></div>';
                         });
                         html += '</div></div>';
@@ -8206,7 +8200,7 @@ function updateDashboard(data, marketStatus) {
                     html += '</div>';
                     html += '<div style="text-align: right;">';
                     html += '<div style="font-weight: 500; color: var(--text-primary);">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                    html += '<div style="font-size: 0.75rem; color: ' + plColor + '">' + plSign + pos.unrealized_plpc.toFixed(1) + '%</div>';
+                    html += '<div style="font-size: 0.75rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
                     html += '</div></div>';
                 });
                 html += '</div></div>';
@@ -8954,7 +8948,7 @@ function updateDashboard(data, marketStatus) {
                             </div>
                         </div>
                         <div class="sector-holding-return">
-                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${p.unrealized_plpc.toFixed(2)}%</div>
+                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${(p.unrealized_plpc * 100).toFixed(2)}%</div>
                             <div style="font-size: 0.65rem; color: var(--text-muted);">$${p.market_value.toLocaleString('en-US', {maximumFractionDigits:0})}</div>
                         </div>
                     </div>
@@ -8978,7 +8972,7 @@ function updateDashboard(data, marketStatus) {
                             <div class="sector-popup-icon ${returnColor}">${config.icon}</div>
                             <div>
                                 <div class="sector-popup-name">${config.name}</div>
-                                <div class="sector-popup-return ${returnColor}">${returnSign}${liveReturn.toFixed(2)}%</div>
+                                <div class="sector-popup-return ${returnColor}">${returnSign}${(liveReturn * 100).toFixed(2)}%</div>
                             </div>
                         </div>
                         <button class="sector-popup-close" onclick="closeSectorPopup()">✕</button>
@@ -8991,7 +8985,7 @@ function updateDashboard(data, marketStatus) {
                                 <div class="sector-metric-label">Portfolio</div>
                             </div>
                             <div class="sector-metric">
-                                <div class="sector-metric-value ${returnColor}">${returnSign}${liveReturn.toFixed(2)}%</div>
+                                <div class="sector-metric-value ${returnColor}">${returnSign}${(liveReturn * 100).toFixed(2)}%</div>
                                 <div class="sector-metric-label">Return</div>
                             </div>
                             <div class="sector-metric">
@@ -10456,7 +10450,7 @@ function updateDashboard(data, marketStatus) {
 
             const isPositive = position ? position.unrealized_plpc >= 0 : (liveData.change_pct || 0) >= 0;
             const plColor = isPositive ? '#22c55e' : '#ef4444';
-            const plValue = position ? position.unrealized_plpc.toFixed(2) : (liveData.change_pct || 0).toFixed(2);
+            const plValue = position ? (position.unrealized_plpc * 100).toFixed(2) : (liveData.change_pct || 0).toFixed(2);
             const plDollar = position ? position.unrealized_pl : 0;
             const plSign = isPositive ? '+' : '';
 
@@ -11030,7 +11024,7 @@ function updateDashboard(data, marketStatus) {
                                 order_id: trade.order_id
                             },
                             rationale: trade.rationale || `Trade executed via Alpaca API${trade.source ? ` (${trade.source})` : ''}`,
-                            marketContext: trade.source || 'Alpaca Paper Trading'
+                            marketContext: trade.source || 'Alpaca Live Trading'
                         }));
 
                         activities.push(...realTrades);
@@ -11423,7 +11417,7 @@ function updateDashboard(data, marketStatus) {
         function shareOnTwitter() {
             const r = timeRangeData && timeRangeData[currentTimeRange];
             const ret = r && r.data.length ? r.data[r.data.length - 1] : 0;
-            const text = `StonkBOT.AI Performance: ${currentTimeRange} return ${ret}%\n\nMonthly momentum Bot on Alpaca paper - transparent, rules-based, owner-supervised.\n\nSee live performance:`;
+            const text = `StonkBOT.AI Performance: ${currentTimeRange} return ${ret}%\n\nRules-based momentum Bot trading live on Alpaca - transparent, owner-supervised.\n\nSee live performance:`;
             window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`, '_blank');
         }
 
@@ -11909,10 +11903,10 @@ function updateDashboard(data, marketStatus) {
                         <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(6, 182, 212, 0.02)); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 12px; padding: 14px;">
                             <div style="font-size: var(--text-sm); font-weight: 700; color: #22c55e; margin-bottom: 8px;">HOW WE TRACK</div>
                             <div style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.7;">
-                                <div style="margin-bottom: 6px;">• Bot positions are logged monthly; intraday signals are not part of the strategy.</div>
-                                <div style="margin-bottom: 6px;">• <strong style="color: #22c55e;">WIN:</strong> Position is held through a month and finishes higher</div>
-                                <div style="margin-bottom: 6px;">• <strong style="color: var(--accent-red);">LOSS:</strong> Position is held through a month and finishes lower</div>
-                                <div>• Tracks from monthly rebalance to the next monthly rebalance</div>
+                                <div style="margin-bottom: 6px;">• The book is re-ranked after every US close; trades fire only on rank crossovers, gate flips, or risk triggers.</div>
+                                <div style="margin-bottom: 6px;">• <strong style="color: #22c55e;">WIN:</strong> Position exits in profit (target, trim, or profitable rank-exit)</div>
+                                <div style="margin-bottom: 6px;">• <strong style="color: var(--accent-red);">LOSS:</strong> Position exits below cost (stop or rank-exit)</div>
+                                <div>• Tracks from one signal-driven rebalance to the next — no fixed calendar date</div>
                             </div>
                         </div>
 
@@ -12330,7 +12324,6 @@ function updateDashboard(data, marketStatus) {
             renderWatchlistContent();
         }
 
-        // Compute next monthly rebalance (last trading day of current/next month at 09:30 ET / 21:30 HKT)
         // Render watchlist content - card layout with tier chips
         function renderWatchlistContent() {
             const container = document.getElementById('watchlist-content');
@@ -13281,7 +13274,18 @@ async function showStockDetail(symbol, isRefresh = false) {
 
         <!-- FOOTER -->
         <footer style="border-top: 1px solid var(--border); padding: 1rem 0.75rem 1.5rem; text-align: center;">
-            <div style="font-size: 0.6rem; color: var(--text-muted); line-height: 1.6;">Alpaca · Not investment advice · Bot: Market Radar-guided dual momentum ·<a href="https://github.com/makjh79/stonkbot-ai" style="color:var(--text-muted);text-decoration:none;">GitHub</a></div>
+            <div class="footer-social-label">Follow StonkBOT.AI</div>
+            <div class="footer-social" aria-label="Social links">
+                <a class="footer-social-link" href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer" aria-label="Follow StonkBOT.AI on X">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <span>@stonkbotai</span>
+                </a>
+                <a class="footer-social-link" href="https://www.instagram.com/stonkbot.ai/" target="_blank" rel="noopener noreferrer" aria-label="Follow StonkBOT.AI on Instagram">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    <span>stonkbot.ai</span>
+                </a>
+            </div>
+            <div style="font-size: 0.6rem; color: var(--text-muted); line-height: 1.6;">Alpaca · Not investment advice · Bot: Market Radar-guided dual momentum</div>
         </footer>
 
 
@@ -13334,7 +13338,6 @@ async function showStockDetail(symbol, isRefresh = false) {
                             <span id="detail-return-badge" style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">
                                 <span>--</span> --
                             </span>
-                            <span style="font-size: 0.7rem; color: var(--text-muted);">vs Dec 6 baseline</span>
                         </div>
                     </div>
     
@@ -13359,7 +13362,7 @@ async function showStockDetail(symbol, isRefresh = false) {
                         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
                             <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">Benchmark Comparison</span>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 1rem;">Since the Dec 6 reset · benchmark ETFs measured from the Dec 4 market close</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 1rem;">Benchmark ETFs measured over the same window</div>
     
                         <!-- StonkBOT.AI -->
                         <div style="margin-bottom: 1rem; padding: 0.875rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;">
@@ -13375,7 +13378,7 @@ async function showStockDetail(symbol, isRefresh = false) {
                                     <div style="position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>
                                 </div>
                             </div>
-                            <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.35rem;">Monthly momentum Bot</div>
+                            <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.35rem;">12-1 momentum · radar-scaled</div>
                         </div>
     
                         <!-- S&P 500 -->
