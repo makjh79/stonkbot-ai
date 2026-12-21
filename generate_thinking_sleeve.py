@@ -102,7 +102,7 @@ Today's facts ({facts['label']} close):
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
-- 3-4 sentences. Write like a professional advisor explaining the day to a first-time visitor on the homepage. Every sentence should add meaning: what the bot did, why it matters, and what it is watching next. Short sentences, plain words. No jargon, no emojis, no hashtags.
+- 2-3 short sentences. Write like a professional advisor explaining the day to a first-time visitor on the homepage. Every sentence should add meaning: what the bot did, why it matters, and what it is watching next. Short sentences, plain words. No jargon, no emojis, no hashtags. Aim to fit comfortably on a mobile screen.
 - For each trade, mention the ticker, the action, and the plain-English reason: e.g. 'sold SBUX because it dropped past the top-12 retention line' or 'bought CSCO because it moved into the top-8 buy zone'. Do not list raw numbers without explaining what they mean.
 - Never narrate leaderboard positions, rank changes, or which names climbed or slipped — rank mechanics are invisible plumbing, not the story. Mention a rank only when it directly caused or is about to cause a trade.
 - Plain language only. Never use: {', '.join(BANNED_TOKENS)}.
@@ -132,7 +132,7 @@ Return JSON: {{"note": "...", "headline": "..."}}"""
         data = json.loads(m.group(0)) if m else {}
         note = (data.get("note") or "").strip()
         low = note.lower()
-        if not (120 <= len(note) <= 900):
+        if not (120 <= len(note) <= 700):
             print(f"[WARN] day-note LLM length {len(note)} out of range; falling back", file=sys.stderr)
             return None
         banned_found = [tok for tok in BANNED_TOKENS if tok.lower() in low]
