@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-race-spread-center-v37';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-market-pill-center-v38';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3954,7 +3954,7 @@
 
 
             <!-- Bot vs Market comparison -->
-            <div style="text-align: left; margin-bottom: 0.15rem;">
+            <div style="text-align: center; margin-bottom: 0.15rem;">
                 <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;">Bot vs. Market</div>
             </div>
             <div id="race-spread" style="text-align: center; font-size: 1.05rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); margin-bottom: 0.55rem; letter-spacing: -0.3px;">--</div>
@@ -5905,7 +5905,7 @@ async function loadPnlAttribution() {
                     rmSkeleton(spReturnEl);
                 }
                 if (spStatus) {
-                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.textContent = 'MARKET';
                     spStatus.style.background = 'rgba(255,255,255,0.08)';
                     spStatus.style.color = 'var(--text-muted)';
                     rmSkeleton(spStatus);
@@ -8580,7 +8580,7 @@ function updateDashboard(data, marketStatus) {
                 }
                 const spStatus = document.getElementById('sp500Status');
                 if (spStatus && raceBotReturn != null) {
-                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.textContent = 'MARKET';
                     spStatus.style.background = 'rgba(255,255,255,0.08)';
                     spStatus.style.color = 'var(--text-muted)';
                 }
@@ -8750,7 +8750,7 @@ function updateDashboard(data, marketStatus) {
                         : '0 0 10px rgba(239,68,68,0.4)';
                 }
                 if (spStatus) {
-                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.textContent = 'MARKET';
                     spStatus.style.background = 'rgba(255,255,255,0.08)';
                     spStatus.style.color = 'var(--text-muted)';
                     spStatus.classList.remove('skeleton', 'skeleton-badge');
