@@ -1984,6 +1984,7 @@ def compute_vol_credit_regime(
         "vix_term_ratio": round(vix_term_ratio, 4) if vix_term_ratio is not None else None,
         "vix_term_source": term_source,
         "vix_term_score": round(term_score, 2) if term_score is not None else None,
+        "volatility_score": round(score, 2),
         "credit": credit_detail,
         "score": round(composite_score, 2),
     }

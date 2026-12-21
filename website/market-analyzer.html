@@ -922,8 +922,14 @@
             const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '-'}`;
             const realized = v.spy_realized_annual_pct;
             const realizedLine = realized != null ? `SPY realized vol ${fmt(realized,1)}%` : null;
-            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : null;
-            return [vixLine, realizedLine, creditLine].filter(Boolean).join(' · ');
+            let creditLine = null;
+            if (credit.spread_bp != null) {
+                creditLine = `HY OAS ${fmt(credit.spread_bp,0)}bp`;
+            } else if (credit.ratio != null) {
+                creditLine = `HYG/IEF ${fmt(credit.ratio,2)}`;
+            }
+            const termLine = v.vix_term_ratio != null ? `VIX/VIX3M ${fmt(v.vix_term_ratio,2)}` : null;
+            return [vixLine, realizedLine, termLine, creditLine].filter(Boolean).join(' · ');
         }
         function optionsDetail(score, regime) {
             const of = regime.components?.options_fear || {};
@@ -942,8 +948,8 @@
             const fb = c.fmp_fundamental_breadth?.aggregate || {};
             const em = c.fmp_earnings_momentum || {};
             const parts = [];
-            if (fb.revenue_growth != null) parts.push(`${Math.round(fb.revenue_growth)}% revenue growth`);
             if (fb.fcf_positive != null) parts.push(`${Math.round(fb.fcf_positive)}% FCF positive`);
+            if (fb.revenue_growth != null) parts.push(`${Math.round(fb.revenue_growth)}% revenue growth`);
             if (em.overall_score != null) parts.push(`earnings momentum ${Math.round(em.overall_score)}`);
             return parts.length ? parts.join(' · ') : 'Earnings momentum, credit quality, corporate health';
         }
@@ -1304,11 +1310,16 @@
                         `</div>`;
                 }
                 case 'vol_credit': {
+                    const cr = vc.credit || {};
+                    const creditLabel = cr.spread_bp != null ? 'HY OAS' : 'HYG/IEF proxy';
+                    const creditVal = cr.spread_bp != null ? fmt(cr.spread_bp,0)+'bp' : (cr.ratio != null ? fmt(cr.ratio,4) : '-');
+                    const creditSub = cr.spread_bp != null ? (cr.source || 'FRED HY OAS') : (cr.source || 'high-yield vs IG credit');
                     return `<div class="lens-expanded-grid">` +
                         stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '-', 'implied volatility') +
                         stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '-', '20-day annualized') +
                         stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '-', vc.vix_term_source || 'VIX/VIX3M proxy') +
-                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '-', 'high-yield vs IG credit') +
+                        stat(creditLabel, creditVal, creditSub) +
+                        stat('Vol score', vc.volatility_score != null ? Math.round(vc.volatility_score) : Math.round(vc.score ?? 50), 'volatility-only pillar') +
                         `</div>`;
                 }
                 case 'options_sentiment': {
@@ -1323,10 +1334,14 @@
                         `</div>`;
                 }
                 case 'fundamentals': {
+                    const fbc = c.fmp_fundamental_breadth?.counts || {};
+                    const fbt = c.fmp_fundamental_breadth?.totals || {};
+                    const fba = c.fmp_fundamental_breadth?.aggregate || {};
                     return `<div class="lens-expanded-grid">` +
-                        stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
-                        stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
-                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '-', 'of S&amp;P 500') +
+                        stat('FCF positive', fba.fcf_positive != null ? fmt(fba.fcf_positive,0)+'%' : '-', `${fbc.fcf_positive ?? '-'}/${fbt.fcf_positive ?? '-'} S&amp;P 500`) +
+                        stat('Revenue growth', fba.revenue_growth != null ? fmt(fba.revenue_growth,0)+'%' : '-', `${fbc.revenue_growth ?? '-'}/${fbt.revenue_growth ?? '-'} S&amp;P 500`) +
+                        stat('EPS growth', fba.eps_growth != null ? fmt(fba.eps_growth,0)+'%' : '-', `${fbc.eps_growth ?? '-'}/${fbt.eps_growth ?? '-'} S&amp;P 500`) +
+                        stat('Low debt', fba.low_debt != null ? fmt(fba.low_debt,0)+'%' : '-', `${fbc.low_debt ?? '-'}/${fbt.low_debt ?? '-'} S&amp;P 500`) +
                         stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '-', 'estimate-upgrade mix') +
                         stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '-', 'revenue-upgrade mix') +
                         stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '-', 'credit quality') +
