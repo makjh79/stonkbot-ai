@@ -223,7 +223,13 @@ section("4. WATCHLIST ↔ SIGNALS ↔ PORTFOLIO ALIGNMENT")
 try:
     with open(sleeve_watchlist_path) as f:
         sw = json.load(f)
-    wl_symbols = set(sw.keys()) if isinstance(sw, dict) else set()
+    raw_wl = sw.get("watchlist", sw) if isinstance(sw, dict) else sw
+    if isinstance(raw_wl, dict):
+        wl_symbols = set(raw_wl.keys())
+    elif isinstance(raw_wl, list):
+        wl_symbols = {x.get("symbol", x) if isinstance(x, dict) else x for x in raw_wl}
+    else:
+        wl_symbols = set()
     
     # All sleeve signal tickers must be in the watchlist universe
     for sym in incoming | outgoing:
@@ -242,9 +248,9 @@ try:
         
         ok(f"Portfolio: ${pv:,.0f} value, ${cash:,.0f} cash ({cash/pv*100:.1f}%)")
         
-        # Check held positions match sleeve watchlist
+        # Check held positions match sleeve watchlist (SHY is the defensive gate ETF, exempt)
         for sym in positions:
-            if sym in wl_symbols:
+            if sym in wl_symbols or sym == "SHY":
                 pass
             else:
                 warn(f"{sym}: held but NOT in sleeve_watchlist.json")
@@ -296,15 +302,15 @@ else:
 section("6. LLM PIPELINE & REPORTING")
 
 llm_files = {
-    "Holdings narratives": "/var/www/hedge-fund-website/holdings_llm_narratives.json",
-    "Watchlist narratives": "/var/www/hedge-fund-website/watchlist_llm_narratives.json",
-    "Portfolio summary": "/var/www/hedge-fund-website/portfolio_summary.json",
+    "Holdings/popup narratives": "/var/www/hedge-fund-website/popup_content.json",
+    "Watchlist narratives": "/var/www/hedge-fund-website/watchlist_narratives.json",
+    "Bot day note": "/var/www/hedge-fund-website/thinking_stream.json",
 }
 for name, path in llm_files.items():
     p = Path(path)
     if p.exists():
         age = (now - p.stat().st_mtime) / 60
-        if age < 25:
+        if age < 480:  # narrative pipeline runs at 06:15 and 23:00 HKT
             ok(f"{name}: {age:.0f} min old")
         else:
             warn(f"{name}: {age:.0f} min old")
@@ -352,7 +358,13 @@ for name, check in flow_checks:
 section("9. AUDIT SUMMARY")
 
 print(f"\n  {GRN}Time:{RST} {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-print(f"  {GRN}Database:{RST} {DB.stat().st_size//1024}K, {len(sigs)} signals, {len(entry_eligible)} entry-eligible")
+try:
+    sig_data_summary = _load_json(sig_path) if sig_path.exists() else {}
+    sigs_summary = sig_data_summary.get("signals", [])
+    entry_eligible_summary = [s for s in sigs_summary if s.get("entry_eligible")]
+    print(f"  {GRN}Database:{RST} {DB.stat().st_size//1024}K, {len(sigs_summary)} signals, {len(entry_eligible_summary)} entry-eligible")
+except Exception:
+    print(f"  {GRN}Database:{RST} {DB.stat().st_size//1024}K")
 print(f"  {GRN}Market:{RST} {'OPEN' if is_open else 'CLOSED'} ({mode})")
 print(f"  {GRN}Circuit Breaker:{RST} {'OPEN' if cb.is_open() else 'CLOSED'}")
 
