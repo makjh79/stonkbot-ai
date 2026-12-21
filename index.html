@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-social-footer-clean-v65';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-expanded-bulletins-v66';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3957,26 +3957,53 @@
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
             </style>
             <div class="bulletin-card">
-            <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
-                <div class="bulletin-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                </div>
-                <div class="bulletin-text">
-                    <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
-                    <div class="bulletin-line" id="bot-voice-text"></div>
-                </div>
-                <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
-            <a href="market-analyzer.html" class="bulletin-row">
-                <div class="bulletin-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-                </div>
-                <div class="bulletin-text">
-                    <div class="bulletin-title">Market Radar</div>
-                    <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
-                </div>
-                <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
+                <!-- 1. Latest trade / portfolio action -->
+                <a href="performance.html#trades" id="bot-trade-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon" style="background:rgba(0,208,132,0.12);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00d084" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title" id="bot-trade-title">Latest move</div>
+                        <div class="bulletin-line" id="bot-trade-text">Loading latest trade...</div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 2. Bot vs S&P 500 snapshot -->
+                <a href="performance.html" id="bot-vs-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon" style="background:rgba(168,85,247,0.12);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Bot vs the S&P 500</div>
+                        <div class="bulletin-line" id="bot-vs-text">Loading comparison...</div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 3. Bot's day note -->
+                <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
+                        <div class="bulletin-line" id="bot-voice-text"></div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 4. Market Radar -->
+                <a href="market-analyzer.html" class="bulletin-row">
+                    <div class="bulletin-icon" style="background:rgba(255,107,53,0.12);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Market Radar</div>
+                        <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
             </div>
 
             <!-- Social follow footer row -->
@@ -9197,6 +9224,9 @@ function updateDashboard(data, marketStatus) {
 
             // Populate Market Radar teaser from analyzer JSON
             loadRadarTeaser();
+            // Load expanded bulletins: latest trade, bot-vs snapshot, day note already loaded.
+            loadTradeBulletin();
+            loadBotVsBulletin();
         });
 
         async function loadRadarTeaser() {
@@ -9207,22 +9237,93 @@ function updateDashboard(data, marketStatus) {
                 const teaser = document.getElementById('radar-teaser-regime');
                 if (!teaser || !data.regime) return;
                 const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
-                const conf = data.confidence ?? 'Medium';
                 const regime = data.regime || data.signal_label || '—';
                 const sigWord = String(data.signal || regime).toLowerCase();
-                const color = sigWord.includes('accumul') || sigWord.includes('buy') ? '#00d084'
-                    : sigWord.includes('trim') || sigWord.includes('reduce') ? '#ffc107'
-                    : sigWord.includes('defend') || sigWord.includes('sell') ? '#ff4757'
-                    : '#00d9ff';
-                const fgShort = String(data.fear_greed_label || '').split('/')[0].trim();
-                teaser.innerHTML = `
-                    <span style="color:${color};font-weight:700;">${regime}</span>
-                    &middot; Market mood: ${Math.round(fgi)}/100${fgShort ? ' ' + fgShort : ''}
-                    <span style="color:var(--text-muted);margin-left:0.4rem;">${conf} confidence</span>
-                `;
+                const mood = (data.fear_greed_label || 'Neutral').toString().split('/')[0].trim();
+                // Plain-language stock allocation from portfolio_data if available, else from regime heuristic.
+                let stockPct = data.equity_pct || data.stock_pct || data.exposure_target;
+                if (stockPct == null) {
+                    // Map regime to approximate equity exposure for narrative.
+                    if (sigWord.includes('accumul') || sigWord.includes('buy')) stockPct = 100;
+                    else if (sigWord.includes('defend') || sigWord.includes('sell')) stockPct = 35;
+                    else if (sigWord.includes('trim') || sigWord.includes('reduce')) stockPct = 70;
+                    else stockPct = 90; // caution / hold
+                }
+                const stockPctNum = Math.round(parseFloat(stockPct) || 0);
+                teaser.innerHTML = `Fear &amp; Greed is <b>${Math.round(fgi)} · ${mood}</b>. The bot is holding about <b>${stockPctNum}% in stocks</b>.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
+            }
+        }
+
+        async function loadTradeBulletin() {
+            const link = document.getElementById('bot-trade-link');
+            const textEl = document.getElementById('bot-trade-text');
+            const titleEl = document.getElementById('bot-trade-title');
+            if (!link || !textEl) return;
+            try {
+                const r = await fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) return;
+                const data = await r.json();
+                const trades = (data.trades || [])
+                    .filter(t => t && t.action && t.symbol && t.timestamp)
+                    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+                if (!trades.length) return;
+                const latest = trades[0];
+                const action = latest.action === 'BUY' ? 'bought' : latest.action === 'SELL' ? 'sold' : latest.action.toLowerCase();
+                const qty = latest.qty ? Math.round(parseFloat(latest.qty)) : null;
+                const date = new Date(latest.timestamp);
+                const dateStr = isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                let line;
+                if (latest.related && latest.related.length) {
+                    const others = latest.related.filter(x => x !== latest.symbol).join(', ');
+                    line = `The bot rebalanced${dateStr ? ' · ' + dateStr : ''} — <b>${action} ${latest.symbol}</b>${others ? ' and ' + others : ''}. See the trade log →`;
+                } else if (qty) {
+                    line = `The bot ${action} <b>${qty} shares of ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}. See the trade log →`;
+                } else {
+                    line = `The bot <b>${action} ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}. See the trade log →`;
+                }
+                textEl.innerHTML = line;
+                if (titleEl) titleEl.textContent = 'Latest move';
+                link.style.display = 'flex';
+            } catch (e) {
+                console.log('[Trade bulletin] not available:', e.message);
+            }
+        }
+
+        async function loadBotVsBulletin() {
+            const link = document.getElementById('bot-vs-link');
+            const textEl = document.getElementById('bot-vs-text');
+            if (!link || !textEl) return;
+            try {
+                const [hRes, miRes] = await Promise.all([
+                    fetch('portfolio_history.json?t=' + Date.now()).catch(() => null),
+                    fetch('market_indices.json?t=' + Date.now()).catch(() => null)
+                ]);
+                let botPct = null, spyPct = null;
+                if (hRes && hRes.ok) {
+                    const h = await hRes.json();
+                    const checks = (h.checks || []).filter(c => isFinite(c.portfolio_value) && isFinite(c.benchmark_value));
+                    if (checks.length) {
+                        const last = checks[checks.length - 1];
+                        botPct = (last.portfolio_value / SLEEVE_ERA_BASELINE - 1) * 100;
+                        spyPct = (last.benchmark_value / SLEEVE_ERA_BASELINE - 1) * 100;
+                    }
+                }
+                if (miRes && miRes.ok) {
+                    const mi = await miRes.json();
+                    const sp = mi.indices && mi.indices['S&P 500'];
+                    if (sp && typeof sp.return_pct === 'number') spyPct = sp.return_pct;
+                }
+                if (botPct == null) return;
+                const diff = botPct - (spyPct || 0);
+                const ahead = diff >= 0;
+                const pctStr = (ahead ? '+' : '') + diff.toFixed(2) + '%';
+                textEl.innerHTML = `So far, the bot is <b>${ahead ? pctStr : pctStr + ' behind'}</b> the S&amp;P 500. Full scoreboard →`;
+                link.style.display = 'flex';
+            } catch (e) {
+                console.log('[Bot vs bulletin] not available:', e.message);
             }
         }
 
