@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-fullwidth-hero-chart-v41';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-today-under-value-v42';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3935,10 +3935,10 @@
                 <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;">Portfolio Value</span>
             </div>
             <div id="portfolio-value" class="skeleton skeleton-value hero-glow" style="font-size: 2.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; margin-bottom: 0.5rem; min-height: 2.6rem; margin-left: auto; margin-right: auto; width: 200px;">&nbsp;</div>
+            <div id="hero-today-line" class="skeleton skeleton-text" style="font-size:0.8rem;color:var(--text-muted);margin:-0.25rem 0 0.55rem;min-height:1rem;">&nbsp;</div>
             <!-- C1 hero (2026-12-21): SVG chart, bot vs S&P from shared $100k baseline -->
             <div id="hero-chart" style="margin:0.1rem auto 0.3rem;min-height:56px;"></div>
             <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
-            <div id="hero-stat-line" style="margin-top:0.6rem;padding-top:0.65rem;border-top:1px solid rgba(255,255,255,0.07);font-size:0.72rem;color:var(--text-muted);min-height:1rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
                 .bulletin-card{margin-top:0.75rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;}
@@ -5844,16 +5844,16 @@ async function loadPnlAttribution() {
                 // buildHeroChart; stat line = Today (same daily basis as the
                 // retired hero badge) · Cash. Race cards / badge / cash line retired.
                 buildHeroChart(equity, totalRet, spRet);
-                const cashNow = (typeof s.cash === 'number') ? s.cash : 0;
-                const cashPctNow = equity > 0 ? (cashNow / equity) * 100 : 0;
-                window._heroCashPct = cashPctNow; // lets applyLiveQuotes refresh the stat line
-                const statEl = document.getElementById('hero-stat-line');
-                if (statEl && lastEq) {
+                // Today line under the value (timeframe grouping: now-info with the
+                // number, era-info with the chart). Same daily basis as the old badge.
+                const todayEl = document.getElementById('hero-today-line');
+                if (todayEl && lastEq) {
                     const tc = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    statEl.innerHTML = 'Today <b style="color:' + tc + ';">'
+                    todayEl.innerHTML = 'Today <b style="color:' + tc + ';">'
                         + (isPos ? '+' : '') + botRet.toFixed(2) + '% ('
                         + (dispPnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(dispPnl)).toLocaleString('en-US')
-                        + ')</b> &nbsp;·&nbsp; Cash ' + cashPctNow.toFixed(0) + '%';
+                        + ')</b>';
+                    todayEl.classList.remove('skeleton', 'skeleton-text');
                 }
 
                 return true;
@@ -8459,14 +8459,15 @@ function updateDashboard(data, marketStatus) {
                 pnlEl.style.color = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
                 pnlEl.classList.remove('skeleton', 'skeleton-text', 'skeleton-value', 'skeleton-badge');
             }
-            // C1: stat line mirrors the daily basis (badge elements retired).
-            const statElLive = document.getElementById('hero-stat-line');
-            if (statElLive && totalReturn != null) {
+            // C1: today line under the hero value (badge/stat-line elements retired).
+            const todayElLive = document.getElementById('hero-today-line');
+            if (todayElLive && totalReturn != null) {
                 const tcLive = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
-                statElLive.innerHTML = 'Today <b style="color:' + tcLive + ';">'
+                todayElLive.innerHTML = 'Today <b style="color:' + tcLive + ';">'
                     + (isPositive ? '+' : '') + totalReturn.toFixed(2) + '% ('
                     + (totalPl >= 0 ? '+$' : '-$') + Math.abs(Math.round(totalPl)).toLocaleString('en-US')
-                    + ')</b>' + (window._heroCashPct != null ? ' &nbsp;·&nbsp; Cash ' + window._heroCashPct.toFixed(0) + '%' : '');
+                    + ')</b>';
+                todayElLive.classList.remove('skeleton', 'skeleton-text');
             }
 
             // Race card (S&P vs Bot) + spread — same ids as updateRaceValues
