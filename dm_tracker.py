@@ -331,6 +331,9 @@ def dm_signal(ds, P, i):
 
 
 
+DEFENSIVE_TICKERS = {"SHY", "QQQ", "GLD", "TLT"}
+
+
 def apply_dual_threshold(cands, ds, P, i, current_holdings, max_positions=10, exit_threshold=12, entry_threshold=8):
     """
     Hysteresis rebalance with risk exits.
@@ -338,12 +341,17 @@ def apply_dual_threshold(cands, ds, P, i, current_holdings, max_positions=10, ex
     - Only add new names ranked <= entry_threshold.
     - Force exit any current holding whose 21-day return is below EXIT_21D_THRESHOLD.
     - Force exit any current holding that hit the 15% trailing stop.
+    - No backfill: if fewer than max_positions names are eligible, the sleeve runs smaller.
+      Defensive tickers (SHY/QQQ/GLD/TLT) are never forced out via stock-level momentum rules.
     """
     current_set = set(current_holdings) if current_holdings else set()
-    rank_map = {s: (idx + 1) for idx, (s, _) in enumerate(cands)}
-    score_map = dict(cands)
+    rank_map = {s: (idx + 1) for idx, (s, _, _, _) in enumerate(cands)}
+    score_map = {s: score for s, score, _, _ in cands}
 
     def is_forced_exit(sym):
+        # Defensive anchor tickers are handled by the DM-6 gate, not stock-level momentum.
+        if sym in DEFENSIVE_TICKERS:
+            return False, ""
         prices = P.get(sym)
         if not prices or not has_sufficient_bars(prices):
             return True, "insufficient bars"
@@ -367,12 +375,9 @@ def apply_dual_threshold(cands, ds, P, i, current_holdings, max_positions=10, ex
             continue
         if rank_map.get(s, 999) <= exit_threshold:
             hold_eligible.append(s)
-    enter_eligible = [s for s, _ in cands if s not in current_set and rank_map[s] <= entry_threshold]
+    enter_eligible = [s for s, _, _, _ in cands if s not in current_set and rank_map[s] <= entry_threshold]
     combined = sorted(set(hold_eligible) | set(enter_eligible), key=lambda s: rank_map[s])
-    if len(combined) < max_positions:
-        existing = set(combined)
-        fillers = [s for s, _ in cands if s not in existing][:max_positions - len(combined)]
-        combined.extend(fillers)
+    # No backfill: running a smaller sleeve is safer than adding low-conviction names.
     return combined[:max_positions], forced_exits
 
 def sleeve_target(ds, P, i, current_holdings=None):
@@ -396,10 +401,13 @@ def sleeve_target(ds, P, i, current_holdings=None):
 
 
 def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
-    """Return (top10_weights, watchlist, holdings_details) for the most recent trading day."""
+    """Return (top10_weights, watchlist, holdings_details) for the most recent trading day.
+
+    Always exports the top (top_n + watch_n) ranked momentum candidates so the
+    website watchlist and coherence checks have data, even when the defensive
+    gate is active and no entries are triggered.
+    """
     sel = dm_signal(ds, P, i)
-    if sel != "QQQ":
-        return ({sel: 1.0} if sel != "CASH" else {"CASH": 1.0}, [], [], [])
     cands = []
     for s in STOCKS:
         prices = P.get(s)
@@ -419,10 +427,11 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
     cutoff = cands[top_n-1][1] if len(cands) >= top_n else (cands[-1][1] if cands else 0.0)
     today = ds[i]
     prev = ds[i-1] if i >= 1 else today
+    gate_active = sel != "QQQ"
 
     prices_by_symbol = {s: list(P[s].values()) for s in STOCKS if s in P}
 
-    def detail(sym, score, r_short=None, r_long=None):
+    def detail(sym, score, r_short=None, r_long=None, rank=None):
         price_today = P[sym].get(today)
         price_prev = P[sym].get(prev) or price_today
         if r_short is None or r_long is None:
@@ -438,7 +447,7 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
         confs = build_confirmations(ind)
         return {
             "symbol": sym,
-            "rank": cands.index((sym, score)) + 1,
+            "rank": rank,
             "score": round(score, 4),
             "dist_to_top10": round(cutoff - score, 4),
             "sector": None,
@@ -452,11 +461,14 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
             "readiness_score": min(100.0, max(0.0, 50.0 + score * 100.0)),
         }
 
-    for s, score, r_short, r_long in cands[:top_n]:
-        holdings_details.append(detail(s, score, r_short, r_long))
-    for rank, (s, score, r_short, r_long) in enumerate(cands[:top_n+watch_n], start=1):
-        d = detail(s, score, r_short, r_long)
+    export_limit = top_n + watch_n
+    for rank, (s, score, r_short, r_long) in enumerate(cands[:top_n], start=1):
+        holdings_details.append(detail(s, score, r_short, r_long, rank=rank))
+    for rank, (s, score, r_short, r_long) in enumerate(cands[:export_limit], start=1):
+        d = detail(s, score, r_short, r_long, rank=rank)
         d["buy_status"] = "hold" if rank <= top_n else "watch"
+        if gate_active:
+            d["gate"] = sel
         watchlist.append(d)
     return weights, watchlist, holdings_details, cands
 
@@ -539,6 +551,7 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
             d["prev_rank"] = prior_baseline.get(d["symbol"])
     json.dump({
         "date": today,
+        "source": "sleeve",
         "watchlist": watchlist,
     }, open(watch_path, "w"), indent=2)
     # Mirror to web root so the site sees updates without waiting for a git-push deploy.
@@ -546,7 +559,7 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         web_watch_path = "/var/www/hedge-fund-website/dm_paper/sleeve_watchlist.json"
         os.makedirs(os.path.dirname(web_watch_path), exist_ok=True)
         with open(web_watch_path, "w") as f_web:
-            json.dump({"date": today, "watchlist": watchlist}, f_web, indent=2)
+            json.dump({"date": today, "source": "sleeve", "watchlist": watchlist}, f_web, indent=2)
         os.chmod(web_watch_path, 0o644)
     except Exception as e:
         print(f"sleeve: warning: could not mirror watchlist to web root: {e}")
