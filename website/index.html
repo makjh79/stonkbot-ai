@@ -7,7 +7,8 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261220-global-disclaimer-toggle-v32';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-ai-headline-v81';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -26,7 +27,11 @@
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
     <meta name="description" content="A transparent, live-trading momentum Bot guided by a real-time Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ctext x='5' y='22' font-family='Inter, sans-serif' font-size='18' font-weight='800' fill='%23ffffff'%3ES%3C/text%3E%3Ccircle cx='23' cy='9' r='3' fill='%2306b6d4'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261221">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261221">
+    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png?v=20261221">
+    <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png?v=20261221">
+    <link rel="manifest" href="/site.webmanifest?v=20261221">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -140,12 +145,13 @@
             padding: 0.375rem 0.75rem;
         }
 
-        /* Desktop: Center the mobile view */
+        /* Desktop: widen container and center the mobile view */
         @media (min-width: 768px) {
             body {
                 background: linear-gradient(135deg, #0c0d17 0%, #12162b 50%, #1a1a2e 100%);
             }
             .container {
+                max-width: 880px;
                 background: var(--bg-primary);
                 min-height: 100vh;
                 box-shadow: 0 0 60px rgba(0,0,0,0.5);
@@ -3076,7 +3082,7 @@
 
         /* Tablet (769px - 1023px) */
         @media (min-width: 769px) and (max-width: 1023px) {
-            .container { max-width: 600px; margin: 0 auto; padding: 0.75rem; }
+            .container { max-width: 880px; margin: 0 auto; padding: 0.75rem; }
             .allocation-grid { grid-template-columns: 140px 1fr; gap: 1.25rem; }
             .donut-container { width: 140px; height: 140px; }
             .section { padding: 0.875rem; }
@@ -3086,7 +3092,7 @@
 
         /* Desktop (1024px - 1439px) */
         @media (min-width: 1024px) and (max-width: 1439px) {
-            .container { max-width: 720px; margin: 0 auto; padding: 1rem; }
+            .container { max-width: 880px; margin: 0 auto; padding: 1rem; }
             .hero-card { padding: 2rem; }
             #portfolio-value { font-size: 3.5rem; }
             .allocation-grid { grid-template-columns: 160px 1fr; gap: 1.5rem; }
@@ -3542,12 +3548,15 @@
             color: var(--text-secondary);
             line-height: 1.5;
             max-width: 260px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             z-index: 10010;
             box-shadow: 0 8px 24px rgba(0,0,0,0.4);
             opacity: 0;
             transform: translateY(4px);
             transition: opacity 0.2s, transform 0.2s;
-            pointer-events: none;
+            pointer-events: auto;
         }
         .factor-tooltip.visible {
             opacity: 1;
@@ -3913,102 +3922,91 @@
         <!-- WORLD-CLASS HERO CARD / UNIFIED OVERVIEW -->
         <div id="overview" class="section-anchor"></div>
         <style>
-            /* Hero hook: eyebrow + tagline (Linear/Stripe-style hierarchy — one accent,
-               status dot for aliveness, two-tone line so the claim pops over the detail) */
-            .hero-hook{text-align:center;margin:0.15rem 0 0.95rem;}
-            .hero-hook-eyebrow{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.66rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent-cyan,#06b6d4);}
-            .hero-hook-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-cyan,#06b6d4);box-shadow:0 0 8px rgba(6,182,212,0.75);}
-            .hero-hook-tagline{font-size:0.92rem;font-weight:500;color:var(--text-secondary);line-height:1.5;max-width:340px;margin:0.4rem auto 0;text-wrap:balance;}
-            .hero-hook-tagline strong{color:var(--text-primary);font-weight:600;}
+            /* Hero hook (G1, 2026-12-21): one quiet story line for first-time
+               visitors + a whisper-weight follow link. No eyebrow — the word
+               "autonomous bot" would repeat in the sentence itself. */
+            .hero-hook{text-align:center;margin:0.35rem 0 1.05rem;}
+            .hero-hook-tagline{font-size:clamp(1.05rem, 3.2vw, 1.55rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15;color:#ffffff;margin:0 auto;max-width:100%;text-wrap:balance;}
+            .hero-hook-tagline .accent{color:var(--cyan);text-shadow:0 0 18px rgba(0,217,255,0.18);}
+            @media (min-width: 768px) { .hero-hook-tagline{font-size:clamp(1.15rem, 2.6vw, 1.55rem);} .tagline-br { display: none; } /* desktop: one full-width line */ }
         </style>
         <div class="hero-hook">
-            <div class="hero-hook-eyebrow"><span class="hero-hook-dot"></span>Autonomous Trading Bot</div>
-            <div class="hero-hook-tagline"><strong>Live vs. the S&amp;P 500</strong> — every position, every decision, in the open.</div>
+            <div class="hero-hook-tagline">An AI tries to beat the <span class="accent">S&amp;P 500</span> with <span class="accent">$100k</span>—<span class="tagline-br"><br></span>every decision, every trade public.</div>
         </div>
         <div class="hero-card" style="background: rgba(22, 24, 34, 0.72); border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 0.75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);">
             <!-- Account Value - BIG -->
             <!-- Eyebrow label: what this number is -->
             <div style="margin-bottom:0.2rem;">
-                <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;">Portfolio Value</span>
+                <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;">Bot Portfolio Value</span>
             </div>
             <div id="portfolio-value" class="skeleton skeleton-value hero-glow" style="font-size: 2.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; margin-bottom: 0.5rem; min-height: 2.6rem; margin-left: auto; margin-right: auto; width: 200px;">&nbsp;</div>
-            <div id="hero-cash-line" style="font-size:0.72rem;color:var(--text-muted);margin:-0.2rem 0 0.55rem;min-height:1rem;">&nbsp;</div>
-            <!-- Era equity sparkline: bot vs S&P 500 (since the Dec 6 reset) -->
-            <div id="hero-spark-wrap" style="display:none;margin:0.1rem auto 0.65rem;max-width:340px;">
-                <canvas id="hero-spark" style="width:100%;height:56px;display:block;"></canvas>
-                <div style="display:flex;justify-content:center;gap:1rem;margin-top:0.1rem;">
-                    <span style="font-size:0.6rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent-cyan,#06b6d4);display:inline-block;"></span>Bot</span>
-                    <span style="font-size:0.6rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#8b95a7;display:inline-block;"></span>S&amp;P 500</span>
-                </div>
-            </div>
-
-            <!-- Return Badge -->
-            <div id="portfolio-return-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.25); border-radius: 10px; font-size: 0.95rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent-red); margin-bottom: 1rem;">
-                <span id="hero-badge-label" style="font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;">today</span>
-                <span id="portfolio-return" class="skeleton skeleton-badge" style="min-width: 60px;">&nbsp;</span>
-                <span id="portfolio-pnl-wrapper" style="color: var(--text-muted); font-weight: 400; font-size: 0.8rem;">(<span id="portfolio-pnl" class="skeleton skeleton-badge" style="min-width: 50px;">&nbsp;</span>)</span>
-            </div>
-
-
-            <!-- Bot vs Market comparison -->
-            <div style="text-align: left; margin-bottom: 0.4rem;">
-                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;">Bot vs. Market</div>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 0.625rem 0.75rem; text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; font-weight: 500;">S&P 500</div>
-                    <div id="sp500Value" class="skeleton skeleton-value" style="font-size: 1rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; min-height: 1.2rem; width: 85px; margin: 0 auto 0.2rem;">&nbsp;</div>
-                    <div id="sp500Return" class="skeleton skeleton-text" style="font-size: 0.75rem; color: var(--text-muted); min-height: 0.9rem; width: 70px; margin: 0 auto 0.35rem;">&nbsp;</div>
-                    <span id="sp500Status" class="skeleton skeleton-badge" style="display: inline-block; padding: 0.2rem 0.5rem; background: rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; min-width: 45px;">&nbsp;</span>
-                </div>
-                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 0.625rem 0.75rem; text-align: center;">
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; font-weight: 500;">Bot</div>
-                    <div id="stonkAiValue" class="skeleton skeleton-value" style="font-size: 1rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; min-height: 1.2rem; width: 85px; margin: 0 auto 0.2rem;">&nbsp;</div>
-                    <div id="stonkAiReturn" class="skeleton skeleton-text" style="font-size: 0.75rem; color: var(--text-muted); min-height: 0.9rem; width: 70px; margin: 0 auto 0.35rem;">&nbsp;</div>
-                    <span id="stonkAiStatus" class="skeleton skeleton-badge" style="display: inline-block; padding: 0.2rem 0.5rem; background: rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; min-width: 45px;">&nbsp;</span>
-                </div>
-            </div>
-            <div id="race-comparison" style="margin-top: 0.625rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; text-align: center;">
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Bot vs. S&P 500: </span>
-                <span id="race-spread" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace;">--</span>
-            </div>
-
+            <div id="hero-today-line" class="skeleton skeleton-text" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin:-0.1rem 0 0.5rem;min-height:1rem;">&nbsp;</div>
+            <!-- C1 hero (2026-12-21): SVG chart, bot vs S&P from shared $100k baseline -->
+            <div id="hero-chart" style="margin:0.1rem auto 0.3rem;min-height:56px;"></div>
+            <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
-                .bulletin-card{margin-top:0.75rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;}
-                .bulletin-row{display:flex;align-items:center;gap:0.75rem;padding:0.68rem 0.85rem;text-decoration:none;transition:background .2s ease;}
-                .bulletin-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.06);}
-                .bulletin-row:hover{background:rgba(6,182,212,0.07);}
-                .bulletin-icon{width:34px;height:34px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+                .bulletin-card{margin-top:0.2rem;}
+                .bulletin-row{display:flex;align-items:flex-start;gap:0.85rem;padding:0.85rem 0.25rem;text-decoration:none;transition:background .2s ease;border-bottom:none;}
+                .bulletin-row:hover{background:rgba(255,255,255,0.03);border-radius:10px;}
+                .bulletin-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.10);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);margin-top:0.05rem;}
+                .bulletin-icon svg{width:14px;height:14px;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
-                .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;color:var(--text-primary);}
-                .bulletin-line{font-size:0.78rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
-                .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
+                .bulletin-title{font-size:0.72rem;font-weight:600;color:var(--text-primary);margin-bottom:0.12rem;letter-spacing:0.01em;}
+                .bulletin-subtitle{font-size:0.64rem;font-weight:500;color:#5a6078;margin-bottom:0.25rem;letter-spacing:0.01em;}
+                .bulletin-line{font-size:0.8rem;color:var(--text-secondary);line-height:1.45;}
+                .bulletin-line b{color:var(--text-primary);font-weight:500;}
+                .bulletin-chev{flex-shrink:0;color:var(--text-muted);margin-top:0.1rem;}
+                .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin:0;padding-top:0.5rem;}
+                .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.15rem;margin-top:0.9rem;}
             </style>
+            <div class="highlights-wrap">
+            <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
-            <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
-                <div class="bulletin-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                </div>
-                <div class="bulletin-text">
-                    <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
-                    <div class="bulletin-line" id="bot-voice-text"></div>
-                </div>
-                <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
-            <a href="market-analyzer.html" class="bulletin-row">
-                <div class="bulletin-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-                </div>
-                <div class="bulletin-text">
-                    <div class="bulletin-title">Market Radar</div>
-                    <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
-                </div>
-                <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
+                <!-- 1. Bot's day note -->
+                <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
+                        <div class="bulletin-subtitle">What the bot did during the trading day</div>
+                        <div class="bulletin-line" id="bot-voice-text"></div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 4. Market Radar -->
+                <a href="market-analyzer.html" class="bulletin-row">
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Market Radar</div>
+                        <div class="bulletin-subtitle">What is the market sentiment</div>
+                        <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
             </div>
 
-            <div style="margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid rgba(255,255,255,0.08);font-size:0.52rem;color:var(--text-muted);line-height:1.45;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#site-footer" aria-controls="overview-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('overview-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;" style="color:var(--text-secondary);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14);">Full disclaimer</a></div>
+            </div>
+
+            <!-- Social follow footer row -->
+            <div class="social-follow-footer" style="margin-top:1rem;padding-top:0.9rem;border-top:1px solid rgba(255,255,255,0.08);text-align:center;">
+                <div style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.55rem;">Follow us on</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:1.4rem;">
+                    <a href="https://x.com/stonkbotai" target="_blank" rel="noopener" aria-label="Follow on X" style="display:flex;align-items:center;justify-content:center;color:#8b92a8;transition:color .2s ease;text-decoration:none;" onmouseover="this.style.color='var(--accent-cyan)'" onmouseout="this.style.color='#8b92a8'">
+                        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </a>
+                    <a href="https://instagram.com/stonkbot.ai" target="_blank" rel="noopener" aria-label="Follow on Instagram" style="display:flex;align-items:center;justify-content:center;color:#8b92a8;transition:color .2s ease;text-decoration:none;" onmouseover="this.style.color='var(--accent-cyan)'" onmouseout="this.style.color='#8b92a8'">
+                        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div style="margin-top:0.8rem;font-size:0.52rem;color:var(--text-muted);line-height:1.45;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#site-footer" aria-controls="overview-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('overview-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;" style="color:var(--text-secondary);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14);">Full disclaimer</a></div>
             <div id="overview-full-disclaimer" style="display:none;margin-top:0.35rem;font-size:0.52rem;color:var(--text-muted);line-height:1.5;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
 
         </div>
@@ -5681,71 +5679,93 @@ async function loadPnlAttribution() {
             requestAnimationFrame(frame);
         }
 
-        async function loadHeroSparkline() {
-            const wrap = document.getElementById('hero-spark-wrap');
-            const cv = document.getElementById('hero-spark');
-            if (!wrap || !cv) return;
+        // ---- C1 hero chart (2026-12-21) ----------------------------------------
+        // SVG, dollar domain, shared $100k baseline (dashed), end labels carry
+        // the era returns, caption names the subject: BOT LEADS/TRAILS BY x.xx%.
+        // viewBox = measured CSS pixels so text never distorts at any width.
+        function heroChartSVG(botUsd, spyUsd, botPct, spyPct, W, H) {
+            const PAD = 6, PLOT_W = W - 78;
+            const all = botUsd.concat(spyUsd);
+            let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+            const span = Math.max(hi - lo, 600);
+            const mid = (hi + lo) / 2;
+            hi = mid + span / 2; lo = mid - span / 2;
+            const X = i => PAD + i * (PLOT_W - 2 * PAD) / (botUsd.length - 1);
+            const Y = v => PAD + (hi - v) * (H - 2 * PAD) / (hi - lo);
+            const baseY = Y(SLEEVE_ERA_BASELINE);
+            const pts = arr => arr.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+            const bx = X(botUsd.length - 1), by = Y(botUsd[botUsd.length - 1]);
+            const sx = X(spyUsd.length - 1), sy = Y(spyUsd[spyUsd.length - 1]);
+            const fmt = p => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+            let lby = by + 4, lsy = sy + 4;
+            if (Math.abs(lby - lsy) < 15) {
+                if (lby <= lsy) { lby = lby - 8; lsy = lby + 20; } else { lsy = lsy - 8; lby = lsy + 20; }
+            }
+            lby = Math.max(10, Math.min(H - 2, lby));
+            lsy = Math.max(10, Math.min(H - 2, lsy));
+            return '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="display:block;">'
+                + '<line x1="0" y1="' + baseY.toFixed(1) + '" x2="' + PLOT_W + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4,3"/>'
+                + '<text x="' + (PAD + 1) + '" y="' + (baseY - 6).toFixed(1) + '" font-family="Inter, sans-serif" font-size="9" fill="#7a8098">$100k</text>'
+                + '<circle cx="' + X(0).toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="2" fill="#7a8098"/>'
+                + '<polyline points="' + pts(spyUsd) + '" fill="none" stroke="#8b95a7" stroke-opacity="0.5" stroke-width="1.5"/>'
+                + '<polyline points="' + pts(botUsd) + '" fill="none" stroke="#00d9ff" stroke-width="2"/>'
+                + '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="3" fill="#00d9ff"/>'
+                + '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="2.5" fill="#8b95a7"/>'
+                + '<text x="' + (bx + 9).toFixed(0) + '" y="' + lby.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#00d9ff">' + fmt(botPct) + '</text>'
+                + '<text x="' + (sx + 9).toFixed(0) + '" y="' + lsy.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8b95a7">' + fmt(spyPct) + '</text>'
+                + '</svg>';
+        }
+
+        function heroChartHeight(w) { return w > 640 ? 130 : (w > 460 ? 112 : 100); }
+
+        async function buildHeroChart(currentBotUsd, currentBotPct, currentSpyPct) {
+            const cap = document.getElementById('race-caption');
+            if (cap && currentSpyPct != null && currentBotPct != null) {
+                const spread = currentBotPct - currentSpyPct;
+                cap.textContent = spread >= 0
+                    ? 'BOT LEADS BY +' + spread.toFixed(2) + '%'
+                    : 'BOT TRAILS BY ' + spread.toFixed(2) + '%';
+                cap.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                cap.classList.remove('skeleton', 'skeleton-text');
+            }
+            const wrap = document.getElementById('hero-chart');
+            if (!wrap || currentBotUsd == null) return;
             try {
                 const r = await fetch('portfolio_history.json?t=' + Date.now(), { cache: 'no-store' });
                 if (!r.ok) return;
                 const h = await r.json();
-                const pts = (h.checks || [])
+                const hist = (h.checks || [])
                     .filter(c => isFinite(c.portfolio_value) && isFinite(c.benchmark_value))
                     .map(c => ({ b: c.portfolio_value, s: c.benchmark_value }));
-                if (pts.length < 2) return;
-                const base = pts[0]; // era baseline check (both series start at 100k)
-                const bot = pts.map(p => (p.b / base.b - 1) * 100);
-                const spy = pts.map(p => (p.s / base.s - 1) * 100);
-                window._heroSparkData = [bot, spy];
-                wrap.style.display = ''; // unhide before measuring the canvas
-                drawHeroSpark(cv, bot, spy);
-            } catch (e) { /* decorative; stay hidden on failure */ }
+                if (!hist.length) return;
+                const spyNow = currentSpyPct != null
+                    ? SLEEVE_ERA_BASELINE * (1 + currentSpyPct / 100)
+                    : hist[hist.length - 1].s;
+                const spyPctForLabel = currentSpyPct != null
+                    ? currentSpyPct
+                    : (hist[hist.length - 1].s / SLEEVE_ERA_BASELINE - 1) * 100;
+                const botUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.b), [currentBotUsd]);
+                const spyUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.s), [spyNow]);
+                const W = Math.max(320, Math.round(wrap.clientWidth || 336));
+                wrap.dataset.chartW = String(W);
+                window._heroChartState = [botUsd, spyUsd, currentBotPct, spyPctForLabel];
+                wrap.innerHTML = heroChartSVG(botUsd, spyUsd, currentBotPct, spyPctForLabel, W, heroChartHeight(W));
+            } catch (e) { /* chart decorative; caption already set */ }
         }
 
-        function drawHeroSpark(cv, bot, spy) {
-            if (!cv || !bot || bot.length < 2) return;
-            const dpr = window.devicePixelRatio || 1;
-            const W = cv.clientWidth || 340, H = cv.clientHeight || 56;
-            cv.width = W * dpr; cv.height = H * dpr;
-            const ctx = cv.getContext('2d');
-            ctx.scale(dpr, dpr);
-            const pad = 5;
-            const all = bot.concat(spy);
-            let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
-            if (hi - lo < 0.5) { const m = (hi + lo) / 2; hi = m + 0.25; lo = m - 0.25; }
-            const X = i => pad + (W - 2 * pad) * (i / (bot.length - 1));
-            const Y = v => H - pad - (H - 2 * pad) * ((v - lo) / (hi - lo));
-            if (hi > 0 && lo < 0) { // era breakeven line
-                ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-                ctx.setLineDash([3, 4]);
-                ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(W - pad, Y(0)); ctx.stroke();
-                ctx.setLineDash([]);
-            }
-            function smooth(series) {
-                ctx.beginPath();
-                ctx.moveTo(X(0), Y(series[0]));
-                for (let i = 0; i < series.length - 1; i++) {
-                    const x0 = X(i), y0 = Y(series[i]), x1 = X(i + 1), y1 = Y(series[i + 1]);
-                    const mx = (x0 + x1) / 2;
-                    ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1);
-                }
-                ctx.stroke();
-            }
-            ctx.strokeStyle = 'rgba(139,149,167,0.55)'; // S&P ghost
-            ctx.lineWidth = 1.5;
-            smooth(spy);
-            const cyan = (getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan') || '').trim() || '#06b6d4';
-            ctx.strokeStyle = cyan;
-            ctx.lineWidth = 2;
-            smooth(bot);
-            ctx.fillStyle = cyan;
-            ctx.shadowColor = cyan; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.arc(X(bot.length - 1), Y(bot[bot.length - 1]), 3, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0;
-        }
+        // Re-render the hero chart when the card width changes (desktop / rotate).
+        let _heroChartResizeT = null;
         window.addEventListener('resize', () => {
-            if (window._heroSparkData) drawHeroSpark(document.getElementById('hero-spark'), window._heroSparkData[0], window._heroSparkData[1]);
+            clearTimeout(_heroChartResizeT);
+            _heroChartResizeT = setTimeout(() => {
+                const wrap = document.getElementById('hero-chart');
+                const st = window._heroChartState;
+                if (!wrap || !st) return;
+                const W = Math.max(320, Math.round(wrap.clientWidth || 336));
+                if (wrap.dataset.chartW === String(W)) return;
+                wrap.dataset.chartW = String(W);
+                wrap.innerHTML = heroChartSVG(st[0], st[1], st[2], st[3], W, heroChartHeight(W));
+            }, 150);
         });
 
         async function loadBotVoice() {
@@ -5766,8 +5786,19 @@ async function loadPnlAttribution() {
                     teaser = parts.slice(0, 2).join(' ').trim();
                 }
                 if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+                // Stale-note guard: a Friday note read on Monday must not say
+                // "Today" — swap a leading "Today" for the note's weekday.
+                const noteDate = new Date((latest.et_date || '') + 'T12:00:00');
+                if (latest.et_date && !isNaN(noteDate.getTime())) {
+                    const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+                    const etKey = etNow.getFullYear() + '-' + String(etNow.getMonth() + 1).padStart(2, '0') + '-' + String(etNow.getDate()).padStart(2, '0');
+                    if (latest.et_date !== etKey) {
+                        teaser = teaser.replace(/^Today\b/, 'On ' + noteDate.toLocaleDateString('en-US', { weekday: 'long' }));
+                        if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+                    }
+                }
                 document.getElementById('bot-voice-text').textContent = teaser;
-                const d = new Date((latest.et_date || '') + 'T12:00:00');
+                const d = noteDate;
                 document.getElementById('bot-voice-date').textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
@@ -5830,106 +5861,33 @@ async function loadPnlAttribution() {
                     }
                     pvEl.dataset.value = equity; // keeps applyLiveQuotes' tickFlash honest
                 }
-                loadHeroSparkline();
                 loadBotVoice();
 
-                const retBadge = document.getElementById('portfolio-return-badge');
-                const retEl = document.getElementById('portfolio-return');
-                const pnlEl = document.getElementById('portfolio-pnl');
-                const badgeLabel = document.getElementById('hero-badge-label');
-                if (badgeLabel) badgeLabel.textContent = 'today';
-                if (retEl) {
-                    retEl.textContent = (dispPos ? '▲ +' : '▼ ') + dispRet.toFixed(2) + '%';
-                    retEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(retEl);
-                }
-                if (pnlEl) {
-                    pnlEl.textContent = (dispPnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(dispPnl)).toLocaleString('en-US');
-                    pnlEl.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(pnlEl);
-                }
-                if (retBadge) {
-                    retBadge.style.color = dispPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    retBadge.style.background = dispPos ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)';
-                    retBadge.style.borderColor = dispPos ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255, 82, 82, 0.3)';
-                }
-
-                // Cash sub-line under the hero value (Robinhood 'buying power' pattern) —
-                // the only stat the owner keeps; day counter and position count removed.
-                const cashLine = document.getElementById('hero-cash-line');
-                if (cashLine) {
-                    const invested = Object.entries(s.holdings || {})
-                        .filter(([k]) => k !== 'CASH')
-                        .reduce((a, [, v]) => a + v, 0);
-                    const cash = (typeof s.cash === 'number') ? s.cash : (equity - invested);
-                    const cashPct = equity > 0 ? (cash / equity) * 100 : 0;
-                    cashLine.textContent = '$' + Math.round(cash).toLocaleString('en-US') + ' in cash · ' + cashPct.toFixed(0) + '% of book';
-                    cashLine.style.color = cash < 0 ? 'var(--accent-red)' : 'var(--text-muted)';
-                }
-
-                let sp = null, spRet = null, spValue = null;
+                let spRet = null;
                 if (miRes && miRes.ok) {
                     const mi = await miRes.json();
-                    sp = mi.indices && mi.indices['S&P 500'];
-                    if (sp) {
-                        spRet = sp.return_pct;
-                        // Derive the $ from the % on our own era baseline — immune to
-                        // stale/cached current_value normalization mismatches.
-                        spValue = spRet != null ? SLEEVE_ERA_BASELINE * (1 + spRet / 100) : sp.value;
-                    }
+                    const sp = mi.indices && mi.indices['S&P 500'];
+                    if (sp) spRet = sp.return_pct;
                 }
+                // Live SIP override so chart + caption match the live quote ticks.
+                if (lq && lq.spy && typeof lq.spy.return_pct === 'number') spRet = lq.spy.return_pct;
 
-                const spValueEl = document.getElementById('sp500Value');
-                const spReturnEl = document.getElementById('sp500Return');
-                const spStatus = document.getElementById('sp500Status');
-                if (spValueEl && spValue != null) {
-                    spValueEl.textContent = '$' + Math.round(spValue).toLocaleString('en-US');
-                    spValueEl.style.width = 'auto';
-                    rmSkeleton(spValueEl);
-                }
-                if (spReturnEl && spRet != null) {
-                    spReturnEl.textContent = (spRet >= 0 ? '+' : '') + spRet.toFixed(2) + '%';
-                    spReturnEl.style.color = spRet >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(spReturnEl);
-                }
-                if (spStatus) {
-                    spStatus.textContent = (spRet != null && spRet >= totalRet) ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = (spRet != null && spRet >= totalRet)
-                        ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = (spRet != null && spRet >= totalRet)
-                        ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(spStatus);
-                }
-
-                const stonkValueEl = document.getElementById('stonkAiValue');
-                const stonkReturnEl = document.getElementById('stonkAiReturn');
-                const stonkStatus = document.getElementById('stonkAiStatus');
-                if (stonkValueEl) {
-                    stonkValueEl.textContent = '$' + Math.round(equity).toLocaleString('en-US');
-                    stonkValueEl.style.width = 'auto';
-                    rmSkeleton(stonkValueEl);
-                }
-                if (stonkReturnEl) {
-                    stonkReturnEl.textContent = (totalPos ? '+' : '') + totalRet.toFixed(2) + '%';
-                    stonkReturnEl.style.color = totalPos ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(stonkReturnEl);
-                }
-                if (stonkStatus) {
-                    stonkStatus.textContent = (spRet == null || totalRet >= spRet) ? 'LEADING' : 'BEHIND';
-                    stonkStatus.style.background = (spRet == null || totalRet >= spRet)
-                        ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
-                    stonkStatus.style.color = (spRet == null || totalRet >= spRet)
-                        ? 'var(--accent-green)' : 'var(--accent-red)';
-                    rmSkeleton(stonkStatus);
-                }
-
-                const raceSpread = document.getElementById('race-spread');
-                if (raceSpread && spRet != null) {
-                    const spread = totalRet - spRet;
-                    raceSpread.textContent = spread >= 0
-                        ? '▲ +' + spread.toFixed(2) + '% ahead'
-                        : '▼ ' + spread.toFixed(2) + '% behind';
-                    raceSpread.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                // C1 hero (2026-12-21): chart + subject-named caption owned by
+                // buildHeroChart; stat line = Today (same daily basis as the
+                // retired hero badge) · Cash. Race cards / badge / cash line retired.
+                buildHeroChart(equity, totalRet, spRet);
+                // Today line under the value (timeframe grouping: now-info with the
+                // number, era-info with the chart). Same daily basis as the old badge.
+                const todayEl = document.getElementById('hero-today-line');
+                if (todayEl && lastEq) {
+                    const tc = isPos ? 'var(--accent-green)' : 'var(--accent-red)';
+                    const arrow = isPos ? '▲' : '▼';
+                    todayEl.style.color = tc;
+                    todayEl.innerHTML = 'TODAY ' + arrow + ' '
+                        + (isPos ? '+' : '') + botRet.toFixed(2) + '% ('
+                        + (dispPnl >= 0 ? '+$' : '-$') + Math.abs(Math.round(dispPnl)).toLocaleString('en-US')
+                        + ')';
+                    todayEl.classList.remove('skeleton', 'skeleton-text');
                 }
 
                 return true;
@@ -6736,7 +6694,7 @@ function updateDashboard(data, marketStatus) {
             // Sort by P&L percentage (best performers first)
             positions.sort((a, b) => b.unrealized_plpc - a.unrealized_plpc);
 
-            container.innerHTML = positions.map(pos => {
+            let cardsHtml = positions.map(pos => {
                 const isPositive = pos.unrealized_plpc >= 0;
                 const plClass = isPositive ? 'positive' : 'negative';
                 const sign = isPositive ? '+' : '';
@@ -6765,6 +6723,29 @@ function updateDashboard(data, marketStatus) {
                 </div>
                 `;
             }).join('');
+
+            // Cash row so the allocation visibly adds to 100% (Grok review 2026-12-21).
+            const acctData = window.lastPortfolioData || {};
+            const cashAmt = (typeof acctData.cash === 'number') ? acctData.cash
+                : (acctData.account && typeof acctData.account.cash === 'number' ? acctData.account.cash : null);
+            if (cashAmt !== null && totalPV && activeFilter === 'all') {
+                cardsHtml += `
+                <div class="holding-card" data-symbol="CASH" role="note" aria-label="Cash position" style="cursor:default;opacity:0.8;">
+                    <div class="holding-main">
+                        <div class="holding-symbol">CASH</div>
+                        <div class="holding-company">US Dollar</div>
+                        <div class="holding-shares">settled cash</div>
+                    </div>
+                    <div class="holding-sparkline" aria-hidden="true"></div>
+                    <div class="holding-metrics">
+                        <div class="holding-price" style="color:var(--text-secondary);">$${Math.round(cashAmt).toLocaleString('en-US')}</div>
+                        <div class="holding-pl" style="color:var(--text-muted);">—</div>
+                        <div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px;">${(cashAmt / totalPV * 100).toFixed(1)}% of book</div>
+                    </div>
+                </div>
+                `;
+            }
+            container.innerHTML = cardsHtml;
             console.log('Holdings cards updated successfully');
         }
 
@@ -8512,6 +8493,18 @@ function updateDashboard(data, marketStatus) {
                 pnlEl.style.color = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
                 pnlEl.classList.remove('skeleton', 'skeleton-text', 'skeleton-value', 'skeleton-badge');
             }
+            // C1: today line under the hero value (badge/stat-line elements retired).
+            const todayElLive = document.getElementById('hero-today-line');
+            if (todayElLive && totalReturn != null) {
+                const tcLive = isPositive ? 'var(--accent-green)' : 'var(--accent-red)';
+                const arrowLive = isPositive ? '▲' : '▼';
+                todayElLive.style.color = tcLive;
+                todayElLive.innerHTML = 'TODAY ' + arrowLive + ' '
+                    + (isPositive ? '+' : '') + totalReturn.toFixed(2) + '% ('
+                    + (totalPl >= 0 ? '+$' : '-$') + Math.abs(Math.round(totalPl)).toLocaleString('en-US')
+                    + ')';
+                todayElLive.classList.remove('skeleton', 'skeleton-text');
+            }
 
             // Race card (S&P vs Bot) + spread — same ids as updateRaceValues
             if (d.spy && d.spy.return_pct != null) {
@@ -8545,17 +8538,30 @@ function updateDashboard(data, marketStatus) {
                     raceSpread.textContent = spread >= 0 ? `▲ +${spread.toFixed(2)}% ahead` : `▼ ${spread.toFixed(2)}% behind`;
                     raceSpread.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
                 }
+                // C1: subject-named caption + throttled chart rebuild (race cards retired).
+                const capLive = document.getElementById('race-caption');
+                if (capLive && raceBotReturn != null) {
+                    capLive.textContent = spread >= 0 ? 'BOT LEADS BY +' + spread.toFixed(2) + '%' : 'BOT TRAILS BY ' + spread.toFixed(2) + '%';
+                    capLive.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                    capLive.classList.remove('skeleton', 'skeleton-text');
+                }
+                if (raceBotReturn != null && typeof buildHeroChart === 'function') {
+                    const nowMs = Date.now();
+                    if (!window._heroChartLastBuild || nowMs - window._heroChartLastBuild > 45000) {
+                        window._heroChartLastBuild = nowMs;
+                        buildHeroChart(d.portfolio_value, raceBotReturn, d.spy.return_pct);
+                    }
+                }
                 const spStatus = document.getElementById('sp500Status');
                 if (spStatus && raceBotReturn != null) {
-                    const spLeading = d.spy.return_pct >= raceBotReturn;
-                    spStatus.textContent = spLeading ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = spLeading ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = spLeading ? 'var(--accent-green)' : 'var(--accent-red)';
+                    spStatus.textContent = 'MARKET';
+                    spStatus.style.background = 'rgba(255,255,255,0.08)';
+                    spStatus.style.color = 'var(--text-muted)';
                 }
                 const stonkStatus = document.getElementById('stonkAiStatus');
                 if (stonkStatus && raceBotReturn != null) {
                     const botLeading = raceBotReturn >= d.spy.return_pct;
-                    stonkStatus.textContent = botLeading ? 'LEADING' : 'BEHIND';
+                    stonkStatus.textContent = botLeading ? 'AHEAD' : 'BEHIND';
                     stonkStatus.style.background = botLeading ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
                     stonkStatus.style.color = botLeading ? 'var(--accent-green)' : 'var(--accent-red)';
                 }
@@ -8718,13 +8724,9 @@ function updateDashboard(data, marketStatus) {
                         : '0 0 10px rgba(239,68,68,0.4)';
                 }
                 if (spStatus) {
-                    spStatus.textContent = spReturn >= stonkReturn ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = spReturn >= stonkReturn
-                        ? 'rgba(34,197,94,0.2)'
-                        : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = spReturn >= stonkReturn
-                        ? 'var(--accent-green)'
-                        : 'var(--accent-red)';
+                    spStatus.textContent = 'MARKET';
+                    spStatus.style.background = 'rgba(255,255,255,0.08)';
+                    spStatus.style.color = 'var(--text-muted)';
                     spStatus.classList.remove('skeleton', 'skeleton-badge');
                 }
 
@@ -8750,7 +8752,7 @@ function updateDashboard(data, marketStatus) {
                         : 'linear-gradient(90deg, #ef4444, #f87171)';
                 }
                 if (stonkStatus) {
-                    stonkStatus.textContent = stonkReturn >= spReturn ? 'LEADING' : 'BEHIND';
+                    stonkStatus.textContent = stonkReturn >= spReturn ? 'AHEAD' : 'BEHIND';
                     stonkStatus.style.background = stonkReturn >= spReturn
                         ? 'rgba(34,197,94,0.2)'
                         : 'rgba(239,68,68,0.2)';
@@ -8849,7 +8851,7 @@ function updateDashboard(data, marketStatus) {
 
         // Handle hash on page load
         function handleInitialHash() {
-            const hash = window.location.hash.replace('#', '');
+            const hash = window.__initialHash || window.location.hash.replace('#', '');
             if (!hash) return;
 
             const validTabs = ['overview', 'holdings', 'watchlist', 'about'];
@@ -9199,10 +9201,10 @@ function updateDashboard(data, marketStatus) {
         window.addEventListener('DOMContentLoaded', function() {
             window.scrollTo({ top: 0, behavior: 'instant' });
             // Preserve tab hashes, clear legacy section hashes
-            const hash = window.location.hash.replace('#', '');
+            const hash = window.__initialHash || window.location.hash.replace('#', '');
             const validTabs = ['overview', 'holdings', 'watchlist', 'about'];
             if (hash && !validTabs.includes(hash)) {
-                history.replaceState(null, null, window.location.pathname + window.location.search);
+                window.__initialHash = ''; // unknown/legacy anchor: stay at top
             }
             // Restore active tab or scroll to section from hash
             handleInitialHash();
@@ -9219,24 +9221,26 @@ function updateDashboard(data, marketStatus) {
                 const teaser = document.getElementById('radar-teaser-regime');
                 if (!teaser || !data.regime) return;
                 const fgi = data.fear_greed_index ?? data.risk_appetite_index ?? 0;
-                const conf = data.confidence ?? 'Medium';
                 const regime = data.regime || data.signal_label || '—';
                 const sigWord = String(data.signal || regime).toLowerCase();
-                const color = sigWord.includes('accumul') || sigWord.includes('buy') ? '#00d084'
-                    : sigWord.includes('trim') || sigWord.includes('reduce') ? '#ffc107'
-                    : sigWord.includes('defend') || sigWord.includes('sell') ? '#ff4757'
-                    : '#00d9ff';
-                const fgShort = String(data.fear_greed_label || '').split('/')[0].trim();
-                teaser.innerHTML = `
-                    <span style="color:${color};font-weight:700;">${regime}</span>
-                    &middot; Market mood: ${Math.round(fgi)}/100${fgShort ? ' ' + fgShort : ''}
-                    <span style="color:var(--text-muted);margin-left:0.4rem;">${conf} confidence</span>
-                `;
+                const mood = (data.fear_greed_label || 'Neutral').toString().split('/')[0].trim();
+                // Plain-language stock allocation from portfolio_data if available, else from regime heuristic.
+                let stockPct = data.equity_pct || data.stock_pct || data.exposure_target;
+                if (stockPct == null) {
+                    // Map regime to approximate equity exposure for narrative.
+                    if (sigWord.includes('accumul') || sigWord.includes('buy')) stockPct = 100;
+                    else if (sigWord.includes('defend') || sigWord.includes('sell')) stockPct = 35;
+                    else if (sigWord.includes('trim') || sigWord.includes('reduce')) stockPct = 70;
+                    else stockPct = 90; // caution / hold
+                }
+                const stockPctNum = Math.round(parseFloat(stockPct) || 0);
+                teaser.innerHTML = `Fear &amp; Greed reads <b>${Math.round(fgi)} · ${mood}</b>. The bot holds about <b>${stockPctNum}% in stocks</b>, with the rest in safer assets.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
             }
         }
+
 
         // Also scroll to top on beforeunload to reset position
         window.addEventListener('beforeunload', function() {
@@ -10230,6 +10234,11 @@ function updateDashboard(data, marketStatus) {
             const tw = tooltip.offsetWidth;
             if (left + tw > window.innerWidth - 16) left = window.innerWidth - tw - 16;
             if (top + tooltip.offsetHeight > window.innerHeight - 16) top = rect.top - tooltip.offsetHeight - 8;
+            // Clamp into the viewport: on small screens neither below nor above
+            // the trigger may fit, and an unclamped negative top renders the
+            // tooltip off-screen with no way to reach it.
+            if (top < 8) top = 8;
+            if (left < 8) left = 8;
             tooltip.style.top = top + 'px';
             tooltip.style.left = left + 'px';
 
@@ -12572,12 +12581,15 @@ function updateDashboard(data, marketStatus) {
                 color: var(--text-secondary);
                 line-height: 1.5;
                 max-width: 280px;
+                max-height: calc(100vh - 32px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
                 z-index: 10010;
                 box-shadow: 0 8px 24px rgba(0,0,0,0.4);
                 opacity: 0;
                 transform: translateY(4px);
                 transition: opacity 0.2s, transform 0.2s;
-                pointer-events: none;
+                pointer-events: auto;
             `;
 
             tooltip.innerHTML = `
@@ -12618,6 +12630,11 @@ function updateDashboard(data, marketStatus) {
             const tw = tooltip.offsetWidth;
             if (left + tw > window.innerWidth - 16) left = window.innerWidth - tw - 16;
             if (top + tooltip.offsetHeight > window.innerHeight - 16) top = rect.top - tooltip.offsetHeight - 8;
+            // Clamp into the viewport: on small screens neither below nor above
+            // the trigger may fit, and an unclamped negative top renders the
+            // tooltip off-screen with no way to reach it.
+            if (top < 8) top = 8;
+            if (left < 8) left = 8;
             tooltip.style.top = top + 'px';
             tooltip.style.left = left + 'px';
 
@@ -13296,17 +13313,6 @@ async function showStockDetail(symbol, isRefresh = false) {
 
         <!-- FOOTER -->
         <footer id="site-footer" style="border-top: 1px solid var(--border); padding: 1rem 0.75rem 1.5rem; text-align: center;">
-            <div class="footer-social-label">Follow StonkBOT.AI</div>
-            <div class="footer-social" aria-label="Social links">
-                <a class="footer-social-link" href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer" aria-label="Follow StonkBOT.AI on X">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    <span>@stonkbotai</span>
-                </a>
-                <a class="footer-social-link" href="https://www.instagram.com/stonkbot.ai/" target="_blank" rel="noopener noreferrer" aria-label="Follow StonkBOT.AI on Instagram">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    <span>stonkbot.ai</span>
-                </a>
-            </div>
             <div style="font-size: 0.6rem; color: var(--text-muted); line-height: 1.6;">Data &amp; execution: Alpaca · Strategy: Market Radar-guided dual momentum</div>
             <div style="max-width: 680px; margin: 0.25rem auto 0; font-size: 0.55rem; color: var(--text-muted); line-height: 1.55;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#" aria-controls="global-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('global-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;" style="color:var(--text-secondary);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14);">Full disclaimer</a></div>
             <div id="global-full-disclaimer" style="display:none;max-width:680px;margin:0.35rem auto 0;font-size:0.55rem;color:var(--text-muted);line-height:1.55;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>

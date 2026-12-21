@@ -324,9 +324,14 @@ def thinking_allocation_issue(text: str, stocks_pct: float, shy_pct: float,
 
 
 def _check_sleeve_rank_consistency(signal: dict, sw: dict, popup: dict) -> list[str]:
-    """Ensure popup ranks match the current sleeve watchlist and incoming ranks are <=8."""
+    """Ensure popup ranks match the current sleeve watchlist and incoming ranks are <=8.
+
+    Current holdings above rank 12 are allowed only if they are already queued
+    as outgoing (the engine is in the process of exiting them).
+    """
     issues: list[str] = []
     ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
+    outgoing = set(signal.get("outgoing", []))
     for s in signal.get("incoming", []):
         r = ranks.get(s)
         if r is None:
@@ -334,7 +339,7 @@ def _check_sleeve_rank_consistency(signal: dict, sw: dict, popup: dict) -> list[
         elif r > 8:
             issues.append(f"incoming {s} at rank {r} exceeds entry threshold 8 (backfill regression)")
     for s in signal.get("current", []):
-        if s in ("CASH", "SHY", "QQQ", "GLD", "TLT"):
+        if s in ("CASH", "SHY", "QQQ", "GLD", "TLT") or s in outgoing:
             continue
         r = ranks.get(s)
         if r is None:
