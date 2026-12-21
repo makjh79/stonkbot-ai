@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-expanded-bulletins-v66';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-bulletin-redesign-v67';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3946,21 +3946,28 @@
             <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
-                .bulletin-card{margin-top:0.75rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;}
-                .bulletin-row{display:flex;align-items:center;gap:0.75rem;padding:0.68rem 0.85rem;text-decoration:none;transition:background .2s ease;}
-                .bulletin-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.06);}
-                .bulletin-row:hover{background:rgba(6,182,212,0.07);}
-                .bulletin-icon{width:34px;height:34px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+                .bulletin-card{margin-top:0.85rem;}
+                .bulletin-row{display:flex;align-items:center;gap:0.85rem;padding:0.95rem 0.25rem;text-decoration:none;transition:background .2s ease;border-bottom:none;}
+                .bulletin-row:hover{background:rgba(255,255,255,0.03);border-radius:10px;}
+                .bulletin-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.10);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);}
+                .bulletin-icon svg{width:14px;height:14px;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
-                .bulletin-title{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.12rem;color:var(--text-primary);}
-                .bulletin-line{font-size:0.78rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
+                .bulletin-title{font-size:0.68rem;font-weight:500;color:var(--text-muted);margin-bottom:0.12rem;letter-spacing:0.02em;}
+                .bulletin-line{font-size:0.82rem;color:var(--text-primary);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
+                .social-bulletin{display:flex;align-items:center;justify-content:space-between;gap:0.85rem;padding:0.95rem 0.25rem;text-decoration:none;transition:background .2s ease;}
+                .social-bulletin:hover{background:rgba(255,255,255,0.03);border-radius:10px;}
+                .social-bulletin .left{display:flex;align-items:center;gap:0.85rem;}
+                .social-bulletin .icons{display:flex;align-items:center;gap:1.1rem;}
+                .social-bulletin .icons a{display:flex;align-items:center;justify-content:center;color:var(--text-secondary);text-decoration:none;transition:color .2s ease;}
+                .social-bulletin .icons a:hover{color:var(--accent-cyan);}
+                .social-bulletin .icons svg{width:20px;height:20px;}
             </style>
             <div class="bulletin-card">
                 <!-- 1. Latest trade / portfolio action -->
                 <a href="performance.html#trades" id="bot-trade-link" class="bulletin-row" style="display:none;">
-                    <div class="bulletin-icon" style="background:rgba(0,208,132,0.12);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00d084" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title" id="bot-trade-title">Latest move</div>
@@ -3971,8 +3978,8 @@
 
                 <!-- 2. Bot vs S&P 500 snapshot -->
                 <a href="performance.html" id="bot-vs-link" class="bulletin-row" style="display:none;">
-                    <div class="bulletin-icon" style="background:rgba(168,85,247,0.12);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title">Bot vs the S&P 500</div>
@@ -3984,7 +3991,7 @@
                 <!-- 3. Bot's day note -->
                 <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
                     <div class="bulletin-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
@@ -3995,8 +4002,8 @@
 
                 <!-- 4. Market Radar -->
                 <a href="market-analyzer.html" class="bulletin-row">
-                    <div class="bulletin-icon" style="background:rgba(255,107,53,0.12);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title">Market Radar</div>
@@ -4004,22 +4011,30 @@
                     </div>
                     <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
-            </div>
 
-            <!-- Social follow footer row -->
-            <div class="social-follow-footer" style="margin-top:1rem;text-align:center;">
-                <div style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.55rem;">Follow us on</div>
-                <div style="display:flex;align-items:center;justify-content:center;gap:1.4rem;">
-                    <a href="https://x.com/stonkbotai" target="_blank" rel="noopener" aria-label="Follow on X" style="display:flex;align-items:center;justify-content:center;color:#8b92a8;transition:color .2s ease;text-decoration:none;" onmouseover="this.style.color='var(--accent-cyan)'" onmouseout="this.style.color='#8b92a8'">
-                        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </a>
-                    <a href="https://instagram.com/stonkbot.ai" target="_blank" rel="noopener" aria-label="Follow on Instagram" style="display:flex;align-items:center;justify-content:center;color:#8b92a8;transition:color .2s ease;text-decoration:none;" onmouseover="this.style.color='var(--accent-cyan)'" onmouseout="this.style.color='#8b92a8'">
-                        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    </a>
+                <!-- Social follow row -->
+                <div class="social-bulletin">
+                    <div class="left">
+                        <div class="bulletin-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <div class="bulletin-text">
+                            <div class="bulletin-title">Follow us</div>
+                            <div class="bulletin-line">Updates on X and Instagram.</div>
+                        </div>
+                    </div>
+                    <div class="icons">
+                        <a href="https://x.com/stonkbotai" target="_blank" rel="noopener" aria-label="Follow on X">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://instagram.com/stonkbot.ai" target="_blank" rel="noopener" aria-label="Follow on Instagram">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                    </div>
                 </div>
             </div>
 
-            <div style="margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid rgba(255,255,255,0.08);font-size:0.52rem;color:var(--text-muted);line-height:1.45;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#site-footer" aria-controls="overview-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('overview-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;" style="color:var(--text-secondary);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14);">Full disclaimer</a></div>
+            <div style="margin-top:0.8rem;font-size:0.52rem;color:var(--text-muted);line-height:1.45;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#site-footer" aria-controls="overview-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('overview-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;" style="color:var(--text-secondary);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14);">Full disclaimer</a></div>
             <div id="overview-full-disclaimer" style="display:none;margin-top:0.35rem;font-size:0.52rem;color:var(--text-muted);line-height:1.5;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
 
         </div>
