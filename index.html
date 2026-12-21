@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-tooltip-viewport-clamp-v33';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-grok-review-batch-v34';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3953,9 +3953,14 @@
             </div>
 
 
+            <div style="font-size: 0.68rem; color: var(--text-muted); margin: -0.3rem 0 0.9rem; line-height: 1.45; text-align: center;">
+                Autonomous momentum paper bot · every position &amp; trade public · <a href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Follow @stonkbotai</a>
+            </div>
+
             <!-- Bot vs Market comparison -->
-            <div style="text-align: left; margin-bottom: 0.4rem;">
-                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;">Bot vs. Market</div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;">Bot vs. Market · since reset</div>
+                <span id="race-spread" style="font-size: 0.85rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-primary);">--</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                 <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 0.625rem 0.75rem; text-align: center;">
@@ -3971,10 +3976,7 @@
                     <span id="stonkAiStatus" class="skeleton skeleton-badge" style="display: inline-block; padding: 0.2rem 0.5rem; background: rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; min-width: 45px;">&nbsp;</span>
                 </div>
             </div>
-            <div id="race-comparison" style="margin-top: 0.625rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; text-align: center;">
-                <span style="font-size: 0.7rem; color: var(--text-muted);">Bot vs. S&P 500: </span>
-                <span id="race-spread" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace;">--</span>
-            </div>
+
 
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
@@ -5769,8 +5771,19 @@ async function loadPnlAttribution() {
                     teaser = parts.slice(0, 2).join(' ').trim();
                 }
                 if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+                // Stale-note guard: a Friday note read on Monday must not say
+                // "Today" — swap a leading "Today" for the note's weekday.
+                const noteDate = new Date((latest.et_date || '') + 'T12:00:00');
+                if (latest.et_date && !isNaN(noteDate.getTime())) {
+                    const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+                    const etKey = etNow.getFullYear() + '-' + String(etNow.getMonth() + 1).padStart(2, '0') + '-' + String(etNow.getDate()).padStart(2, '0');
+                    if (latest.et_date !== etKey) {
+                        teaser = teaser.replace(/^Today\b/, 'On ' + noteDate.toLocaleDateString('en-US', { weekday: 'long' }));
+                        if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+                    }
+                }
                 document.getElementById('bot-voice-text').textContent = teaser;
-                const d = new Date((latest.et_date || '') + 'T12:00:00');
+                const d = noteDate;
                 document.getElementById('bot-voice-date').textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
@@ -5896,11 +5909,9 @@ async function loadPnlAttribution() {
                     rmSkeleton(spReturnEl);
                 }
                 if (spStatus) {
-                    spStatus.textContent = (spRet != null && spRet >= totalRet) ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = (spRet != null && spRet >= totalRet)
-                        ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = (spRet != null && spRet >= totalRet)
-                        ? 'var(--accent-green)' : 'var(--accent-red)';
+                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.style.background = 'rgba(255,255,255,0.08)';
+                    spStatus.style.color = 'var(--text-muted)';
                     rmSkeleton(spStatus);
                 }
 
@@ -5918,7 +5929,7 @@ async function loadPnlAttribution() {
                     rmSkeleton(stonkReturnEl);
                 }
                 if (stonkStatus) {
-                    stonkStatus.textContent = (spRet == null || totalRet >= spRet) ? 'LEADING' : 'BEHIND';
+                    stonkStatus.textContent = (spRet == null || totalRet >= spRet) ? 'AHEAD' : 'BEHIND';
                     stonkStatus.style.background = (spRet == null || totalRet >= spRet)
                         ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
                     stonkStatus.style.color = (spRet == null || totalRet >= spRet)
@@ -6739,7 +6750,7 @@ function updateDashboard(data, marketStatus) {
             // Sort by P&L percentage (best performers first)
             positions.sort((a, b) => b.unrealized_plpc - a.unrealized_plpc);
 
-            container.innerHTML = positions.map(pos => {
+            let cardsHtml = positions.map(pos => {
                 const isPositive = pos.unrealized_plpc >= 0;
                 const plClass = isPositive ? 'positive' : 'negative';
                 const sign = isPositive ? '+' : '';
@@ -6768,6 +6779,29 @@ function updateDashboard(data, marketStatus) {
                 </div>
                 `;
             }).join('');
+
+            // Cash row so the allocation visibly adds to 100% (Grok review 2026-12-21).
+            const acctData = window.lastPortfolioData || {};
+            const cashAmt = (typeof acctData.cash === 'number') ? acctData.cash
+                : (acctData.account && typeof acctData.account.cash === 'number' ? acctData.account.cash : null);
+            if (cashAmt !== null && totalPV && activeFilter === 'all') {
+                cardsHtml += `
+                <div class="holding-card" data-symbol="CASH" role="note" aria-label="Cash position" style="cursor:default;opacity:0.8;">
+                    <div class="holding-main">
+                        <div class="holding-symbol">CASH</div>
+                        <div class="holding-company">US Dollar</div>
+                        <div class="holding-shares">settled cash</div>
+                    </div>
+                    <div class="holding-sparkline" aria-hidden="true"></div>
+                    <div class="holding-metrics">
+                        <div class="holding-price" style="color:var(--text-secondary);">$${Math.round(cashAmt).toLocaleString('en-US')}</div>
+                        <div class="holding-pl" style="color:var(--text-muted);">—</div>
+                        <div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px;">${(cashAmt / totalPV * 100).toFixed(1)}% of book</div>
+                    </div>
+                </div>
+                `;
+            }
+            container.innerHTML = cardsHtml;
             console.log('Holdings cards updated successfully');
         }
 
@@ -8550,15 +8584,14 @@ function updateDashboard(data, marketStatus) {
                 }
                 const spStatus = document.getElementById('sp500Status');
                 if (spStatus && raceBotReturn != null) {
-                    const spLeading = d.spy.return_pct >= raceBotReturn;
-                    spStatus.textContent = spLeading ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = spLeading ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = spLeading ? 'var(--accent-green)' : 'var(--accent-red)';
+                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.style.background = 'rgba(255,255,255,0.08)';
+                    spStatus.style.color = 'var(--text-muted)';
                 }
                 const stonkStatus = document.getElementById('stonkAiStatus');
                 if (stonkStatus && raceBotReturn != null) {
                     const botLeading = raceBotReturn >= d.spy.return_pct;
-                    stonkStatus.textContent = botLeading ? 'LEADING' : 'BEHIND';
+                    stonkStatus.textContent = botLeading ? 'AHEAD' : 'BEHIND';
                     stonkStatus.style.background = botLeading ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
                     stonkStatus.style.color = botLeading ? 'var(--accent-green)' : 'var(--accent-red)';
                 }
@@ -8721,13 +8754,9 @@ function updateDashboard(data, marketStatus) {
                         : '0 0 10px rgba(239,68,68,0.4)';
                 }
                 if (spStatus) {
-                    spStatus.textContent = spReturn >= stonkReturn ? 'LEADING' : 'BEHIND';
-                    spStatus.style.background = spReturn >= stonkReturn
-                        ? 'rgba(34,197,94,0.2)'
-                        : 'rgba(239,68,68,0.2)';
-                    spStatus.style.color = spReturn >= stonkReturn
-                        ? 'var(--accent-green)'
-                        : 'var(--accent-red)';
+                    spStatus.textContent = 'BENCHMARK';
+                    spStatus.style.background = 'rgba(255,255,255,0.08)';
+                    spStatus.style.color = 'var(--text-muted)';
                     spStatus.classList.remove('skeleton', 'skeleton-badge');
                 }
 
@@ -8753,7 +8782,7 @@ function updateDashboard(data, marketStatus) {
                         : 'linear-gradient(90deg, #ef4444, #f87171)';
                 }
                 if (stonkStatus) {
-                    stonkStatus.textContent = stonkReturn >= spReturn ? 'LEADING' : 'BEHIND';
+                    stonkStatus.textContent = stonkReturn >= spReturn ? 'AHEAD' : 'BEHIND';
                     stonkStatus.style.background = stonkReturn >= spReturn
                         ? 'rgba(34,197,94,0.2)'
                         : 'rgba(239,68,68,0.2)';

@@ -33,6 +33,8 @@ from pathlib import Path
 
 import requests
 
+from narrative_guard import thinking_allocation_issue
+
 BASE = Path(os.environ.get("STONKBOT_BOT_DIR", "/opt/stonk-ai"))
 DATA = Path(os.environ.get("STONKBOT_DATA_DIR", BASE))
 WEB = Path(os.environ.get("STONKBOT_WEB_DIR", "/var/www/hedge-fund-website"))
@@ -93,8 +95,8 @@ Voice (this matters most): a professional investment advisor walking a retail cl
 How the strategy works (never name indicators): 25 stocks are ranked by momentum after every close; a name is bought once it reaches the top 8, held until it falls past 12, and the book holds 10 names.
 
 Today's facts ({facts['label']} close):
-- Book: {facts['n_held']} names, equity ${facts['equity_k']}, cash {facts['cash_pct']}%.
-- Market posture: {facts['posture']} — {facts['stock_pct']} of the target allocation is in stocks, with the remainder in short-term Treasuries (SHY). Use this posture exactly as written; do not describe the portfolio as defensive unless the posture says defensive.
+- Book: {facts['n_held']} names, equity ${facts['equity_k']}. Current allocation: {facts['stk_pct']}% stocks, {facts['shy_pct']}% short-term Treasuries (SHY), {facts['cash_pct']}% cash. Use these exact numbers when you describe how the book is split — never round them into words like 'half', 'mostly', or 'the rest'.
+- Market posture: {facts['posture']} The target stock sleeve is {facts['stock_pct']} of the book; the defensive gate can hold actual stock exposure below target while new buys are blocked, leaving the unfilled portion in cash. Do not describe the portfolio as defensive unless the posture says defensive.
 - Trades executed today, with reasons and ranks: {facts['trades'] or 'none'}
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
@@ -107,6 +109,7 @@ Rules:
 - If nothing happened, say so plainly — honesty over drama. Quiet days are the strategy working.
 - Mention specific tickers only when they were traded or sit on a decision boundary; skip the rest.
 - Do not state the book is 'mostly parked in short-term Treasuries' unless the posture above explicitly says defensive.
+- When you mention the allocation, give the real three-way split (stocks / Treasuries / cash) with the numbers above; never claim the non-stock portion is all in Treasuries when cash is significant.
 - Do not reuse openings or phrasing from recent notes:
 {prior}
 
@@ -423,24 +426,25 @@ def main() -> None:
     # ---- deterministic day-note builder --------------------------------------
     def _summarize_trades(sell_recs, buy_recs, out_set, inc_set):
         """Return a concise, non-repetitive trade summary."""
-        sells = []
-        for sym, rec in sell_recs.items():
-            sells.append(advisor_sell(sym, rec, out_set, by_sym.get(sym)))
+        sell_items = [(sym, advisor_sell(sym, rec, out_set, by_sym.get(sym)))
+                      for sym, rec in sell_recs.items()]
         buys = []
         for sym, rec in buy_recs.items():
             buys.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
-        if not sells and not buys:
+        if not sell_items and not buys:
             return "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
         parts = []
-        # Group similar trims to avoid repetition.
-        outgoing = [s for s in sells if s.startswith("sold ")]
-        trims = [s for s in sells if s.startswith("trimmed ")]
+        # Group similar trims to avoid repetition. Symbols come from the trade
+        # keys, not from parsing the rendered sentence (the old parsing turned
+        # "trimmed a small slice of AMD" into "a").
+        outgoing = [txt for _, txt in sell_items if txt.startswith("sold ") or txt.startswith("exited ")]
+        trims = [(sym, txt) for sym, txt in sell_items if txt.startswith("trimmed ")]
         if trims:
             if len(trims) > 3:
-                syms = ", ".join([s.split("(")[0].strip().replace("trimmed ", "").split()[0] for s in trims])
+                syms = ", ".join(sym for sym, _ in trims)
                 parts.append(f"trimmed {syms} — small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive")
             else:
-                parts.append("; ".join(trims))
+                parts.append("; ".join(txt for _, txt in trims))
         if outgoing:
             parts.append("; ".join(outgoing))
         if buys:
@@ -463,17 +467,28 @@ def main() -> None:
     else:
         parts.append("No new orders are queued. ")
 
-    # Stance follows the actual sleeve stock allocation, not just the defensive ETF ticker.
+    # Stance follows the target sleeve posture; the book's actual three-way
+    # split is stated separately so the note never implies the non-stock
+    # portion is all in Treasuries while the defensive gate leaves it in cash.
     stock_pct = signal.get("stock_pct") or (1.0 - cash_pct / 100.0 if equity else 0.5)
+    holdings = state.get("holdings", {})
+    shy_val = holdings.get("SHY") or 0
+    stock_val = sum(v for k, v in holdings.items() if k not in ("CASH", "SHY"))
+    stk_pct = (stock_val / equity * 100) if equity else 0
+    shy_pct = (shy_val / equity * 100) if equity else 0
     if stock_pct >= 0.70:
         stance = "the strategy is in an Accumulate posture, leaning heavily into leading stocks"
     elif stock_pct >= 0.55:
-        stance = "the strategy holds a balanced mix of leading stocks and defensive Treasuries"
+        stance = "the strategy holds a balanced mix of leading stocks and defensive assets"
     elif stock_pct >= 0.40:
-        stance = "the strategy is leaning defensive, with a smaller stock sleeve and the rest parked in short-term Treasuries (SHY)"
+        stance = "the strategy is leaning defensive, keeping the stock sleeve small until the gate reopens"
     else:
-        stance = "the strategy stays defensive, with most of the book parked in short-term Treasuries (SHY)"
-    parts.append(f"The book holds {n_held} names with {cash_pct:.1f}% in cash, and {stance}.")
+        stance = "the strategy stays defensive until conditions improve"
+    parts.append(
+        f"The book holds {n_held} names: about {stk_pct:.0f}% in stocks, "
+        f"{shy_pct:.0f}% in short-term Treasuries (SHY), and {cash_pct:.0f}% in cash. "
+        f"{stance[0].upper() + stance[1:]}."
+    )
 
     det_text = "".join(parts)
     posture_word = "defensive" if stock_pct < 0.55 else ("balanced" if stock_pct < 0.70 else "accumulate")
@@ -491,12 +506,20 @@ def main() -> None:
     if existing_digest:
         old_stock_pct = existing_digest.get("stock_pct")
         old_gate = existing_digest.get("gate")
+        old_cash_pct = existing_digest.get("cash_pct")
         if old_stock_pct is not None and abs(float(old_stock_pct) - stock_pct) > 0.02:
             digest_stale = True
             print(f"[thinking-sleeve] digest stock_pct changed {old_stock_pct:.0%} -> {stock_pct:.0%}; regenerating")
         if old_gate is not None and old_gate != gate:
             digest_stale = True
             print(f"[thinking-sleeve] digest gate changed {old_gate} -> {gate}; regenerating")
+        if old_cash_pct is not None and abs(float(old_cash_pct) - cash_pct) > 3:
+            digest_stale = True
+            print(f"[thinking-sleeve] digest cash_pct changed {float(old_cash_pct):.1f} -> {cash_pct:.1f}; regenerating")
+        alloc_issue = thinking_allocation_issue(existing_digest.get("text", ""), stk_pct, shy_pct, cash_pct)
+        if alloc_issue:
+            digest_stale = True
+            print(f"[thinking-sleeve] digest allocation mismatch ({alloc_issue}); regenerating")
 
     if existing_digest and not digest_stale:
         # Already narrated today and regime is unchanged: reuse the same note for the diary
@@ -504,9 +527,16 @@ def main() -> None:
         note_text = existing_digest.get("text", det_text)
         print("[thinking-sleeve] day note: reused existing digest")
     else:
+        if existing_digest:
+            # add() skips ids that already exist, so a stale digest must be
+            # dropped first or the regeneration below silently no-ops and the
+            # stale text persists forever.
+            entries[:] = [e for e in entries if e.get("id") != f"digest-{today}"]
+            existing_ids.discard(f"digest-{today}")
         prior_notes = [e.get("text", "") for e in entries if e.get("type") == "digest"]
         facts = {
             "label": label, "n_held": n_held, "cash_pct": f"{cash_pct:.1f}",
+            "stk_pct": f"{stk_pct:.0f}", "shy_pct": f"{shy_pct:.0f}",
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
             "stock_pct": f"{stock_pct*100:.0f}%", "posture": stance,
             "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
@@ -533,6 +563,7 @@ def main() -> None:
     for e in new_entries:
         if e.get("id") == f"digest-{today}":
             e["stock_pct"] = round(stock_pct, 4)
+            e["cash_pct"] = round(cash_pct, 2)
             e["gate"] = gate
 
     n_trades_today = len(trades_today["BUY"]) + len(trades_today["SELL"]) if trades_today else 0

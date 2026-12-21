@@ -261,6 +261,55 @@ from datetime import timedelta
 # ---------------------------------------------------------------------------
 # Cross-page consistency checks
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Thinking-note allocation integrity
+# ---------------------------------------------------------------------------
+def thinking_allocation_issue(text: str, stocks_pct: float, shy_pct: float,
+                              cash_pct: float) -> str | None:
+    """Check a thinking-note's allocation description against the actual book.
+
+    Catches two failure modes seen in the wild (Grok review 2026-12-21):
+      - explicit percentages that don't match the real split, and
+      - paraphrases ("half in stocks", "the rest in Treasuries") that were
+        derived from the TARGET sleeve while the actual book sat mostly in
+        cash because the defensive gate blocked new buys.
+
+    Returns a reason string on mismatch, else None. Tolerances absorb normal
+    price drift between the note's close date and the current state.
+    """
+    low = text.lower()
+
+    def _mismatch(kind: str, stated: float, actual: float, tol: float) -> str | None:
+        return (f"stated {kind} {stated}% vs actual {actual:.1f}%"
+                if abs(stated - actual) > tol else None)
+
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%\s*(?:of the (?:book|portfolio)\s+)?in cash", low):
+        r = _mismatch("cash", float(m.group(1)), cash_pct, 3.5)
+        if r:
+            return r
+    for m in re.finditer(r"cash[^%.]{0,20}?(\d+(?:\.\d+)?)\s*%", low):
+        r = _mismatch("cash", float(m.group(1)), cash_pct, 3.5)
+        if r:
+            return r
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%\s*(?:of the (?:book|portfolio)\s+)?in stocks", low):
+        r = _mismatch("stocks", float(m.group(1)), stocks_pct, 4.0)
+        if r:
+            return r
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%\s*(?:of the (?:book|portfolio)\s+)?in (?:short-term\s+)?treasuries", low):
+        r = _mismatch("Treasuries", float(m.group(1)), shy_pct, 4.0)
+        if r:
+            return r
+    if re.search(r"\b(?:roughly|about|around)?\s*half\b[^.]*\bin stocks", low):
+        if not (38 <= stocks_pct <= 62):
+            return f"'half in stocks' claim vs actual {stocks_pct:.1f}% stocks"
+    if re.search(r"(?:rest|remainder)\b[^.]*(?:parked\s+)?in (?:short-term\s+)?treasuries"
+                 r"|most(?:ly)?\b[^.]*parked in (?:short-term\s+)?treasuries", low):
+        if shy_pct < cash_pct - 5:
+            return (f"claims rest/mostly in Treasuries but SHY is {shy_pct:.1f}% "
+                    f"vs cash {cash_pct:.1f}%")
+    return None
+
+
 def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
                      data_dir: str | Path = "/opt/stonk-ai/dm_paper") -> dict[str, Any]:
     """Run full cross-page consistency audit and return report dict."""
@@ -327,6 +376,23 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         reason = output_predates_source(out_path, src_paths)
         if reason:
             failures.append(reason)
+
+    if thinking and state:
+        digests = [e for e in thinking.get("entries", [])
+                   if e.get("type") == "digest" and e.get("text")]
+        digests.sort(key=lambda e: str(e.get("ts", "")), reverse=True)
+        eq = state.get("equity") or 0
+        if digests and eq:
+            h = state.get("holdings", {})
+            shy_v = h.get("SHY") or 0
+            stk_v = sum(v for k, v in h.items() if k not in ("CASH", "SHY"))
+            csh_v = state.get("cash") or h.get("CASH") or 0
+            reason = thinking_allocation_issue(
+                digests[0]["text"],
+                stk_v / eq * 100, shy_v / eq * 100, csh_v / eq * 100,
+            )
+            if reason:
+                failures.append(f"thinking digest allocation mismatch: {reason}")
 
     if trades and thinking:
         recent_days = sorted({t.get("date") for t in trades.get("trades", []) if t.get("date")}, reverse=True)[:5]

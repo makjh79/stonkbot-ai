@@ -1,12 +1,55 @@
 {
-  "timestamp": "2026-12-18T03:54:42.026112+00:00",
-  "generated_at": "2026-12-18T03:54:42.026112+00:00",
-  "generated_at_ts": 1797566083,
+  "timestamp": "2026-12-21T08:40:18.838480+00:00",
+  "generated_at": "2026-12-21T08:40:18.838480+00:00",
+  "generated_at_ts": 1797842419,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-18",
+      "ts": "2026-12-21T08:40:18.838480+00:00",
+      "et_date": "2026-12-18",
+      "type": "digest",
+      "text": "We trimmed small pieces of MU, AMD, TXN, and MRVL today to free up cash for new purchases. We also exited GILD, AMAT, AMGN, INTC, and ILMN because each one stopped meeting the criteria we use to hold a stock \u2014 when that happens, we sell without second-guessing. The strategy is in a defensive posture right now, so new stock buys are on hold until conditions improve. Right now the portfolio is split 25% in stocks, 29% in short-term Treasuries, and 46.3% in cash. PANW and WDC are sitting right at the buy zone, so they are the names to watch for potential action at the next check.",
+      "rule_text": "Dec 18 close: Here's what we did today, and why: trimmed a, a, a, a \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. At the next scheduled execution we'll buy MRNA, PANW, SNDK, STX, WDC, per the latest after-close review. The book holds 5 names: about 25% in stocks, 29% in short-term Treasuries (SHY), and 46% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Exited five names; defensive posture holds cash and Treasuries",
+      "stock_pct": 0.5,
+      "cash_pct": 46.35,
+      "gate": "SHY"
+    },
+    {
+      "id": "boundary-buyzone-2026-12-18-PANW",
+      "ts": "2026-12-18T23:01:50.381325+00:00",
+      "et_date": "2026-12-18",
+      "type": "boundary",
+      "symbol": "PANW",
+      "text": "PANW entered the buy zone at #6 (was #9) \u2014 qualifies for entry at the next review."
+    },
+    {
+      "id": "boundary-buyzone-2026-12-18-WDC",
+      "ts": "2026-12-18T23:01:50.381325+00:00",
+      "et_date": "2026-12-18",
+      "type": "boundary",
+      "symbol": "WDC",
+      "text": "WDC entered the buy zone at #8 (was #10) \u2014 qualifies for entry at the next review."
+    },
+    {
+      "id": "boundary-buyzone-out-2026-12-18-LITE",
+      "ts": "2026-12-18T23:01:50.381325+00:00",
+      "et_date": "2026-12-18",
+      "type": "boundary",
+      "symbol": "LITE",
+      "text": "LITE left the buy zone (#5 \u2192 #9)."
+    },
+    {
+      "id": "decision-2026-12-18",
+      "ts": "2026-12-18T14:35:09.55413Z",
+      "et_date": "2026-12-18",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed a small slice of MU (0.8896 shares for $708) to free up cash for new purchases; trimmed a small slice of AMD (3.3836 shares for $1,702) to free up cash for new purchases; trimmed a small slice of TXN (3.9531 shares for $1,132) to free up cash for new purchases; sold GILD (ranked #15) (47.3822 shares for $7,340) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate; sold AMAT (ranked #22) (23.4885 shares for $7,453) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate; sold AMGN (ranked #16) (15.6549 shares for $7,367) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate; trimmed a small slice of MRVL (8.257 shares for $1,436) to free up cash for new purchases; sold INTC (ranked #13) (133.0917 shares for $7,621) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate. The book now stands at 6 names."
+    },
     {
       "id": "digest-2026-12-17",
       "ts": "2026-12-18T03:54:42.026112+00:00",
