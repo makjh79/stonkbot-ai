@@ -134,10 +134,25 @@ def validate_signal_alignment(data: Dict[str, Any]) -> Tuple[bool, Failures, War
 
     br = data.get("bot_regime", {})
     exposure_target = br.get("exposure_target")
-    stock_pct = signal.get("stock_pct")
 
-    if exposure_target is None or stock_pct is None:
-        warnings.append("Skipping signal alignment check: missing exposure_target or stock_pct")
+    # Derive the sleeve's actual stock percentage from explicit weights.
+    weights = signal.get("weights") or {}
+    if not weights and isinstance(signal.get("target"), dict):
+        weights = signal["target"]
+    defensive_tickers = {"SHY", "QQQ", "GLD", "TLT"}
+    total = sum(float(v) for v in weights.values()) or 0.0
+    stock_pct = 0.0
+    if total > 0:
+        stock_pct = sum(
+            float(v) / total for k, v in weights.items()
+            if k not in defensive_tickers
+        )
+    # Fallback for older signals that wrote an explicit stock_pct.
+    if stock_pct == 0.0 and signal.get("stock_pct") is not None:
+        stock_pct = float(signal["stock_pct"])
+
+    if exposure_target is None:
+        warnings.append("Skipping signal alignment check: missing exposure_target in market_regime")
         return ok, failures, warnings
 
     diff = abs(float(exposure_target) - float(stock_pct))

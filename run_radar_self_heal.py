@@ -176,7 +176,7 @@ def run_market_analyzer() -> Tuple[int, str]:
 
 def run_dm_tracker() -> Tuple[int, str]:
     rc, out, err = run_cmd(
-        [sys.executable, "dm_paper/dm_tracker.py"],
+        [sys.executable, "dm_tracker.py"],
         timeout=300,
         env=guard_env(),
     )
@@ -260,16 +260,102 @@ def heal_market_regime(report: Dict, state: Dict) -> bool:
     return rc == 0
 
 
-def heal_signal_alignment(report: Dict, state: Dict) -> bool:
-    rg = report.get("checks", {}).get("radar_guard", {})
-    if rg.get("ok"):
+def _signal_data_ok(report: Dict) -> bool:
+    """Return True if a fresh, well-formed sleeve signal exists.
+
+    An empty incoming list is valid after a rebalance has executed; we only
+    fail if the file is missing or malformed.
+    """
+    if not SLEEVE_SIGNAL.exists():
         return False
-    if not any_contains(rg.get("failures", []), "Sleeve signal alignment", "exposure", "stock_pct"):
+    try:
+        sig = json.loads(SLEEVE_SIGNAL.read_text())
+        if not isinstance(sig.get("incoming"), list) or "current" not in sig:
+            return False
+    except Exception:
+        return False
+    if not (DATA / "sleeve_watchlist.json").exists():
+        return False
+    return True
+
+
+def _rank_regression(report: Dict) -> Tuple[bool, str]:
+    """Detect incoming rank >8 or non-outgoing current holding rank >12."""
+    try:
+        sig = json.loads(SLEEVE_SIGNAL.read_text())
+        sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
+        ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
+        outgoing = set(sig.get("outgoing") or [])
+        for s in sig.get("incoming") or []:
+            r = ranks.get(s)
+            if r is None:
+                return True, f"incoming {s} missing from watchlist"
+            if r > 8:
+                return True, f"incoming {s} at rank {r} > 8"
+        for s in sig.get("current") or []:
+            if s in ("CASH", "SHY", "QQQ", "GLD", "TLT") or s in outgoing:
+                continue
+            r = ranks.get(s)
+            if r is None:
+                return True, f"current {s} missing from watchlist"
+            if r > 12:
+                return True, f"current {s} at rank {r} > 12"
+    except Exception as exc:
+        return True, f"rank regression check failed: {exc}"
+    return False, ""
+
+
+def _universe_regression(report: Dict) -> Tuple[bool, str]:
+    """Detect a shrunken watchlist (should cover the full ~101-name universe)."""
+    try:
+        sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
+        wl_len = len(sw.get("watchlist", []))
+        if wl_len < 25:
+            return True, f"watchlist has only {wl_len} entries"
+    except Exception as exc:
+        return True, f"universe size check failed: {exc}"
+    return False, ""
+
+
+def heal_signal_alignment(report: Dict, state: Dict) -> bool:
+    """Re-run dm_tracker.py when the sleeve signal is stale, misaligned, or
+    violates the published entry/exit rules.
+    """
+    triggers = []
+    rg = report.get("checks", {}).get("radar_guard", {})
+    if not rg.get("ok") and any_contains(rg.get("failures", []), "Sleeve signal alignment", "exposure", "stock_pct"):
+        triggers.append("radar guard signal alignment failure")
+    if not _signal_data_ok(report):
+        triggers.append("missing or empty sleeve signal/watchlist")
+    rank_bad, rank_reason = _rank_regression(report)
+    if rank_bad:
+        triggers.append(rank_reason)
+    uni_bad, uni_reason = _universe_regression(report)
+    if uni_bad:
+        triggers.append(uni_reason)
+    # Stale signal: if market_regime is fresh but sleeve signal is older than
+    # 6 hours during trading hours, recompute so they stay lockstep.
+    mr_age = file_age_seconds(MARKET_REGIME)
+    sig_age = file_age_seconds(SLEEVE_SIGNAL)
+    if SLEEVE_SIGNAL.exists() and mr_age < 2 * 3600 and sig_age > 6 * 3600:
+        triggers.append(f"sleeve signal stale ({sig_age/3600:.1f}h)")
+
+    # Missing/empty watchlist for the full universe coverage.
+    try:
+        sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
+        if sw.get("universe_size", 0) < 90:
+            triggers.append(f"sleeve universe shrunk to {sw.get('universe_size')} names")
+    except Exception:
+        pass
+
+    if not triggers:
         return False
     if not cooled_down(state, "dm_tracker"):
-        report.setdefault("heal_log", []).append("signal alignment failure but dm_tracker on cooldown; skipped")
+        report.setdefault("heal_log", []).append(
+            f"dm_tracker triggers: {triggers}; on cooldown, skipped"
+        )
         return False
-    report.setdefault("heal_log", []).append("signal alignment mismatch -> running dm_paper/dm_tracker.py")
+    report.setdefault("heal_log", []).append(f"dm_tracker triggers: {triggers}")
     rc, msg = run_dm_tracker()
     record_heal(state, "dm_tracker")
     report["heal_log"].append(f"dm_tracker exit={rc}")
@@ -332,6 +418,37 @@ def heal_web_mirror(report: Dict, state: Dict) -> bool:
     if rc != 0:
         report["heal_log"].append(f"sync stderr: {msg[-300:]}")
     return rc == 0
+
+
+def send_alert(report: Dict) -> None:
+    """Telegram alert if self-heal left unresolved failures."""
+    try:
+        env_file = Path("/opt/stonk-ai/.secrets/telegram.env")
+        token = ""
+        chat_id = ""
+        for line in env_file.read_text().splitlines():
+            line = line.strip()
+            if line.startswith("TELEGRAM_BOT_TOKEN="):
+                token = line.split("=", 1)[1].strip().strip('"')
+            elif line.startswith("TELEGRAM_CHAT_ID="):
+                chat_id = line.split("=", 1)[1].strip().strip('"')
+        if not token or not chat_id:
+            return
+        unresolved = report.get("unresolved_failures", {})
+        if not unresolved:
+            return
+        summary = "; ".join(f"{k}: {v}" for k, v in unresolved.items())
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        message = (
+            f"🚨 radar self-heal UNRESOLVED at {ts}\n"
+            f"{summary}\n"
+            f"Check /opt/stonk-ai/logs/radar_self_heal_latest.json for details."
+        )
+        import requests
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=15)
+    except Exception:
+        pass
 
 
 def main() -> int:
@@ -419,6 +536,8 @@ def main() -> int:
     tmp2.replace(dated)
 
     print(json.dumps(report, indent=2))
+    if not all_ok:
+        send_alert(report)
     return 0 if all_ok else 1
 
 

@@ -501,14 +501,32 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         if reason:
             failures.append(reason)
 
-    # Sleeve engine rule guard: catch backfill regression and stale narratives.
+    # Sleeve engine rule guard: catch backfill regression, universe shrinkage,
+    # and stale narratives.
     if signal and sw:
         if sw.get("source") != "sleeve":
             failures.append(f"sleeve_watchlist source={sw.get('source')!r} (expected sleeve)")
-        if len(sw.get("watchlist", [])) < 10:
-            failures.append(f"sleeve_watchlist has only {len(sw.get('watchlist', []))} entries")
+        wl_len = len(sw.get("watchlist", []))
+        if wl_len < 10:
+            failures.append(f"sleeve_watchlist has only {wl_len} entries")
+        elif wl_len < 25:
+            warnings.append(f"sleeve_watchlist has only {wl_len} entries (expected >= 25 for full universe coverage)")
         rank_issues = _check_sleeve_rank_consistency(signal, sw, popup or {})
         failures.extend(rank_issues)
+
+    # Sleeve universe size guard: ensure the engine is actually scanning the
+    # Nasdaq-100 (101 names) and not a silently-shrunk subset.
+    universe_path = Path(data_dir) / "ndx_universe.json"
+    if universe_path.exists():
+        try:
+            universe = json.loads(universe_path.read_text())
+            universe_size = len(universe) if isinstance(universe, list) else 0
+            if universe_size < 90:
+                failures.append(f"sleeve universe size {universe_size} (expected >= 90 Nasdaq-100 names)")
+        except Exception as exc:
+            failures.append(f"could not read sleeve universe file: {exc}")
+    else:
+        failures.append("sleeve universe file dm_paper/ndx_universe.json is missing")
 
     # Market regime component schema guard: ensure radar page has the data it expects.
     if mr:
@@ -587,6 +605,33 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
     }
 
 
+def send_failure_alert(summary: str, log_dir: str | Path = "/opt/stonk-ai/logs") -> None:
+    """Send a Telegram alert for guard failures if configured."""
+    try:
+        env_file = Path("/opt/stonk-ai/.secrets/telegram.env")
+        token = ""
+        chat_id = ""
+        for line in env_file.read_text().splitlines():
+            line = line.strip()
+            if line.startswith("TELEGRAM_BOT_TOKEN="):
+                token = line.split("=", 1)[1].strip().strip('"')
+            elif line.startswith("TELEGRAM_CHAT_ID="):
+                chat_id = line.split("=", 1)[1].strip().strip('"')
+        if not token or not chat_id:
+            return
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        message = (
+            f"🚨 narrative_guard FAILED at {ts}\n"
+            f"{summary}\n"
+            f"Check /opt/stonk-ai/logs/narrative_audit_*.json for details."
+        )
+        import requests
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=15)
+    except Exception:
+        pass
+
+
 def persist_audit_report(report: dict, log_dir: str | Path = "/opt/stonk-ai/logs") -> Path:
     """Write a dated JSON copy of the cross-page audit report.
 
@@ -609,6 +654,8 @@ def persist_audit_report(report: dict, log_dir: str | Path = "/opt/stonk-ai/logs
     tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
     os.chmod(path, 0o644)
+    if not report.get("ok"):
+        send_failure_alert("; ".join(report.get("failures", [])))
     return path
 
 

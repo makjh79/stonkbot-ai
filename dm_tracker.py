@@ -39,7 +39,15 @@ ALL = STOCKS + ETFS
 
 if len(STOCKS) < 90:
     raise RuntimeError(f"Sleeve universe has only {len(STOCKS)} stocks; expected >= 90 Nasdaq-100 names")
+
+print(f"Sleeve universe loaded: {len(STOCKS)} stocks + {len(ETFS)} ETFs")
 LOOKBACK_DAYS = 320  # fetch window (covers 252-trading-day momentum)
+
+# Radar-aware graduated equity exposure (Bot Regime is single source of truth).
+# These are mirrored in market_analyzer.py and radar_guard.py.
+MIN_STOCK_PCT = 0.02
+DRAWDOWN_CIRCUIT_BREAKER_PCT = -15.0
+CIRCUIT_BREAKER_GATE = "SHY"
 
 # --- New momentum/risk controls ---
 MIN_BARS_REQUIRED = 50       # minimum daily bars needed to be considered
@@ -343,6 +351,41 @@ def dm_signal(ds, P, i):
     return "TLT" if r["TLT"] > r["SHY"] else "SHY"
 
 
+def _load_market_regime() -> dict:
+    """Load the latest market_regime.json for radar-aware sizing."""
+    for path in [Path(BASE) / "market_regime.json", Path("/var/www/hedge-fund-website/dm_paper") / "market_regime.json"]:
+        try:
+            return json.loads(path.read_text())
+        except Exception:
+            continue
+    return {}
+
+
+def _sleeve_drawdown_pct(state: dict) -> float:
+    """Return sleeve drawdown from era baseline (if available)."""
+    baseline = state.get("era_baseline")
+    equity = state.get("equity", 0.0)
+    if not baseline or not equity:
+        return 0.0
+    return equity / baseline - 1.0
+
+
+def compute_stock_pct(regime: dict, sleeve_drawdown_pct: float = 0.0) -> float:
+    """Determine target stock allocation from the unified Bot Regime exposure target."""
+    if sleeve_drawdown_pct <= DRAWDOWN_CIRCUIT_BREAKER_PCT:
+        return 0.0
+    bot = regime.get("bot_regime", {})
+    bot_regime = bot.get("regime") or regime.get("regime") or "Caution / Hold"
+    exposure_target = bot.get("exposure_target")
+    if exposure_target is None:
+        exposure_target = {
+            "Aggressive Accumulate": 0.90, "Accumulate": 0.70,
+            "Caution / Hold": 0.50, "Caution / Chop": 0.50,
+            "Trim": 0.35, "Reduce": 0.30,
+            "Recovery Thrust": 0.55, "Risk-On": 0.95, "Defensive": 0.20,
+        }.get(bot_regime, 0.50)
+    return max(0.0, min(1.0, float(exposure_target)))
+
 
 
 DEFENSIVE_TICKERS = {"SHY", "QQQ", "GLD", "TLT"}
@@ -395,9 +438,23 @@ def apply_dual_threshold(cands, ds, P, i, current_holdings, max_positions=10, ex
     return combined[:max_positions], forced_exits
 
 def sleeve_target(ds, P, i, current_holdings=None):
-    sel = dm_signal(ds, P, i)
-    if sel != "QQQ":
-        return {sel: 1.0} if sel != "CASH" else {"CASH": 1.0}
+    """Radar-aware stock + defensive sleeve target.
+
+    Allocates stock_pct (from Bot Regime exposure target) to the top momentum
+    stocks and the remainder to the DM-6 defensive gate.
+    """
+    regime = _load_market_regime()
+    sleeve_st = load_state("sleeve")
+    drawdown = _sleeve_drawdown_pct(sleeve_st)
+    stock_pct = compute_stock_pct(regime, drawdown)
+
+    gate = dm_signal(ds, P, i)
+    if gate == "CASH":
+        gate = "SHY"
+
+    if stock_pct == 0.0:
+        return {gate: 1.0}
+
     cands = []
     for s in STOCKS:
         prices = P.get(s)
@@ -405,13 +462,22 @@ def sleeve_target(ds, P, i, current_holdings=None):
             continue
         dsym = sorted(prices.keys())
         i_sym = dsym.index(ds[i]) if ds[i] in dsym else len(dsym) - 1
-        _, _, score = compute_dual_momentum(prices, i_sym)
+        r_short, r_long, score = compute_dual_momentum(prices, i_sym)
         if score is None:
             continue
-        cands.append((s, score))
+        cands.append((s, score, r_short, r_long))
     cands.sort(key=lambda x: -x[1])
-    target, _ = apply_dual_threshold(cands, ds, P, i, current_holdings)
-    return {s: 1.0/len(target) for s in target} if target else {"QQQ": 1.0}
+    target_list, _ = apply_dual_threshold(cands, ds, P, i, current_holdings)
+
+    if stock_pct < MIN_STOCK_PCT or not target_list:
+        return {gate: 1.0}
+
+    target = {}
+    per_stock = stock_pct / len(target_list)
+    for s in target_list:
+        target[s] = per_stock
+    target[gate] = 1.0 - stock_pct
+    return target
 
 
 def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
@@ -489,7 +555,7 @@ def sleeve_candidates(ds, P, i, top_n=10, watch_n=15):
 
 def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=15, force_weekly=False):
     """Export daily rebalance signal, watchlist, and top-10 holdings details."""
-    weights, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n)
+    _weights_display, watchlist, holdings_details, cands = sleeve_candidates(ds, P, i, top_n=10, watch_n=watch_n)
     gate = dm_signal(ds, P, i)
     today = ds[i]
     if current_holdings:
@@ -499,6 +565,8 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         current_set = {s for s in sleeve_st.get("holdings", {}) if s not in ("CASH",)}
     target_list, forced_exits = apply_dual_threshold(cands, ds, P, i, current_set)
     target_set = set(target_list)
+    # Actual tradable target weights come from sleeve_target (radar-aware sizing).
+    weights = sleeve_target(ds, P, i, current_holdings=current_set)
     # buy_status must reflect ACTUAL holdings (a held name can sit at rank 11-12
     # in the hold buffer; a scan-top-10 name may not be held yet).
     for d in watchlist:
@@ -524,6 +592,14 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         reasons.append("weekly refresh")
     reason = "; ".join(reasons) if reasons else "no change"
     sig_path = os.path.join(BASE, "sleeve_rebalance_signal.json")
+    # Target weights already come from sleeve_target, which sizes stocks to the
+    # Bot Regime exposure target. Derive stock_pct/defensive_pct from them.
+    stock_pct = sum(w for s, w in weights.items() if s in STOCKS)
+    defensive_pct = 1.0 - stock_pct
+    regime = _load_market_regime()
+    sleeve_st = load_state("sleeve")
+    drawdown = _sleeve_drawdown_pct(sleeve_st)
+    target_weights = {k: round(v, 6) for k, v in sorted(weights.items())}
     json.dump({
         "date": today,
         "signal": signal,
@@ -533,7 +609,21 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
         "outgoing": outgoing,
         "forced_exits": forced_exits,
         "current": sorted(current_set),
-        "target": sorted(target_set),
+        "target": sorted(s for s in target_weights if s in STOCKS),
+        "weights": target_weights,
+        "stock_pct": round(stock_pct, 4),
+        "defensive_pct": round(defensive_pct, 4),
+        "radar": {
+            "regime": regime.get("regime"),
+            "signal": regime.get("signal"),
+            "trend_regime": regime.get("trend_regime"),
+            "fgi": regime.get("fear_greed_index"),
+            "fgi_label": regime.get("fear_greed_label"),
+            "drawdown_pct": round(drawdown, 2),
+            "circuit_breaker": drawdown <= DRAWDOWN_CIRCUIT_BREAKER_PCT,
+            "market_regime_timestamp": regime.get("timestamp") or regime.get("generated_at"),
+            "source": "market_regime.json",
+        },
     }, open(sig_path, "w"), indent=2)
     watch_path = os.path.join(BASE, "sleeve_watchlist.json")
     prev_ranks = {}
@@ -563,17 +653,19 @@ def write_sleeve_signal_and_watchlist(ds, P, i, current_holdings=None, watch_n=1
             d["prev_rank"] = prev_ranks[d["symbol"]]
         else:
             d["prev_rank"] = prior_baseline.get(d["symbol"])
-    json.dump({
+    sw_payload = {
         "date": today,
         "source": "sleeve",
+        "universe_size": len(STOCKS),
         "watchlist": watchlist,
-    }, open(watch_path, "w"), indent=2)
+    }
+    json.dump(sw_payload, open(watch_path, "w"), indent=2)
     # Mirror to web root so the site sees updates without waiting for a git-push deploy.
     try:
         web_watch_path = "/var/www/hedge-fund-website/dm_paper/sleeve_watchlist.json"
         os.makedirs(os.path.dirname(web_watch_path), exist_ok=True)
         with open(web_watch_path, "w") as f_web:
-            json.dump({"date": today, "source": "sleeve", "watchlist": watchlist}, f_web, indent=2)
+            json.dump(sw_payload, f_web, indent=2)
         os.chmod(web_watch_path, 0o644)
     except Exception as e:
         print(f"sleeve: warning: could not mirror watchlist to web root: {e}")
