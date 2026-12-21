@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-c1-hero-redesign-v40';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-fullwidth-hero-chart-v41';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3936,7 +3936,7 @@
             </div>
             <div id="portfolio-value" class="skeleton skeleton-value hero-glow" style="font-size: 2.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; margin-bottom: 0.5rem; min-height: 2.6rem; margin-left: auto; margin-right: auto; width: 200px;">&nbsp;</div>
             <!-- C1 hero (2026-12-21): SVG chart, bot vs S&P from shared $100k baseline -->
-            <div id="hero-chart" style="margin:0.1rem auto 0.3rem;max-width:340px;min-height:56px;"></div>
+            <div id="hero-chart" style="margin:0.1rem auto 0.3rem;min-height:56px;"></div>
             <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
             <div id="hero-stat-line" style="margin-top:0.6rem;padding-top:0.65rem;border-top:1px solid rgba(255,255,255,0.07);font-size:0.72rem;color:var(--text-muted);min-height:1rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
@@ -5650,8 +5650,9 @@ async function loadPnlAttribution() {
         // ---- C1 hero chart (2026-12-21) ----------------------------------------
         // SVG, dollar domain, shared $100k baseline (dashed), end labels carry
         // the era returns, caption names the subject: BOT LEADS/TRAILS BY x.xx%.
-        function heroChartSVG(botUsd, spyUsd, botPct, spyPct) {
-            const W = 336, H = 100, PAD = 6, PLOT_W = 262;
+        // viewBox = measured CSS pixels so text never distorts at any width.
+        function heroChartSVG(botUsd, spyUsd, botPct, spyPct, W, H) {
+            const PAD = 6, PLOT_W = W - 78;
             const all = botUsd.concat(spyUsd);
             let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
             const span = Math.max(hi - lo, 600);
@@ -5664,14 +5665,13 @@ async function loadPnlAttribution() {
             const bx = X(botUsd.length - 1), by = Y(botUsd[botUsd.length - 1]);
             const sx = X(spyUsd.length - 1), sy = Y(spyUsd[spyUsd.length - 1]);
             const fmt = p => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
-            // de-collide end labels, then clamp into viewBox
             let lby = by + 4, lsy = sy + 4;
             if (Math.abs(lby - lsy) < 15) {
                 if (lby <= lsy) { lby = lby - 8; lsy = lby + 20; } else { lsy = lsy - 8; lby = lsy + 20; }
             }
             lby = Math.max(10, Math.min(H - 2, lby));
             lsy = Math.max(10, Math.min(H - 2, lsy));
-            return '<svg width="100%" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="display:block;">'
+            return '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="display:block;">'
                 + '<line x1="0" y1="' + baseY.toFixed(1) + '" x2="' + PLOT_W + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4,3"/>'
                 + '<text x="' + (PAD + 1) + '" y="' + (baseY - 6).toFixed(1) + '" font-family="Inter, sans-serif" font-size="9" fill="#7a8098">$100k</text>'
                 + '<circle cx="' + X(0).toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="2" fill="#7a8098"/>'
@@ -5683,6 +5683,8 @@ async function loadPnlAttribution() {
                 + '<text x="' + (sx + 9).toFixed(0) + '" y="' + lsy.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8b95a7">' + fmt(spyPct) + '</text>'
                 + '</svg>';
         }
+
+        function heroChartHeight(w) { return w > 640 ? 130 : (w > 460 ? 112 : 100); }
 
         async function buildHeroChart(currentBotUsd, currentBotPct, currentSpyPct) {
             const cap = document.getElementById('race-caption');
@@ -5712,9 +5714,27 @@ async function loadPnlAttribution() {
                     : (hist[hist.length - 1].s / SLEEVE_ERA_BASELINE - 1) * 100;
                 const botUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.b), [currentBotUsd]);
                 const spyUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.s), [spyNow]);
-                wrap.innerHTML = heroChartSVG(botUsd, spyUsd, currentBotPct, spyPctForLabel);
+                const W = Math.max(320, Math.round(wrap.clientWidth || 336));
+                wrap.dataset.chartW = String(W);
+                window._heroChartState = [botUsd, spyUsd, currentBotPct, spyPctForLabel];
+                wrap.innerHTML = heroChartSVG(botUsd, spyUsd, currentBotPct, spyPctForLabel, W, heroChartHeight(W));
             } catch (e) { /* chart decorative; caption already set */ }
         }
+
+        // Re-render the hero chart when the card width changes (desktop / rotate).
+        let _heroChartResizeT = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(_heroChartResizeT);
+            _heroChartResizeT = setTimeout(() => {
+                const wrap = document.getElementById('hero-chart');
+                const st = window._heroChartState;
+                if (!wrap || !st) return;
+                const W = Math.max(320, Math.round(wrap.clientWidth || 336));
+                if (wrap.dataset.chartW === String(W)) return;
+                wrap.dataset.chartW = String(W);
+                wrap.innerHTML = heroChartSVG(st[0], st[1], st[2], st[3], W, heroChartHeight(W));
+            }, 150);
+        });
 
         async function loadBotVoice() {
             const link = document.getElementById('bot-voice-link');
