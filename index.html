@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-social-divider-v69';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-remove-bulletin-arrows-v70';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -9279,11 +9279,11 @@ function updateDashboard(data, marketStatus) {
                 let line;
                 if (latest.related && latest.related.length) {
                     const others = latest.related.filter(x => x !== latest.symbol).join(', ');
-                    line = `The bot rebalanced${dateStr ? ' · ' + dateStr : ''} — <b>${action} ${latest.symbol}</b>${others ? ' and ' + others : ''}. See the trade log →`;
+                    line = `The bot rebalanced${dateStr ? ' · ' + dateStr : ''} — <b>${action} ${latest.symbol}</b>${others ? ' and ' + others : ''}.`;
                 } else if (qty) {
-                    line = `The bot ${action} <b>${qty} shares of ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}. See the trade log →`;
+                    line = `The bot ${action} <b>${qty} shares of ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}.`;
                 } else {
-                    line = `The bot <b>${action} ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}. See the trade log →`;
+                    line = `The bot <b>${action} ${latest.symbol}</b>${dateStr ? ' on ' + dateStr : ''}.`;
                 }
                 textEl.innerHTML = line;
                 if (titleEl) titleEl.textContent = 'Latest move';
@@ -9321,7 +9321,7 @@ function updateDashboard(data, marketStatus) {
                 const diff = botPct - (spyPct || 0);
                 const ahead = diff >= 0;
                 const pctStr = (ahead ? '+' : '') + diff.toFixed(2) + '%';
-                textEl.innerHTML = `So far, the bot is <b>${ahead ? pctStr : pctStr + ' behind'}</b> the S&amp;P 500. Full scoreboard →`;
+                textEl.innerHTML = `So far, the bot is <b>${ahead ? pctStr : pctStr + ' behind'}</b> the S&amp;P 500.`;
                 link.style.display = 'flex';
             } catch (e) {
                 console.log('[Bot vs bulletin] not available:', e.message);
