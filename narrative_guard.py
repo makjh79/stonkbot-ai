@@ -222,9 +222,25 @@ def source_freshness_hours(path: str | Path) -> float | None:
     return _age_hours(data.get("timestamp") or data.get("last_date") or data.get("date"))
 
 
+def ensure_data_mirror(web_path: str | Path, repo_path: str | Path) -> str | None:
+    """Return reason if web-root data file is missing its repo mirror."""
+    web_path = Path(web_path)
+    repo_path = Path(repo_path)
+    if not web_path.exists():
+        return f"{web_path} missing"
+    if not repo_path.exists():
+        return f"{repo_path} mirror missing"
+    web_mtime = web_path.stat().st_mtime
+    repo_mtime = repo_path.stat().st_mtime
+    if web_mtime - repo_mtime > 300:
+        return f"{repo_path} mirror is {(web_mtime - repo_mtime)/60:.0f} min older than web root"
+    return None
+
+
 def output_predates_source(output_path: str | Path, source_paths: list[str | Path],
                            max_skew_minutes: float = 5.0) -> str | None:
     """Return reason if output is older than any source (timestamp skew)."""
+    from datetime import timedelta
     out = _read_json(output_path)
     if not out:
         return None  # missing output is handled elsewhere
@@ -253,9 +269,6 @@ def output_predates_source(output_path: str | Path, source_paths: list[str | Pat
         if out_dt < src_dt - timedelta(minutes=max_skew_minutes):
             return f"{output_path} ({out_ts}) predates {src} ({src_ts})"
     return None
-
-
-from datetime import timedelta
 
 
 # ---------------------------------------------------------------------------
@@ -336,6 +349,18 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
             failures.append(f"market_brief hallucinated: {reason}")
         if _age_hours(mr.get("timestamp")) is not None and _age_hours(mr.get("timestamp")) > 2:
             warnings.append("market_regime.json is >2h old")
+
+    # Data-mirror guard: web root must have a fresh repo mirror for files
+    # that both the site and git/audit consumers read.
+    for web_file, repo_file in [
+        (web / "portfolio_data.json", Path("/opt/stonk-ai/portfolio_data.json")),
+        (web / "popup_content.json", Path("/opt/stonk-ai/website/popup_content.json")),
+        (web / "watchlist_narratives.json", Path("/opt/stonk-ai/website/watchlist_narratives.json")),
+        (web / "thinking_stream.json", Path("/opt/stonk-ai/website/thinking_stream.json")),
+    ]:
+        reason = ensure_data_mirror(web_file, repo_file)
+        if reason:
+            failures.append(reason)
 
     if state and popup:
         state_syms = {s for s in state.get("holdings", {}) if s != "CASH"}

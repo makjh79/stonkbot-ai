@@ -275,6 +275,18 @@ def main() -> int:
         _send_failure_alert(msg)
         return 1
 
+    # Self-heal: if repo narrative files are still older than web root after sync,
+    # something is preventing writes (permissions, disk, etc.). Fail loudly.
+    for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
+        web_file = WEB / name
+        repo_file = REPO_WEB / name
+        if web_file.exists() and repo_file.exists():
+            if web_file.stat().st_mtime - repo_file.stat().st_mtime > 60:
+                msg = f"repo mirror stale after sync: {name}"
+                log(msg)
+                _send_failure_alert(msg)
+                return 1
+
     log("=== narrative pipeline complete ===")
     return 0
 
