@@ -323,6 +323,100 @@ def thinking_allocation_issue(text: str, stocks_pct: float, shy_pct: float,
     return None
 
 
+def _market_regime_component_schema(mr: dict) -> list[str]:
+    """Validate that market_regime.json components contain the data the radar page expects."""
+    issues: list[str] = []
+    comp = mr.get("components", {})
+
+    # Primary trend
+    pt = comp.get("primary_trend", {})
+    if not pt or pt.get("composite_score") is None:
+        issues.append("primary_trend missing composite_score")
+    if not pt.get("SPY") or not pt.get("QQQ"):
+        issues.append("primary_trend missing SPY/QQQ detail")
+
+    # Internal breadth
+    ib = comp.get("internal_breadth", {})
+    if ib.get("overall_score") is None:
+        issues.append("internal_breadth missing overall_score")
+    if not ib.get("ema50") or ib.get("ema50").get("total") is None:
+        issues.append("internal_breadth missing ema50 detail")
+
+    # Volatility & credit
+    vc = comp.get("vol_credit", {})
+    if vc.get("score") is None:
+        issues.append("vol_credit missing score")
+    if vc.get("vix_value") is None:
+        issues.append("vol_credit missing vix_value")
+    credit = vc.get("credit", {})
+    if credit.get("spread_bp") is None and credit.get("ratio") is None:
+        issues.append("vol_credit.credit missing spread_bp and ratio (no credit detail)")
+
+    # Fundamentals
+    fb = comp.get("fmp_fundamental_breadth", {})
+    if not fb or fb.get("aggregate", {}).get("fcf_positive") is None:
+        issues.append("fundamentals missing fmp_fundamental_breadth.aggregate.fcf_positive")
+
+    # Lenses object must contain all 5 expected keys
+    expected_lenses = {"trend_stress", "breadth", "credit_rates", "options_sentiment", "fundamentals"}
+    actual_lenses = set(mr.get("lenses", {}).keys())
+    missing = expected_lenses - actual_lenses
+    if missing:
+        issues.append(f"market_regime.json lenses missing {missing}")
+
+    return issues
+
+
+# ---------------------------------------------------------------------------
+# Static asset mirror guard (HTML files can drift between repo and web root)
+# ---------------------------------------------------------------------------
+def ensure_html_mirror(web_path: str | Path, repo_path: str | Path) -> str | None:
+    """Return reason if web-root HTML file is missing its repo mirror or out of sync."""
+    web_path = Path(web_path)
+    repo_path = Path(repo_path)
+    if not web_path.exists():
+        return f"{web_path} missing"
+    if not repo_path.exists():
+        return f"{repo_path} mirror missing"
+    web_mtime = web_path.stat().st_mtime
+    repo_mtime = repo_path.stat().st_mtime
+    if web_mtime - repo_mtime > 300:
+        return f"{repo_path} mirror is {(web_mtime - repo_mtime)/60:.0f} min older than web root"
+    return None
+
+
+def validate_js_balance(html_path: str | Path) -> str | None:
+    """Basic brace/paren balance check for inline JS in an HTML file."""
+    html = Path(html_path)
+    if not html.exists():
+        return f"{html} missing"
+    content = html.read_text(encoding="utf-8")
+    # Extract last/longest inline script block
+    import re
+    scripts = [
+        m.group(2)
+        for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", content, re.DOTALL)
+        if not m.group(1).strip() and m.group(2).strip()
+    ]
+    if not scripts:
+        return None
+    js = max(scripts, key=len)
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    for ch in js:
+        if ch in pairs:
+            stack.append(ch)
+        elif ch in pairs.values():
+            if not stack:
+                return f"unexpected closing '{ch}' in {html} JS"
+            last = stack.pop()
+            if pairs[last] != ch:
+                return f"mismatched '{last}' / '{ch}' in {html} JS"
+    if stack:
+        return f"unclosed '{stack[-1]}' in {html} JS"
+    return None
+
+
 def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
                      data_dir: str | Path = "/opt/stonk-ai/dm_paper") -> dict[str, Any]:
     """Run full cross-page consistency audit and return report dict."""
@@ -357,10 +451,22 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         (web / "popup_content.json", Path("/opt/stonk-ai/website/popup_content.json")),
         (web / "watchlist_narratives.json", Path("/opt/stonk-ai/website/watchlist_narratives.json")),
         (web / "thinking_stream.json", Path("/opt/stonk-ai/website/thinking_stream.json")),
+        (web / "market-analyzer.html", Path("/opt/stonk-ai/website/market-analyzer.html")),
     ]:
         reason = ensure_data_mirror(web_file, repo_file)
         if reason:
             failures.append(reason)
+
+    # HTML JS syntax guard: catch unbalanced braces/parens in inline scripts before deploy.
+    for html_file in [web / "market-analyzer.html", web / "index.html", web / "thinking.html"]:
+        reason = validate_js_balance(html_file)
+        if reason:
+            failures.append(reason)
+
+    # Market regime component schema guard: ensure radar page has the data it expects.
+    if mr:
+        schema_issues = _market_regime_component_schema(mr)
+        failures.extend(schema_issues)
 
     if state and popup:
         state_syms = {s for s in state.get("holdings", {}) if s != "CASH"}

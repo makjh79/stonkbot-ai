@@ -1,6 +1,19 @@
 #!/bin/bash
 set -e
 
+# Mirror critical HTML files from repo to web root (single source of truth = repo)
+for html in index.html market-analyzer.html thinking.html; do
+    if [ -f "/opt/stonk-ai/website/$html" ]; then
+        cp -f "/opt/stonk-ai/website/$html" "/var/www/hedge-fund-website/$html"
+        chown stonkai:stonkai "/var/www/hedge-fund-website/$html"
+        chmod 0644 "/var/www/hedge-fund-website/$html"
+    elif [ -f "/opt/stonk-ai/$html" ]; then
+        cp -f "/opt/stonk-ai/$html" "/var/www/hedge-fund-website/$html"
+        chown stonkai:stonkai "/var/www/hedge-fund-website/$html"
+        chmod 0644 "/var/www/hedge-fund-website/$html"
+    fi
+done
+
 # Core radar files
 for file in market_regime.json sector_conviction.json market_radar_history.json options_pc_history.json hy_oas_history.json; do
     if [ -f "/opt/stonk-ai/dm_paper/$file" ]; then
