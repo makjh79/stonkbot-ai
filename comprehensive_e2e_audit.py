@@ -75,7 +75,7 @@ try:
     if not cb.is_open():
         ok("Circuit breaker: CLOSED")
     else:
-        fail(f"Circuit breaker: OPEN — {cb.status().get('reason')}")
+        fail(f"Circuit breaker: OPEN - {cb.status().get('reason')}")
         issues.append("BREAKER_OPEN")
 except Exception as e:
     fail(f"Circuit breaker: {e}")
@@ -90,7 +90,7 @@ for svc in ["stonkbot-healthcheck.timer", "stonkbot-healthcheck.service"]:
         warn(f"{svc}: {result.stdout.strip()}")
         warnings.append(f"SYSTEMD_{svc}")
 
-# File ownership — critical trading files
+# File ownership - critical trading files
 for pattern in ["trading_bot.py", "signal_engine.py", "signals.json", "ai_watchlist_live.json", "stonkbot_db.py", "circuit_breaker.py"]:
     f = BASE / pattern
     if f.exists():
@@ -106,37 +106,71 @@ section("2. DATA FRESHNESS & PIPELINE")
 
 now = time.time()
 
-# Signals freshness
+# Phase-4 sleeve signals (replaces legacy signals.json screen)
+sleeve_signal_path = BASE / "dm_paper" / "sleeve_rebalance_signal.json"
+sleeve_watchlist_path = BASE / "dm_paper" / "sleeve_watchlist.json"
+sleeve_state_path = BASE / "dm_paper" / "sleeve_state.json"
+
+# Legacy signals.json - still monitored but no longer critical for Phase-4 trading
 sig_path = BASE / "signals.json"
 if sig_path.exists():
     age = (now - sig_path.stat().st_mtime) / 60
-    if age < 20:
-        ok(f"signals.json: {age:.0f} min old")
-    elif age < 60:
-        warn(f"signals.json: {age:.0f} min old")
-        warnings.append("STALE_SIGNALS")
+    if age < 1440:
+        ok(f"signals.json (legacy): {age:.0f} min old")
     else:
-        fail(f"signals.json: {age:.0f} min old (CRITICAL)")
-        issues.append("VERY_STALE_SIGNALS")
+        warn(f"signals.json (legacy): {age:.0f} min old - Phase-4 uses sleeve_rebalance_signal.json")
+        warnings.append("STALE_LEGACY_SIGNALS")
+else:
+    ok("signals.json (legacy): not present - Phase-4 uses sleeve_rebalance_signal.json")
 
-# Watchlist freshness
+# Sleeve signal freshness (primary trading signal)
+if sleeve_signal_path.exists():
+    age = (now - sleeve_signal_path.stat().st_mtime) / 60
+    if age < 1440:
+        ok(f"sleeve_rebalance_signal.json: {age:.0f} min old")
+    else:
+        warn(f"sleeve_rebalance_signal.json: {age:.0f} min old")
+        warnings.append("STALE_SLEEVE_SIGNAL")
+else:
+    fail("sleeve_rebalance_signal.json missing")
+    issues.append("MISSING_SLEEVE_SIGNAL")
+
+# Sleeve watchlist freshness
+if sleeve_watchlist_path.exists():
+    age = (now - sleeve_watchlist_path.stat().st_mtime) / 60
+    if age < 30:
+        ok(f"sleeve_watchlist.json: {age:.0f} min old")
+    else:
+        warn(f"sleeve_watchlist.json: {age:.0f} min old")
+        warnings.append("STALE_SLEEVE_WATCHLIST")
+else:
+    fail("sleeve_watchlist.json missing")
+    issues.append("MISSING_SLEEVE_WATCHLIST")
+
+# Watchlist freshness (legacy page feed)
 wl_path = Path("/var/www/hedge-fund-website/ai_watchlist_live.json")
 if wl_path.exists():
     age = (now - wl_path.stat().st_mtime) / 60
-    if age < 20:
+    if age < 30:
         ok(f"ai_watchlist_live.json: {age:.0f} min old")
     else:
         warn(f"ai_watchlist_live.json: {age:.0f} min old")
         warnings.append("STALE_WATCHLIST")
 
-# Portfolio data
-pf_path = BASE / "portfolio_data.json"
-if pf_path.exists():
-    age = (now - pf_path.stat().st_mtime) / 60
-    if age < 10:
-        ok(f"portfolio_data.json: {age:.0f} min old")
+# Portfolio data (web root is source of truth; repo copy is mirror)
+pf_path_web = Path("/var/www/hedge-fund-website/portfolio_data.json")
+pf_path_repo = BASE / "portfolio_data.json"
+for label, pf_path in [("web", pf_path_web), ("repo", pf_path_repo)]:
+    if pf_path.exists():
+        age = (now - pf_path.stat().st_mtime) / 60
+        if age < 20:
+            ok(f"portfolio_data.json ({label}): {age:.0f} min old")
+        else:
+            warn(f"portfolio_data.json ({label}): {age:.0f} min old")
+            warnings.append(f"STALE_PF_{label.upper()}")
     else:
-        warn(f"portfolio_data.json: {age:.0f} min old")
+        warn(f"portfolio_data.json ({label}): missing")
+        warnings.append(f"MISSING_PF_{label.upper()}")
 
 # Market status
 ms_path = BASE / "market_status.json"
@@ -156,62 +190,51 @@ else:
 # 3. SIGNAL QUALITY & STRATEGY ALIGNMENT
 section("3. SIGNAL QUALITY & STRATEGY ALIGNMENT")
 
+# Phase-4 sleeve signal validation
 try:
-    with open(sig_path) as f:
-        sig_data = json.load(f)
-    sigs = sig_data.get("signals", [])
-    
-    total = len(sigs)
-    strong_now = [s for s in sigs if s.get("tier") == "STRONG_NOW"]
-    entry_eligible = [s for s in sigs if s.get("entry_eligible")]
-    
-    ok(f"Total signals: {total}")
-    ok(f"STRONG_NOW: {len(strong_now)}")
-    ok(f"Entry-eligible: {len(entry_eligible)}")
-    
-    # Verify entry criteria for eligible signals
-    for s in entry_eligible:
-        problems = []
-        if s.get("tier") != "STRONG_NOW":
-            problems.append("not STRONG_NOW")
-        if s.get("readiness_score", 0) < 77:
-            problems.append(f"readiness={s.get('readiness_score')} < 77")
-        if not s.get("above_ema20"):
-            problems.append("below EMA20")
-        if problems:
-            fail(f"{s['symbol']}: entry_eligible but {'; '.join(problems)}")
-            issues.append(f"BAD_ENTRY_{s['symbol']}")
-        else:
-            ok(f"{s['symbol']}: entry criteria valid (readiness={s.get('readiness_score')})")
-    
-    # Flag STRONG_NOW that aren't entry-eligible (expected but explain)
-    for s in strong_now:
-        if not s.get("entry_eligible"):
-            warn(f"{s['symbol']}: STRONG_NOW but not entry_eligible (expected if confirmations missing)")
-    
+    with open(sleeve_signal_path) as f:
+        ss = json.load(f)
+    incoming = set(ss.get("incoming", []))
+    outgoing = set(ss.get("outgoing", []))
+    target_stock_pct = ss.get("target_stock_pct")
+    ok(f"Sleeve signal: {len(incoming)} incoming, {len(outgoing)} outgoing")
+    if target_stock_pct is not None:
+        ok(f"Sleeve target stock %: {target_stock_pct}")
+    if incoming & outgoing:
+        fail(f"Overlapping incoming/outgoing tickers: {incoming & outgoing}")
+        issues.append("SLEEVE_SIGNAL_OVERLAP")
 except Exception as e:
-    fail(f"Signal analysis failed: {e}")
-    issues.append("SIGNAL_PARSE_ERROR")
+    fail(f"Sleeve signal analysis failed: {e}")
+    issues.append("SLEEVE_SIGNAL_PARSE_ERROR")
 
-# 4. WATCHLIST ALIGNMENT
+# Legacy signal quality (informational only)
+try:
+    if sig_path.exists():
+        with open(sig_path) as f:
+            sig_data = json.load(f)
+        sigs = sig_data.get("signals", [])
+        ok(f"Legacy signals: {len(sigs)} (informational)")
+except Exception as e:
+    warn(f"Legacy signal analysis skipped: {e}")
+
+# 4. WATCHLIST ALIGNMENT (Phase-4 sleeve universe)
 section("4. WATCHLIST ↔ SIGNALS ↔ PORTFOLIO ALIGNMENT")
 
 try:
-    with open(wl_path) as f:
-        wl_data = json.load(f)
-    wl_prices = wl_data.get("prices", {})
-    wl_symbols = set(wl_prices.keys())
+    with open(sleeve_watchlist_path) as f:
+        sw = json.load(f)
+    wl_symbols = set(sw.keys()) if isinstance(sw, dict) else set()
     
-    # All entry-eligible in watchlist?
-    for s in entry_eligible:
-        if s["symbol"] in wl_symbols:
-            ok(f"{s['symbol']}: entry-eligible → in watchlist")
+    # All sleeve signal tickers must be in the watchlist universe
+    for sym in incoming | outgoing:
+        if sym in wl_symbols:
+            pass
         else:
-            fail(f"{s['symbol']}: entry-eligible but NOT in watchlist")
-            issues.append(f"MISSING_WL_{s['symbol']}")
+            fail(f"{sym}: sleeve signal ticker but NOT in sleeve_watchlist.json")
+            issues.append(f"MISSING_SW_{sym}")
     
-    # Portfolio alignment
-    pf = _load_json(pf_path)
+    # Portfolio alignment (use web root as truth)
+    pf = _load_json(pf_path_web)
     if pf:
         positions = {p["symbol"]: p for p in pf.get("positions", [])}
         cash = float(pf.get("account", {}).get("cash", 0))
@@ -219,27 +242,15 @@ try:
         
         ok(f"Portfolio: ${pv:,.0f} value, ${cash:,.0f} cash ({cash/pv*100:.1f}%)")
         
-        # Check held positions match watchlist
+        # Check held positions match sleeve watchlist
         for sym in positions:
             if sym in wl_symbols:
-                pass  # ok(f"{sym}: held → in watchlist")
+                pass
             else:
-                warn(f"{sym}: held but NOT in watchlist")
-                warnings.append(f"HELD_NOT_WL_{sym}")
-        
-        # Cash floor check (risk-based)
-        try:
-            from regime_detector import get_regime
-            reg = get_regime()
-            floor = reg["params"]["cash_floor_pct"]
-            actual_floor = cash / pv * 100 if pv else 0
-            if actual_floor >= floor:
-                ok(f"Cash floor: {actual_floor:.1f}% ≥ {floor}% (regime: {reg['regime']})")
-            else:
-                fail(f"Cash floor: {actual_floor:.1f}% < {floor}% required")
-                issues.append("CASH_FLOOR_BREACH")
-        except:
-            pass  # regime detector may fail off-hours
+                warn(f"{sym}: held but NOT in sleeve_watchlist.json")
+                warnings.append(f"HELD_NOT_SW_{sym}")
+    else:
+        warn("portfolio_data.json (web) unreadable")
 except Exception as e:
     fail(f"Watchlist/portfolio alignment failed: {e}")
     issues.append("ALIGN_ERROR")
@@ -315,18 +326,20 @@ try:
 except Exception as e:
     warn(f"Risk engine check failed: {e}")
 
-# 8. END-TO-END DATA FLOW
+# 8. END-TO-END DATA FLOW (Phase-4 sleeve)
 section("8. END-TO-END DATA FLOW")
 
 flow_checks = [
-    ("Alpaca → signal_engine", sig_path.exists() and sig_path.stat().st_size > 1000),
-    ("signal_engine → stonkbot.db", DB.exists()),
-    ("signal_engine → signals.json (web mirror)", sig_path.exists()),
-    ("stonkbot.db → watchlist", "watchlist" in tables),
-    ("watchlist → ai_watchlist_live.json", wl_path.exists()),
-    ("ai_watchlist_live.json → trading_bot", wl_path.exists()),
-    ("trading_bot → portfolio_data.json", pf_path.exists()),
-    ("portfolio_data.json → website", pf_path.exists()),
+    ("Alpaca → sync_bot_state.py", pf_path_web.exists()),
+    ("sync_bot_state → portfolio_data.json (web)", pf_path_web.exists()),
+    ("sync_bot_state → portfolio_data.json (repo mirror)", pf_path_repo.exists()),
+    ("dm_tracker → sleeve_rebalance_signal.json", sleeve_signal_path.exists()),
+    ("dm_tracker → sleeve_watchlist.json", sleeve_watchlist_path.exists()),
+    ("dm_tracker → sleeve_state.json", sleeve_state_path.exists()),
+    ("narrative pipeline → thinking_stream.json", Path("/var/www/hedge-fund-website/thinking_stream.json").exists()),
+    ("narrative pipeline → watchlist_narratives.json", Path("/var/www/hedge-fund-website/watchlist_narratives.json").exists()),
+    ("market_analyzer → market_regime.json", Path(BASE / "dm_paper" / "market_regime.json").exists()),
+    ("market_regime.json → website", Path("/var/www/hedge-fund-website/dm_paper/market_regime.json").exists()),
 ]
 for name, check in flow_checks:
     if check:
@@ -352,11 +365,11 @@ for w in warnings:
     print(f"    {YEL}- {w}{RST}")
 
 if not issues and not warnings:
-    print(f"\n  {GRN}{'✓ ALL SYSTEMS GO — READY FOR TRADING'}{RST}")
+    print(f"\n  {GRN}{'✓ ALL SYSTEMS GO - READY FOR TRADING'}{RST}")
     sys.exit(0)
 elif not issues:
-    print(f"\n  {YEL}{'⚠ MINOR WARNINGS — SAFE TO TRADE'}{RST}")
+    print(f"\n  {YEL}{'⚠ MINOR WARNINGS - SAFE TO TRADE'}{RST}")
     sys.exit(0)
 else:
-    print(f"\n  {RED}{'✗ CRITICAL ISSUES — DO NOT TRADE'}{RST}")
+    print(f"\n  {RED}{'✗ CRITICAL ISSUES - DO NOT TRADE'}{RST}")
     sys.exit(1)

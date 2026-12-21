@@ -225,7 +225,11 @@ def main():
             "open_total_pl_pct": round(open_pl / max(1.0, equity - open_pl - cash) * 100, 2) if legacy_positions else 0.0,
             "day_change": round((equity - last_equity) / last_equity * 100, 2) if last_equity else 0.0,
         }
-        atomic_write(Path("/var/www/hedge-fund-website/portfolio_data.json"), json.dumps(portfolio_payload, indent=2) + "\n")
+        repo_pf = Path("/opt/stonk-ai/portfolio_data.json")
+        web_pf = Path("/var/www/hedge-fund-website/portfolio_data.json")
+        payload_text = json.dumps(portfolio_payload, indent=2) + "\n"
+        atomic_write(web_pf, payload_text)
+        atomic_write(repo_pf, payload_text)
     except Exception as e:
         print(f"Warning: could not write portfolio_data.json: {e}", file=sys.stderr)
 

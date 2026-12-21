@@ -1,12 +1,19 @@
 {
-  "timestamp": "2026-12-21T08:40:18.838480+00:00",
-  "generated_at": "2026-12-21T08:40:18.838480+00:00",
-  "generated_at_ts": 1797842419,
+  "timestamp": "2026-12-21T16:23:01.486392+00:00",
+  "generated_at": "2026-12-21T16:23:01.486392+00:00",
+  "generated_at_ts": 1797870181,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "decision-2026-12-21",
+      "ts": "2026-12-21T14:35:07.385862Z",
+      "et_date": "2026-12-21",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed a small slice of MU (0.7949 shares for $634) to free up cash for new purchases; trimmed a small slice of MRVL (3.8017 shares for $655) to free up cash for new purchases; trimmed a small slice of TXN (2.3727 shares for $703) to free up cash for new purchases; trimmed a small slice of AMD (1.4009 shares for $714) to free up cash for new purchases. The book now stands at 5 names."
+    },
     {
       "id": "digest-2026-12-18",
       "ts": "2026-12-21T08:40:18.838480+00:00",

@@ -3689,6 +3689,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "narrative": narrative,
         "market_brief": final_brief,
         "market_brief_llm": bool(llm_brief),
+        "brief": final_brief,
         "lenses": lenses,
         "fgi_breakdown": fgi_breakdown,
         "weights": {
