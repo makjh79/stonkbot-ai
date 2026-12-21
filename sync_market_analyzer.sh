@@ -1,16 +1,27 @@
 #!/bin/bash
 set -e
 
-# Mirror critical HTML files from repo to web root (single source of truth = repo)
+# Mirror critical HTML files from repo to web root.
+# Single source of truth: repo root index.html, market-analyzer.html, thinking.html.
+# We first keep /opt/stonk-ai/website/ mirror in sync, then copy to web root.
 for html in index.html market-analyzer.html thinking.html; do
-    if [ -f "/opt/stonk-ai/website/$html" ]; then
-        cp -f "/opt/stonk-ai/website/$html" "/var/www/hedge-fund-website/$html"
-        chown stonkai:stonkai "/var/www/hedge-fund-website/$html"
-        chmod 0644 "/var/www/hedge-fund-website/$html"
-    elif [ -f "/opt/stonk-ai/$html" ]; then
-        cp -f "/opt/stonk-ai/$html" "/var/www/hedge-fund-website/$html"
-        chown stonkai:stonkai "/var/www/hedge-fund-website/$html"
-        chmod 0644 "/var/www/hedge-fund-website/$html"
+    repo_file="/opt/stonk-ai/$html"
+    website_file="/opt/stonk-ai/website/$html"
+    web_file="/var/www/hedge-fund-website/$html"
+    if [ -f "$repo_file" ]; then
+        # Sync repo root -> website/ mirror
+        cp -f "$repo_file" "$website_file"
+        chown stonkai:stonkai "$website_file"
+        chmod 0644 "$website_file"
+        # Sync repo root -> web root
+        cp -f "$repo_file" "$web_file"
+        chown stonkai:stonkai "$web_file"
+        chmod 0644 "$web_file"
+    elif [ -f "$website_file" ]; then
+        # Fallback: website/ -> web root only if repo root missing
+        cp -f "$website_file" "$web_file"
+        chown stonkai:stonkai "$web_file"
+        chmod 0644 "$web_file"
     fi
 done
 
