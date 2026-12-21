@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-highlights-title-v72';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-narrative-bulletins-v73';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3946,16 +3946,18 @@
             <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
-                .bulletin-card{margin-top:0.4rem;}
-                .bulletin-row{display:flex;align-items:center;gap:0.85rem;padding:0.95rem 0.25rem;text-decoration:none;transition:background .2s ease;border-bottom:none;}
+                .bulletin-card{margin-top:0.2rem;}
+                .bulletin-row{display:flex;align-items:flex-start;gap:0.85rem;padding:0.85rem 0.25rem;text-decoration:none;transition:background .2s ease;border-bottom:none;}
                 .bulletin-row:hover{background:rgba(255,255,255,0.03);border-radius:10px;}
-                .bulletin-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.10);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);}
+                .bulletin-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.10);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);margin-top:0.05rem;}
                 .bulletin-icon svg{width:14px;height:14px;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
-                .bulletin-title{font-size:0.68rem;font-weight:500;color:var(--text-muted);margin-bottom:0.12rem;letter-spacing:0.02em;}
-                .bulletin-line{font-size:0.82rem;color:var(--text-primary);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-                .bulletin-chev{flex-shrink:0;color:var(--text-muted);}
-                .bulletin-section-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-top:1.1rem;margin-bottom:0.2rem;}
+                .bulletin-title{font-size:0.72rem;font-weight:600;color:var(--text-primary);margin-bottom:0.12rem;letter-spacing:0.01em;}
+                .bulletin-subtitle{font-size:0.64rem;font-weight:500;color:#5a6078;margin-bottom:0.25rem;letter-spacing:0.01em;}
+                .bulletin-line{font-size:0.82rem;color:var(--text-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+                .bulletin-line b{color:var(--text-primary);font-weight:500;}
+                .bulletin-chev{flex-shrink:0;color:var(--text-muted);margin-top:0.1rem;}
+                .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin-top:1.1rem;margin-bottom:0.35rem;}
             </style>
             <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
@@ -3966,6 +3968,7 @@
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
+                        <div class="bulletin-subtitle">What the bot did during the trading day</div>
                         <div class="bulletin-line" id="bot-voice-text"></div>
                     </div>
                     <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -3978,6 +3981,7 @@
                     </div>
                     <div class="bulletin-text">
                         <div class="bulletin-title">Market Radar</div>
+                        <div class="bulletin-subtitle">What is the market sentiment</div>
                         <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
                     </div>
                     <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -9226,7 +9230,7 @@ function updateDashboard(data, marketStatus) {
                     else stockPct = 90; // caution / hold
                 }
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
-                teaser.innerHTML = `Fear &amp; Greed is <b>${Math.round(fgi)} · ${mood}</b>. The bot is holding about <b>${stockPctNum}% in stocks</b>.`;
+                teaser.innerHTML = `Fear &amp; Greed reads <b>${Math.round(fgi)} · ${mood}</b>, but the bot's own signal is neutral. That keeps the portfolio at about <b>${stockPctNum}% in stocks</b>, with the rest in safer assets.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
