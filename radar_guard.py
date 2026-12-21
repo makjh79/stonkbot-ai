@@ -418,13 +418,19 @@ def validate_consistency(data: Dict[str, Any]) -> Tuple[bool, Failures, Warnings
 
 def _expected_bot_regime_from_fgi(fgi: float, bot_regime: Dict[str, Any]) -> str:
     """
-    Reconstruct the expected Bot Regime from FGI (without persistence state).
-    Mirrors the contrarian logic in market_analyzer.py derive_bot_regime.
-    Strict > boundaries match the on-page gauge zones.
+    Reconstruct the expected Bot Regime from FGI, honoring the engine's
+    persistence rule. Mirrors the contrarian logic in market_analyzer.py
+    derive_bot_regime. Strict > boundaries match the on-page gauge zones.
+
+    The engine parks in "Caution / Hold" for ANY unconfirmed zone (fear or
+    greed) until REGIME_PERSISTENCE_DAYS consecutive days in the new zone;
+    only the VIX crash override flips regime immediately.
     """
     details = bot_regime.get("details", {})
     if details.get("crash_override"):
         return "Defensive"
+    if not bot_regime.get("confirmed", True):
+        return "Caution / Hold"
     if fgi > 80:
         return "Defensive"
     if fgi > 60:
@@ -432,8 +438,8 @@ def _expected_bot_regime_from_fgi(fgi: float, bot_regime: Dict[str, Any]) -> str
     if fgi > 40:
         return "Caution / Hold"
     if fgi > 20:
-        return "Accumulate" if bot_regime.get("confirmed") else "Caution / Hold"
-    return "Aggressive Accumulate" if bot_regime.get("confirmed") else "Caution / Hold"
+        return "Accumulate"
+    return "Aggressive Accumulate"
 
 
 def _fgi_label(fgi: float) -> str:
