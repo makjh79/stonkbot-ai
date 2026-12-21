@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-desktop-wide-container-v53';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-desktop-container-width-v55';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -141,16 +141,16 @@
             padding: 0.375rem 0.75rem;
         }
 
-        /* Desktop: Center the mobile view */
+        /* Desktop: widen container and center the mobile view */
         @media (min-width: 768px) {
             body {
                 background: linear-gradient(135deg, #0c0d17 0%, #12162b 50%, #1a1a2e 100%);
             }
             .container {
+                max-width: 880px;
                 background: var(--bg-primary);
                 min-height: 100vh;
                 box-shadow: 0 0 60px rgba(0,0,0,0.5);
-                max-width: 880px; /* widen from the 480px phone column on desktop */
             }
         }
 
@@ -3078,7 +3078,7 @@
 
         /* Tablet (769px - 1023px) */
         @media (min-width: 769px) and (max-width: 1023px) {
-            .container { max-width: 600px; margin: 0 auto; padding: 0.75rem; }
+            .container { max-width: 880px; margin: 0 auto; padding: 0.75rem; }
             .allocation-grid { grid-template-columns: 140px 1fr; gap: 1.25rem; }
             .donut-container { width: 140px; height: 140px; }
             .section { padding: 0.875rem; }
@@ -3088,7 +3088,7 @@
 
         /* Desktop (1024px - 1439px) */
         @media (min-width: 1024px) and (max-width: 1439px) {
-            .container { max-width: 720px; margin: 0 auto; padding: 1rem; }
+            .container { max-width: 880px; margin: 0 auto; padding: 1rem; }
             .hero-card { padding: 2rem; }
             #portfolio-value { font-size: 3.5rem; }
             .allocation-grid { grid-template-columns: 160px 1fr; gap: 1.5rem; }
