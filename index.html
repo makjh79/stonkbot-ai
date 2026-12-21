@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261221-tagline-fluid-width-v47';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-tagline-small-mobile-v48';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3924,10 +3924,16 @@
             .hero-hook-tagline strong{color:var(--text-primary);font-weight:600;}
             .hero-hook-follow{font-size:inherit;font-weight:600;color:var(--accent-cyan,#06b6d4);text-decoration:none;opacity:0.9;white-space:nowrap;}
             @media (min-width: 768px) { .tagline-br { display: none; } /* desktop: one full-width line */ }
+            .hero-hook-follow-short { display: none; }
+            @media (max-width: 480px) { /* small phones: hold the 2-line shape */
+                .hero-hook-tagline { font-size: 0.75rem; }
+                .hero-hook-follow-long { display: none; }
+                .hero-hook-follow-short { display: inline; }
+            }
             .hero-hook-follow:hover{opacity:1;text-decoration:underline;}
         </style>
         <div class="hero-hook">
-            <div class="hero-hook-tagline">An autonomous bot trades <strong>$100k against the S&amp;P 500</strong> —<span class="tagline-br"><br></span>every position, every decision, in the open · <a class="hero-hook-follow" href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer">Follow @stonkbotai →</a></div>
+            <div class="hero-hook-tagline">An autonomous bot trades <strong>$100k against the S&amp;P 500</strong> —<span class="tagline-br"><br></span>every position, every decision, in the open · <a class="hero-hook-follow" href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer"><span class="hero-hook-follow-long">Follow @stonkbotai →</span><span class="hero-hook-follow-short">@stonkbotai →</span></a></div>
         </div>
         <div class="hero-card" style="background: rgba(22, 24, 34, 0.72); border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 0.75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);">
             <!-- Account Value - BIG -->
