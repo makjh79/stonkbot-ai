@@ -191,8 +191,12 @@ def main() -> int:
         _send_failure_alert(msg)
         return 1
 
-    # Run market analyzer if it is stale (>2h) so the radar brief is aligned.
+    # Run market analyzer + dm_tracker in lockstep. The analyzer refreshes the radar
+    # and the tracker refreshes the sleeve signal from the same price data. We do both
+    # or neither so narratives never read stale signal data.
     mr_path = DATA / "market_regime.json"
+    sleeve_signal_path = DATA / "sleeve_rebalance_signal.json"
+    sleeve_watchlist_path = DATA / "sleeve_watchlist.json"
     run_analyzer = True
     if mr_path.exists():
         try:
@@ -210,8 +214,28 @@ def main() -> int:
             log(msg)
             _send_failure_alert(msg)
             return 1
+        try:
+            run([sys.executable, "dm_tracker.py"], as_user="stonkai", timeout=300)
+        except Exception as exc:
+            msg = f"dm_tracker failed: {exc}"
+            log(msg)
+            _send_failure_alert(msg)
+            return 1
     else:
-        log("market_regime.json fresh; skipping market_analyzer")
+        log("market_regime.json fresh; checking sleeve signal validity")
+        # Even if market_regime is fresh, validate existing sleeve signal for regression.
+        if sleeve_signal_path.exists() and sleeve_watchlist_path.exists():
+            try:
+                sig = json.loads(sleeve_signal_path.read_text())
+                sw = json.loads(sleeve_watchlist_path.read_text())
+                ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
+                for s in sig.get("incoming", []):
+                    if ranks.get(s, 999) > 8:
+                        log(f"dm_tracker regression detected: incoming {s} at rank {ranks[s]} > 8")
+                        run([sys.executable, "dm_tracker.py"], as_user="stonkai", timeout=300)
+                        break
+            except Exception:
+                pass
 
     # Radar data + frontend guard. Runs on every pipeline invocation whether the
     # analyzer just ran or not, so stale-but-corrupt files are caught too.

@@ -1,12 +1,24 @@
 {
-  "timestamp": "2026-12-21T16:23:01.486392+00:00",
-  "generated_at": "2026-12-21T16:23:01.486392+00:00",
-  "generated_at_ts": 1797870181,
+  "timestamp": "2026-12-21T18:23:35.255737+00:00",
+  "generated_at": "2026-12-21T18:23:35.255737+00:00",
+  "generated_at_ts": 1797877416,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-21",
+      "ts": "2026-12-21T18:23:35.255737+00:00",
+      "et_date": "2026-12-21",
+      "type": "digest",
+      "text": "Today we trimmed small pieces of MU, MRVL, TXN, and AMD to free up cash for new purchases. The strategy is in a defensive posture, so new stock buys are on hold. The portfolio is split 22% stocks, 29% short-term Treasuries, and 49.2% cash.",
+      "rule_text": "Dec 21 close: Here's what we did today, and why: trimmed MU, MRVL, TXN, AMD \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. At the next scheduled execution we'll sell SHY and buy AMGN, CSCO, ILMN, INTC, per the latest after-close review. The book holds 5 names: about 22% in stocks, 29% in short-term Treasuries (SHY), and 49% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Trimmed MU, MRVL, TXN, AMD for cash; defensive posture",
+      "stock_pct": 0.5082,
+      "cash_pct": 49.18,
+      "gate": "SHY"
+    },
     {
       "id": "decision-2026-12-21",
       "ts": "2026-12-21T14:35:07.385862Z",

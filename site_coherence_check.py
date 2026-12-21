@@ -195,18 +195,26 @@ def check_regime_feed():
 def check_signal_consistency():
     """Published entry/exit rules must match engine behavior: a holding ranked
     9-12 must NOT be queued for exit; a non-holding ranked >8 must NOT be queued
-    for entry."""
+    for entry; incoming tickers must exist in the watchlist; watchlist source
+    must be the sleeve engine."""
     sig = load(BASE / "dm_paper" / "sleeve_rebalance_signal.json")
     w = load(BASE / "dm_paper" / "sleeve_watchlist.json")
+    if w.get("source") != "sleeve":
+        fail("signal_consistency", f"sleeve_watchlist source={w.get('source')!r} (expected sleeve)")
+        return
     ranks = {i.get("symbol"): i.get("rank") for i in w.get("watchlist", [])}
     problems = []
     for s in sig.get("outgoing") or []:
+        if s in ("SHY", "QQQ", "GLD", "TLT"):
+            continue
         r = ranks.get(s)
         if r and r <= 12:
             problems.append(f"outgoing {s} at rank {r} (retention line is 12)")
     for s in sig.get("incoming") or []:
         r = ranks.get(s)
-        if r and r > 8:
+        if r is None:
+            problems.append(f"incoming {s} not in sleeve_watchlist")
+        elif r > 8:
             problems.append(f"incoming {s} at rank {r} (entry line is 8)")
     if problems:
         fail("signal_consistency", "; ".join(problems))

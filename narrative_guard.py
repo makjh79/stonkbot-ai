@@ -323,6 +323,39 @@ def thinking_allocation_issue(text: str, stocks_pct: float, shy_pct: float,
     return None
 
 
+def _check_sleeve_rank_consistency(signal: dict, sw: dict, popup: dict) -> list[str]:
+    """Ensure popup ranks match the current sleeve watchlist and incoming ranks are <=8."""
+    issues: list[str] = []
+    ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
+    for s in signal.get("incoming", []):
+        r = ranks.get(s)
+        if r is None:
+            issues.append(f"incoming {s} not ranked in sleeve_watchlist")
+        elif r > 8:
+            issues.append(f"incoming {s} at rank {r} exceeds entry threshold 8 (backfill regression)")
+    for s in signal.get("current", []):
+        if s in ("CASH", "SHY", "QQQ", "GLD", "TLT"):
+            continue
+        r = ranks.get(s)
+        if r is None:
+            issues.append(f"current holding {s} not ranked in sleeve_watchlist")
+        elif r > 12:
+            issues.append(f"current holding {s} at rank {r} exceeds retention threshold 12")
+    popup_items = popup.get("holdings", {}) if isinstance(popup, dict) else {}
+    for sym, item in popup_items.items():
+        if sym in ("CASH",):
+            continue
+        narrative = " ".join(str(v) for v in item.values()) if isinstance(item, dict) else ""
+        live_rank = ranks.get(sym)
+        # Extract any rank claim like "Rank #10" from the narrative text.
+        import re
+        for m in re.finditer(r"rank\s*#\s*(\d+)", narrative, re.IGNORECASE):
+            claimed = int(m.group(1))
+            if live_rank is not None and claimed != live_rank:
+                issues.append(f"rank mismatch {sym}: popup #{claimed}, watchlist #{live_rank}")
+    return issues
+
+
 def _market_regime_component_schema(mr: dict) -> list[str]:
     """Validate that market_regime.json components contain the data the radar page expects."""
     issues: list[str] = []
@@ -462,6 +495,15 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         reason = validate_js_balance(html_file)
         if reason:
             failures.append(reason)
+
+    # Sleeve engine rule guard: catch backfill regression and stale narratives.
+    if signal and sw:
+        if sw.get("source") != "sleeve":
+            failures.append(f"sleeve_watchlist source={sw.get('source')!r} (expected sleeve)")
+        if len(sw.get("watchlist", [])) < 10:
+            failures.append(f"sleeve_watchlist has only {len(sw.get('watchlist', []))} entries")
+        rank_issues = _check_sleeve_rank_consistency(signal, sw, popup or {})
+        failures.extend(rank_issues)
 
     # Market regime component schema guard: ensure radar page has the data it expects.
     if mr:
