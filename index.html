@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261220-global-disclaimer-toggle-v32';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261221-tooltip-viewport-clamp-v33';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
     (function() {
@@ -3542,12 +3542,15 @@
             color: var(--text-secondary);
             line-height: 1.5;
             max-width: 260px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             z-index: 10010;
             box-shadow: 0 8px 24px rgba(0,0,0,0.4);
             opacity: 0;
             transform: translateY(4px);
             transition: opacity 0.2s, transform 0.2s;
-            pointer-events: none;
+            pointer-events: auto;
         }
         .factor-tooltip.visible {
             opacity: 1;
@@ -10230,6 +10233,11 @@ function updateDashboard(data, marketStatus) {
             const tw = tooltip.offsetWidth;
             if (left + tw > window.innerWidth - 16) left = window.innerWidth - tw - 16;
             if (top + tooltip.offsetHeight > window.innerHeight - 16) top = rect.top - tooltip.offsetHeight - 8;
+            // Clamp into the viewport: on small screens neither below nor above
+            // the trigger may fit, and an unclamped negative top renders the
+            // tooltip off-screen with no way to reach it.
+            if (top < 8) top = 8;
+            if (left < 8) left = 8;
             tooltip.style.top = top + 'px';
             tooltip.style.left = left + 'px';
 
@@ -12572,12 +12580,15 @@ function updateDashboard(data, marketStatus) {
                 color: var(--text-secondary);
                 line-height: 1.5;
                 max-width: 280px;
+                max-height: calc(100vh - 32px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
                 z-index: 10010;
                 box-shadow: 0 8px 24px rgba(0,0,0,0.4);
                 opacity: 0;
                 transform: translateY(4px);
                 transition: opacity 0.2s, transform 0.2s;
-                pointer-events: none;
+                pointer-events: auto;
             `;
 
             tooltip.innerHTML = `
@@ -12618,6 +12629,11 @@ function updateDashboard(data, marketStatus) {
             const tw = tooltip.offsetWidth;
             if (left + tw > window.innerWidth - 16) left = window.innerWidth - tw - 16;
             if (top + tooltip.offsetHeight > window.innerHeight - 16) top = rect.top - tooltip.offsetHeight - 8;
+            // Clamp into the viewport: on small screens neither below nor above
+            // the trigger may fit, and an unclamped negative top renders the
+            // tooltip off-screen with no way to reach it.
+            if (top < 8) top = 8;
+            if (left < 8) left = 8;
             tooltip.style.top = top + 'px';
             tooltip.style.left = left + 'px';
 
