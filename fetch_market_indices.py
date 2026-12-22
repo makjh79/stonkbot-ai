@@ -342,7 +342,21 @@ def maybe_write_etf_comparison():
         if not series:
             return
 
-        # Bot portfolio series from sleeve_equity.csv
+        # Bot portfolio series: intraday live value from live_quotes.json,
+        # backfilled with sleeve_equity.csv historical closes.
+        live_path = Path('/var/www/hedge-fund-website/live_quotes.json')
+        live_value = None
+        live_date = None
+        if live_path.exists():
+            try:
+                with open(live_path) as f:
+                    lq = json.load(f)
+                live_value = float(lq.get('portfolio_value'))
+                ts = lq.get('timestamp', '')
+                live_date = ts[:10] if isinstance(ts, str) else datetime.now().strftime('%Y-%m-%d')
+            except Exception:
+                pass
+
         sleeve_path = Path('/var/www/hedge-fund-website/dm_paper/sleeve_equity.csv')
         bot_rows = []
         if sleeve_path.exists():
@@ -353,6 +367,10 @@ def maybe_write_etf_comparison():
                         bot_rows.append({'d': parts[0], 'c': float(parts[1])})
                     except ValueError:
                         continue
+
+        # Append live intraday value so BOT refreshes like the ETFs.
+        if live_value and live_date and (not bot_rows or bot_rows[-1]['d'] != live_date or bot_rows[-1]['c'] != live_value):
+            bot_rows.append({'d': live_date, 'c': live_value})
 
         def window(window_days=None):
             end = datetime.now().date()
