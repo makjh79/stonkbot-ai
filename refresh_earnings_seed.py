@@ -3,10 +3,10 @@
 
 The Nasdaq live feed times out from this host, so the seed (the analyzer's
 fallback for the "Story Ahead" calendar) went stale and had to be curated by
-hand. This job rebuilds it from Yahoo Finance (yfinance) once or twice a week:
+hand. This job rebuilds it from FMP (Financial Modeling Prep) twice a week:
 
-  - next earnings date + EPS estimate from Ticker.calendar
-  - market cap from Ticker.fast_info (used for the page's "top reporters")
+  - next earnings date + EPS estimate from FMP earnings-calendar endpoint
+  - market cap from FMP key-metrics-ttm (used for the page's "top reporters")
   - company name from company_names.json
 
 Fails closed: if the pull yields too few S&P 500 entries, the old seed is kept
@@ -96,7 +96,7 @@ def main() -> int:
         log("ERROR: must not run as root")
         return 1
 
-    import yfinance as yf
+    import fmp_data
 
     universe = json.loads(UNIVERSE_PATH.read_text())
     names = {}
@@ -113,58 +113,21 @@ def main() -> int:
     log(f"Refreshing earnings seed for {start_s}..{end_s} over {len(universe)} symbols")
 
     entries = fetch_fmp_entries(set(universe), start_s, end_s, names)
-    if entries is not None:
-        source = "fmp-stable-auto"
-        # Enrich with market caps for just the found symbols (not all 503).
-        for e in entries:
-            try:
-                mc = yf.Ticker(e["symbol"].replace(".", "-")).fast_info.get("marketCap")
-                e["marketCapBillions"] = round(mc / 1e9, 1) if mc else None
-            except Exception:
-                pass
-            time.sleep(0.1)
-        failures = 0
-    else:
-        source = "yfinance-weekly-auto"
-        entries = []
-        failures = 0
-        for i, sym in enumerate(universe):
-            try:
-                # Yahoo uses dashes for share classes: BRK.B -> BRK-B, BF.B -> BF-B
-                t = yf.Ticker(sym.replace(".", "-"))
-                cal = t.calendar or {}
-                dates = cal.get("Earnings Date") or []
-                if isinstance(dates, (list, tuple)):
-                    ed = dates[0] if dates else None
-                else:
-                    ed = dates
-                if ed is None:
-                    continue
-                ed_s = ed.isoformat() if hasattr(ed, "isoformat") else str(ed)[:10]
-                if not (start_s <= ed_s <= end_s):
-                    continue
-                eps_avg = cal.get("Earnings Average")
-                try:
-                    mc = t.fast_info.get("marketCap")
-                except Exception:
-                    mc = None
-                entries.append({
-                    "symbol": sym,
-                    "name": names.get(sym, sym),
-                    "date": ed_s,
-                    "time": "",
-                    "epsForecast": (f"{eps_avg:.2f}" if isinstance(eps_avg, (int, float)) else ""),
-                    "fiscalQuarterEnding": "",
-                    "marketCapBillions": round(mc / 1e9, 1) if mc else None,
-                    "is_sp500": True,
-                })
-            except Exception as exc:
-                failures += 1
-                if failures <= 5 or failures % 50 == 0:
-                    log(f"warn: {sym} failed: {exc}")
-            time.sleep(SLEEP_SEC)
-            if (i + 1) % 100 == 0:
-                log(f"progress {i+1}/{len(universe)} — {len(entries)} entries so far")
+    if entries is None:
+        log("FMP earnings calendar empty; keeping old seed")
+        return 1
+
+    source = "fmp-stable-auto"
+    # Enrich with market caps from FMP key-metrics-ttm for just the found symbols.
+    for e in entries:
+        try:
+            metrics = fmp_data.get_key_metrics_ttm(e["symbol"])
+            mc = metrics.get("marketCap") if metrics else None
+            e["marketCapBillions"] = round(mc / 1e9, 1) if mc else None
+        except Exception:
+            pass
+        time.sleep(0.1)
+    failures = 0
 
     log(f"done: {len(entries)} S&P 500 earnings in window, {failures} failures")
     if len(entries) < MIN_ENTRIES:

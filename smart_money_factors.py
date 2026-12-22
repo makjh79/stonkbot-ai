@@ -15,9 +15,8 @@ Outputs:
   - factor_breakdown       : per-pillar scores + raw inputs
   - smart_money_tags       : human-readable tags
 
-Data sources (in order of preference):
-  1. FMP (Financial Modeling Prep) via fmp_data.py — fundamentals, growth, estimates
-  2. yfinance as fallback — kept for price-only fallback if FMP cache is cold
+Data source: FMP (Financial Modeling Prep) via fmp_data.py — fundamentals,
+growth, estimates.  No free / ad-supported fallbacks remain.
 
 Design notes:
   - FMP data is cached locally in data/fmp_cache.json with TTLs so the hot signal
@@ -39,11 +38,9 @@ import fmp_data
 
 logger = logging.getLogger(__name__)
 
-# yfinance cache kept only as a fallback path
-CACHE_PATH = Path(os.environ.get("STONK_SMART_CACHE", str(Path(__file__).resolve().parent / "data" / "yf_smart_cache.json")))
-CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
+# yfinance dependency removed 2026-12-22 — FMP is the single source of truth.
 _lock = threading.Lock()
+CACHE_PATH = None
 
 # --- Weights (must sum to 1.0) ---
 WEIGHT_EARNINGS = 0.25
@@ -52,139 +49,15 @@ WEIGHT_TREND = 0.20
 WEIGHT_FLOW = 0.15
 WEIGHT_RISK = 0.20
 
-USE_FMP = True
-
-
-def _load_cache() -> Dict:
-    if not CACHE_PATH.exists():
-        return {}
-    with _lock:
-        try:
-            return json.load(open(CACHE_PATH))
-        except Exception:
-            return {}
-
-
-def _save_cache(cache: Dict) -> None:
-    with _lock:
-        try:
-            json.dump(cache, open(CACHE_PATH, "w"), indent=2, default=str)
-        except Exception as e:
-            logger.warning("Failed to save smart-money cache: %s", e)
-
-
-def _fetch_yf_info(symbol: str) -> Optional[Dict]:
-    """Fetch yfinance .info dict with one-day local cache.
-
-    Skips live fetch if the global yfinance session has recently returned an
-    auth/crumb failure, to avoid stalling the hot pipeline when Yahoo blocks
-    bulk requests.  In that case we serve cached data if available, otherwise
-    fall back to neutral.
-    """
-    from datetime import date
-    cache = _load_cache()
-    today = str(date.today())
-    cached = cache.get(symbol, {})
-    if cached.get("_date") == today and "info" in cached:
-        return cached["info"]
-    if getattr(_fetch_yf_info, "_session_blocked", False):
-        return None
-    import yfinance as yf
-    try:
-        t = yf.Ticker(symbol)
-        info = t.info or {}
-        if not info:
-            return None
-        if symbol not in cache:
-            cache[symbol] = {}
-        cache[symbol]["_date"] = today
-        cache[symbol]["info"] = info
-        _save_cache(cache)
-        return info
-    except Exception as e:
-        msg = str(e)
-        if "crumb" in msg.lower() or "unauthorized" in msg.lower() or "401" in msg or "403" in msg:
-            logger.warning("yfinance session appears blocked (%s); disabling live fundamental fetches.", symbol)
-            _fetch_yf_info._session_blocked = True
-        logger.debug("yfinance info fetch failed for %s: %s", symbol, e)
-        return None
-
-
-def _fetch_yf_estimates(symbol: str) -> Dict:
-    """Fetch EPS and revenue estimate tables from yfinance."""
-    from datetime import date
-    cache = _load_cache()
-    today = str(date.today())
-    cached = cache.get(symbol, {})
-    if cached.get("_date") == today and "estimates" in cached:
-        return cached["estimates"]
-    if getattr(_fetch_yf_info, "_session_blocked", False):
-        return {"eps": None, "revenue": None}
-    import yfinance as yf
-    result = {"eps": None, "revenue": None}
-    try:
-        t = yf.Ticker(symbol)
-        result["eps"] = _df_to_records(t.earnings_estimate) if hasattr(t, "earnings_estimate") else None
-        result["revenue"] = _df_to_records(t.revenue_estimate) if hasattr(t, "revenue_estimate") else None
-        if symbol not in cache:
-            cache[symbol] = {}
-        cache[symbol]["estimates"] = result
-        cache[symbol]["_date"] = today
-        _save_cache(cache)
-    except Exception as e:
-        msg = str(e)
-        if "crumb" in msg.lower() or "unauthorized" in msg.lower() or "401" in msg or "403" in msg:
-            _fetch_yf_info._session_blocked = True
-        logger.debug("yfinance estimates fetch failed for %s: %s", symbol, e)
-    return result
-
 
 def _df_to_records(df) -> Optional[List[Dict]]:
-    if df is None or df.empty:
+    # Kept for backward compatibility of any callers that still pass DataFrames.
+    if df is None or (hasattr(df, "empty") and df.empty):
         return None
     try:
         return df.reset_index().head(3).to_dict(orient="records")
     except Exception:
         return None
-
-
-def _fetch_yf_insider(symbol: str) -> Dict:
-    """yfinance fallback only."""
-    if USE_FMP:
-        return {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
-    from datetime import date
-    cache = _load_cache()
-    today = str(date.today())
-    cached = cache.get(symbol, {})
-    if cached.get("_date") == today and "insider" in cached:
-        return cached["insider"]
-    if getattr(_fetch_yf_info, "_session_blocked", False):
-        return {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
-    import yfinance as yf
-    result = {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
-    try:
-        t = yf.Ticker(symbol)
-        ip = t.insider_purchases if hasattr(t, "insider_purchases") else None
-        if ip is not None and not ip.empty:
-            recs = ip.reset_index().to_dict(orient="records")
-            for r in recs:
-                label = str(r.get("Insider Purchases Last 6m", "")).lower()
-                if "net shares" in label and "sold" in label:
-                    result["net_shares_6m"] = _to_float(r.get("Shares"))
-                    result["pct_net"] = _to_float(r.get("Trans"))
-                elif "purchases" in label:
-                    result["purchases_last_6m"] = _to_float(r.get("Shares"))
-        if symbol not in cache:
-            cache[symbol] = {}
-        cache[symbol]["insider"] = result
-        cache[symbol]["_date"] = today
-        _save_cache(cache)
-    except Exception as e:
-        msg = str(e)
-        if "crumb" in msg.lower() or "unauthorized" in msg.lower() or "401" in msg or "403" in msg:
-            _fetch_yf_info._session_blocked = True
-        logger.debug("yfinance insider fetch failed for %s: %s", symbol, e)
-    return result
 
 
 def _to_float(v) -> Optional[float]:
@@ -706,11 +579,10 @@ def compute_smart_money_score(
     spread_ok: bool = True,
 ) -> Dict:
     """Compute the full smart-money score and factor breakdown for a symbol."""
-    # Fast FMP-first path
-    fmp_blob = _gather_fmp_data(symbol) if USE_FMP else {}
-    fmp = _normalize_fmp_data(fmp_blob) if USE_FMP else None
-    if USE_FMP and fmp is None:
-        # No FMP data for this symbol: return neutral so we don't block on yfinance.
+    # FMP-only path — yfinance dependency removed 2026-12-22
+    fmp_blob = _gather_fmp_data(symbol)
+    fmp = _normalize_fmp_data(fmp_blob)
+    if fmp is None:
         logger.debug("No FMP data for %s, returning neutral smart-money score", symbol)
         return {
             "smart_money_score": 50.0,
@@ -718,13 +590,10 @@ def compute_smart_money_score(
             "tags": [],
         }
 
-    info = _fetch_yf_info(symbol) if not USE_FMP else {}
-    if info is None:
-        info = {}
-
-    estimates = _fetch_yf_estimates(symbol) if not USE_FMP else {}
-    insider = _fetch_yf_insider(symbol) if not USE_FMP else {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
-    short_pct = info.get("sharesPercentSharesOut")
+    info = {}
+    estimates = {}
+    insider = {"purchases_last_6m": None, "net_shares_6m": None, "pct_net": None}
+    short_pct = None
 
     earnings_score, earnings_raw = _earnings_momentum_score(symbol, info, estimates, fmp)
     quality_score, quality_raw = _quality_score(symbol, info, price, fmp)
