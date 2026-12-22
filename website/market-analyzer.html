@@ -192,11 +192,16 @@
         .gauge-legend{
             width:100%;display:flex;justify-content:space-between;align-items:flex-start;
             padding:6px 2px 0;font-size:11px;font-weight:600;color:var(--muted);
+            flex-wrap:wrap;gap:4px;
         }
         .gauge-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap;}
         .gauge-legend .dot{
             width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c);
             box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 6px var(--c);
+        }
+        @media(max-width:480px){
+            .gauge-legend{font-size:10px;}
+            .gauge-legend span{white-space:normal;}
         }
 
         .fgi-reading{
