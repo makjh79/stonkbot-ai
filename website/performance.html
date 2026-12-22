@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-no-chart-v19" content="20261223-v19">
+    <meta name="cache-buster-20261223-clean-v20" content="20261223-v20">
     <script>(function(){var v='20261223-no-end-labels-v18';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
@@ -168,24 +168,10 @@
         <div class="page-subtitle">How the bot stacks up against momentum factor funds</div>
         <div class="page-updated" id="pageUpdated" style="font-size:0.55rem;color:#6b7280;margin-bottom:1rem;">Loading data…</div>
 
-        <div class="section-card" id="vs-etfs">
-            <div class="section-eyebrow">Factor comparison · <a href="#vs-etfs" style="color:#6b7280;">#vs-etfs</a></div>
-            <div class="section-title">Bot vs. the momentum funds</div>
-            <div class="section-subtitle">Same window, same market — returns normalized to the window start</div>
-            <div class="pills" id="etfPills">
-                <button class="pill active" data-range="era">Since Dec 6</button>
-                <button class="pill" data-range="5d">5D</button>
-                <button class="pill" data-range="1m">1M</button>
-            </div>
-            <div class="legend" id="etfLegend">
-                <div class="legend-item"><span class="dot" style="background:#10b981;"></span><span id="legendBot">BOT --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span><span id="legendMTUM">MTUM --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#a78bfa;"></span><span id="legendSPMO">SPMO --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#fb923c;"></span><span id="legendPDP">PDP --</span></div>
-            </div>
-            <div class="chart-summary" id="etfLead">--</div>
-            <div class="chart-footnote" id="etfLeadSub">--</div>
-            <div class="chart-footnote" id="etfUpdated">--</div>
+        <div class="pills" id="etfPills" style="margin-bottom:1rem;">
+            <button class="pill active" data-range="era">Since Dec 6</button>
+            <button class="pill" data-range="5d">5D</button>
+            <button class="pill" data-range="1m">1M</button>
         </div>
 
         <div class="section-card">
