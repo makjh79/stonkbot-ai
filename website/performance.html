@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-6-norefresh" content="20261222-v11-6">
+    <meta name="cache-buster-20261222-performance-v11-7-basefix" content="20261222-v11-7">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -604,9 +604,10 @@
             var etfValues = {};
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
                 var snap = win && win.etfs && win.etfs[sym];
+                var histFirst = ((etfHistory[sym] || []).find(function(p) { return p.d >= startDate && p.d <= endDate; }) || {}).c;
                 etfBases[sym] = (snap && snap.start_price) ? snap.start_price
-                    : (range === 'era' || range === 'all') ? (win && win.etfs && win.etfs[sym] && win.etfs[sym].start_price) || 0
-                    : ((etfHistory[sym] || []).find(function(p) { return p.d === dates[0]; }) || {}).c || 0;
+                    : histFirst ? histFirst
+                    : 0;
                 etfValues[sym] = dates.map(function(d) {
                     var found = null;
                     for (var i = (etfHistory[sym] || []).length - 1; i >= 0; i--) {
