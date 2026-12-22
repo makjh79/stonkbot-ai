@@ -115,11 +115,12 @@
         .card-title { font-size: 0.65rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 0.6rem; font-weight: 700; }
         .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .metric-table { width: 100%; border-collapse: collapse; min-width: 320px; }
-        .metric-table th { text-align: right; font-size: 0.72rem; color: #9ca3af; padding: 0.4rem 0.2rem; border-bottom: 1px solid var(--border); }
+        .metric-table th { text-align: right; font-size: 0.72rem; color: #9ca3af; padding: 0.4rem 0.2rem; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
         .metric-table th:first-child { text-align: left; }
-        .metric-table td { text-align: right; padding: 0.55rem 0.2rem; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid var(--border); }
+        .metric-table td { text-align: right; padding: 0.55rem 0.2rem; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
         .metric-table td:first-child { text-align: left; }
-        .metric-table tr:last-child td { border-bottom: none; }
+        .metric-table tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+            .metric-table tr:last-child td { border-bottom: none; }
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
@@ -141,7 +142,7 @@
             .summary-card { padding: 0.7rem; }
             .summary-value { font-size: 1.15rem; }
             .summary-sub { font-size: 0.6rem; }
-            .section-card { padding: 0.8rem; margin-bottom: 0.6rem; }
+            .section-card { padding: 1rem; margin-bottom: 1rem; }
             .section-title { font-size: 0.95rem; }
             .section-subtitle { font-size: 0.65rem; margin-bottom: 0.55rem; }
             .svg-chart { padding: 0.35rem; }
