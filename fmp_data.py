@@ -246,6 +246,50 @@ def refresh_symbols(symbols: List[str], requests_per_min: int = 60, include_insi
     return summary
 
 
+def get_earnings_calendar(symbol: str) -> Optional[Dict]:
+    """Fetch the next earnings date for a single symbol from FMP.
+
+    Returns the first future earnings event dict with keys like:
+    {'symbol': 'AAPL', 'date': '2026-01-28', 'epsEstimated': 2.35, ...}
+    or None if none found.
+
+    Uses the bulk earnings-calendar endpoint with a 90-day window and
+    filters client-side for the requested symbol.
+    """
+    from datetime import date, timedelta
+    cfg = load_config()
+    key = cfg.get('api_key')
+    if not key:
+        return None
+    try:
+        today = date.today()
+        end = today + timedelta(days=90)
+        r = requests.get(
+            f'{BASE_URL}/earnings-calendar',
+            params={
+                'from': today.isoformat(),
+                'to': end.isoformat(),
+                'apikey': key,
+            },
+            timeout=20,
+        )
+        if r.status_code != 200:
+            return None
+        rows = r.json()
+        if not isinstance(rows, list):
+            return None
+        today_s = str(today)
+        for row in rows:
+            if (row.get('symbol') or '').upper() == symbol.upper():
+                ed = row.get('date') or ''
+                if ed and ed >= today_s:
+                    return row
+        return None
+    except Exception as exc:
+        logger.debug('FMP earnings-calendar failed for %s: %s', symbol, exc)
+        return None
+
+
 def get_cached(symbol: str, endpoint: str) -> Optional[Dict]:
     cache = load_cache()
     entry = cache.get(_key(symbol, endpoint))

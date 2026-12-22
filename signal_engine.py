@@ -2045,14 +2045,14 @@ class SignalEngine:
         return sum(rocs) / len(rocs) if rocs else 0.0
 
     def _earnings_info(self, symbol: str, blackout_days: int = 10) -> Dict:
-        """Fetch next earnings date from a local cache; fall back to yfinance if stale/missing.
+        """Fetch next earnings date from a local cache; fall back to FMP if stale/missing.
 
         Returns dict with keys 'earnings_date' (ISO str or None), 'within_blackout' (bool),
         and 'days_to_earnings' (int or None).
         """
         from datetime import date, datetime
-        import yfinance as yf
         import json
+        import fmp_data
         cache_path = Path(__file__).resolve().parent / "earnings_cache.json"
         today = date.today()
         cache = {}
@@ -2094,32 +2094,26 @@ class SignalEngine:
                         "days_to_earnings": days,
                     }
 
-        # Fetch from yfinance
+        # Fetch from FMP (replaces yfinance dependency, 2026-12-22)
         try:
-            t = yf.Ticker(symbol)
-            cal = t.calendar
-            if isinstance(cal, dict) and "Earnings Date" in cal:
-                ed_value = cal["Earnings Date"]
-                if isinstance(ed_value, list) and ed_value:
-                    ed = ed_value[0]
-                else:
-                    ed = ed_value
-                if ed and hasattr(ed, "isoformat"):
-                    ed_str = ed.isoformat()
-                    days = (ed - today).days if hasattr(ed, "__sub__") else None
-                    cache[symbol] = {"earnings_date": ed_str, "cached_date": str(today)}
-                    try:
-                        cache_path.write_text(json.dumps(cache, indent=2))
-                    except Exception:
-                        pass
-                    return {
-                        "earnings_date": ed_str,
-                        "within_blackout": days is not None and 0 <= days <= blackout_days,
-                        "days_to_earnings": days,
-                    }
+            cal = fmp_data.get_earnings_calendar(symbol)
+            if cal and cal.get("date"):
+                ed_str = cal["date"]
+                d = datetime.strptime(ed_str, "%Y-%m-%d").date()
+                days = (d - today).days
+                cache[symbol] = {"earnings_date": ed_str, "cached_date": str(today)}
+                try:
+                    cache_path.write_text(json.dumps(cache, indent=2))
+                except Exception:
+                    pass
+                return {
+                    "earnings_date": ed_str,
+                    "within_blackout": 0 <= days <= blackout_days,
+                    "days_to_earnings": days,
+                }
         except Exception as e:
             logger.debug(f"Failed to fetch earnings for {symbol}: {e}")
-        # Cache a None result for the day to avoid hammering yfinance
+        # Cache a None result for the day to avoid hammering the API
         cache[symbol] = {"earnings_date": None, "cached_date": str(today)}
         try:
             cache_path.write_text(json.dumps(cache, indent=2))
