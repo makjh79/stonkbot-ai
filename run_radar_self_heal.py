@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -177,6 +178,15 @@ def run_market_analyzer() -> Tuple[int, str]:
 def run_dm_tracker() -> Tuple[int, str]:
     rc, out, err = run_cmd(
         [sys.executable, "dm_tracker.py"],
+        timeout=600,
+        env=guard_env(),
+    )
+    return rc, (out + "\n" + err).strip()
+
+
+def run_refresh_universe() -> Tuple[int, str]:
+    rc, out, err = run_cmd(
+        [sys.executable, "refresh_sleeve_universe.py"],
         timeout=300,
         env=guard_env(),
     )
@@ -306,7 +316,7 @@ def _rank_regression(report: Dict) -> Tuple[bool, str]:
 
 
 def _universe_regression(report: Dict) -> Tuple[bool, str]:
-    """Detect a shrunken watchlist (should cover the full ~500-name S&P 500 universe)."""
+    """Detect a shrunken watchlist or stale universe (should cover the full ~500-name S&P 500 universe)."""
     try:
         sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
         wl_len = len(sw.get("watchlist", []))
@@ -314,12 +324,21 @@ def _universe_regression(report: Dict) -> Tuple[bool, str]:
             return True, f"watchlist has only {wl_len} entries"
     except Exception as exc:
         return True, f"universe size check failed: {exc}"
+    try:
+        p = DATA / "ndx_universe.json"
+        if p.exists() and p.stat().st_mtime:
+            age_days = (time.time() - p.stat().st_mtime) / 86400
+            if age_days > 14:
+                return True, f"sleeve universe file is {age_days:.1f} days old"
+    except Exception as exc:
+        return True, f"universe freshness check failed: {exc}"
     return False, ""
 
 
 def heal_signal_alignment(report: Dict, state: Dict) -> bool:
     """Re-run dm_tracker.py when the sleeve signal is stale, misaligned, or
-    violates the published entry/exit rules.
+    violates the published entry/exit rules. Refreshes the universe first if it
+    is stale or shrunk.
     """
     triggers = []
     rg = report.get("checks", {}).get("radar_guard", {})
@@ -350,6 +369,20 @@ def heal_signal_alignment(report: Dict, state: Dict) -> bool:
 
     if not triggers:
         return False
+
+    # Refresh the universe first if it is stale/shrunk, then regenerate the signal.
+    if any("universe" in t.lower() for t in triggers):
+        if cooled_down(state, "refresh_universe"):
+            report.setdefault("heal_log", []).append("refreshing sleeve universe before dm_tracker")
+            rc_u, msg_u = run_refresh_universe()
+            record_heal(state, "refresh_universe")
+            report["heal_log"].append(f"refresh_sleeve_universe exit={rc_u}")
+            if rc_u != 0:
+                report["heal_log"].append(f"refresh_sleeve_universe stderr: {msg_u[-300:]}")
+                # continue anyway; dm_tracker will still fail hard if universe is bad
+        else:
+            report.setdefault("heal_log", []).append("universe refresh on cooldown, skipped")
+
     if not cooled_down(state, "dm_tracker"):
         report.setdefault("heal_log", []).append(
             f"dm_tracker triggers: {triggers}; on cooldown, skipped"

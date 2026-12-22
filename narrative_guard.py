@@ -523,6 +523,11 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
             universe_size = len(universe) if isinstance(universe, list) else 0
             if universe_size < 400:
                 failures.append(f"sleeve universe size {universe_size} (expected >= 400 S&P 500 names)")
+            # Universe freshness: warn if the file has not been refreshed in 14 days.
+            mtime = universe_path.stat().st_mtime
+            age_days = (datetime.now(timezone.utc).timestamp() - mtime) / 86400
+            if age_days > 14:
+                warnings.append(f"sleeve universe file is {age_days:.1f} days old; run refresh_sleeve_universe.py")
         except Exception as exc:
             failures.append(f"could not read sleeve universe file: {exc}")
     else:
