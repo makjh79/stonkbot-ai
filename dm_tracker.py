@@ -21,12 +21,12 @@ import requests
 BASE = "/opt/stonk-ai/dm_paper"
 def _load_stocks() -> list[str]:
     """Load the sleeve stock universe from a JSON file so it cannot silently
-    regress to a hardcoded short list. Expects >= 90 liquid Nasdaq-100 names.
+    regress to a hardcoded short list. Expects >= 400 liquid S&P 500 names.
     """
     universe_path = Path(BASE) / "ndx_universe.json"
     try:
         stocks = json.loads(universe_path.read_text())
-        if not isinstance(stocks, list) or len(stocks) < 90:
+        if not isinstance(stocks, list) or len(stocks) < 400:
             raise ValueError(f"universe too small: {len(stocks) if isinstance(stocks, list) else type(stocks)}")
         return stocks
     except Exception as exc:
@@ -37,8 +37,8 @@ STOCKS = _load_stocks()
 ETFS = ["QQQ","GLD","TLT","SHY"]
 ALL = STOCKS + ETFS
 
-if len(STOCKS) < 90:
-    raise RuntimeError(f"Sleeve universe has only {len(STOCKS)} stocks; expected >= 90 Nasdaq-100 names")
+if len(STOCKS) < 400:
+    raise RuntimeError(f"Sleeve universe has only {len(STOCKS)} stocks; expected >= 400 S&P 500 names")
 
 print(f"Sleeve universe loaded: {len(STOCKS)} stocks + {len(ETFS)} ETFs")
 LOOKBACK_DAYS = 320  # fetch window (covers 252-trading-day momentum)

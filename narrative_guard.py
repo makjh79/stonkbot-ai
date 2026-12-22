@@ -515,14 +515,14 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         failures.extend(rank_issues)
 
     # Sleeve universe size guard: ensure the engine is actually scanning the
-    # Nasdaq-100 (101 names) and not a silently-shrunk subset.
+    # S&P 500 (~500 names) and not a silently-shrunk subset.
     universe_path = Path(data_dir) / "ndx_universe.json"
     if universe_path.exists():
         try:
             universe = json.loads(universe_path.read_text())
             universe_size = len(universe) if isinstance(universe, list) else 0
-            if universe_size < 90:
-                failures.append(f"sleeve universe size {universe_size} (expected >= 90 Nasdaq-100 names)")
+            if universe_size < 400:
+                failures.append(f"sleeve universe size {universe_size} (expected >= 400 S&P 500 names)")
         except Exception as exc:
             failures.append(f"could not read sleeve universe file: {exc}")
     else:

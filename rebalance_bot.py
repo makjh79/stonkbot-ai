@@ -17,8 +17,8 @@ from typing import Dict, List, Tuple
 
 from strategy_config import DIP_WEIGHT_MULTIPLIER
 
-# The canonical stock universe lives in dm_paper/dm_tracker.py (Nasdaq-100 as of
-# 2026-12-17). A stale hardcoded copy used to live here — removed to prevent
+# The canonical stock universe lives in dm_paper/dm_tracker.py (S&P 500 as of
+# 2026-12-22). A stale hardcoded copy used to live here — removed to prevent
 # universe drift. Import from dm_tracker if ever needed.
 
 

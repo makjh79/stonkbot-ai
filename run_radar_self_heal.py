@@ -306,7 +306,7 @@ def _rank_regression(report: Dict) -> Tuple[bool, str]:
 
 
 def _universe_regression(report: Dict) -> Tuple[bool, str]:
-    """Detect a shrunken watchlist (should cover the full ~101-name universe)."""
+    """Detect a shrunken watchlist (should cover the full ~500-name S&P 500 universe)."""
     try:
         sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
         wl_len = len(sw.get("watchlist", []))
@@ -343,7 +343,7 @@ def heal_signal_alignment(report: Dict, state: Dict) -> bool:
     # Missing/empty watchlist for the full universe coverage.
     try:
         sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
-        if sw.get("universe_size", 0) < 90:
+        if sw.get("universe_size", 0) < 400:
             triggers.append(f"sleeve universe shrunk to {sw.get('universe_size')} names")
     except Exception:
         pass

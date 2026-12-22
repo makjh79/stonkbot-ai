@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-ai-headline-v81';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-sp500-universe-v82';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -25,7 +25,7 @@
     })();
     </script>
     <title>StonkBOT.AI | Market Radar + Momentum Bot</title>
-    <meta name="description" content="A transparent, live-trading momentum Bot guided by a real-time Market Radar. Nasdaq-100 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
+    <meta name="description" content="A transparent, live-trading momentum Bot guided by a real-time Market Radar. S&P 500 momentum leaders, rank-based entries and exits, an always-on defensive anchor, and regime-sized equity exposure. Not investment advice.">
     <!-- CACHE BUST: v=20261003-era -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261221">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261221">
@@ -4328,7 +4328,7 @@
                 <div style="text-align:center;">
                   <div style="width:1.45rem;height:1.45rem;margin:0 auto 0.3rem;border:1px solid rgba(6,182,212,0.45);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#06b6d4;font-weight:700;">1</div>
                   <div style="font-size:0.68rem;font-weight:700;color:var(--text-primary);margin-bottom:0.12rem;">Scan</div>
-                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">101 liquid names, every close</div>
+                  <div style="font-size:0.59rem;color:var(--text-muted);line-height:1.4;">~500 liquid names, every close</div>
                 </div>
                 <div class="hiw-arrow-h" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">→</div>
                 <div class="hiw-arrow-v" style="color:var(--text-muted);font-size:0.75rem;opacity:0.6;">↓</div>
@@ -4355,7 +4355,7 @@
               <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px dashed rgba(255,255,255,0.07);text-align:center;font-size:0.59rem;color:var(--text-muted);"><span style="color:#06b6d4;">↺</span> Re-ranked after every US close — most days, nothing trades</div>
             </div>
 
-            <p style="margin:0 0 0.75rem 0;">The engine follows a universe of 101 large, liquid Nasdaq names and scores each one on 12-month momentum, deliberately skipping the most recent month to filter out short-term reversal noise. Up to ten of the strongest earn a seat in the portfolio, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
+            <p style="margin:0 0 0.75rem 0;">The engine follows a universe of roughly 500 large, liquid S&P 500 names and scores each one on 12-month momentum, deliberately skipping the most recent month to filter out short-term reversal noise. Up to ten of the strongest earn a seat in the portfolio, equal-weighted. Winners keep their seats until they fade; new leaders have to earn their way in.</p>
 
             <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat as long as it ranks in the top 12, but a challenger must break into the top 8 to take one. That gap keeps day-to-day noise from triggering trades — which is why most days, nothing happens at all.</p>
 
@@ -7497,7 +7497,7 @@ function updateDashboard(data, marketStatus) {
                         description: 'Signal-triggered rebalancing active',
                         badge: 'System',
                         badgeClass: 'bot',
-                        rationale: 'Alpaca live account running a Market Radar-guided momentum Bot. The full Nasdaq-100 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
+                        rationale: 'Alpaca live account running a Market Radar-guided momentum Bot. The S&P 500 is ranked by 12-month momentum after every US close: buy at rank 8 or better, hold while rank 12 or better, up to ten equal-weight leaders. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest, and a drawdown circuit breaker can move everything to T-bills. Goal: ride the market leaders while they lead, and let the defensive anchor carry the weight when leadership thins. Not investment advice.'
                     }
                 ];
 
@@ -7776,7 +7776,7 @@ function updateDashboard(data, marketStatus) {
                           <strong>Bot Active</strong>
                         </div>
                         <div>• <strong>Market Radar first:</strong> rule-based contrarian read of trend, breadth, credit, and options sentiment feeds the Bot’s risk dial.</div>
-                        <div>• <strong>Momentum stock selection:</strong> the full Nasdaq-100, ranked by 12-month momentum (latest month skipped), re-ranked after every US close.</div>
+                        <div>• <strong>Momentum stock selection:</strong> the S&P 500, ranked by 12-month momentum (latest month skipped), re-ranked after every US close.</div>
                         <div>• <strong>Rank-based entries and exits:</strong> buy at rank 8 or better, hold while rank 12 or better — most days, nothing trades.</div>
                         <div>• <strong>Always-on defense:</strong> whatever isn't in stocks rides in the strongest of QQQ, T-bills, gold or long bonds; a drawdown circuit breaker can move everything to T-bills.</div>
                         <div>• <strong>Regime-sized equity exposure:</strong> the Fear & Greed regime sets the equity throttle — leaning in on fear, pulling back on greed.</div>
@@ -10221,7 +10221,7 @@ function updateDashboard(data, marketStatus) {
             tooltip.innerHTML = `
                 <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px; font-size: 0.75rem;">Bot signal ${score.toFixed(0)}/100 - ${label}</div>
                 <div>${desc}</div>
-                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.65rem; color: var(--text-muted);">Bot stocks are the full Nasdaq-100, ranked by 12-month momentum (latest month skipped). Up to ten equal-weight leaders are held — in at rank 8, out past rank 12. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest. No intraday entry scoring is used.</div>
+                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.65rem; color: var(--text-muted);">Bot stocks are the S&P 500, ranked by 12-month momentum (latest month skipped). Up to ten equal-weight leaders are held — in at rank 8, out past rank 12. The Fear & Greed regime sizes the equity sleeve; the strongest of QQQ, T-bills, gold or long bonds anchors the rest. No intraday entry scoring is used.</div>
             `;
 
             document.body.appendChild(tooltip);
@@ -11657,7 +11657,7 @@ function updateDashboard(data, marketStatus) {
                         macd_line: (c.macd || {}).line,
                         macd_signal: (c.macd || {}).signal,
                         macd_histogram: (c.macd || {}).histogram,
-                        strategy: companyStrategy || 'Potential Bot candidate ranked by 12-month momentum against the rest of the Nasdaq-100.',
+                        strategy: companyStrategy || 'Potential Bot candidate ranked by 12-month momentum against the rest of the S&P 500.',
                         catalyst: companyCatalyst || `Rank ${c.rank} with score ${(c.score * 100).toFixed(2)}% — ${c.rank <= 8 ? 'within the top-8 entry zone' : c.rank <= 12 ? 'in the hold buffer' : 'still behind the current strategy names'}.`,
                         risk: companyRisk || 'May enter the strategy at the next signal-triggered rebalance, or fall further behind.',
                         stopLoss: c.price ? c.price * 0.85 : null,
@@ -11996,7 +11996,7 @@ function updateDashboard(data, marketStatus) {
             const isETF = ['SQQQ', 'TQQQ', 'XLE'].includes(symbol);
 
             if (isETF) {
-                return `Not in the Bot's Nasdaq-100 universe. Defensive exposure comes from the regime-sized anchor (QQQ/SHY/GLD/TLT), not from trading these ETFs.`;
+                return `Not in the Bot's S&P 500 universe. Defensive exposure comes from the regime-sized anchor (QQQ/SHY/GLD/TLT), not from trading these ETFs.`;
             } else if (rsi <= 30) {
                 return `Deeply oversold (RSI ${rsi.toFixed(1)}), but RSI is not an entry trigger here. ${symbol} is bought only if its 12-month momentum rank reaches the top 8.`;
             } else if (rsi <= 40) {
@@ -12008,7 +12008,7 @@ function updateDashboard(data, marketStatus) {
             } else if (changePct <= -5) {
                 return `Heavy day (-${Math.abs(changePct).toFixed(1)}%), but one day doesn't force an exit. A holding leaves only when its rank falls past 12 — or the drawdown circuit breaker moves the book to T-bills.`;
             } else {
-                return `Ranked by 12-month momentum against the rest of the Nasdaq-100, re-checked after every US close. Bought at rank 8 or better; held until it falls past rank 12.`;
+                return `Ranked by 12-month momentum against the rest of the S&P 500, re-checked after every US close. Bought at rank 8 or better; held until it falls past rank 12.`;
             }
         }
 

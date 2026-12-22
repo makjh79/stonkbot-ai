@@ -205,7 +205,7 @@ def check_signal_consistency():
     ranks = {i.get("symbol"): i.get("rank") for i in w.get("watchlist", [])}
 
     # Universe-size guard: the watchlist must be large enough to cover the
-    # Nasdaq-100 sleeve universe; a short list indicates a regression.
+    # S&P 500 sleeve universe; a short list indicates a regression.
     wl_len = len(w.get("watchlist", []))
     if wl_len < 25:
         fail("signal_consistency", f"sleeve_watchlist has only {wl_len} entries (universe regression)")
@@ -241,8 +241,8 @@ def check_hygiene():
 
 
 def check_sleeve_universe():
-    """The sleeve universe file must exist and contain the expected ~101
-    Nasdaq-100 names. A shrunken universe makes the site copy untrue and can
+    """The sleeve universe file must exist and contain the expected ~500
+    liquid S&P 500 names. A shrunken universe makes the site copy untrue and can
     silently backfill low-conviction names."""
     p = BASE / "dm_paper" / "ndx_universe.json"
     if not p.exists():
@@ -252,8 +252,8 @@ def check_sleeve_universe():
         if not isinstance(universe, list):
             return fail("sleeve_universe", f"ndx_universe.json is not a list: {type(universe)}")
         size = len(universe)
-        if size < 90:
-            fail("sleeve_universe", f"only {size} names (expected ~101 Nasdaq-100)")
+        if size < 400:
+            fail("sleeve_universe", f"only {size} names (expected ~500 S&P 500)")
         else:
             ok("sleeve_universe", f"{size} names in dm_paper/ndx_universe.json")
     except Exception as exc:
