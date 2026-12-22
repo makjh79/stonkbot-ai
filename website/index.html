@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-nav-align-v102" content="20261223-nav-align-v102">
-    <script>(function(){var v='20261223-nav-align-v102';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-flat-dark-v103" content="20261223-flat-dark-v103">
+    <script>(function(){var v='20261223-flat-dark-v103';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -128,10 +128,9 @@
 
         .section-featured {
             background: rgba(30, 32, 48, 0.64);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid #2a2d36;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            -webkit-
             border-radius: 16px;
         }
 
@@ -148,11 +147,11 @@
         /* Desktop: widen container and center the mobile view */
         @media (min-width: 768px) {
             body {
-                background: linear-gradient(135deg, #0c0d17 0%, #12162b 50%, #1a1a2e 100%);
+                background: #0a0a0f;
             }
             .container {
                 max-width: 880px;
-                background: var(--bg-primary);
+                background: #0a0a0f;
                 min-height: 100vh;
                 box-shadow: 0 0 60px rgba(0,0,0,0.5);
             }
@@ -235,7 +234,7 @@
         .tier-badge-monitor {
             background: rgba(255, 255, 255, 0.08);
             color: var(--text-muted);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid #2a2d36;
             padding: 0.3rem 0.6rem;
             border-radius: 20px;
             font-size: 0.6rem;
@@ -353,14 +352,13 @@
         }
 
         .metric-card {
-            background: rgba(22, 24, 34, 0.72);
+            background: #15171f;
             border: 1px solid rgba(255, 255, 255, 0.10);
             border-radius: 10px;
             padding: 0.4rem 0.45rem;
             text-align: center;
             transition: all 0.2s ease;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            -webkit-
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
@@ -400,13 +398,13 @@
         }
 
         .holding-card[data-positive="true"] {
-            background: rgba(22, 24, 34, 0.68);
+            background: #15171f;
             border-left: 3px solid rgba(0, 208, 132, 0.6);
             border-color: rgba(0, 208, 132, 0.15);
         }
 
         .holding-card[data-positive="false"] {
-            background: rgba(22, 24, 34, 0.68);
+            background: #15171f;
             border-left: 3px solid rgba(255, 71, 87, 0.6);
             border-color: rgba(255, 71, 87, 0.15);
         }
@@ -415,7 +413,7 @@
             display: flex;
             align-items: center;
             gap: 0.625rem;
-            background: rgba(22, 24, 34, 0.68);
+            background: #15171f;
             border: 1px solid rgba(255, 255, 255, 0.10);
             border-radius: 12px;
             padding: 0.625rem 0.75rem;
@@ -423,8 +421,7 @@
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.06);
             transition: all 0.2s ease;
             min-height: 58px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            -webkit-
         }
 
         .holding-card:hover,
@@ -1163,7 +1160,7 @@
         .section-share-btn {
             padding: 0.3rem 0.6rem;
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid #2a2d36;
             color: var(--text-muted);
             border-radius: 8px;
             font-size: 0.65rem;
@@ -1187,7 +1184,6 @@
             right: 0;
             bottom: 0;
             background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -1436,7 +1432,6 @@
             right: 0;
             bottom: 0;
             background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(10px);
             z-index: 10001;
             display: flex;
             align-items: flex-end;
@@ -1729,7 +1724,7 @@
         .sentiment-tone.neutral {
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-secondary);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid #2a2d36;
         }
 
         .sentiment-mentions {
@@ -2111,8 +2106,7 @@
             top: 0;
             z-index: 90;
             background: rgba(13, 15, 22, 0.72);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            -webkit-
             border-bottom: 1px solid rgba(255,255,255,0.06);
             padding: 0.75rem 0 0.25rem;
             margin: 0 auto !important;
@@ -2314,8 +2308,7 @@
             right: 0;
             z-index: 1000;
             background: rgba(13, 13, 18, 0.9);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            -webkit-
             border-bottom: 1px solid var(--border);
             transform: translateY(-100%);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2502,8 +2495,7 @@
             right: 0;
             z-index: 1000;
             background: rgba(13, 13, 18, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            -webkit-
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: none;
         }
@@ -3417,7 +3409,6 @@
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.85);
-            backdrop-filter: blur(8px);
             z-index: 10006;
             display: flex;
             align-items: flex-end;
@@ -3481,7 +3472,7 @@
             gap: 0.25rem;
             padding: 0.25rem;
             background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid #2a2d36;
             border-radius: 14px;
             scrollbar-width: none;
             -ms-overflow-style: none;
@@ -3933,7 +3924,7 @@
         <div class="hero-hook">
             <div class="hero-hook-tagline">An AI tries to beat the <span class="accent">S&amp;P 500</span> with <span class="accent">$100k</span>—<span class="tagline-br"><br></span>every decision, every trade public.</div>
         </div>
-        <div class="hero-card" style="background: rgba(22, 24, 34, 0.72); border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 0.75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);">
+        <div class="hero-card" style="background: #15171f; border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid #2a2d36; margin-bottom: 0.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
             <!-- Account Value - BIG -->
             <!-- Eyebrow label: what this number is -->
             <div style="margin-bottom:0.2rem;">
@@ -4296,7 +4287,7 @@
     <div class="section">
 
       <!-- ───────── Section 1: What This Is ───────── -->
-      <div class="about-section" style="margin-bottom:0.5rem;background:rgba(22,24,34,0.45);border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
+      <div class="about-section" style="margin-bottom:0.5rem;background: #15171f;border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
         <div class="about-section-header" onclick="toggleAboutSection(this)" style="padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:rgba(255,255,255,0.02);">
           <div style="display:flex;align-items:center;gap:0.5rem;">
             <span class="about-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#22c55e28;color:#22c55e;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
@@ -4314,7 +4305,7 @@
       </div>
 
       <!-- ───────── Section 2: How It Works ───────── -->
-      <div id="how-it-works" class="about-section" style="margin-bottom:0.5rem;background:rgba(22,24,34,0.45);border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
+      <div id="how-it-works" class="about-section" style="margin-bottom:0.5rem;background: #15171f;border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
         <div class="about-section-header" onclick="toggleAboutSection(this)" style="padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:rgba(255,255,255,0.02);">
           <div style="display:flex;align-items:center;gap:0.5rem;">
             <span class="about-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#06b6d428;color:#06b6d4;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></span>
@@ -4396,7 +4387,7 @@
       </div>
 
             <!-- ───────── Section 3: Meet the Team ───────── -->
-      <div class="about-section" style="margin-bottom:0.5rem;background:rgba(22,24,34,0.45);border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
+      <div class="about-section" style="margin-bottom:0.5rem;background: #15171f;border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;">
         <div class="about-section-header" onclick="toggleAboutSection(this)" style="padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:rgba(255,255,255,0.02);">
           <div style="display:flex;align-items:center;gap:0.5rem;">
             <span class="about-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#a855f728;color:#a855f7;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
@@ -4408,7 +4399,7 @@
           <div style="display:flex;flex-direction:column;gap:0.625rem;margin-top:0.75rem;">
 
             <!-- Jeeves -->
-            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
+            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background: #15171f;border: 1px solid #2a2d36;border-radius:12px;padding:1.125rem;">
               <img src="images/jeeves.png" alt="Jeeves" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(6,182,212,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Jeeves</div>
@@ -4423,7 +4414,7 @@
             </div>
 
             <!-- Einstein -->
-            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
+            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background: #15171f;border: 1px solid #2a2d36;border-radius:12px;padding:1.125rem;">
               <img src="images/einstein.png" alt="Einstein" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(167,139,250,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Einstein</div>
@@ -4438,7 +4429,7 @@
             </div>
 
             <!-- The Boss -->
-            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background:rgba(22,24,34,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.125rem;backdrop-filter:blur(8px);">
+            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background: #15171f;border: 1px solid #2a2d36;border-radius:12px;padding:1.125rem;">
               <img src="images/boss.png" alt="The Boss" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(251,191,36,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">The Boss</div>
@@ -5074,8 +5065,7 @@ async function loadPnlAttribution() {
             padding: 0.45rem 0.75rem;
             background: rgba(239, 68, 68, 0.10);
             border-bottom: 1px solid rgba(239, 68, 68, 0.22);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            -webkit-
             font-size: 0.72rem;
             color: var(--accent-red);
             align-items: center;
@@ -5219,7 +5209,7 @@ async function loadPnlAttribution() {
             gap: 0.25rem;
             padding: 0.25rem;
             background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid #2a2d36;
             border-radius: 14px;
             scrollbar-width: none;
             -ms-overflow-style: none;
@@ -5294,7 +5284,7 @@ async function loadPnlAttribution() {
         .wl-sortbar button:hover { background: rgba(255,255,255,0.09); }
         .wl-sortbar button.active { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.35); color: #22d3ee; font-weight: 600; }
         .wl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-        .wl-card { display: flex; align-items: center; gap: 0.625rem; background: rgba(22, 24, 34, 0.68); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 12px; padding: 0.625rem 0.75rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.06); transition: all 0.2s ease; min-height: 62px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .wl-card { display: flex; align-items: center; gap: 0.625rem; background: #15171f; border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 12px; padding: 0.625rem 0.75rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.06); transition: all 0.2s ease; min-height: 62px; -webkit- }
         .wl-card:hover { background: rgba(30, 32, 48, 0.82); border-color: rgba(120, 160, 220, 0.4); box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15), inset 0 1px 0 rgba(255,255,255,0.08); transform: translateY(-2px); }
         .wl-card.wl-tier-prime { border-left: 3px solid #00e676; }
         .wl-card.wl-tier-conviction { border-left: 3px solid #00d9ff; }
@@ -8165,7 +8155,7 @@ function updateDashboard(data, marketStatus) {
 
                     // Compact stats row
                     html += '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 1rem;">';
-                    const statStyle = 'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 0.55rem 0.2rem; text-align: center;';
+                    const statStyle = 'background: rgba(255,255,255,0.07); border: 1px solid #2a2d36; border-radius: 8px; padding: 0.55rem 0.2rem; text-align: center;';
                     html += '<div style="' + statStyle + '"><div style="font-size: 0.8rem; font-weight: 700; color: #f5f5f5;">' + investedPctOfEquity.toFixed(0) + '%</div><div style="font-size: 0.55rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.3px;">Invested</div></div>';
                     if (cashPctOfEquity < 0) {
                         html += '<div style="' + statStyle + '"><div style="font-size: 0.8rem; font-weight: 700; color: #f59e0b;">' + Math.abs(cashPctOfEquity).toFixed(0) + '%</div><div style="font-size: 0.55rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.3px;">Margin</div></div>';
@@ -8232,7 +8222,7 @@ function updateDashboard(data, marketStatus) {
                     // Cash/Margin compact footer
                     const cashLabel = cashPctOfEquity < 0 ? 'Margin Used' : 'Cash Available';
                     const cashColor = cashPctOfEquity < 0 ? '#f59e0b' : '#10b981';
-                    html += '<div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">';
+                    html += '<div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(255,255,255,0.07); border: 1px solid #2a2d36; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">';
                     html += '<div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #f5f5f5; font-weight: 500;"><span>💵</span>' + cashLabel + '</div>';
                     html += '<div style="text-align: right;">';
                     html += '<div style="font-size: 0.8rem; font-weight: 600; color: ' + cashColor + '; font-family: \'JetBrains Mono\', monospace;">' + Math.abs(cashPctOfEquity).toFixed(1) + '%</div>';
@@ -9349,7 +9339,7 @@ function updateDashboard(data, marketStatus) {
 
             const sheet = document.createElement('div');
             sheet.className = 'info-tooltip-sheet';
-            sheet.innerHTML = '<div style="width:40px;height:5px;background:rgba(255,255,255,0.15);border-radius:3px;margin:12px auto 0;flex-shrink:0;"></div><div style="padding:16px 20px 8px;">' + text + '</div><div style="padding:0 20px 24px;"><button onclick="closeInfoTooltip()" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:var(--text-secondary);font-size:14px;font-weight:600;cursor:pointer;">Got it</button></div>';
+            sheet.innerHTML = '<div style="width:40px;height:5px;background:rgba(255,255,255,0.15);border-radius:3px;margin:12px auto 0;flex-shrink:0;"></div><div style="padding:16px 20px 8px;">' + text + '</div><div style="padding:0 20px 24px;"><button onclick="closeInfoTooltip()" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border: 1px solid #2a2d36;border-radius:12px;color:var(--text-secondary);font-size:14px;font-weight:600;cursor:pointer;">Got it</button></div>';
 
             overlay.appendChild(sheet);
             document.body.appendChild(overlay);
@@ -10570,7 +10560,7 @@ function updateDashboard(data, marketStatus) {
             modal.id = 'signal-help-modal';
             modal.style.cssText = `
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+                background: rgba(0,0,0,0.85);
                 display: flex; align-items: flex-end; justify-content: center;
                 z-index: 10001; padding: 0;
             `;
@@ -10915,7 +10905,7 @@ function updateDashboard(data, marketStatus) {
             modal.id = 'trade-modal';
             modal.style.cssText = `
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+                background: rgba(0,0,0,0.85);
                 display: flex; align-items: flex-end; justify-content: center;
                 z-index: 10000; padding: 0;
             `;
@@ -12082,7 +12072,7 @@ function updateDashboard(data, marketStatus) {
 
             const modal = document.createElement('div');
             modal.id = 'signal-accuracy-modal';
-            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 10002; padding: 16px;';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 10002; padding: 16px;';
 
             // Build active signals HTML
             let activeSignalsHtml = '';
@@ -12450,7 +12440,7 @@ function updateDashboard(data, marketStatus) {
             const modal = document.createElement('div');
             modal.id = 'watchlist-modal';
             modal.className = 'chart-modal';
-            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 16px;';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 16px;';
 
             // Refresh live prices and initialize watchlist
             aiWatchlist = getWatchlistWithLivePrices();
@@ -12905,7 +12895,7 @@ function updateDashboard(data, marketStatus) {
             const chartData = generateDynamicChartData(stock);
             const modal = document.createElement('div');
             modal.id = 'stock-chart-modal';
-            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 10001; padding: 16px;';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10001; padding: 16px;';
 
             const signal = stock.rsi <= 35 ? 'BUY' : stock.rsi <= 45 ? 'WATCH' : 'WAIT';
             const signalColor = stock.rsi <= 35 ? '#22c55e' : stock.rsi <= 45 ? '#fbbf24' : '#ef4444';
@@ -12924,7 +12914,7 @@ function updateDashboard(data, marketStatus) {
                 return `<div style="width: 8%; height: ${height}%; background: ${isUp ? '#22c55e' : '#ef4444'}; border-radius: 2px; opacity: ${isUp ? '1' : '0.8'};"></div>`;
             }).join('');
 
-            modal.innerHTML = `<div style="background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto;">
+            modal.innerHTML = `<div style="background: var(--bg-surface); border: 1px solid #2a2d36; border-radius: 16px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto;">
                 <!-- Header -->
                 <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.06);">
                     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
