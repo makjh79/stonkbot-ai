@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261222-rename-menus-v88" content="20261222-rename-menus-v88">
-    <script>(function(){var v='20261222-rename-menus-v88';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-align-performance-v98" content="20261223-align-performance-v98">
+    <script>(function(){var v='20261223-align-performance-v98';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3803,7 +3803,7 @@
                 <div style="display: flex; flex-direction: column;">
 
                     <!-- ── Market Radar ── -->
-                    <div class="more-menu-section-title">Market Radar</div>
+                    <div class="more-menu-section-title">MACRO OUTLOOK</div>
                     <a href="market-analyzer.html" onclick="closeMobileMenu();" class="more-menu-item">
                         <span class="menu-icon"><span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#06b6d428;color:#06b6d4;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></span></span>
                         <span class="menu-label-stack">
@@ -3965,21 +3965,20 @@
             <div class="highlights-wrap">
             <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
-                <!-- 1. Bot's day note -->
-                <a href="thinking.html" id="bot-voice-link" class="bulletin-row" style="display:none;">
+                <!-- 1. Today's Activity (live trades) -->
+                <div class="bulletin-row" id="bot-voice-link" style="display:none;">
                     <div class="bulletin-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
                     </div>
                     <div class="bulletin-text">
-                        <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
-                        <div class="bulletin-subtitle">What the bot did during the trading day</div>
-                        <div class="bulletin-line" id="bot-voice-text"></div>
+                        <div class="bulletin-title" id="trade-bulletin-title">Today's activity</div>
+                        <div class="bulletin-subtitle" id="trade-bulletin-subtitle">--</div>
+                        <div class="bulletin-line" id="trade-bulletin-body">--</div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
                 <!-- 2. Holdings movers (top/worst since entry) -->
-                <a href="#holdings" onclick="switchTab('holdings'); return false;" id="movers-link" class="bulletin-row" style="display:none;">
+                <div class="bulletin-row" id="movers-link" style="display:none;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
                     </div>
@@ -3988,11 +3987,10 @@
                         <div class="bulletin-subtitle">Best and worst positions in the book</div>
                         <div class="bulletin-line" id="movers-line"></div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
                 <!-- 4. Market Radar -->
-                <a href="market-analyzer.html" class="bulletin-row">
+                <div class="bulletin-row">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                     </div>
@@ -4001,8 +3999,7 @@
                         <div class="bulletin-subtitle">What is the market sentiment</div>
                         <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
             </div>
 
@@ -4374,7 +4371,7 @@
 
             <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat as long as it ranks in the top 12, but a challenger must break into the top 8 to take one. That gap keeps day-to-day noise from triggering trades — which is why most days, nothing happens at all.</p>
 
-            <p style="margin:0 0 0.75rem 0;">The portfolio is always fully invested — just not always fully in stocks. The Market Radar's Fear &amp; Greed regime sets the equity throttle: the bot leans in when fear runs high and prices are washed out, and pulls back when greed takes over. Whatever isn't in stocks rides in a defensive anchor — Treasury bills, gold, long bonds or QQQ, whichever is strongest at the time. And if losses breach the circuit breaker, everything moves to T-bills until the storm passes. Preservation first, upside second.</p>
+            <p style="margin:0 0 0.75rem 0;">The Market Radar's Fear &amp; Greed regime sets the equity throttle: the bot leans in when fear runs high and prices are washed out, and pulls back when greed takes over. At each rebalance, whatever isn't in stocks goes to the defensive anchor — Treasury bills, gold, long bonds or QQQ, whichever is strongest at the time. Between rebalances the sleeve may sit in cash until the next execution window. And if losses breach the circuit breaker, everything moves to T-bills until the storm passes. Preservation first, upside second.</p>
 
             
           </div>
@@ -4384,8 +4381,8 @@
             <div class="risk-items" style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;font-size:0.68rem;color:var(--text-secondary);">
               <div id="risk-cell-poscap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Up to 10 leaders, equal-weighted</div>
               <div id="rg-sector-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">No forced diversification — leaders only</div>
-              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor always on; sized by the Fear &amp; Greed regime</div>
-              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Always invested — leaders plus a defensive anchor</div>
+              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor sized by the Market Radar regime</div>
+              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Rebalanced twice daily: leaders plus defensive anchor</div>
               <div id="rg-earnings-blackout" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Trades only when the rules trigger</div>
               <div id="rg-beta-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Built to beat the market, not hug it</div>
             </div>
@@ -5793,38 +5790,130 @@ async function loadPnlAttribution() {
             }, 150);
         });
 
-        async function loadBotVoice() {
+        async function loadTradeBulletin() {
             const link = document.getElementById('bot-voice-link');
             if (!link) return;
             try {
-                const r = await fetch('thinking_stream.json?t=' + Date.now(), { cache: 'no-store' });
-                if (!r.ok) return;
-                const t = await r.json();
-                const digests = (t.entries || [])
-                    .filter(e => e.type === 'digest' && e.text)
-                    .sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
-                if (!digests.length) return;
-                const latest = digests[0];
-                let teaser = (latest.headline || '').trim(); // telegraphic one-liner when available
-                if (!teaser) {
-                    const parts = latest.text.match(/[^.!?]+[.!?]+/g) || [latest.text];
-                    teaser = parts.slice(0, 2).join(' ').trim();
+                const [tlRes, pdRes] = await Promise.all([
+                    fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' }),
+                    fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' })
+                ]);
+                if (!tlRes.ok) return;
+                const tl = await tlRes.json();
+                const trades = (tl.trades || []);
+                if (!trades.length) return;
+
+                // Determine ET "today"
+                const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+                const etKey = etNow.getFullYear() + '-' + String(etNow.getMonth() + 1).padStart(2, '0') + '-' + String(etNow.getDate()).padStart(2, '0');
+
+                // Filter trades whose ISO timestamp starts with etKey
+                const todayTrades = trades.filter(tr => {
+                    if (!tr.timestamp) return false;
+                    // timestamp is ISO like 2026-12-22T14:36:54...
+                    return String(tr.timestamp).startsWith(etKey);
+                });
+
+                if (!todayTrades.length) {
+                    // No trades today — show next-rebalance teaser instead
+                    const subtitle = 'No trades yet today';
+                    const body = 'The book is resting until the next rebalance window.';
+                    document.getElementById('trade-bulletin-title').textContent = "Today's activity";
+                    document.getElementById('trade-bulletin-subtitle').textContent = subtitle;
+                    document.getElementById('trade-bulletin-body').textContent = body;
+                    link.style.display = 'flex';
+                    return;
                 }
-                if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
-                // Stale-note guard: a Friday note read on Monday must not say
-                // "Today" — swap a leading "Today" for the note's weekday.
-                const noteDate = new Date((latest.et_date || '') + 'T12:00:00');
-                if (latest.et_date && !isNaN(noteDate.getTime())) {
-                    const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-                    const etKey = etNow.getFullYear() + '-' + String(etNow.getMonth() + 1).padStart(2, '0') + '-' + String(etNow.getDate()).padStart(2, '0');
-                    if (latest.et_date !== etKey) {
-                        teaser = teaser.replace(/^Today\b/, 'On ' + noteDate.toLocaleDateString('en-US', { weekday: 'long' }));
-                        if (teaser.length > 140) teaser = teaser.slice(0, 137).trimEnd() + '…';
+
+                const buys = todayTrades.filter(t => t.action === 'BUY');
+                const sells = todayTrades.filter(t => t.action === 'SELL');
+                const buyTickers = [...new Set(buys.map(t => t.symbol))];
+                const sellTickers = [...new Set(sells.map(t => t.symbol))];
+                const buyTotal = buys.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
+                const sellTotal = sells.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
+
+                // Time-of-day label from earliest trade
+                const earliest = todayTrades.map(t => new Date(t.timestamp)).sort((a, b) => a - b)[0];
+                const etHour = Number(earliest.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
+                const timeOfDay = etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours';
+
+                // Cash %
+                let cashPct = 0;
+                if (pdRes && pdRes.ok) {
+                    const pd = await pdRes.json();
+                    const equity = Number(pd.last_equity) || Number(pd.portfolio_value) || 0;
+                    const cash = Number(pd.cash) || 0;
+                    if (equity > 0) cashPct = Math.round((cash / equity) * 100);
+                }
+
+                // -- Build title --
+                let title = '';
+                if (sellTickers.length > 0 && buyTickers.length > 0) {
+                    title = sellTickers.length + ' out, ' + buyTickers.length + ' in — the bot rotated its book ' + timeOfDay;
+                } else if (sellTickers.length > 0) {
+                    title = 'The bot trimmed ' + sellTickers.length + ' position' + (sellTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                } else if (buyTickers.length > 0) {
+                    title = 'The bot added ' + buyTickers.length + ' name' + (buyTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                } else {
+                    title = "The bot adjusted its book " + timeOfDay;
+                }
+
+                // -- Build subtitle --
+                let subtitle = "Today's activity";
+                const parts = [];
+                if (sellTotal > 0) parts.push('~$' + Math.round(sellTotal / 1000) + 'K realized');
+                if (buyTotal > 0) parts.push('~$' + Math.round(buyTotal / 1000) + 'K deployed');
+                if (parts.length) subtitle += ' · ' + parts.join(', ');
+
+                // -- Build body (prose) --
+                let body = '';
+                if (sellTickers.length > 0) {
+                    const topSells = sellTickers.slice(0, 3);
+                    const sellLine = 'The bot exited ' + sellTickers.length + ' position' + (sellTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                    let valueLine = '';
+                    if (sellTotal > 0) {
+                        valueLine = ', freeing roughly $' + Math.round(sellTotal / 1000) + 'K across ' + topSells.join(', ');
+                        if (sellTickers.length > topSells.length) {
+                            valueLine += ' and ' + (sellTickers.length - topSells.length) + ' other' + (sellTickers.length - topSells.length > 1 ? 's' : '');
+                        }
+                    } else {
+                        valueLine = ' including ' + topSells.join(', ');
+                        if (sellTickers.length > topSells.length) {
+                            valueLine += ' and ' + (sellTickers.length - topSells.length) + ' other' + (sellTickers.length - topSells.length > 1 ? 's' : '');
+                        }
                     }
+                    body += sellLine + valueLine + '.';
                 }
-                document.getElementById('bot-voice-text').textContent = teaser;
-                const d = noteDate;
-                document.getElementById('bot-voice-date').textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                if (buyTickers.length > 0) {
+                    const topBuys = buyTickers.slice(0, 3);
+                    const hasShy = buyTickers.includes('SHY');
+                    const nonShy = buyTickers.filter(s => s !== 'SHY');
+                    const topNonShy = nonShy.slice(0, 3);
+
+                    let buyLine = '';
+                    if (body) buyLine += ' Fresh capital redeployed into ';
+                    else buyLine += 'The bot deployed capital into ';
+
+                    if (hasShy && topNonShy.length > 0) {
+                        buyLine += topNonShy.join(', ') + ' and a Treasury anchor';
+                    } else if (hasShy) {
+                        buyLine += 'a fresh Treasury anchor';
+                    } else {
+                        buyLine += topBuys.join(', ');
+                        if (buyTickers.length > topBuys.length) {
+                            buyLine += ' and ' + (buyTickers.length - topBuys.length) + ' other' + (buyTickers.length - topBuys.length > 1 ? 's' : '');
+                        }
+                    }
+                    buyLine += '.';
+                    body += buyLine;
+                }
+                if (cashPct > 0) {
+                    body += ' Cash now sits at roughly ' + cashPct + '% of the book.';
+                }
+
+                document.getElementById('trade-bulletin-title').textContent = title;
+                document.getElementById('trade-bulletin-subtitle').textContent = subtitle;
+                document.getElementById('trade-bulletin-body').textContent = body;
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
@@ -5951,7 +6040,7 @@ async function loadPnlAttribution() {
                     }
                     pvEl.dataset.value = equity; // keeps applyLiveQuotes' tickFlash honest
                 }
-                loadBotVoice();
+                loadTradeBulletin();
                 loadMoversBulletin();
 
                 let spRet = null;
