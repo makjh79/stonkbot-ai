@@ -1,12 +1,55 @@
 {
-  "timestamp": "2026-12-22T03:37:54.676973+00:00",
-  "generated_at": "2026-12-22T03:37:54.676973+00:00",
-  "generated_at_ts": 1797910676,
+  "timestamp": "2026-12-22T20:01:05.907372+00:00",
+  "generated_at": "2026-12-22T20:01:05.907372+00:00",
+  "generated_at_ts": 1797969667,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "boundary-buyzone-2026-12-22-OKTA",
+      "ts": "2026-12-22T20:01:05.907372+00:00",
+      "et_date": "2026-12-22",
+      "type": "boundary",
+      "symbol": "OKTA",
+      "text": "OKTA entered the buy zone at #8 (was #9) \u2014 qualifies for entry at the next review."
+    },
+    {
+      "id": "boundary-top10-2026-12-22-VLO",
+      "ts": "2026-12-22T20:01:05.907372+00:00",
+      "et_date": "2026-12-22",
+      "type": "boundary",
+      "symbol": "VLO",
+      "text": "VLO entered the top 10 at #10 (was #12) \u2014 the buy line is #8."
+    },
+    {
+      "id": "boundary-buffer-2026-12-22-AMD",
+      "ts": "2026-12-22T20:01:05.907372+00:00",
+      "et_date": "2026-12-22",
+      "type": "boundary",
+      "symbol": "AMD",
+      "text": "AMD slipped into the exit buffer at #11 (was #10). Held names leave the basket if they fall past #12."
+    },
+    {
+      "id": "digest-2026-12-22",
+      "ts": "2026-12-22T20:01:05.907372+00:00",
+      "et_date": "2026-12-22",
+      "type": "digest",
+      "text": "We trimmed MRNA, AMD, and MU to keep the book balanced and limit single-stock risk while the market stays fragile. We sold MRVL, WDC, and LITE because each one no longer met our hold criteria. We bought AMCR, BE, DELL, and DD because each one climbed into the top 8 buy zone. The portfolio is now 22% stocks, 13% short-term Treasuries, and 65.2% cash.",
+      "rule_text": "Dec 22 close: Here's what we did today, and why: trimmed MRNA, FTNT, AMD, PANW, MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also exited MRVL (ranked #17) (50.6007 shares for $8,169) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited WDC (ranked #15) (14.4327 shares for $5,038) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited LITE (ranked #24) (7.6693 shares for $4,851) \u2014 the position is closed out entirely, and that capital moves to stronger candidates. We also bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #6) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY and buy OKTA, per the latest after-close review. The book holds 10 names: about 22% in stocks, 13% in short-term Treasuries (SHY), and 65% in cash. The strategy stays defensive until conditions improve.",
+      "headline": "Trimmed MRNA, AMD, MU; sold MRVL, WDC, LITE; bought AMCR, BE, DELL, DD",
+      "stock_pct": 0.35,
+      "cash_pct": 65.15,
+      "gate": "SHY"
+    },
+    {
+      "id": "decision-2026-12-22",
+      "ts": "2026-12-22T14:35:29.175926Z",
+      "et_date": "2026-12-22",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed MRNA (ranked #1) (5.659 shares for $1,444) \u2014 a small position-size adjustment to keep the book balanced and limit single-stock risk while conditions stay defensive; exited MRVL (50.6007 shares for $8,169) after it triggered our exit rule \u2014 when a holding stops meeting the criteria, we sell without second-guessing; exited WDC (14.4327 shares for $5,038) after it triggered our exit rule \u2014 when a holding stops meeting the criteria, we sell without second-guessing; trimmed a small slice of FTNT (6.3475 shares for $1,232) to free up cash for new purchases; trimmed AMD (ranked #11) (8.7663 shares for $4,105) \u2014 a small position-size adjustment to keep the book balanced and limit single-stock risk while conditions stay defensive; trimmed a small slice of PANW (2.6036 shares for $1,267) to free up cash for new purchases; trimmed MU (ranked #4) (5.7698 shares for $4,357) \u2014 a small position-size adjustment to keep the book balanced and limit single-stock risk while conditions stay defensive; exited LITE (7.6693 shares for $4,851) after it triggered our exit rule \u2014 when a holding stops meeting the criteria, we sell without second-guessing; bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #6) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. The book now stands at 10 names."
+    },
     {
       "id": "digest-2026-12-21",
       "ts": "2026-12-22T03:37:54.676973+00:00",

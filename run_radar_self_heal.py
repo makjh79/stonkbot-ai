@@ -474,16 +474,30 @@ def narrative_files_age() -> float:
 
 def heal_narratives(report: Dict, state: Dict) -> bool:
     ng = report.get("checks", {}).get("narrative_guard", {})
+    sc = report.get("checks", {}).get("site_coherence", {})
     failures = ng.get("failures", [])
     warnings = ng.get("warnings", [])
     drift = any_contains(warnings, "radar FGI drift")
     stale_narrative = narrative_files_age() > NARRATIVE_STALE_SECONDS
-    if not failures and not drift and not stale_narrative:
+    # Site coherence can catch a missing decision entry when trades happened
+    # after the last narrative pipeline run. Treat that as a narrative gap.
+    missing_decision = any_contains(
+        sc.get("failures", []),
+        "thinking_stream: trades happened but no decision entry",
+    )
+    if not failures and not drift and not stale_narrative and not missing_decision:
         return False
     if not cooled_down(state, "narrative_pipeline"):
         report.setdefault("heal_log", []).append("narrative stale/drift but pipeline on cooldown; skipped")
         return False
-    reason = "narrative_guard failures" if failures else "narrative stale/FGI drift"
+    if failures:
+        reason = "narrative_guard failures"
+    elif missing_decision:
+        reason = "site_coherence missing decision entry -> rerun narrative pipeline"
+    elif drift:
+        reason = "narrative FGI drift"
+    else:
+        reason = "narrative stale"
     report.setdefault("heal_log", []).append(f"{reason} -> running run_narrative_pipeline.py")
     rc, msg = run_narrative_pipeline()
     record_heal(state, "narrative_pipeline")
