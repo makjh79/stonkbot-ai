@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-clean-v20" content="20261223-v20">
+    <meta name="cache-buster-20261223-simple-v21" content="20261223-v21">
     <script>(function(){var v='20261223-no-end-labels-v18';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
@@ -168,12 +168,6 @@
         <div class="page-subtitle">How the bot stacks up against momentum factor funds</div>
         <div class="page-updated" id="pageUpdated" style="font-size:0.55rem;color:#6b7280;margin-bottom:1rem;">Loading data…</div>
 
-        <div class="pills" id="etfPills" style="margin-bottom:1rem;">
-            <button class="pill active" data-range="era">Since Dec 6</button>
-            <button class="pill" data-range="5d">5D</button>
-            <button class="pill" data-range="1m">1M</button>
-        </div>
-
         <div class="section-card">
             <div class="card-title">Return &amp; risk, same window</div>
             <div class="table-wrap">
@@ -330,7 +324,7 @@
                 }
             });
 
-            renderEtf(currentEtfRange);
+            renderEtf();
             updateStructureTable();
 
             var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
@@ -339,105 +333,17 @@
 
 
 
-        function renderEtf(range) {
+        function renderEtf() {
+            var range = 'era';
             var win = etfComparison && etfComparison.windows ? etfComparison.windows[range] : null;
-            if (!win && !portfolioData.length) {
-                document.getElementById('etfLead').textContent = '';
-                document.getElementById('etfLeadSub').textContent = '';
-                return; // keep static fallback chart
-            }
-
-            var startDate, endDate;
-            if (win) {
-                startDate = win.start_date;
-                endDate = win.end_date;
-            } else {
-                endDate = portfolioData[portfolioData.length - 1].date;
-                startDate = range === '5d' ? portfolioData[Math.max(0, portfolioData.length - 6)].date
-                    : range === '1m' ? portfolioData[Math.max(0, portfolioData.length - 22)].date
-                    : ETF_RESET_DATE;
-            }
-            if (!startDate) startDate = ETF_RESET_DATE;
-            if (!endDate) endDate = new Date().toISOString().slice(0, 10);
-
-            var allDates = {};
-            portfolioData.filter(function(p) { return p.date >= startDate && p.date <= endDate; }).forEach(function(p) { allDates[p.date] = 1; });
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                (etfHistory[sym] || []).filter(function(p) { return p.d >= startDate && p.d <= endDate; }).forEach(function(p) { allDates[p.d] = 1; });
-            });
-            var dates = Object.keys(allDates).sort();
-            if (!dates.length) {
-                document.getElementById('etfLead').textContent = '';
-                document.getElementById('etfLeadSub').textContent = 'No data for this window';
-                return;
-            }
-
-            var botBase = range === 'era' || range === 'all' ? SLEEVE_ERA_BASELINE
-                : (portfolioData.find(function(p) { return p.date === dates[0]; }) || {}).value || SLEEVE_ERA_BASELINE;
-            var botValues = dates.map(function(d) {
-                var p = portfolioData.find(function(x) { return x.date === d; });
-                return p ? ((p.value - botBase) / botBase) * 100 : null;
-            });
-            var lastBot = botValues[botValues.length - 1];
-
-            var etfBases = {};
-            var etfValues = {};
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                var snap = win && win.etfs && win.etfs[sym];
-                var histFirst = ((etfHistory[sym] || []).find(function(p) { return p.d >= startDate && p.d <= endDate; }) || {}).c;
-                etfBases[sym] = (snap && snap.start_price) ? snap.start_price
-                    : histFirst ? histFirst
-                    : 0;
-                etfValues[sym] = dates.map(function(d) {
-                    var found = null;
-                    for (var i = (etfHistory[sym] || []).length - 1; i >= 0; i--) {
-                        if (etfHistory[sym][i].d <= d) { found = etfHistory[sym][i]; break; }
-                    }
-                    return found && etfBases[sym] ? ((found.c - etfBases[sym]) / etfBases[sym]) * 100 : null;
-                });
-            });
-
-            var lastEtf = {
-                MTUM: etfValues.MTUM[etfValues.MTUM.length - 1],
-                SPMO: etfValues.SPMO[etfValues.SPMO.length - 1],
-                PDP: etfValues.PDP[etfValues.PDP.length - 1]
-            };
-
-            var small = window.innerWidth <= 600;
-            document.getElementById('legendBot').textContent = small ? 'BOT' : 'BOT ' + fmtPct(lastBot);
-            document.getElementById('legendMTUM').textContent = small ? 'MTUM' : 'MTUM ' + fmtPct(lastEtf.MTUM);
-            document.getElementById('legendSPMO').textContent = small ? 'SPMO' : 'SPMO ' + fmtPct(lastEtf.SPMO);
-            document.getElementById('legendPDP').textContent = small ? 'PDP' : 'PDP ' + fmtPct(lastEtf.PDP);
-
-            var bestSym = null, bestVal = null;
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                var v = lastEtf[sym];
-                if (v != null && !isNaN(v) && isFinite(v) && (bestVal == null || v > bestVal)) { bestVal = v; bestSym = sym; }
-            });
-
-            var botRet = (win && win.bot && win.bot.return_pct != null) ? win.bot.return_pct : lastBot;
-            var bestEtfRet = (win && bestSym && win.etfs && win.etfs[bestSym] && win.etfs[bestSym].return_pct != null) ? win.etfs[bestSym].return_pct : bestVal;
-
-            var leadEl = document.getElementById('etfLead');
-            var leadSub = document.getElementById('etfLeadSub');
-            if (botRet != null && !isNaN(botRet) && isFinite(botRet) && bestEtfRet != null && !isNaN(bestEtfRet) && isFinite(bestEtfRet) && bestSym) {
-                var diff = botRet - bestEtfRet;
-                var winning = diff >= 0;
-                leadEl.textContent = 'BOT ' + (winning ? 'LEADS' : 'TRAILS') + ' BY ' + fmtPct(diff).replace('%', '') + 'pp';
-                leadEl.className = 'chart-summary ' + (winning ? 'green' : 'red');
-                leadSub.textContent = 'vs ' + bestSym + ', the best of the three momentum ETFs this window';
-            } else {
-                leadEl.textContent = '';
-                leadEl.className = 'chart-summary';
-                leadSub.textContent = '';
-            }
+            if (!win) return;
 
             var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
-            var returns = { BOT: botRet };
-            var worst = { BOT: (win && win.bot && win.bot.worst_day_pct != null) ? win.bot.worst_day_pct : null };
+            var returns = { BOT: (win.bot && win.bot.return_pct != null) ? win.bot.return_pct : null };
+            var worst = { BOT: (win.bot && win.bot.worst_day_pct != null) ? win.bot.worst_day_pct : null };
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                returns[sym] = (win && win.etfs && win.etfs[sym] && win.etfs[sym].return_pct != null) ? win.etfs[sym].return_pct : (lastEtf[sym] || null);
-                worst[sym] = (win && win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
+                returns[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].return_pct != null) ? win.etfs[sym].return_pct : null;
+                worst[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
             });
 
             var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
@@ -457,7 +363,7 @@
                 cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
             });
 
-            document.getElementById('etfUpdated').textContent = 'As of ' + endDate + ' close · ETF prices via Alpaca SIP · distributions excluded';
+            document.getElementById('etfUpdated').textContent = 'As of ' + (win.end_date || '') + ' close · ETF prices via Alpaca SIP · distributions excluded';
         }
 
         function updateStructureTable() {
@@ -481,18 +387,7 @@
             });
         }
 
-        document.querySelectorAll('#etfPills .pill').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('#etfPills .pill').forEach(function(b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                currentEtfRange = btn.dataset.range;
-                renderEtf(currentEtfRange);
-            });
-        });
 
-        window.addEventListener('resize', function() {
-            renderEtf(currentEtfRange);
-        });
 
         loadData();
         setInterval(function(){ loadData(); }, 120000);
