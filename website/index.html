@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-grok-audit-fixes-v85';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-allocation-modal-sectors-v86';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -8022,7 +8022,7 @@ function updateDashboard(data, marketStatus) {
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     return r.json();
                 })
-                .then(data => {
+                .then(async data => {
                     if (!data || !data.account || !data.positions) {
                         throw new Error('Invalid data structure');
                     }
@@ -8032,23 +8032,26 @@ function updateDashboard(data, marketStatus) {
                     const cashValue = data.account.cash || 0;
                     const equityValue = data.account.equity || portfolioValue || 0;
 
-                    // GICS sector classification (Global Industry Classification Standard)
+                    // GICS sector classification (Global Industry Classification Standard).
+                    // Route through getGicsSector() + the full-universe sp500_sectors.json
+                    // map so holdings outside the old static list get their real sector
+                    // instead of piling into "Other" (user-reported: modal showed only
+                    // Information Technology + Other).
+                    await sp500SectorMapReady;
                     const categories = {};
-                    for (const [catName, catDef] of Object.entries(GICS_SECTORS)) {
-                        categories[catName] = { symbols: catDef.symbols, color: catDef.color, icon: catDef.icon, positions: [] };
-                    }
-
 
                     positions.forEach(pos => {
-                        let categorized = false;
-                        for (const [cat, info] of Object.entries(categories)) {
-                            if (cat !== 'Other' && info.symbols.includes(pos.symbol)) {
-                                info.positions.push(pos);
-                                categorized = true;
-                                break;
-                            }
+                        const sector = getGicsSector(pos.symbol);
+                        if (!categories[sector]) {
+                            const def = GICS_SECTORS[sector] || {};
+                            categories[sector] = {
+                                symbols: [],
+                                color: def.color || '#9ca3af',
+                                icon: def.icon || (GICS_SECTORS['Other'] || {}).icon || '',
+                                positions: []
+                            };
                         }
-                        if (!categorized) categories['Other'].positions.push(pos);
+                        categories[sector].positions.push(pos);
                     });
 
                     for (const cat of Object.keys(categories)) {
