@@ -34,6 +34,52 @@ MIN_ENTRIES = 5
 # legitimately hold ~1 event (verified against the Jan 14 bank-earnings wave).
 WINDOW_DAYS = 30
 SLEEP_SEC = 0.25
+FMP_CONFIG = BASE / "fmp_config.json"
+FMP_URL = "https://financialmodelingprep.com/stable/earnings-calendar"
+
+
+def fetch_fmp_entries(universe: set, start_s: str, end_s: str, names: dict) -> list[dict] | None:
+    """Primary source: FMP stable earnings-calendar, one request for the whole
+    window. Returns None when the key is missing or the pull is too thin."""
+    try:
+        cfg = json.loads(FMP_CONFIG.read_text())
+        key = cfg.get("api_key")
+        if not key:
+            log("FMP: no api_key in fmp_config.json")
+            return None
+        import requests
+        r = requests.get(FMP_URL, params={"from": start_s, "to": end_s, "apikey": key}, timeout=30)
+        if r.status_code != 200:
+            log(f"FMP: HTTP {r.status_code}: {r.text[:160]}")
+            return None
+        rows = r.json()
+        if not isinstance(rows, list):
+            log(f"FMP: unexpected payload type {type(rows).__name__}")
+            return None
+        entries = []
+        for row in rows:
+            sym = (row.get("symbol") or "").upper()
+            if sym not in universe:
+                continue
+            entries.append({
+                "symbol": sym,
+                "name": names.get(sym, sym),
+                "date": row.get("date") or "",
+                "time": "",
+                "epsForecast": row.get("epsEstimated"),
+                "fiscalQuarterEnding": "",
+                "marketCapBillions": None,  # enriched below
+                "is_sp500": True,
+                "revenueEstimate": row.get("revenueEstimated"),
+            })
+        entries = [e for e in entries if e["date"] and start_s <= e["date"] <= end_s]
+        log(f"FMP: {len(entries)} S&P 500 entries in window")
+        if len(entries) < MIN_ENTRIES:
+            return None
+        return entries
+    except Exception as exc:
+        log(f"FMP failed: {exc}")
+        return None
 
 
 def log(msg: str) -> None:
@@ -66,45 +112,59 @@ def main() -> int:
     start_s, end_s = start.isoformat(), end.isoformat()
     log(f"Refreshing earnings seed for {start_s}..{end_s} over {len(universe)} symbols")
 
-    entries = []
-    failures = 0
-    for i, sym in enumerate(universe):
-        try:
-            # Yahoo uses dashes for share classes: BRK.B -> BRK-B, BF.B -> BF-B
-            t = yf.Ticker(sym.replace(".", "-"))
-            cal = t.calendar or {}
-            dates = cal.get("Earnings Date") or []
-            if isinstance(dates, (list, tuple)):
-                ed = dates[0] if dates else None
-            else:
-                ed = dates
-            if ed is None:
-                continue
-            ed_s = ed.isoformat() if hasattr(ed, "isoformat") else str(ed)[:10]
-            if not (start_s <= ed_s <= end_s):
-                continue
-            eps_avg = cal.get("Earnings Average")
+    entries = fetch_fmp_entries(set(universe), start_s, end_s, names)
+    if entries is not None:
+        source = "fmp-stable-auto"
+        # Enrich with market caps for just the found symbols (not all 503).
+        for e in entries:
             try:
-                mc = t.fast_info.get("marketCap")
+                mc = yf.Ticker(e["symbol"].replace(".", "-")).fast_info.get("marketCap")
+                e["marketCapBillions"] = round(mc / 1e9, 1) if mc else None
             except Exception:
-                mc = None
-            entries.append({
-                "symbol": sym,
-                "name": names.get(sym, sym),
-                "date": ed_s,
-                "time": "",
-                "epsForecast": (f"{eps_avg:.2f}" if isinstance(eps_avg, (int, float)) else ""),
-                "fiscalQuarterEnding": "",
-                "marketCapBillions": round(mc / 1e9, 1) if mc else None,
-                "is_sp500": True,
-            })
-        except Exception as exc:
-            failures += 1
-            if failures <= 5 or failures % 50 == 0:
-                log(f"warn: {sym} failed: {exc}")
-        time.sleep(SLEEP_SEC)
-        if (i + 1) % 100 == 0:
-            log(f"progress {i+1}/{len(universe)} — {len(entries)} entries so far")
+                pass
+            time.sleep(0.1)
+        failures = 0
+    else:
+        source = "yfinance-weekly-auto"
+        entries = []
+        failures = 0
+        for i, sym in enumerate(universe):
+            try:
+                # Yahoo uses dashes for share classes: BRK.B -> BRK-B, BF.B -> BF-B
+                t = yf.Ticker(sym.replace(".", "-"))
+                cal = t.calendar or {}
+                dates = cal.get("Earnings Date") or []
+                if isinstance(dates, (list, tuple)):
+                    ed = dates[0] if dates else None
+                else:
+                    ed = dates
+                if ed is None:
+                    continue
+                ed_s = ed.isoformat() if hasattr(ed, "isoformat") else str(ed)[:10]
+                if not (start_s <= ed_s <= end_s):
+                    continue
+                eps_avg = cal.get("Earnings Average")
+                try:
+                    mc = t.fast_info.get("marketCap")
+                except Exception:
+                    mc = None
+                entries.append({
+                    "symbol": sym,
+                    "name": names.get(sym, sym),
+                    "date": ed_s,
+                    "time": "",
+                    "epsForecast": (f"{eps_avg:.2f}" if isinstance(eps_avg, (int, float)) else ""),
+                    "fiscalQuarterEnding": "",
+                    "marketCapBillions": round(mc / 1e9, 1) if mc else None,
+                    "is_sp500": True,
+                })
+            except Exception as exc:
+                failures += 1
+                if failures <= 5 or failures % 50 == 0:
+                    log(f"warn: {sym} failed: {exc}")
+            time.sleep(SLEEP_SEC)
+            if (i + 1) % 100 == 0:
+                log(f"progress {i+1}/{len(universe)} — {len(entries)} entries so far")
 
     log(f"done: {len(entries)} S&P 500 earnings in window, {failures} failures")
     if len(entries) < MIN_ENTRIES:
@@ -113,7 +173,7 @@ def main() -> int:
 
     entries.sort(key=lambda e: (e["date"], -(e["marketCapBillions"] or 0)))
     payload = {
-        "source": "yfinance-weekly-auto",
+        "source": source,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "week_range": {"start": start_s, "end": end_s},
         "entries": entries,
