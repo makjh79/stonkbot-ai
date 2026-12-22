@@ -538,13 +538,23 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         schema_issues = _market_regime_component_schema(mr)
         failures.extend(schema_issues)
 
-    if state and popup:
+    # Grace period after rebalance: holdings change at 22:35/02:35, narratives
+    # refresh at 22:45/02:45/06:15/23:00. Skip holdings check for 35 min after
+    # a rebalance to avoid false alerts during the expected transient gap.
+    rebalance_ts = state.get("last_rebalance_at") if state else None
+    since_rebalance = _age_hours(rebalance_ts)
+    in_rebalance_grace = since_rebalance is not None and since_rebalance * 60 < 35
+
+    if state and popup and not in_rebalance_grace:
         state_syms = {s for s in state.get("holdings", {}) if s != "CASH"}
         popup_syms = set(popup.get("holdings", {}).keys())
         if not state_syms.issubset(popup_syms):
             failures.append(f"popup missing holdings: {state_syms - popup_syms}")
         if not popup_syms.issubset(state_syms):
             warnings.append(f"popup has extra holdings: {popup_syms - state_syms}")
+    elif in_rebalance_grace:
+        # Intentionally no-op: transient mismatch expected after rebalance.
+        pass
 
     if sw and popup:
         ranks = {w["symbol"]: w.get("rank") for w in sw.get("watchlist", []) if isinstance(w, dict)}
