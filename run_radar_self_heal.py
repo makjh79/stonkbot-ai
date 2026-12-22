@@ -426,6 +426,40 @@ def heal_signal_alignment(report: Dict, state: Dict) -> bool:
     return rc2 == 0
 
 
+def heal_sleeve_watchlist(report: Dict, state: Dict) -> bool:
+    """Re-run dm_tracker.py when site_coherence detects a sleeve_watchlist
+    source mismatch (e.g. source=None, source=market_regime.json) or
+    universe regression. dm_tracker is the only writer that stamps
+    source='sleeve' and produces a full-coverage watchlist."""
+    sc = report.get("checks", {}).get("site_coherence", {})
+    if sc.get("ok"):
+        return False
+    failures = sc.get("failures", [])
+    triggers = []
+    for f in failures:
+        if "sleeve_watchlist source=" in f and "expected sleeve" in f:
+            triggers.append(f"watchlist source mismatch: {f}")
+        if "sleeve_watchlist has only" in f and "universe regression" in f:
+            triggers.append(f"watchlist universe regression: {f}")
+    if not triggers:
+        return False
+    if not cooled_down(state, "dm_tracker"):
+        report.setdefault("heal_log", []).append(
+            f"sleeve_watchlist triggers: {triggers}; on cooldown, skipped"
+        )
+        return False
+    report.setdefault("heal_log", []).append(f"sleeve_watchlist triggers: {triggers}")
+    rc, msg = run_dm_tracker()
+    record_heal(state, "dm_tracker")
+    report["heal_log"].append(f"dm_tracker exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"dm_tracker stderr: {msg[-300:]}")
+        return False
+    rc2, _ = run_sync()
+    report["heal_log"].append(f"sync_market_analyzer exit={rc2}")
+    return rc2 == 0
+
+
 def narrative_files_age() -> float:
     files = [
         BASE / "website" / "watchlist_narratives.json",
@@ -577,6 +611,11 @@ def main() -> int:
             did_heal = True
             report["checks"]["radar_guard"] = run_guard(
                 "radar_guard", [sys.executable, "radar_guard.py"], timeout=120
+            )
+        if heal_sleeve_watchlist(report, state):
+            did_heal = True
+            report["checks"]["site_coherence"] = run_guard(
+                "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
             )
         if heal_narratives(report, state):
             did_heal = True
