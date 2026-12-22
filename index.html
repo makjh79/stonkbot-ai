@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261222-trade-bulletin-v95" content="20261222-trade-bulletin-v95">
-    <script>(function(){var v='20261222-trade-bulletin-v95';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261222-no-links-v96" content="20261222-no-links-v96">
+    <script>(function(){var v='20261222-no-links-v96';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3966,7 +3966,7 @@
             <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
                 <!-- 1. Today's Activity (live trades) -->
-                <a href="#holdings" id="bot-voice-link" class="bulletin-row" style="display:none;" onclick="switchTab('holdings'); return false;">
+                <div class="bulletin-row" id="bot-voice-link" style="display:none;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
                     </div>
@@ -3975,11 +3975,10 @@
                         <div class="bulletin-subtitle" id="trade-bulletin-subtitle">--</div>
                         <div class="bulletin-line" id="trade-bulletin-body">--</div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
                 <!-- 2. Holdings movers (top/worst since entry) -->
-                <a href="#holdings" onclick="switchTab('holdings'); return false;" id="movers-link" class="bulletin-row" style="display:none;">
+                <div class="bulletin-row" id="movers-link" style="display:none;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
                     </div>
@@ -3988,11 +3987,10 @@
                         <div class="bulletin-subtitle">Best and worst positions in the book</div>
                         <div class="bulletin-line" id="movers-line"></div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
                 <!-- 4. Market Radar -->
-                <a href="market-analyzer.html" class="bulletin-row">
+                <div class="bulletin-row">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                     </div>
@@ -4001,8 +3999,7 @@
                         <div class="bulletin-subtitle">What is the market sentiment</div>
                         <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
                     </div>
-                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </a>
+                </div>
 
             </div>
 
