@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-hc-structure-v22" content="20261223-v22">
+    <meta name="cache-buster-20261223-live-v23" content="20261223-v23">
     <script>(function(){var v='20261223-no-end-labels-v18';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
@@ -169,7 +169,19 @@
         <div class="page-updated" id="pageUpdated" style="font-size:0.55rem;color:#6b7280;margin-bottom:1rem;">Loading data…</div>
 
         <div class="section-card">
-            <div class="card-title">Return &amp; risk, same window</div>
+            <div class="card-title">Factor Benchmarks · Since Dec 6</div>
+            <div class="summary-grid" style="grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 0.75rem;">
+                <div class="summary-card">
+                    <div class="summary-label">Bot return</div>
+                    <div class="summary-value green" id="summaryBot">--</div>
+                    <div class="summary-sub">$100K sleeve</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Best ETF</div>
+                    <div class="summary-value" id="summaryBest" style="color:#38bdf8;">--</div>
+                    <div class="summary-sub" id="summaryBestSub">MTUM/SPMO/PDP</div>
+                </div>
+            </div>
             <div class="table-wrap">
                 <table class="metric-table">
                     <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
@@ -185,10 +197,10 @@
             <div class="table-wrap">
                 <table class="metric-table">
                     <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
-                    <tr id="rowHoldings"><td>Holdings</td><td class="winner">Up to 10 + anchor</td><td class="neutral">~125</td><td class="neutral">~100</td><td class="neutral">~100</td></tr>
-                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="winner">Daily</td><td class="neutral">Quarterly</td><td class="neutral">Semi-annually</td><td class="neutral">Quarterly</td></tr>
-                    <tr id="rowCash"><td>Cash buffer</td><td class="winner">Regime-sized</td><td class="neutral">None</td><td class="neutral">None</td><td class="neutral">None</td></tr>
-                    <tr id="rowFees"><td>Fees</td><td class="winner">$0</td><td class="neutral">0.15%</td><td class="neutral">0.13%</td><td class="neutral">0.62%</td></tr>
+                    <tr id="rowHoldings"><td>Holdings</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowCash"><td>Cash buffer</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowFees"><td>Fees</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
                 </table>
             </div>
         </div>
@@ -346,6 +358,23 @@
                 worst[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
             });
 
+            // Summary cards
+            var botRet = returns.BOT;
+            var bestSym = null, bestVal = null;
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                var v = returns[sym];
+                if (v != null && !isNaN(v) && isFinite(v) && (bestVal == null || v > bestVal)) { bestVal = v; bestSym = sym; }
+            });
+            var summaryBot = document.getElementById('summaryBot');
+            if (summaryBot) {
+                summaryBot.textContent = (botRet != null && !isNaN(botRet) && isFinite(botRet)) ? fmtPct(botRet) : '--';
+                summaryBot.className = 'summary-value ' + (botRet != null && botRet >= 0 ? 'green' : 'red');
+            }
+            var summaryBest = document.getElementById('summaryBest');
+            var summaryBestSub = document.getElementById('summaryBestSub');
+            if (summaryBest) summaryBest.textContent = (bestVal != null && !isNaN(bestVal) && isFinite(bestVal)) ? fmtPct(bestVal) : '--';
+            if (summaryBestSub) summaryBestSub.textContent = bestSym ? 'Best of ' + bestSym + ' momentum' : 'Best ETF';
+
             var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
             var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
             syms.forEach(function(s, i) {
@@ -362,25 +391,26 @@
                 cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
                 cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
             });
-
-            document.getElementById('etfUpdated').textContent = 'As of ' + (win.end_date || '') + ' close · ETF prices via Alpaca SIP · distributions excluded';
         }
 
         function updateStructureTable() {
-            var meta = etfComparison && etfComparison.structure ? etfComparison.structure : {
-                BOT: {holdings:'10 + anchor', rebalanced:'daily', cash_buffer:'0-100%', fees:'$0'},
-                MTUM: {holdings:'~125', rebalanced:'quarterly', cash_buffer:'none', fees:'0.15%'},
-                SPMO: {holdings:'~100', rebalanced:'semi-ann.', cash_buffer:'none', fees:'0.13%'},
-                PDP: {holdings:'~100', rebalanced:'quarterly', cash_buffer:'none', fees:'0.62%'}
+            var fallback = {
+                BOT: {holdings:'Up to 10 + anchor', rebalanced:'Daily', cash_buffer:'Regime-sized', fees:'$0'},
+                MTUM: {holdings:'~125', rebalanced:'Quarterly', cash_buffer:'None', fees:'0.15%'},
+                SPMO: {holdings:'~100', rebalanced:'Semi-annually', cash_buffer:'None', fees:'0.13%'},
+                PDP: {holdings:'~100', rebalanced:'Quarterly', cash_buffer:'None', fees:'0.62%'}
             };
+            var meta = (etfComparison && etfComparison.structure) ? etfComparison.structure : fallback;
             var rows = ['holdings', 'rebalanced', 'cash_buffer', 'fees'];
             var ids = ['rowHoldings', 'rowRebalanced', 'rowCash', 'rowFees'];
             var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
             rows.forEach(function(row, ri) {
                 var tr = document.getElementById(ids[ri]);
+                if (!tr) return;
                 syms.forEach(function(s, i) {
                     var cell = tr.children[i + 1];
-                    cell.textContent = meta[s][row];
+                    var val = (meta[s] && meta[s][row]) || fallback[s][row];
+                    cell.textContent = val;
                     var wins = row === 'rebalanced' || row === 'cash_buffer' || row === 'fees';
                     cell.className = (s === 'BOT' && wins) ? 'winner' : 'neutral';
                 });
