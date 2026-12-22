@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v12-clean" content="20261222-v12">
+    <meta name="cache-buster-20261223-clip-fix-v13" content="20261223-v13">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -162,6 +162,7 @@
             </div>
             <div class="svg-chart" id="etfChartWrap">
                 <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid meet" style="max-height:280px;">
+                    <defs><clipPath id="staticChartClip"><rect x="70" y="30" width="680" height="180"/></clipPath></defs>
                     <line x1="70" y1="210" x2="750" y2="210" stroke="#222" stroke-width="1"/>
                     <line x1="70" y1="150" x2="750" y2="150" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
                     <line x1="70" y1="90" x2="750" y2="90" stroke="#222" stroke-width="1"/>
@@ -171,11 +172,11 @@
                     <text x="70" y="235" fill="#6B7280" font-size="11">Dec 7</text>
                     <text x="410" y="235" fill="#6B7280" font-size="11" text-anchor="middle">Dec 14</text>
                     <text x="750" y="235" fill="#6B7280" font-size="11" text-anchor="end">Today</text>
-                    <polyline points="70,150 220,145 400,140 580,142 750,138" fill="none" stroke="#fb923c" stroke-width="2"/>
-                    <polyline points="70,150 220,148 400,144 580,146 750,143" fill="none" stroke="#a78bfa" stroke-width="2"/>
-                    <polyline points="70,150 220,142 400,135 580,128 750,130" fill="none" stroke="#38bdf8" stroke-width="2"/>
-                    <polyline points="70,150 220,130 400,105 580,72 750,58" fill="none" stroke="#10b981" stroke-width="3.5"/>
-                    <polygon points="70,150 220,130 400,105 580,72 750,58 750,150 70,150" fill="rgba(16,185,129,0.10)" stroke="none"/>
+                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,145 400,140 580,142 750,138" fill="none" stroke="#fb923c" stroke-width="2"/>
+                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,148 400,144 580,146 750,143" fill="none" stroke="#a78bfa" stroke-width="2"/>
+                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,142 400,135 580,128 750,130" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,130 400,105 580,72 750,58" fill="none" stroke="#10b981" stroke-width="3.5"/>
+                    <polygon clip-path="url(#staticChartClip)" points="70,150 220,130 400,105 580,72 750,58 750,150 70,150" fill="rgba(16,185,129,0.10)" stroke="none"/>
                 </svg>
             </div>
             <div class="legend" id="etfLegend">
@@ -381,6 +382,7 @@
             function mapY(v) { return padT + chartH - ((v - minV) / (maxV - minV)) * chartH; }
 
             var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet" style="max-height:300px;">';
+            svg += '<defs><clipPath id="chartClip"><rect x="' + padL + '" y="' + padT + '" width="' + chartW + '" height="' + chartH + '"/></clipPath></defs>';
 
             for (var i = 0; i <= 3; i++) {
                 var y = padT + (i / 3) * chartH;
@@ -411,10 +413,10 @@
                 if (!pts.length) return;
                 if (ds.fill) {
                     var areaPts = pts.concat([{ x: pts[pts.length - 1].x, y: padT + chartH }, { x: pts[0].x, y: padT + chartH }]);
-                    svg += '<polygon points="' + areaPts.map(function(p) { return p.x + ',' + p.y; }).join(' ') + '" fill="' + ds.fill + '" stroke="none"/>';
+                    svg += '<polygon clip-path="url(#chartClip)" points="' + areaPts.map(function(p) { return p.x + ',' + p.y; }).join(' ') + '" fill="' + ds.fill + '" stroke="none"/>';
                 }
                 var d = pts.map(function(p, i) { return (i === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' ');
-                svg += '<path d="' + d + '" fill="none" stroke="' + ds.color + '" stroke-width="' + (ds.width || 2.5) + '"' + (ds.dash ? ' stroke-dasharray="' + ds.dash + '"' : '') + '/>';
+                svg += '<path clip-path="url(#chartClip)" d="' + d + '" fill="none" stroke="' + ds.color + '" stroke-width="' + (ds.width || 2.5) + '"' + (ds.dash ? ' stroke-dasharray="' + ds.dash + '"' : '') + '/>';
                 var last = pts[pts.length - 1];
                 var anchor = last.x > width - 120 ? 'end' : 'start';
                 var tx = last.x > width - 120 ? last.x - 8 : last.x + 8;
