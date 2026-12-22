@@ -182,6 +182,11 @@ def main() -> int:
     write_universe(new)
     record_history(old, new)
     log(f"SUCCESS: universe updated to {len(new)} S&P 500 names")
+    # Keep company names in lockstep with the universe.
+    log("Refreshing company_names.json for new universe...")
+    import subprocess
+    rc_n = subprocess.run([sys.executable, "refresh_company_names.py"]).returncode
+    log(f"refresh_company_names.py exit={rc_n}")
     return 0
 
 
