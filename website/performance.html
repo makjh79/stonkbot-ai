@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-8-focused" content="20261222-v11-8">
+    <meta name="cache-buster-20261222-performance-v11-9-live" content="20261222-v11-9">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -149,6 +149,7 @@
 
         <div class="page-title">Bot vs. ETFs</div>
         <div class="page-subtitle">How the bot stacks up against momentum factor funds</div>
+        <div class="page-updated" id="pageUpdated" style="font-size:0.55rem;color:#6b7280;margin-bottom:1rem;">Loading data…</div>
 
         <div class="section-card" id="vs-etfs">
             <div class="section-eyebrow">Factor comparison · <a href="#vs-etfs" style="color:#6b7280;">#vs-etfs</a></div>
@@ -350,6 +351,9 @@
 
             renderEtf(currentEtfRange);
             updateStructureTable();
+
+            var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · refreshes every 2 min';
         }
 
 
@@ -595,6 +599,7 @@
         });
 
         loadData();
+        setInterval(function(){ loadData(); }, 120000);
     </script>
 </body>
 </html>
