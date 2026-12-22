@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-3-compact" content="20261222-v11-3">
+    <meta name="cache-buster-20261222-performance-v11-4-guards" content="20261222-v11-4">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -301,7 +301,7 @@
             return sign + '$' + Math.abs(n).toLocaleString('en-US', {maximumFractionDigits:0});
         }
         function fmtPct(n) {
-            if (n == null || isNaN(n)) return '--';
+            if (n == null || isNaN(n) || !isFinite(n)) return '--';
             var sign = n >= 0 ? '+' : '−';
             return sign + Math.abs(n).toFixed(2) + '%';
         }
@@ -519,13 +519,11 @@
         function renderBench(rangeDays) {
             var visible = filterByDate(portfolioData, rangeDays);
             if (!visible.length && portfolioData.length) visible = [portfolioData[portfolioData.length - 1]];
-            if (!visible.length) {
-                document.getElementById('benchChartWrap').innerHTML = '<div class="loading">No bot equity data yet</div>';
-                return;
-            }
+            if (!visible.length) return; // keep static fallback
 
             var dates = visible.map(function(v) { return v.date; });
             var botValues = visible.map(function(v) { return v.value; });
+            var hasBot = botValues.some(function(v) { return v != null && !isNaN(v); });
 
             var spIdx0 = marketIndices && marketIndices.indices && marketIndices.indices['S&P 500'];
             var spyBase = (spIdx0 && spIdx0.start_price) ? spIdx0.start_price : SPY_START_PRICE;
@@ -536,6 +534,9 @@
                 }
                 return found ? (found.c / spyBase) * SLEEVE_ERA_BASELINE : null;
             });
+            var hasSpy = spyValues.some(function(v) { return v != null && !isNaN(v); });
+
+            if (!hasBot && !hasSpy) return; // keep static fallback
 
             var equity = botValues[botValues.length - 1];
             var spyValue = spyValues[spyValues.length - 1] || SLEEVE_ERA_BASELINE;
@@ -553,8 +554,9 @@
         function renderEtf(range) {
             var win = etfComparison && etfComparison.windows ? etfComparison.windows[range] : null;
             if (!win && !portfolioData.length) {
-                document.getElementById('etfChartWrap').innerHTML = '<div class="loading">ETF data unavailable</div>';
-                return;
+                document.getElementById('etfLead').textContent = '';
+                document.getElementById('etfLeadSub').textContent = '';
+                return; // keep static fallback chart
             }
 
             var startDate, endDate;
@@ -611,16 +613,20 @@
                 PDP: etfValues.PDP[etfValues.PDP.length - 1]
             };
 
-            buildSvgLineChart('etfChartWrap', [
-                { values: etfValues.PDP, color: '#fb923c', width: 2, endLabel: 'PDP ' + fmtPct(lastEtf.PDP) },
-                { values: etfValues.SPMO, color: '#a78bfa', width: 2, endLabel: 'SPMO ' + fmtPct(lastEtf.SPMO) },
-                { values: etfValues.MTUM, color: '#38bdf8', width: 2, endLabel: 'MTUM ' + fmtPct(lastEtf.MTUM) },
-                { values: botValues, color: '#10b981', width: 3.5, fill: 'rgba(16,185,129,0.10)', endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
-            ], {
-                labels: dates,
-                base: 0,
-                yFormat: function(v) { return fmtPct(v); }
-            });
+            var hasAny = botValues.some(function(v) { return v != null && !isNaN(v); })
+                || ['MTUM','SPMO','PDP'].some(function(s) { return etfValues[s].some(function(v) { return v != null && !isNaN(v); }); });
+            if (hasAny) {
+                buildSvgLineChart('etfChartWrap', [
+                    { values: etfValues.PDP, color: '#fb923c', width: 2, endLabel: 'PDP ' + fmtPct(lastEtf.PDP) },
+                    { values: etfValues.SPMO, color: '#a78bfa', width: 2, endLabel: 'SPMO ' + fmtPct(lastEtf.SPMO) },
+                    { values: etfValues.MTUM, color: '#38bdf8', width: 2, endLabel: 'MTUM ' + fmtPct(lastEtf.MTUM) },
+                    { values: botValues, color: '#10b981', width: 3.5, fill: 'rgba(16,185,129,0.10)', endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
+                ], {
+                    labels: dates,
+                    base: 0,
+                    yFormat: function(v) { return fmtPct(v); }
+                });
+            }
 
             var small = window.innerWidth <= 600;
             document.getElementById('legendBot').textContent = small ? 'BOT' : 'BOT ' + fmtPct(lastBot);
@@ -628,10 +634,10 @@
             document.getElementById('legendSPMO').textContent = small ? 'SPMO' : 'SPMO ' + fmtPct(lastEtf.SPMO);
             document.getElementById('legendPDP').textContent = small ? 'PDP' : 'PDP ' + fmtPct(lastEtf.PDP);
 
-            var bestSym = null, bestVal = -Infinity;
+            var bestSym = null, bestVal = null;
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
                 var v = lastEtf[sym];
-                if (v != null && !isNaN(v) && v > bestVal) { bestVal = v; bestSym = sym; }
+                if (v != null && !isNaN(v) && isFinite(v) && (bestVal == null || v > bestVal)) { bestVal = v; bestSym = sym; }
             });
 
             var botRet = (win && win.bot && win.bot.return_pct != null) ? win.bot.return_pct : lastBot;
@@ -639,14 +645,14 @@
 
             var leadEl = document.getElementById('etfLead');
             var leadSub = document.getElementById('etfLeadSub');
-            if (botRet != null && !isNaN(botRet) && bestEtfRet != null && !isNaN(bestEtfRet)) {
+            if (botRet != null && !isNaN(botRet) && isFinite(botRet) && bestEtfRet != null && !isNaN(bestEtfRet) && isFinite(bestEtfRet) && bestSym) {
                 var diff = botRet - bestEtfRet;
                 var winning = diff >= 0;
                 leadEl.textContent = 'BOT ' + (winning ? 'LEADS' : 'TRAILS') + ' BY ' + fmtPct(diff).replace('%', '') + 'pp';
                 leadEl.className = 'chart-summary ' + (winning ? 'green' : 'red');
                 leadSub.textContent = 'vs ' + bestSym + ', the best of the three momentum ETFs this window';
             } else {
-                leadEl.textContent = '--';
+                leadEl.textContent = '';
                 leadEl.className = 'chart-summary';
                 leadSub.textContent = '';
             }
@@ -659,19 +665,20 @@
                 worst[sym] = (win && win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
             });
 
-            var bestReturn = Math.max.apply(null, syms.map(function(s) { return returns[s] != null ? returns[s] : -Infinity; }).filter(function(v) { return v !== -Infinity && !isNaN(v); }));
+            var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
+            var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
             syms.forEach(function(s, i) {
                 var v = returns[s];
                 var cell = document.getElementById('rowReturn').children[i + 1];
-                cell.textContent = v != null ? fmtPct(v) : '--';
-                cell.className = (s === 'BOT' && v != null && !isNaN(v) && v >= bestReturn - 0.001) ? 'winner'
+                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
+                cell.className = (s === 'BOT' && bestReturn != null && v != null && !isNaN(v) && isFinite(v) && v >= bestReturn - 0.001) ? 'winner'
                     : (v != null && v < 0) ? 'loser'
                     : 'neutral';
             });
             syms.forEach(function(s, i) {
                 var v = worst[s];
                 var cell = document.getElementById('rowWorst').children[i + 1];
-                cell.textContent = v != null ? fmtPct(v) : '--';
+                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
                 cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
             });
 
