@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-grok-audit-fixes-v84';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-grok-audit-fixes-v85';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4536,8 +4536,18 @@ async function loadSleevePerformance() {
                     const execLog = await execRes.json();
                     const done = (execLog || []).filter(e => e.executed && !e.dry_run);
                     if (done.length) {
+                        // Match by date AND by the signal's holdings set: two different
+                        // signals can share an ET date (Grok audit: the Dec 21 evening
+                        // execution was stamped onto the next morning's new signal,
+                        // showing "Rebalanced — in: AMCR..." before those trades ran).
+                        const targetSet = new Set(sig.target || []);
                         const last = done[done.length - 1];
-                        if (last.timestamp && last.signal_date === sig.date) {
+                        const execTargets = new Set((last.orders || [])
+                            .filter(o => o.side === 'buy' && (Number(o.qty) > 0 || Number(o.notional) > 0))
+                            .map(o => o.symbol));
+                        const sameDay = last.timestamp && last.signal_date === sig.date;
+                        const sameMoves = !targetSet.size || [...targetSet].filter(s => execTargets.has(s) || s === 'SHY').length >= Math.max(1, targetSet.size - 2);
+                        if (sameDay && sameMoves) {
                             execDate = new Date(last.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                             execInfo = ' · executed';
                         }
