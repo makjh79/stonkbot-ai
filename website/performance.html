@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-4-guards" content="20261222-v11-4">
+    <meta name="cache-buster-20261222-performance-v11-5-scalefix" content="20261222-v11-5">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -381,24 +381,26 @@
         function process(state, idxHist) {
             spyHistory = (idxHist && idxHist.series && idxHist.series.SPY) || [];
             var spIdx = marketIndices && marketIndices.indices ? marketIndices.indices['S&P 500'] : null;
-            var spLive = liveQuotes && liveQuotes.spy && liveQuotes.spy.value != null ? liveQuotes.spy.value
-                : spIdx && spIdx.current_value != null ? spIdx.current_value : null;
-            if (spLive != null && spyHistory.length) {
+            var spLiveRaw = liveQuotes && liveQuotes.spy && liveQuotes.spy.price != null ? liveQuotes.spy.price
+                : spIdx && spIdx.current_price != null ? spIdx.current_price : null;
+            if (spLiveRaw != null && spyHistory.length) {
                 var today = new Date().toISOString().slice(0, 10);
                 var last = spyHistory[spyHistory.length - 1];
-                if (last.d === today) last.c = spLive;
-                else if (today !== last.d) spyHistory.push({ d: today, c: spLive });
+                if (last.d === today) last.c = spLiveRaw;
+                else if (today !== last.d) spyHistory.push({ d: today, c: spLiveRaw });
             }
 
             etfHistory = {};
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
                 etfHistory[sym] = (idxHist && idxHist.series && idxHist.series[sym]) || [];
                 var liveEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
-                if (liveEntry && liveEntry.current_price != null && etfHistory[sym].length) {
+                var price = liveEntry && liveEntry.current_price != null ? liveEntry.current_price
+                    : (liveEntry && liveEntry.current_value != null ? liveEntry.current_value : null);
+                if (price != null && etfHistory[sym].length) {
                     var today = new Date().toISOString().slice(0, 10);
                     var last = etfHistory[sym][etfHistory[sym].length - 1];
-                    if (last.d === today) last.c = liveEntry.current_price;
-                    else if (today !== last.d) etfHistory[sym].push({ d: today, c: liveEntry.current_price });
+                    if (last.d === today) last.c = price;
+                    else if (today !== last.d) etfHistory[sym].push({ d: today, c: price });
                 }
             });
 
@@ -539,7 +541,9 @@
             if (!hasBot && !hasSpy) return; // keep static fallback
 
             var equity = botValues[botValues.length - 1];
-            var spyValue = spyValues[spyValues.length - 1] || SLEEVE_ERA_BASELINE;
+            var spyValueRaw = spyValues[spyValues.length - 1];
+            var spyValue = spyValueRaw != null && !isNaN(spyValueRaw) && isFinite(spyValueRaw) && spyValueRaw < 500000
+                ? spyValueRaw : (spIdx0 && spIdx0.current_value != null ? spIdx0.current_value : SLEEVE_ERA_BASELINE);
 
             buildSvgLineChart('benchChartWrap', [
                 { values: spyValues, color: '#f59e0b', width: 2.5, dash: '8 5', endLabel: 'S&P 500 ' + fmtK(spyValue) },
@@ -620,7 +624,7 @@
                     { values: etfValues.PDP, color: '#fb923c', width: 2, endLabel: 'PDP ' + fmtPct(lastEtf.PDP) },
                     { values: etfValues.SPMO, color: '#a78bfa', width: 2, endLabel: 'SPMO ' + fmtPct(lastEtf.SPMO) },
                     { values: etfValues.MTUM, color: '#38bdf8', width: 2, endLabel: 'MTUM ' + fmtPct(lastEtf.MTUM) },
-                    { values: botValues, color: '#10b981', width: 3.5, fill: 'rgba(16,185,129,0.10)', endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
+                    { values: botValues, color: '#10b981', width: 3.5, endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
                 ], {
                     labels: dates,
                     base: 0,
