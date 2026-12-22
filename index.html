@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-rename-menus-v89';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261222-copy-fix-v90" content="20261222-copy-fix-v90">
+    <script>(function(){var v='20261222-copy-fix-v90';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4374,7 +4374,7 @@
 
             <p style="margin:0 0 0.75rem 0;">The buffer is deliberate: a holding keeps its seat as long as it ranks in the top 12, but a challenger must break into the top 8 to take one. That gap keeps day-to-day noise from triggering trades — which is why most days, nothing happens at all.</p>
 
-            <p style="margin:0 0 0.75rem 0;">The portfolio is always fully invested — just not always fully in stocks. The Market Radar's Fear &amp; Greed regime sets the equity throttle: the bot leans in when fear runs high and prices are washed out, and pulls back when greed takes over. Whatever isn't in stocks rides in a defensive anchor — Treasury bills, gold, long bonds or QQQ, whichever is strongest at the time. And if losses breach the circuit breaker, everything moves to T-bills until the storm passes. Preservation first, upside second.</p>
+            <p style="margin:0 0 0.75rem 0;">The Market Radar's Fear &amp; Greed regime sets the equity throttle: the bot leans in when fear runs high and prices are washed out, and pulls back when greed takes over. At each rebalance, whatever isn't in stocks goes to the defensive anchor — Treasury bills, gold, long bonds or QQQ, whichever is strongest at the time. Between rebalances the sleeve may sit in cash until the next execution window. And if losses breach the circuit breaker, everything moves to T-bills until the storm passes. Preservation first, upside second.</p>
 
             
           </div>
@@ -4384,8 +4384,8 @@
             <div class="risk-items" style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;font-size:0.68rem;color:var(--text-secondary);">
               <div id="risk-cell-poscap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Up to 10 leaders, equal-weighted</div>
               <div id="rg-sector-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">No forced diversification — leaders only</div>
-              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor always on; sized by the Fear &amp; Greed regime</div>
-              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Always invested — leaders plus a defensive anchor</div>
+              <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor sized by the Market Radar regime</div>
+              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Rebalanced twice daily: leaders plus defensive anchor</div>
               <div id="rg-earnings-blackout" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Trades only when the rules trigger</div>
               <div id="rg-beta-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Built to beat the market, not hug it</div>
             </div>

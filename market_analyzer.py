@@ -3683,6 +3683,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
 
     market_regime = {
         "timestamp": timestamp,
+        "fgi": round(fgi, 2),
         "regime": regime,
         "regime_label": regime,
         "fear_greed_label": fg_label,
