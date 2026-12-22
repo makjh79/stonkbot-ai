@@ -89,3 +89,5 @@ generate_popup_content_narrative_v2.py.bak*
 website/index.html.bak*
 analysis/regime_replay_cache.pkl
 *.pkl
+backtest_ma_gate.py
+ma_gate_bars_cache.pkl
