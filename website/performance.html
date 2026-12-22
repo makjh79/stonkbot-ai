@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-5-scalefix" content="20261222-v11-5">
+    <meta name="cache-buster-20261222-performance-v11-6-norefresh" content="20261222-v11-6">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -292,6 +292,8 @@
         var etfComparison = null;
         var liveQuotes = null;
         var marketIndices = null;
+        var state = null;
+        var idxHistCache = null;
         var currentBenchRange = 'all';
         var currentEtfRange = 'era';
 
@@ -334,18 +336,21 @@
         function loadData() {
             var stamp = Date.now();
             var pending = 6;
-            var state = null, idxHist = null, csvLoaded = false;
+            var newState = null, newIdxHist = null, csvLoaded = false;
 
             function done() {
                 pending--;
                 if (pending > 0) return;
-                process(state, idxHist);
+                // only replace prior state if new fetch succeeded and has data
+                if (newState) state = newState;
+                if (newIdxHist && newIdxHist.series) idxHistCache = newIdxHist;
+                process(state, idxHistCache);
             }
 
-            fetchJSON('dm_paper/sleeve_state.json?t=' + stamp, function(err, data) { state = data; done(); });
-            fetchJSON('market_indices.json?t=' + stamp, function(err, data) { marketIndices = data; done(); });
-            fetchJSON('index_history.json?t=' + stamp, function(err, data) { idxHist = data; done(); });
-            fetchJSON('etf_comparison.json?t=' + stamp, function(err, data) { etfComparison = data; done(); });
+            fetchJSON('dm_paper/sleeve_state.json?t=' + stamp, function(err, data) { if (data && !err) newState = data; done(); });
+            fetchJSON('market_indices.json?t=' + stamp, function(err, data) { if (data && !err) marketIndices = data; done(); });
+            fetchJSON('index_history.json?t=' + stamp, function(err, data) { if (data && !err && data.series) newIdxHist = data; done(); });
+            fetchJSON('etf_comparison.json?t=' + stamp, function(err, data) { if (data && !err) etfComparison = data; done(); });
             fetchJSON('live_quotes.json?t=' + stamp, function(err, data) {
                 if (data && data.timestamp && (Date.now() - new Date(data.timestamp).getTime()) < 90000) liveQuotes = data;
                 done();
@@ -362,7 +367,7 @@
                         }
                     });
                 }
-                if (!rows.length && state && state.equity) rows = [{ date: state.last_date || '2026-12-06', value: state.equity }];
+                if (!rows.length && newState && newState.equity) rows = [{ date: newState.last_date || '2026-12-06', value: newState.equity }];
                 if (liveQuotes && liveQuotes.portfolio_value != null && rows.length) {
                     var today = new Date().toISOString().slice(0, 10);
                     var last = rows[rows.length - 1];
@@ -372,7 +377,7 @@
                 if (!rows.length && liveQuotes && liveQuotes.portfolio_value != null) {
                     rows = [{ date: new Date().toISOString().slice(0, 10), value: liveQuotes.portfolio_value }];
                 }
-                portfolioData = rows;
+                if (rows.length) portfolioData = rows;
                 csvLoaded = true;
                 done();
             });
@@ -733,7 +738,6 @@
         });
 
         loadData();
-        setInterval(loadData, 120000);
     </script>
 </body>
 </html>
