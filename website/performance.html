@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-simple-v21" content="20261223-v21">
+    <meta name="cache-buster-20261223-hc-structure-v22" content="20261223-v22">
     <script>(function(){var v='20261223-no-end-labels-v18';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
@@ -185,10 +185,10 @@
             <div class="table-wrap">
                 <table class="metric-table">
                     <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
-                    <tr id="rowHoldings"><td>Holdings</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowCash"><td>Cash buffer</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowFees"><td>Fees</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowHoldings"><td>Holdings</td><td class="winner">Up to 10 + anchor</td><td class="neutral">~125</td><td class="neutral">~100</td><td class="neutral">~100</td></tr>
+                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="winner">Daily</td><td class="neutral">Quarterly</td><td class="neutral">Semi-annually</td><td class="neutral">Quarterly</td></tr>
+                    <tr id="rowCash"><td>Cash buffer</td><td class="winner">Regime-sized</td><td class="neutral">None</td><td class="neutral">None</td><td class="neutral">None</td></tr>
+                    <tr id="rowFees"><td>Fees</td><td class="winner">$0</td><td class="neutral">0.15%</td><td class="neutral">0.13%</td><td class="neutral">0.62%</td></tr>
                 </table>
             </div>
         </div>
@@ -328,7 +328,7 @@
             updateStructureTable();
 
             var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
-            document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · refreshes every 2 min';
+            document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · live data';
         }
 
 
