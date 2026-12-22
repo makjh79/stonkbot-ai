@@ -96,8 +96,8 @@ How the strategy works (never name indicators): 25 stocks are ranked by momentum
 
 Today's facts ({facts['label']} close):
 - Book: {facts['n_held']} names, equity ${facts['equity_k']}. Current allocation: {facts['stk_pct']}% stocks, {facts['shy_pct']}% short-term Treasuries (SHY), {facts['cash_pct']}% cash. Use these exact numbers when you describe how the book is split — never round them into words like 'half', 'mostly', or 'the rest'.
-- Market posture: {facts['posture']} The target stock sleeve is {facts['stock_pct']} of the book; the defensive gate can hold actual stock exposure below target while new buys are blocked, leaving the unfilled portion in cash. Do not describe the portfolio as defensive unless the posture says defensive.
-- Trades executed today, with reasons and ranks: {facts['trades'] or 'none'}
+- Market posture: {facts['posture']} The target stock sleeve is {facts['stock_pct']} of the book. {facts['gate_note']} Do not describe the portfolio as defensive unless the posture says defensive.
+- Trades executed today, with reasons and ranks: {facts['trades'] or 'none'} (a symbol listed as both sold and bought today was sold and re-entered in the same session — narrate it once as a same-day reset, never as two separate decisions; and never say new buys are on hold or paused when buys appear in this list)
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
@@ -204,18 +204,24 @@ def _trade_ctx(rec: dict) -> str:
     return f"{q} {sh} for ${rec['total']:,.0f}"
 
 
-def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | None = None) -> str:
+def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | None = None, full_exit: bool = False) -> str:
     """Plain-English, advisor-voice reason for a sell. No internal jargon."""
     ctx = _trade_ctx(rec)
     rs = (rec["reason"] + " " + rec["strategy"]).lower()
     rank = rank_context.get("rank") if rank_context else None
     rank_clause = f" (ranked #{rank})" if rank else ""
     if sym == "SHY":
+        if full_exit:
+            return (f"sold all of our SHY ({ctx}) — the short-term Treasury parking spot — "
+                    f"to fund the new purchases, leaving the defensive sleeve empty for now")
         return (f"trimmed SHY ({ctx}) — SHY is the portfolio's short-term Treasury "
                 f"parking spot; we freed up a little of it to help fund purchases")
     if sym in outgoing_set:
         return (f"sold {sym}{rank_clause} ({ctx}) — it fell past the top-12 retention line in the latest "
                 f"momentum rankings, so that capital moves to a stronger candidate")
+    if full_exit:
+        return (f"exited {sym}{rank_clause} ({ctx}) — the position is closed out entirely, "
+                f"and that capital moves to stronger candidates")
     if "cash" in rs:
         return f"trimmed a small slice of {sym} ({ctx}) to free up cash for new purchases"
     if "concentration" in rs or "conc" in rs:
@@ -414,26 +420,55 @@ def main() -> None:
         label = today
 
     # The note leads with WHAT the bot did and WHY — not rank mechanics.
+    # Grok audit: the day note narrated same-day sell+buy of MRVL as two
+    # contradictory stories ("sold past top-12" AND "bought into top-8"), and
+    # called every buy "new" when several were adds. Merge same-day sell+buy
+    # pairs and classify adds vs new entries from prior trade history.
     trades_today = by_day.get(today)
     trade_bits = []
+    refresh_today = []
+    adds_today = []
+    new_entries_today = []
     if trades_today:
         out_set = set(signal.get("outgoing") or [])
         inc_set = set(signal.get("incoming") or [])
+        refresh_today = sorted(set(trades_today["SELL"]) & set(trades_today["BUY"]))
+        if refresh_today:
+            trade_bits.append("sold and re-entered " + ", ".join(refresh_today) +
+                              " during the same session — a same-day position reset, not a change of view")
+        _cur_holdings = state.get("holdings", {})
         for sym, rec in trades_today["SELL"].items():
-            trade_bits.append(advisor_sell(sym, rec, out_set, by_sym.get(sym)))
+            if sym in refresh_today:
+                continue
+            # Full exit = sold today and no remaining position in current state.
+            _full = not _cur_holdings.get(sym)
+            trade_bits.append(advisor_sell(sym, rec, out_set, by_sym.get(sym), full_exit=_full))
+        # A buy is an ADD if the symbol was traded before today or sold earlier
+        # today; otherwise it is a NEW entry. Used for honest headline counts.
+        prior_buy_syms = set()
+        for d, grp in by_day.items():
+            if d < today:
+                prior_buy_syms.update(grp["BUY"].keys())
         for sym, rec in trades_today["BUY"].items():
+            if sym in refresh_today:
+                continue
             trade_bits.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
+            (adds_today if sym in prior_buy_syms else new_entries_today).append(sym)
     # ---- deterministic day-note builder --------------------------------------
-    def _summarize_trades(sell_recs, buy_recs, out_set, inc_set):
-        """Return a concise, non-repetitive trade summary."""
-        sell_items = [(sym, advisor_sell(sym, rec, out_set, by_sym.get(sym)))
-                      for sym, rec in sell_recs.items()]
-        buys = []
-        for sym, rec in buy_recs.items():
-            buys.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
-        if not sell_items and not buys:
-            return "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
+    def _summarize_trades(sell_recs, buy_recs, out_set, inc_set, refresh_syms):
+        """Return a concise, non-repetitive trade summary. Same-day sell+buy
+        pairs (refresh_syms) are narrated once, not as contradictory stories."""
+        _cur_holdings = state.get("holdings", {})
+        sell_items = [(sym, advisor_sell(sym, rec, out_set, by_sym.get(sym), full_exit=not _cur_holdings.get(sym)))
+                      for sym, rec in sell_recs.items() if sym not in refresh_syms]
+        buys = [advisor_buy(sym, rec, inc_set, by_sym.get(sym))
+                for sym, rec in buy_recs.items() if sym not in refresh_syms]
         parts = []
+        if refresh_syms:
+            parts.append("sold and re-entered " + ", ".join(sorted(refresh_syms)) +
+                         " during the same session — a same-day position reset, not a change of view")
+        if not sell_items and not buys and not parts:
+            return "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
         # Group similar trims to avoid repetition. Symbols come from the trade
         # keys, not from parsing the rendered sentence (the old parsing turned
         # "trimmed a small slice of AMD" into "a").
@@ -452,7 +487,7 @@ def main() -> None:
         return "Here's what we did today, and why: " + ". We also ".join(parts) + "."
 
     trades_txt = "; ".join(trade_bits)
-    trade_summary = _summarize_trades(trades_today["SELL"], trades_today["BUY"], out_set, inc_set) if trades_today else "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
+    trade_summary = _summarize_trades(trades_today["SELL"], trades_today["BUY"], out_set, inc_set, set(refresh_today)) if trades_today else "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
 
     parts = [f"{label} close: "]
     parts.append(trade_summary + " ")
@@ -494,10 +529,17 @@ def main() -> None:
     posture_word = "defensive" if stock_pct < 0.55 else ("balanced" if stock_pct < 0.70 else "accumulate")
     if trades_today and (trades_today["SELL"] or trades_today["BUY"]):
         _bits = []
-        if trades_today["SELL"]:
-            _bits.append("sold " + "/".join(trades_today["SELL"]))
-        if trades_today["BUY"]:
-            _bits.append("bought " + "/".join(trades_today["BUY"]))
+        _exits = sorted(set(trades_today["SELL"]) - set(refresh_today))
+        if new_entries_today and adds_today:
+            _bits.append(f"added {len(new_entries_today)} names, topped up {len(adds_today)}")
+        elif new_entries_today:
+            _bits.append(f"added {len(new_entries_today)} names")
+        elif adds_today:
+            _bits.append(f"topped up {len(adds_today)} names")
+        if refresh_today and not (new_entries_today or adds_today):
+            _bits.append("reset " + "/".join(refresh_today))
+        if _exits:
+            _bits.append("exited " + "/".join(_exits))
         det_headline = ("; ".join(_bits)).capitalize() + f" — {posture_word} posture held"
     else:
         det_headline = f"Quiet day, no trades — {posture_word} posture held"
@@ -534,11 +576,19 @@ def main() -> None:
             entries[:] = [e for e in entries if e.get("id") != f"digest-{today}"]
             existing_ids.discard(f"digest-{today}")
         prior_notes = [e.get("text", "") for e in entries if e.get("type") == "digest"]
+        _buys_today = bool(trades_today and trades_today["BUY"])
         facts = {
             "label": label, "n_held": n_held, "cash_pct": f"{cash_pct:.1f}",
             "stk_pct": f"{stk_pct:.0f}", "shy_pct": f"{shy_pct:.0f}",
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
             "stock_pct": f"{stock_pct*100:.0f}%", "posture": stance,
+            # Grok audit: the old line said "new buys are blocked" unconditionally,
+            # so the note listed eight buys and then claimed buys were on hold.
+            "gate_note": (
+                "The defensive gate is active, yet today's scheduled buys still executed; the cautious stance applies to the NEXT session, not to what already traded. Never say buys are on hold today."
+                if _buys_today else
+                "The defensive gate can hold actual stock exposure below target while new buys are blocked, leaving the unfilled portion in cash."
+            ),
             "boundaries": "; ".join(boundary_facts), "trades": trades_txt,
             "trade_recap": todays_trade_summary,
         }

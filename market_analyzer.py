@@ -3296,13 +3296,20 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "Close with a clear, forward-looking observation rather than a generic summary. "
         "Separate paragraphs with a blank line. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
-        "Do not round, re-label, or invent a different value. Do not call it CNN."
+        "Do not round, re-label, or invent a different value. Do not call it CNN. "
+        "When you cite any scored metric (a lens, Primary Trend, Internal Breadth, credit, options), "
+        "use its exact score and label from the data — never paraphrase a number into a different one. "
+        "The site cards display components.primary_trend.composite_score and "
+        "components.internal_breadth.overall_score alongside the lens scores; if a lens reading conflicts "
+        "with one of those components (e.g. Trend & Stress Optimistic while Primary Trend is Caution), "
+        "name that tension explicitly instead of citing only one side."
     )
     et_today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     user_prompt = (
         f"Write a refined market radar brief. The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
         f"Begin the brief by citing that exact value and label once, then weave the data below into a cohesive, "
-        f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between lenses, "
+        f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between lenses "
+        f"(and between a lens and the Primary Trend / Internal Breadth component scores, when they disagree), "
         f"and close with what to watch.\n\n{metrics_summary}\n\n"
         "Rules: write 2–3 concise, flowing paragraphs separated by blank lines, 8–14 sentences in total and roughly 180–260 words. "
         "Use a sophisticated but accessible tone. Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "

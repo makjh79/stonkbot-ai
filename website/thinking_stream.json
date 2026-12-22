@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-22T01:51:22.266297+00:00",
-  "generated_at": "2026-12-22T01:51:22.266297+00:00",
-  "generated_at_ts": 1797904283,
+  "timestamp": "2026-12-22T03:37:54.676973+00:00",
+  "generated_at": "2026-12-22T03:37:54.676973+00:00",
+  "generated_at_ts": 1797910676,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
@@ -9,14 +9,14 @@
   "entries": [
     {
       "id": "digest-2026-12-21",
-      "ts": "2026-12-22T01:51:22.266297+00:00",
+      "ts": "2026-12-22T03:37:54.676973+00:00",
       "et_date": "2026-12-21",
       "type": "digest",
-      "text": "We trimmed small pieces of MU, TXN, and AMD today to free up cash for new purchases. We also sold MRVL because it dropped past the top-12 retention line. We bought MU, MRVL, FTNT, LITE, AMD, MRNA, WDC, and PANW because each climbed into the top-8 buy zone. The portfolio is split 50% in stocks, 0% in short-term Treasuries, and 49.9% in cash. The strategy remains defensive, so new stock buys are on hold until conditions improve.",
-      "rule_text": "Dec 21 close: Here's what we did today, and why: trimmed MU, TXN, AMD, SHY \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also sold MRVL (ranked #14) (3.8017 shares for $655) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate. We also bought MU (ranked #4) (3.668 shares for $2,914) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRVL (ranked #14) (16.9778 shares for $2,919) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought FTNT (ranked #8) (26.8722 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought LITE (ranked #16) (7.6693 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought AMD (ranked #10) (5.9041 shares for $2,954) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (21.393 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought WDC (ranked #13) (14.4327 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #6) (10.6637 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell LITE, MRVL, WDC and buy AMCR, BE, DD, DELL, per the latest after-close review. The book holds 8 names: about 50% in stocks, 0% in short-term Treasuries (SHY), and 50% in cash. The strategy stays defensive until conditions improve.",
-      "headline": "Trimmed MU, TXN, AMD for cash; bought 8 names on momentum",
+      "text": "We bought five new names today because each one climbed into the buy zone of our momentum rankings: FTNT, LITE, MRNA, WDC, and PANW. We sold TXN because it no longer met our hold criteria, and we sold all of our short-term Treasuries to fund these purchases. The portfolio is now 50% stocks, 0% Treasuries, and 50.1% cash.",
+      "rule_text": "Dec 21 close: Here's what we did today, and why: sold and re-entered AMD, MRVL, MU during the same session \u2014 a same-day position reset, not a change of view. We also exited TXN (21.9797 shares for $6,495) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; sold all of our SHY (370.2925 shares for $30,012) \u2014 the short-term Treasury parking spot \u2014 to fund the new purchases, leaving the defensive sleeve empty for now. We also bought FTNT (ranked #8) (26.8722 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought LITE (ranked #16) (7.6693 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (21.393 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought WDC (ranked #13) (14.4327 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #6) (10.6637 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell LITE, MRVL, WDC and buy AMCR, BE, DD, DELL, per the latest after-close review. The book holds 8 names: about 50% in stocks, 0% in short-term Treasuries (SHY), and 50% in cash. The strategy stays defensive until conditions improve.",
+      "headline": "Bought five stocks on momentum; cleared Treasuries for cash",
       "stock_pct": 0.35,
-      "cash_pct": 49.92,
+      "cash_pct": 50.07,
       "gate": "SHY"
     },
     {

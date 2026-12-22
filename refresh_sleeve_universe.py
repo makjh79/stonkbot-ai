@@ -187,6 +187,18 @@ def main() -> int:
     import subprocess
     rc_n = subprocess.run([sys.executable, "refresh_company_names.py"]).returncode
     log(f"refresh_company_names.py exit={rc_n}")
+    # Regenerate the GICS sector map used by the site's allocation chart.
+    try:
+        r = requests.get(SP500_CSV_URL, timeout=60)
+        r.raise_for_status()
+        reader = csv.DictReader(io.StringIO(r.text))
+        sector_map = {row["Symbol"].strip(): row["GICS Sector"].strip() for row in reader}
+        sector_map.update({"QQQ": "Broad ETF", "GLD": "Commodities", "TLT": "Bonds", "SHY": "Bonds"})
+        for p in [BASE / "sp500_sectors.json", Path("/var/www/hedge-fund-website") / "sp500_sectors.json"]:
+            p.write_text(json.dumps(sector_map, indent=2) + "\n")
+        log(f"sp500_sectors.json refreshed: {len(sector_map)} symbols")
+    except Exception as exc:
+        log(f"WARNING: sector map refresh failed: {exc}")
     return 0
 
 

@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-sp500-universe-v82';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-grok-audit-fixes-v84';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3956,6 +3956,8 @@
                 .bulletin-subtitle{font-size:0.64rem;font-weight:500;color:#5a6078;margin-bottom:0.25rem;letter-spacing:0.01em;}
                 .bulletin-line{font-size:0.8rem;color:var(--text-secondary);line-height:1.45;}
                 .bulletin-line b{color:var(--text-primary);font-weight:500;}
+                .bulletin-line .up-num{color:var(--accent-green);font-weight:600;}
+                .bulletin-line .down-num{color:var(--accent-red);font-weight:600;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);margin-top:0.1rem;}
                 .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin:0;padding-top:0.5rem;}
                 .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.15rem;margin-top:0.9rem;}
@@ -3972,6 +3974,19 @@
                         <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
                         <div class="bulletin-subtitle">What the bot did during the trading day</div>
                         <div class="bulletin-line" id="bot-voice-text"></div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 2. Holdings movers (top/worst since entry) -->
+                <a href="#holdings" onclick="switchTab('holdings'); return false;" id="movers-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Holdings movers &middot; since entry</div>
+                        <div class="bulletin-subtitle">Best and worst positions in the book</div>
+                        <div class="bulletin-line" id="movers-line"></div>
                     </div>
                     <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
@@ -5804,6 +5819,71 @@ async function loadPnlAttribution() {
             } catch (e) { /* stay hidden on failure */ }
         }
 
+        // Highlights row 2: top/worst stock positions by since-entry return.
+        // Data = Alpaca portfolio_data.json (unrealized_plpc) + trades_log.json
+        // (entry timestamps). Hidden on failure or with <2 stock positions.
+        async function loadMoversBulletin() {
+            const link = document.getElementById('movers-link');
+            if (!link) return;
+            try {
+                const [pdRes, tlRes] = await Promise.all([
+                    fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' }),
+                    fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+                ]);
+                if (!pdRes || !pdRes.ok) return;
+                const pd = await pdRes.json();
+                const positions = (pd.positions || []).filter(p =>
+                    p.symbol && p.symbol !== 'SHY' && p.symbol !== 'CASH' && Number(p.market_value) > 0
+                );
+                if (positions.length < 2) return;
+                const rows = positions.map(p => ({
+                    symbol: p.symbol,
+                    plpc: (typeof p.unrealized_plpc === 'number' ? p.unrealized_plpc : 0) * 100
+                }));
+                rows.sort((a, b) => b.plpc - a.plpc);
+                const top = rows[0];
+                const worst = rows[rows.length - 1];
+                // Entry date = last time the position crossed 0 -> positive, so
+                // partial trims/adds don't reset the clock (Grok audit: AMD was
+                // held since Dec 7, and the Dec 21 add is not the entry).
+                const lastBuy = {};
+                if (tlRes && tlRes.ok) {
+                    try {
+                        const tl = await tlRes.json();
+                        const qty = {};
+                        (tl.trades || []).forEach(t => {
+                            const s = t.symbol;
+                            if (!s) return;
+                            const a = (t.action || '').toUpperCase();
+                            const q = Number(t.qty) || 0;
+                            const prev = qty[s] || 0;
+                            const next = a === 'BUY' ? prev + q : prev - q;
+                            if (prev <= 0 && next > 0) lastBuy[s] = t.timestamp || t.date;
+                            qty[s] = next;
+                        });
+                    } catch (e) { /* dates optional */ }
+                }
+                const fmtDate = (ts) => {
+                    if (!ts) return '';
+                    const d = new Date(ts);
+                    if (isNaN(d.getTime())) return '';
+                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+                };
+                const fmtPct = (v) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(1) + '%';
+                const topDate = fmtDate(lastBuy[top.symbol]);
+                let html = '<b>' + top.symbol + '</b> leads at <span class="up-num">' + fmtPct(top.plpc) + '</span> since the bot bought it' + (topDate ? ' ' + topDate : '');
+                const negCount = rows.filter(r => r.plpc < 0).length;
+                if (worst.plpc < 0) {
+                    html += '; <b>' + worst.symbol + '</b> trails at <span class="down-num">' + fmtPct(worst.plpc) + '</span>' +
+                        (negCount === 1 ? ', the only position in the red.' : ', the weakest of ' + negCount + ' positions in the red.');
+                } else {
+                    html += '; even the laggard, <b>' + worst.symbol + '</b>, is up <span class="up-num">' + fmtPct(worst.plpc) + '</span>.';
+                }
+                document.getElementById('movers-line').innerHTML = html;
+                link.style.display = 'flex';
+            } catch (e) { /* stay hidden on failure */ }
+        }
+
         async function loadSleeveDashboard() {
             try {
                 const [stateRes, miRes, pdRes] = await Promise.all([
@@ -5862,6 +5942,7 @@ async function loadPnlAttribution() {
                     pvEl.dataset.value = equity; // keeps applyLiveQuotes' tickFlash honest
                 }
                 loadBotVoice();
+                loadMoversBulletin();
 
                 let spRet = null;
                 if (miRes && miRes.ok) {
@@ -6135,11 +6216,12 @@ function updateDashboard(data, marketStatus) {
         }
 
         // Update allocation donut chart with live data
-        function updateAllocationChart(data) {
+        async function updateAllocationChart(data) {
             if (!data.positions || !data.account) {
                 console.log('Missing positions or account data');
                 return;
             }
+            await sp500SectorMapReady; // full-universe sectors before bucketing
 
             // GICS sector aggregation (Global Industry Classification Standard)
             const sectorValues = {};
@@ -6153,17 +6235,18 @@ function updateDashboard(data, marketStatus) {
             const equityVal = data.account.equity || data.account.portfolio_value;
             const totalInvested = Object.values(sectorValues).reduce((a, b) => a + b, 0);
 
-            // Cash/margin as % of equity
+            // Grok audit: sector slices were % of invested while cash was % of
+            // equity, so the donut mixed bases. One base now: everything as %
+            // of equity, so slices sum to ~100%.
             const cashPct = equityVal > 0 ? ((cashVal / equityVal) * 100) : 0;
             const investedPct = equityVal > 0 ? ((totalInvested / equityVal) * 100) : 0;
 
-            // Sectors sorted by value desc; percentages of INVESTED capital (sectors sum to 100%)
             const activeSectors = Object.entries(sectorValues)
                 .filter(([, v]) => v > 0)
                 .sort((a, b) => b[1] - a[1]);
             const labels = activeSectors.map(([s]) => s).concat(['Cash']);
             const colors = labels.map(l => (GICS_SECTORS[l] ? GICS_SECTORS[l].color : '#9ca3af'));
-            const values = activeSectors.map(([, v]) => totalInvested > 0 ? ((v / totalInvested) * 100) : 0)
+            const values = activeSectors.map(([, v]) => equityVal > 0 ? ((v / equityVal) * 100) : 0)
                 .concat([Math.max(0, cashPct)]);
 
             // Update Donut Chart
@@ -6226,7 +6309,14 @@ function updateDashboard(data, marketStatus) {
             'Financials': { symbols: [], color: '#eab308', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>', description: 'Banks, insurers & financial services' },
             // Defensive / non-equity sleeves (not GICS sectors — shown only when
             // the defensive anchor carries whatever the stock sleeve doesn't use)
-            'Broad Market ETF': { symbols: ['QQQ'], color: '#9ca3af', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', description: 'Broad market index exposure' },
+                        'Energy': { symbols: [], color: '#f97316', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>', description: 'Oil, gas & energy services' },
+            'Materials': { symbols: [], color: '#84cc16', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>', description: 'Chemicals, packaging & basic materials' },
+            'Real Estate': { symbols: [], color: '#14b8a6', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>', description: 'REITs & real-estate operators' },
+            'Utilities': { symbols: [], color: '#60a5fa', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line></svg>', description: 'Electric, gas & water utilities' },
+            'Bonds': { symbols: ['SHY','TLT'], color: '#94a3b8', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect></svg>', description: 'Treasury & bond ETFs' },
+            'Commodities': { symbols: ['GLD'], color: '#eab308', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle></svg>', description: 'Gold & commodity ETFs' },
+            'Broad ETF': { symbols: ['QQQ'], color: '#818cf8', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect></svg>', description: 'Broad-market index ETFs' },
+'Broad Market ETF': { symbols: ['QQQ'], color: '#9ca3af', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', description: 'Broad market index exposure' },
             'Gold': { symbols: ['GLD'], color: '#9ca3af', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', description: 'Gold bullion exposure' },
             'Long-Term Treasuries': { symbols: ['TLT'], color: '#9ca3af', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', description: '20+ year US Treasury bonds' },
             'Treasury Bills': { symbols: ['SHY'], color: '#9ca3af', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>', description: 'Short-duration US Treasuries' },
@@ -6240,7 +6330,18 @@ function updateDashboard(data, marketStatus) {
             _gicsDef.symbols.forEach(s => { GICS_SYMBOL_MAP[s] = _gicsName; });
         }
 
+        // Full S&P 500 sector map (generated from the constituents CSV by
+        // refresh_sleeve_universe.py) — the static GICS_SECTORS map above only
+        // covers a Nasdaq-100-era subset, so unmapped holdings all fell into
+        // "Other" (Grok audit: MRNA lumped with cash).
+        window._sp500SectorMap = null;
+        const sp500SectorMapReady = fetch('sp500_sectors.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(r => r.ok ? r.json() : null)
+            .then(m => { window._sp500SectorMap = m; })
+            .catch(() => {});
+
         function getGicsSector(symbol) {
+            if (window._sp500SectorMap && window._sp500SectorMap[symbol]) return window._sp500SectorMap[symbol];
             return GICS_SYMBOL_MAP[symbol] || 'Other';
         }
 
@@ -7465,20 +7566,28 @@ function updateDashboard(data, marketStatus) {
                         dailyChanges[dateKey].maxPL = Math.max(dailyChanges[dateKey].maxPL, check.total_pl_pct);
                     });
 
-                    // Add significant movements as alerts
-                    Object.entries(dailyChanges).forEach(([dateKey, day]) => {
-                        if (Math.abs(day.maxPL) > 2) {
+                    // Add significant movements as alerts. Grok audit: total_pl_pct
+                    // is the cumulative era return, so the card said "Holdings up
+                    // 4.54%" on a day the book actually fell. Use the day-over-day
+                    // delta of the day's last cumulative reading vs the prior day's.
+                    const sortedDays = Object.entries(dailyChanges)
+                        .sort((a, b) => a[1].date - b[1].date);
+                    let prevDayLast = null;
+                    sortedDays.forEach(([dateKey, day]) => {
+                        const dayDelta = prevDayLast == null ? day.maxPL : day.maxPL - prevDayLast;
+                        prevDayLast = day.maxPL;
+                        if (Math.abs(dayDelta) > 2) {
                             alerts.push({
                                 type: 'alert',
-                                subtype: day.maxPL < -3 ? 'critical' : 'warning',
+                                subtype: dayDelta < -3 ? 'critical' : 'warning',
                                 timestamp: day.timestamp,
-                                icon: day.maxPL < 0 ? '↓' : '↑',
-                                title: day.maxPL < -3 ? 'Holdings Alert' : 'Daily Movement',
-                                description: `Holdings ${day.maxPL >= 0 ? 'up' : 'down'} ${Math.abs(day.maxPL).toFixed(2)}%`,
-                                badge: day.maxPL < -3 ? 'Alert' : 'Movement',
-                                badgeClass: day.maxPL < -3 ? 'alert' : 'warning',
-                                rationale: `Holdings movement of ${Math.abs(day.maxPL).toFixed(2)}% detected.`,
-                                value: day.maxPL
+                                icon: dayDelta < 0 ? '↓' : '↑',
+                                title: dayDelta < -3 ? 'Holdings Alert' : 'Daily Movement',
+                                description: `Holdings ${dayDelta >= 0 ? 'up' : 'down'} ${Math.abs(dayDelta).toFixed(2)}%`,
+                                badge: dayDelta < -3 ? 'Alert' : 'Movement',
+                                badgeClass: dayDelta < -3 ? 'alert' : 'warning',
+                                rationale: `Holdings moved ${Math.abs(dayDelta).toFixed(2)}% on the day.`,
+                                value: dayDelta
                             });
                         }
                     });
@@ -7814,16 +7923,18 @@ function updateDashboard(data, marketStatus) {
             }
 
             positions.forEach(pos => {
-                let categorized = false;
-                for (const [key, data] of Object.entries(sectorValues)) {
-                    if (key !== 'other' && SECTOR_DEFINITIONS[key].symbols.includes(pos.symbol)) {
-                        data.value += pos.market_value;
-                        data.pl += pos.unrealized_pl;
-                        categorized = true;
-                        break;
-                    }
+                // Use the full-universe map via getGicsSector so names outside the
+                // old static list don't all land in "Other" (Grok audit). Create
+                // a bucket on the fly for any sector missing from the static list.
+                const sectorName = getGicsSector(pos.symbol);
+                const key = gicsSlug(sectorName);
+                if (key !== 'other' && sectorName !== 'Other' && !sectorValues[key]) {
+                    sectorValues[key] = { name: sectorName, color: (GICS_SECTORS[sectorName] ? GICS_SECTORS[sectorName].color : '#9ca3af'), value: 0, pl: 0 };
                 }
-                if (!categorized) {
+                if (sectorValues[key] && key !== 'other' && sectorName !== 'Other') {
+                    sectorValues[key].value += pos.market_value;
+                    sectorValues[key].pl += pos.unrealized_pl;
+                } else {
                     sectorValues['other'].value += pos.market_value;
                     sectorValues['other'].pl += pos.unrealized_pl;
                 }
@@ -9224,10 +9335,23 @@ function updateDashboard(data, marketStatus) {
                 const regime = data.regime || data.signal_label || '—';
                 const sigWord = String(data.signal || regime).toLowerCase();
                 const mood = (data.fear_greed_label || 'Neutral').toString().split('/')[0].trim();
-                // Plain-language stock allocation from portfolio_data if available, else from regime heuristic.
-                let stockPct = data.equity_pct || data.stock_pct || data.exposure_target;
+                // Plain-language stock allocation: use the ACTUAL book from
+                // portfolio_data.json (Grok audit: showing the 35% signal target
+                // while the book really held 50% was misleading). Fall back to
+                // the regime heuristic only if portfolio data is unavailable.
+                let stockPct = null;
+                try {
+                    const pdRes = await fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' });
+                    if (pdRes.ok) {
+                        const pd = await pdRes.json();
+                        const pv = Number(pd.portfolio_value) || 0;
+                        const stocks = (pd.positions || [])
+                            .filter(p => p.symbol && p.symbol !== 'SHY')
+                            .reduce((sum, p) => sum + (Number(p.market_value) || 0), 0);
+                        if (pv > 0) stockPct = (stocks / pv) * 100;
+                    }
+                } catch (e) { /* fall through to heuristic */ }
                 if (stockPct == null) {
-                    // Map regime to approximate equity exposure for narrative.
                     if (sigWord.includes('accumul') || sigWord.includes('buy')) stockPct = 100;
                     else if (sigWord.includes('defend') || sigWord.includes('sell')) stockPct = 35;
                     else if (sigWord.includes('trim') || sigWord.includes('reduce')) stockPct = 70;
@@ -10566,7 +10690,7 @@ function updateDashboard(data, marketStatus) {
                         </div>
                         <div style="text-align: right;">
                             <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 800; color: ${plColor};">${plSign}${plValue}%</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">${plSign}$${Math.abs(plDollar || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${(plDollar || 0) < 0 ? '\u2212' : plSign}$${Math.abs(plDollar || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
                             <div style="font-size: 0.7rem; color: var(--text-muted);">${fmtQty(position.qty)} sh · avg cost $${(avgEntry || position.avg_entry || 0).toFixed(2)}</div>
                         </div>
                     </div>

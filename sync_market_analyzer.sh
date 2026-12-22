@@ -65,3 +65,10 @@ if [ -f "/opt/stonk-ai/company_names.json" ]; then
     chown stonkai:stonkai "/var/www/hedge-fund-website/company_names.json"
     chmod 0644 "/var/www/hedge-fund-website/company_names.json"
 fi
+
+# Ticker -> GICS sector map (used by the allocation chart)
+if [ -f "/opt/stonk-ai/sp500_sectors.json" ]; then
+    cp -f "/opt/stonk-ai/sp500_sectors.json" "/var/www/hedge-fund-website/sp500_sectors.json"
+    chown stonkai:stonkai "/var/www/hedge-fund-website/sp500_sectors.json"
+    chmod 0644 "/var/www/hedge-fund-website/sp500_sectors.json"
+fi
