@@ -441,6 +441,8 @@ def heal_sleeve_watchlist(report: Dict, state: Dict) -> bool:
             triggers.append(f"watchlist source mismatch: {f}")
         if "sleeve_watchlist has only" in f and "universe regression" in f:
             triggers.append(f"watchlist universe regression: {f}")
+        if "sleeve_watchlist: unreadable" in f:
+            triggers.append(f"watchlist corrupt/unreadable: {f}")
     if not triggers:
         return False
     if not cooled_down(state, "dm_tracker"):
