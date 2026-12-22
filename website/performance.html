@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261222-performance-v11-7-basefix" content="20261222-v11-7">
+    <meta name="cache-buster-20261222-performance-v11-8-focused" content="20261222-v11-8">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -147,56 +147,8 @@
             <a class="back-link" href="index.html">← Dashboard</a>
         </header>
 
-        <div class="page-title">Bot performance dashboard</div>
-        <div class="page-subtitle">$100K book vs. the S&amp;P 500 and momentum factor ETFs · since Dec 6, 2026</div>
-
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-label">Portfolio value</div>
-                <div class="summary-value" id="heroValue">--</div>
-                <div class="summary-sub" id="heroReturn">--</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">Bot vs. S&amp;P 500 (since Dec 6)</div>
-                <div class="summary-value" id="heroVs">--</div>
-                <div class="summary-sub" id="heroVsDetail">--</div>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <div class="section-eyebrow">Primary benchmark</div>
-            <div class="section-title">Bot vs. the S&amp;P 500</div>
-            <div class="section-subtitle">Dollar value over time, reset to $100K on Dec 6</div>
-            <div class="pills" id="benchPills">
-                <button class="pill" data-range="7">7D</button>
-                <button class="pill" data-range="30">30D</button>
-                <button class="pill" data-range="90">90D</button>
-                <button class="pill active" data-range="all">All</button>
-            </div>
-            <div class="svg-chart" id="benchChartWrap">
-                <svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMid meet" style="max-height:300px;">
-                    <line x1="70" y1="230" x2="750" y2="230" stroke="#222" stroke-width="1"/>
-                    <line x1="70" y1="170" x2="750" y2="170" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
-                    <line x1="70" y1="110" x2="750" y2="110" stroke="#222" stroke-width="1"/>
-                    <line x1="70" y1="50" x2="750" y2="50" stroke="#222" stroke-width="1"/>
-                    <text x="60" y="235" fill="#6B7280" font-size="11" text-anchor="end">$96K</text>
-                    <text x="60" y="175" fill="#888" font-size="11" text-anchor="end">$100K</text>
-                    <text x="60" y="115" fill="#6B7280" font-size="11" text-anchor="end">$104K</text>
-                    <text x="60" y="55" fill="#6B7280" font-size="11" text-anchor="end">$108K</text>
-                    <text x="70" y="255" fill="#6B7280" font-size="11">Dec 6</text>
-                    <text x="410" y="255" fill="#6B7280" font-size="11" text-anchor="middle">Dec 14</text>
-                    <text x="750" y="255" fill="#6B7280" font-size="11" text-anchor="end">Today</text>
-                    <polyline points="70,170 220,168 400,165 580,162 750,159" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8 5"/>
-                    <polyline points="70,170 220,160 400,125 580,70 750,55" fill="none" stroke="#06b6d4" stroke-width="3.5"/>
-                    <polygon points="70,170 220,160 400,125 580,70 750,55 750,170 70,170" fill="rgba(6,182,212,0.10)" stroke="none"/>
-                </svg>
-            </div>
-            <div class="legend">
-                <div class="legend-item"><span class="dot" style="background:#06b6d4;"></span>Bot</div>
-                <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>S&amp;P 500 (SPY)</div>
-            </div>
-            <div class="chart-footnote" id="benchUpdated">--</div>
-        </div>
+        <div class="page-title">Bot vs. ETFs</div>
+        <div class="page-subtitle">How the bot stacks up against momentum factor funds</div>
 
         <div class="section-card" id="vs-etfs">
             <div class="section-eyebrow">Factor comparison · <a href="#vs-etfs" style="color:#6b7280;">#vs-etfs</a></div>
@@ -283,7 +235,6 @@
 
     <script>
         var SLEEVE_ERA_BASELINE = 100000.0;
-        var SPY_START_PRICE = 728.08;
         var ETF_RESET_DATE = '2026-12-07';
 
         var portfolioData = [];
@@ -294,7 +245,6 @@
         var marketIndices = null;
         var state = null;
         var idxHistCache = null;
-        var currentBenchRange = 'all';
         var currentEtfRange = 'era';
 
         function fmtMoney(n) {
@@ -384,17 +334,6 @@
         }
 
         function process(state, idxHist) {
-            spyHistory = (idxHist && idxHist.series && idxHist.series.SPY) || [];
-            var spIdx = marketIndices && marketIndices.indices ? marketIndices.indices['S&P 500'] : null;
-            var spLiveRaw = liveQuotes && liveQuotes.spy && liveQuotes.spy.price != null ? liveQuotes.spy.price
-                : spIdx && spIdx.current_price != null ? spIdx.current_price : null;
-            if (spLiveRaw != null && spyHistory.length) {
-                var today = new Date().toISOString().slice(0, 10);
-                var last = spyHistory[spyHistory.length - 1];
-                if (last.d === today) last.c = spLiveRaw;
-                else if (today !== last.d) spyHistory.push({ d: today, c: spLiveRaw });
-            }
-
             etfHistory = {};
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
                 etfHistory[sym] = (idxHist && idxHist.series && idxHist.series[sym]) || [];
@@ -409,48 +348,11 @@
                 }
             });
 
-            updateHero(state, spIdx);
-            renderBench(currentBenchRange);
             renderEtf(currentEtfRange);
             updateStructureTable();
-
-            var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
-            document.getElementById('benchUpdated').textContent = 'Last updated ' + t + ' HKT · prices from Alpaca SIP';
         }
 
-        function updateHero(state, spIdx) {
-            if (!portfolioData.length) return;
-            var equity = liveQuotes && liveQuotes.portfolio_value != null ? liveQuotes.portfolio_value
-                : (state && state.equity) ? state.equity
-                : portfolioData[portfolioData.length - 1].value;
-            var ret = equity - SLEEVE_ERA_BASELINE;
-            var pct = (ret / SLEEVE_ERA_BASELINE) * 100;
 
-            document.getElementById('heroValue').textContent = '$' + Math.round(equity).toLocaleString('en-US');
-            document.getElementById('heroReturn').innerHTML = '<span class="' + (ret >= 0 ? 'green' : 'red') + '">' + fmtMoney(ret) + ' · ' + fmtPct(pct) + '</span> since reset';
-
-            var benchPct = spIdx && spIdx.return_pct != null ? spIdx.return_pct : null;
-            var vsEl = document.getElementById('heroVs');
-            var vsDetail = document.getElementById('heroVsDetail');
-            if (benchPct != null) {
-                var diff = pct - benchPct;
-                var winning = diff >= 0;
-                vsEl.textContent = fmtPct(diff).replace('%', '') + 'pp ' + (winning ? 'ahead' : 'behind');
-                vsEl.className = 'summary-value ' + (winning ? 'green' : 'red');
-                vsDetail.textContent = 'Bot ' + fmtPct(pct) + ' · S&P 500 ' + fmtPct(benchPct);
-            } else {
-                vsEl.textContent = '--';
-                vsEl.className = 'summary-value';
-                vsDetail.textContent = 'Bot ' + fmtPct(pct) + ' · S&P 500 --';
-            }
-        }
-
-        function filterByDate(points, rangeDays) {
-            if (rangeDays === 'all') return points;
-            var now = new Date();
-            var cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - parseInt(rangeDays));
-            return points.filter(function(p) { return new Date(p.date + 'T00:00:00') >= cutoff; });
-        }
 
         function buildSvgLineChart(containerId, datasets, options) {
             var container = document.getElementById(containerId);
@@ -521,43 +423,6 @@
 
             svg += '</svg>';
             container.innerHTML = svg;
-        }
-
-        function renderBench(rangeDays) {
-            var visible = filterByDate(portfolioData, rangeDays);
-            if (!visible.length && portfolioData.length) visible = [portfolioData[portfolioData.length - 1]];
-            if (!visible.length) return; // keep static fallback
-
-            var dates = visible.map(function(v) { return v.date; });
-            var botValues = visible.map(function(v) { return v.value; });
-            var hasBot = botValues.some(function(v) { return v != null && !isNaN(v); });
-
-            var spIdx0 = marketIndices && marketIndices.indices && marketIndices.indices['S&P 500'];
-            var spyBase = (spIdx0 && spIdx0.start_price) ? spIdx0.start_price : SPY_START_PRICE;
-            var spyValues = dates.map(function(d) {
-                var found = null;
-                for (var i = spyHistory.length - 1; i >= 0; i--) {
-                    if (spyHistory[i].d <= d) { found = spyHistory[i]; break; }
-                }
-                return found ? (found.c / spyBase) * SLEEVE_ERA_BASELINE : null;
-            });
-            var hasSpy = spyValues.some(function(v) { return v != null && !isNaN(v); });
-
-            if (!hasBot && !hasSpy) return; // keep static fallback
-
-            var equity = botValues[botValues.length - 1];
-            var spyValueRaw = spyValues[spyValues.length - 1];
-            var spyValue = spyValueRaw != null && !isNaN(spyValueRaw) && isFinite(spyValueRaw) && spyValueRaw < 500000
-                ? spyValueRaw : (spIdx0 && spIdx0.current_value != null ? spIdx0.current_value : SLEEVE_ERA_BASELINE);
-
-            buildSvgLineChart('benchChartWrap', [
-                { values: spyValues, color: '#f59e0b', width: 2.5, dash: '8 5', endLabel: 'S&P 500 ' + fmtK(spyValue) },
-                { values: botValues, color: '#06b6d4', width: 3.5, fill: 'rgba(6,182,212,0.10)', endLabel: 'Bot ' + fmtK(equity), bold: true }
-            ], {
-                labels: dates,
-                base: SLEEVE_ERA_BASELINE,
-                yFormat: function(v) { return fmtK(v); }
-            });
         }
 
         function renderEtf(range) {
@@ -716,14 +581,6 @@
             });
         }
 
-        document.querySelectorAll('#benchPills .pill').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('#benchPills .pill').forEach(function(b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                currentBenchRange = btn.dataset.range;
-                renderBench(currentBenchRange);
-            });
-        });
         document.querySelectorAll('#etfPills .pill').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('#etfPills .pill').forEach(function(b) { b.classList.remove('active'); });
@@ -734,7 +591,6 @@
         });
 
         window.addEventListener('resize', function() {
-            renderBench(currentBenchRange);
             renderEtf(currentEtfRange);
         });
 
