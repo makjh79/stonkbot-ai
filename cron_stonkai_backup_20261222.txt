@@ -1,0 +1,87 @@
+# STONK.AI — CANONICAL SCHEDULE (cron.d format; every job as stonkai)
+# Phase 3 cutover 2026-12-09 ~13:50 HKT per CRON_AUDIT.md. Trading jobs pending Phase 4.
+# Retired (dead scripts / prior owner decisions): generate_history, thinking_journal,
+# generate_thinking_explainers (retired 29601e0); outcome_tracker (disabled 2026-10-01,
+# retired intraday pipeline, no live consumer); root 06:15 rebalance (root-guarded);
+# root sync_bot_state 08:00/08:30 (fossils, */15 superset).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# --- Market data pipeline ---
+# NOTE: market_analyzer.py now uses DeepInfra for LLM radar briefs because Ollama Cloud
+# hit its weekly cap and SiliconFlow key is dead. The three STONKBOT_LLM_* vars are
+# exported explicitly below. They can also be moved to /opt/stonk-ai/.env if preferred.
+30 5 * * * stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY STONKBOT_LLM_BASE=https://api.deepinfra.com/v1/openai STONKBOT_LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash STONKBOT_LLM_KEY_FILE=/opt/stonk-ai/.secrets/deepinfra_narrative.key && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && python3 radar_guard.py >> /opt/stonk-ai/logs/radar_guard.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 9-20 * * 1-5 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY STONKBOT_LLM_BASE=https://api.deepinfra.com/v1/openai STONKBOT_LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash STONKBOT_LLM_KEY_FILE=/opt/stonk-ai/.secrets/deepinfra_narrative.key && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && python3 radar_guard.py >> /opt/stonk-ai/logs/radar_guard.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 22-23 * * 1-5 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY STONKBOT_LLM_BASE=https://api.deepinfra.com/v1/openai STONKBOT_LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash STONKBOT_LLM_KEY_FILE=/opt/stonk-ai/.secrets/deepinfra_narrative.key && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && python3 radar_guard.py >> /opt/stonk-ai/logs/radar_guard.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+0 0-5 * * 2-6 stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export FRED_API_KEY ALPACA_API_KEY STONKBOT_LLM_BASE=https://api.deepinfra.com/v1/openai STONKBOT_LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash STONKBOT_LLM_KEY_FILE=/opt/stonk-ai/.secrets/deepinfra_narrative.key && PYTHONDONTWRITEBYTECODE=1 python3 market_analyzer.py /opt/stonk-ai/dm_paper >> /opt/stonk-ai/logs/market_analyzer.log 2>&1 && python3 radar_guard.py >> /opt/stonk-ai/logs/radar_guard.log 2>&1 && /opt/stonk-ai/sync_market_analyzer.sh
+*/5 0-9,16-23 * * 1-5 stonkai cd /opt/stonk-ai && bash sync_market_analyzer.sh >> /opt/stonk-ai/logs/sync_market_analyzer.log 2>&1
+* * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_market_status.py >> /opt/stonk-ai/logs/market_status.log 2>&1
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dynamic_watchlist_manager.py >> /opt/stonk-ai/logs/watchlist_rotation.log 2>&1
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_alpaca_trades.py >> /opt/stonk-ai/logs/sync_alpaca_trades.log 2>&1
+*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 entry_factor_snapshots.py >> /opt/stonk-ai/logs/entry_factor_snapshots.log 2>&1
+*/15 21-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
+*/15 0-5 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py --prices-only >> /opt/stonk-ai/logs/watchlist_prices.log 2>&1
+* 16-23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+* 0-8 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 live_price_updater.py >> /opt/stonk-ai/logs/live_price_updater.log 2>&1
+
+# --- Monitoring / recovery ---
+*/5 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 health_check.py >> /opt/stonk-ai/logs/stonk_health.log 2>&1
+*/10 * * * * stonkai PYTHONDONTWRITEBYTECODE=1 python3 /opt/stonk-ai/auto_recovery.py
+# Radar end-to-end integrity: runs the three guards every 15 min and self-heals bounded issues
+# (stale market_regime -> rerun analyzer, signal drift -> rerun dm_tracker, narrative drift ->
+# rerun narrative pipeline, stale web mirror -> resync). Never executes live trades.
+*/15 * * * * stonkai cd /opt/stonk-ai && . /opt/stonk-ai/.env 2>/dev/null && export STONKBOT_LLM_BASE=https://api.deepinfra.com/v1/openai STONKBOT_LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash STONKBOT_LLM_KEY_FILE=/opt/stonk-ai/.secrets/deepinfra_narrative.key && PYTHONDONTWRITEBYTECODE=1 python3 run_radar_self_heal.py >> /opt/stonk-ai/logs/radar_self_heal.log 2>&1
+# DISABLED 2026-10-01 (retired intraday pipeline, no live consumer):
+# */15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 outcome_tracker.py >> /opt/stonk-ai/logs/outcome_tracker.log 2>&1
+
+# --- Signal generation / narratives ---
+30 5 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+0 21 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+0 22,1,4 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+30 12,20 * * 0,6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 signal_enricher.py --news-only >> /opt/stonk-ai/logs/signal_enricher.log 2>&1
+# Pre-pipeline watchlist price enrichment (must finish before 06:15/23:00 runner).
+14 6,22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 enrich_watchlist_with_alpaca.py >> /opt/stonk-ai/logs/watchlist_enrich.log 2>&1
+# Guarded narrative pipeline: sync -> base narratives -> LLM polish -> thinking note -> cross-page audit.
+# Replaces the old separate 06:10/06:12/06:17/06:20/22:40/22:50 narrative jobs to guarantee data timestamps align.
+# Main runs: 06:15 (morning) and 23:00 (pre-close / evening).
+15 6,23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 run_narrative_pipeline.py >> /opt/stonk-ai/logs/run_narrative_pipeline.log 2>&1
+# Post-rebalance refresh: rebalances execute at 22:35 and 02:35. These quick
+# refreshes close the narrative gap to ~10 minutes so the guard doesn't trip
+# on transient stale holdings. (Added 2026-12-22)
+45 22,2 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 HOME=/home/stonkai python3 run_narrative_pipeline.py >> /opt/stonk-ai/logs/run_narrative_pipeline.log 2>&1
+
+# --- Analysis / reporting / maintenance ---
+5 7,13,21 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 risk_stats.py >> /opt/stonk-ai/logs/risk_stats.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 factor_attribution.py >> /opt/stonk-ai/logs/factor_attribution.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 pnl_attribution.py >> /opt/stonk-ai/logs/pnl_attribution.log 2>&1
+20 7,13,21 * * * stonkai /usr/bin/python3 /opt/stonk-ai/trade_quality_report.py >> /opt/stonk-ai/logs/trade_quality.log 2>&1
+30 6,13 * * * stonkai /usr/bin/python3 /opt/stonk-ai/earnings_calendar.py >> /opt/stonk-ai/logs/earnings_calendar.log 2>&1
+0 23 * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 update_sparkline_history.py >> /opt/stonk-ai/logs/sparkline_history.log 2>&1
+0 2 * * * stonkai /opt/stonk-ai/backup.sh >> /opt/stonk-ai/logs/stonk_backup.log 2>&1
+
+# PHASE-4 (live since 2026-12-12 — trading jobs consolidated here; user crontabs stripped)
+*/15 * * * * stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 sync_bot_state.py >> /opt/stonk-ai/logs/sync_bot_state.log 2>&1
+35 22 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+35 2 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 rebalance_bot.py --execute --reserve 500 >> /opt/stonk-ai/logs/rebalance_bot.log 2>&1
+5 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_tracker.py >> /opt/stonk-ai/logs/dm_tracker.log 2>&1
+5 6 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 dm_tracker.py >> /opt/stonk-ai/logs/sleeve_tracker.log 2>&1
+
+# Fundamentals refresh chain (keeps published FMP figures current): FMP cache -> smart-money blend
+40 4 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 fmp_cache_refresh.py >> /opt/stonk-ai/logs/fmp_cache_refresh.log 2>&1 && PYTHONDONTWRITEBYTECODE=1 python3 apply_smart_money_to_signals.py signals.json signals_smart.json >> /opt/stonk-ai/logs/smart_money.log 2>&1
+
+# Refresh the sleeve universe from the maintained S&P 500 source every Sunday
+# before the market opens. Fails closed if too few tickers are reachable.
+0 4 * * 0 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 refresh_sleeve_universe.py >> /opt/stonk-ai/logs/refresh_sleeve_universe.log 2>&1
+
+# Refresh the earnings-calendar seed (yfinance) twice a week so the Story
+# Ahead backstop never goes stale when the Nasdaq live feed is down.
+10 4 * * 0,3 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 refresh_earnings_seed.py >> /opt/stonk-ai/logs/refresh_earnings_seed.log 2>&1
+
+# Site coherence: truth invariants, not just freshness (added 2026-12-12)
+45 6 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 site_coherence_check.py >> /opt/stonk-ai/logs/site_coherence.log 2>&1
+10 23 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 site_coherence_check.py >> /opt/stonk-ai/logs/site_coherence.log 2>&1
+
+# Comprehensive coherence audit: runs every morning and before US market open.
+# Covers site coherence, narrative guard, radar guard, file sync, data freshness,
+# pipeline freshness, paid-source verification, daemon liveness. (2026-12-22)
+30 7 * * 2-6 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 run_comprehensive_audit.py >> /opt/stonk-ai/logs/comprehensive_audit.log 2>&1
+30 21 * * 1-5 stonkai cd /opt/stonk-ai && PYTHONDONTWRITEBYTECODE=1 python3 run_comprehensive_audit.py >> /opt/stonk-ai/logs/comprehensive_audit.log 2>&1
