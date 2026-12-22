@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261223-overflow-v15" content="20261223-v13">
+    <meta name="cache-buster-20261223-simple-line-v16" content="20261223-v16">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -92,6 +92,13 @@
 
         .chart-footnote { font-size: 0.55rem; color: #6b7280; line-height: 1.4; }
         .chart-summary { font-size: 0.85rem; font-weight: 700; margin: 0.4rem 0 0.2rem; }
+        .lead-callout { margin-bottom: 0.8rem; }
+        .lead-label { font-size: 0.6rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+        .lead-value { font-size: 1.5rem; font-weight: 800; color: #10b981; line-height: 1.1; }
+        .lead-vs { font-size: 0.72rem; color: #9ca3af; margin-top: 0.1rem; }
+        .chart-wrap { position: relative; height: 220px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; overflow: hidden; }
+        .legend-value { font-weight: 700; margin-left: 0.3rem; }
+        .legend-value.bot { color: #10b981; }
         .legend { display: flex; gap: 0.85rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
         .legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.65rem; color: var(--muted); }
         .dot { width: 6px; height: 6px; border-radius: 50%; }
@@ -153,75 +160,54 @@
 
         <div class="section-card" id="vs-etfs">
             <div class="section-eyebrow">Factor comparison · <a href="#vs-etfs" style="color:#6b7280;">#vs-etfs</a></div>
-            <div class="section-title">Bot vs. the momentum funds</div>
-            <div class="section-subtitle">Same window, same market — returns normalized to the window start</div>
+            <div class="lead-callout" id="factorLead">
+                <div class="lead-label">BOT leads by</div>
+                <div class="lead-value" id="leadValue">--</div>
+                <div class="lead-vs" id="leadVs">vs --</div>
+            </div>
+
             <div class="pills" id="etfPills">
                 <button class="pill active" data-range="era">Since Dec 6</button>
                 <button class="pill" data-range="5d">5D</button>
                 <button class="pill" data-range="1m">1M</button>
             </div>
-            <div class="svg-chart" id="etfChartWrap">
-                <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid meet" style="max-height:280px;">
-                    <defs><clipPath id="staticChartClip"><rect x="70" y="30" width="680" height="180"/></clipPath></defs>
-                    <line x1="70" y1="210" x2="750" y2="210" stroke="#222" stroke-width="1"/>
-                    <line x1="70" y1="150" x2="750" y2="150" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
-                    <line x1="70" y1="90" x2="750" y2="90" stroke="#222" stroke-width="1"/>
-                    <text x="60" y="215" fill="#6B7280" font-size="11" text-anchor="end">-4%</text>
-                    <text x="60" y="155" fill="#888" font-size="11" text-anchor="end">0%</text>
-                    <text x="60" y="95" fill="#6B7280" font-size="11" text-anchor="end">+4%</text>
-                    <text x="70" y="235" fill="#6B7280" font-size="11">Dec 7</text>
-                    <text x="410" y="235" fill="#6B7280" font-size="11" text-anchor="middle">Dec 14</text>
-                    <text x="750" y="235" fill="#6B7280" font-size="11" text-anchor="end">Today</text>
-                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,145 400,140 580,142 750,138" fill="none" stroke="#fb923c" stroke-width="2"/>
-                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,148 400,144 580,146 750,143" fill="none" stroke="#a78bfa" stroke-width="2"/>
-                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,142 400,135 580,128 750,130" fill="none" stroke="#38bdf8" stroke-width="2"/>
-                    <polyline clip-path="url(#staticChartClip)" points="70,150 220,130 400,105 580,72 750,58" fill="none" stroke="#10b981" stroke-width="3.5"/>
-                    <polygon clip-path="url(#staticChartClip)" points="70,150 220,130 400,105 580,72 750,58 750,150 70,150" fill="rgba(16,185,129,0.10)" stroke="none"/>
+
+            <div class="chart-wrap" id="etfChartWrap">
+                <svg viewBox="0 0 400 180" preserveAspectRatio="none" style="width:100%;height:100%;">
+                    <line x1="40" y1="160" x2="370" y2="160" stroke="#374151" stroke-width="1" stroke-dasharray="4 4"/>
+                    <text x="35" y="164" fill="#6b7280" font-size="9" text-anchor="end">0%</text>
+                    <line x1="40" y1="90" x2="370" y2="90" stroke="#1f2937" stroke-width="1"/>
+                    <text x="35" y="94" fill="#6b7280" font-size="9" text-anchor="end">+3%</text>
+                    <line x1="40" y1="20" x2="370" y2="20" stroke="#1f2937" stroke-width="1"/>
+                    <text x="35" y="24" fill="#6b7280" font-size="9" text-anchor="end">+6%</text>
+
+                    <polyline clip-path="url(#staticChartClip)" points="40,158 100,155 160,152 220,148 280,110 340,72 370,58" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline clip-path="url(#staticChartClip)" points="40,158 100,156 160,154 220,151 280,130 340,112 370,105" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline clip-path="url(#staticChartClip)" points="40,158 100,157 160,155 220,153 280,135 340,120 370,115" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline clip-path="url(#staticChartClip)" points="40,158 100,157 160,155 220,154 280,138 340,125 370,120" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <text x="40" y="175" fill="#6b7280" font-size="9">Dec 7</text>
+                    <text x="205" y="175" fill="#6b7280" font-size="9" text-anchor="middle">Dec 14</text>
+                    <text x="370" y="175" fill="#6b7280" font-size="9" text-anchor="end">Today</text>
                 </svg>
             </div>
+
             <div class="legend" id="etfLegend">
-                <div class="legend-item"><span class="dot" style="background:#10b981;"></span><span id="legendBot">BOT --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span><span id="legendMTUM">MTUM --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#a78bfa;"></span><span id="legendSPMO">SPMO --</span></div>
-                <div class="legend-item"><span class="dot" style="background:#fb923c;"></span><span id="legendPDP">PDP --</span></div>
+                <div class="legend-item"><span class="dot" style="background:#10b981;"></span><span>BOT</span><span class="legend-value bot" id="legendBot">--</span></div>
+                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span><span>MTUM</span><span class="legend-value" id="legendMTUM">--</span></div>
+                <div class="legend-item"><span class="dot" style="background:#a78bfa;"></span><span>SPMO</span><span class="legend-value" id="legendSPMO">--</span></div>
+                <div class="legend-item"><span class="dot" style="background:#fb923c;"></span><span>PDP</span><span class="legend-value" id="legendPDP">--</span></div>
             </div>
-            <div class="chart-summary" id="etfLead">--</div>
-            <div class="chart-footnote" id="etfLeadSub">--</div>
             <div class="chart-footnote" id="etfUpdated">--</div>
         </div>
 
         <div class="section-card">
-            <div class="card-title">Return &amp; risk, same window</div>
-            <div class="table-wrap">
-                <table class="metric-table">
-                    <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
-                    <tr id="rowReturn"><td>Window return</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowWorst"><td>Worst day</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                </table>
-            </div>
-            <div class="chart-footnote" style="margin-top:0.5rem;">Worst single-day move in the window — the honest cost of a 10-stock book. No winner highlighted here: concentration cuts both ways.</div>
-        </div>
-
-        <div class="section-card">
-            <div class="card-title">Structure</div>
-            <div class="table-wrap">
-                <table class="metric-table">
-                    <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
-                    <tr id="rowHoldings"><td>Holdings</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowCash"><td>Cash buffer</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                    <tr id="rowFees"><td>Fees</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
-                </table>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <div class="card-title">Why the gap</div>
-            <ul class="why-list">
-                <li><span class="bullet"></span><strong>Concentration.</strong> Up to 10 names, ~90% in semis this month. The funds hold ~100–125 stocks each.</li>
-                <li><span class="bullet"></span><strong>Speed.</strong> The bot re-ranks daily and exits fading leaders. The funds rebalance quarterly or semi-annually.</li>
-                <li><span class="bullet"></span><strong>Defensive buffer.</strong> The bot sat ~50% in cash while the radar was cautious. The funds stay ~100% invested.</li>
-            </ul>
+            <div class="card-title">How to read this</div>
+            <p style="font-size:0.72rem;color:#9ca3af;line-height:1.5;margin:0;">
+                The line chart shows normalized returns over the same window — all series start at zero on Dec 7.
+                ETF returns are price returns; distributions excluded. A 10-stock book is more concentrated than a 100-stock fund,
+                so the path can be bumpier. <a href="index.html#holdings" style="color:#38bdf8;text-decoration:none;">View the live book</a>.
+            </p>
         </div>
 
         <footer>
@@ -347,7 +333,6 @@
             });
 
             renderEtf(currentEtfRange);
-            updateStructureTable();
 
             var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
             document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · refreshes every 2 min';
@@ -355,88 +340,11 @@
 
 
 
-        function buildSvgLineChart(containerId, datasets, options) {
-            var container = document.getElementById(containerId);
-            if (!container) return;
-
-            var width = 800, height = 280, padL = 70, padR = 60, padT = 40, padB = 50;
-            var chartW = width - padL - padR, chartH = height - padT - padB;
-
-            var allVals = [];
-            datasets.forEach(function(ds) {
-                ds.values.forEach(function(v) { if (v != null && !isNaN(v)) allVals.push(v); });
-            });
-            if (!allVals.length) allVals = [options.base || 0];
-
-            var minV = Math.min.apply(null, allVals), maxV = Math.max.apply(null, allVals);
-            var pad = (maxV - minV) * 0.12 || (options.base ? options.base * 0.05 : 1);
-            minV = Math.max(0, minV - pad);
-            maxV = maxV + pad;
-            if (options.base != null) {
-                if (minV > options.base) minV = options.base - pad;
-                if (maxV < options.base) maxV = options.base + pad;
-            }
-
-            var labels = options.labels || [];
-            function mapX(i) { return padL + (labels.length > 1 ? (i / (labels.length - 1)) * chartW : chartW / 2); }
-            function mapY(v) { return padT + chartH - ((v - minV) / (maxV - minV)) * chartH; }
-
-            var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet" style="max-height:300px;">';
-            svg += '<defs><clipPath id="chartClip"><rect x="' + padL + '" y="' + padT + '" width="' + chartW + '" height="' + chartH + '"/></clipPath></defs>';
-
-            for (var i = 0; i <= 3; i++) {
-                var y = padT + (i / 3) * chartH;
-                svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (width - padR) + '" y2="' + y + '" stroke="#222" stroke-width="1"' + (i === 1 || i === 2 ? ' stroke-dasharray="4 4"' : '') + '/>';
-            }
-            if (options.base != null) {
-                var y0 = mapY(options.base);
-                svg += '<line x1="' + padL + '" y1="' + y0 + '" x2="' + (width - padR) + '" y2="' + y0 + '" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>';
-            }
-
-            for (var i = 0; i <= 3; i++) {
-                var v = minV + (1 - i / 3) * (maxV - minV);
-                var y = padT + (i / 3) * chartH;
-                svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" fill="#6B7280" font-size="11" text-anchor="end">' + (options.yFormat ? options.yFormat(v) : v) + '</text>';
-            }
-
-            if (labels.length) {
-                svg += '<text x="' + padL + '" y="' + (height - 15) + '" fill="#6B7280" font-size="11">' + fmtDate(labels[0]) + '</text>';
-                if (labels.length > 2) svg += '<text x="' + (padL + chartW / 2) + '" y="' + (height - 15) + '" fill="#6B7280" font-size="11" text-anchor="middle">' + fmtDate(labels[Math.floor(labels.length / 2)]) + '</text>';
-                svg += '<text x="' + (width - padR) + '" y="' + (height - 15) + '" fill="#6B7280" font-size="11" text-anchor="end">' + fmtDate(labels[labels.length - 1]) + '</text>';
-            }
-
-            datasets.forEach(function(ds) {
-                var pts = [];
-                ds.values.forEach(function(v, i) {
-                    if (v != null && !isNaN(v)) pts.push({ x: mapX(i), y: mapY(v) });
-                });
-                if (!pts.length) return;
-                if (ds.fill) {
-                    var areaPts = pts.concat([{ x: pts[pts.length - 1].x, y: padT + chartH }, { x: pts[0].x, y: padT + chartH }]);
-                    svg += '<polygon clip-path="url(#chartClip)" points="' + areaPts.map(function(p) { return p.x + ',' + p.y; }).join(' ') + '" fill="' + ds.fill + '" stroke="none"/>';
-                }
-                var d = pts.map(function(p, i) { return (i === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' ');
-                svg += '<path clip-path="url(#chartClip)" d="' + d + '" fill="none" stroke="' + ds.color + '" stroke-width="' + (ds.width || 2.5) + '"' + (ds.dash ? ' stroke-dasharray="' + ds.dash + '"' : '') + '/>';
-                var last = pts[pts.length - 1];
-                // Clamp end-label text inside chart bounds so labels never spill outside
-                var tx = Math.min(Math.max(last.x + 8, padL + 5), width - padR - 5);
-                var anchor = 'start';
-                if (last.x > width - padR - 70) {
-                    tx = Math.max(last.x - 8, padL + 5);
-                    anchor = 'end';
-                }
-                svg += '<text x="' + tx + '" y="' + (last.y + 4) + '" fill="' + ds.color + '" font-size="11" font-weight="' + (ds.bold ? 700 : 600) + '" text-anchor="' + anchor + '">' + ds.endLabel + '</text>';
-            });
-
-            svg += '</svg>';
-            container.innerHTML = svg;
-        }
-
         function renderEtf(range) {
             var win = etfComparison && etfComparison.windows ? etfComparison.windows[range] : null;
             if (!win && !portfolioData.length) {
-                document.getElementById('etfLead').textContent = '';
-                document.getElementById('etfLeadSub').textContent = '';
+                document.getElementById('leadValue').textContent = '--';
+                document.getElementById('leadVs').textContent = 'vs --';
                 return; // keep static fallback chart
             }
 
@@ -499,10 +407,10 @@
                 || ['MTUM','SPMO','PDP'].some(function(s) { return etfValues[s].some(function(v) { return v != null && !isNaN(v); }); });
             if (hasAny) {
                 buildSvgLineChart('etfChartWrap', [
-                    { values: etfValues.PDP, color: '#fb923c', width: 2, endLabel: 'PDP ' + fmtPct(lastEtf.PDP) },
-                    { values: etfValues.SPMO, color: '#a78bfa', width: 2, endLabel: 'SPMO ' + fmtPct(lastEtf.SPMO) },
-                    { values: etfValues.MTUM, color: '#38bdf8', width: 2, endLabel: 'MTUM ' + fmtPct(lastEtf.MTUM) },
-                    { values: botValues, color: '#10b981', width: 3.5, endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
+                    { values: etfValues.PDP, color: '#fb923c', width: 2 },
+                    { values: etfValues.SPMO, color: '#a78bfa', width: 2 },
+                    { values: etfValues.MTUM, color: '#38bdf8', width: 2 },
+                    { values: botValues, color: '#10b981', width: 3.5, bold: true }
                 ], {
                     labels: dates,
                     base: 0,
@@ -510,11 +418,10 @@
                 });
             }
 
-            var small = window.innerWidth <= 600;
-            document.getElementById('legendBot').textContent = small ? 'BOT' : 'BOT ' + fmtPct(lastBot);
-            document.getElementById('legendMTUM').textContent = small ? 'MTUM' : 'MTUM ' + fmtPct(lastEtf.MTUM);
-            document.getElementById('legendSPMO').textContent = small ? 'SPMO' : 'SPMO ' + fmtPct(lastEtf.SPMO);
-            document.getElementById('legendPDP').textContent = small ? 'PDP' : 'PDP ' + fmtPct(lastEtf.PDP);
+            document.getElementById('legendBot').textContent = fmtPct(lastBot);
+            document.getElementById('legendMTUM').textContent = fmtPct(lastEtf.MTUM);
+            document.getElementById('legendSPMO').textContent = fmtPct(lastEtf.SPMO);
+            document.getElementById('legendPDP').textContent = fmtPct(lastEtf.PDP);
 
             var bestSym = null, bestVal = null;
             ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
@@ -525,67 +432,20 @@
             var botRet = (win && win.bot && win.bot.return_pct != null) ? win.bot.return_pct : lastBot;
             var bestEtfRet = (win && bestSym && win.etfs && win.etfs[bestSym] && win.etfs[bestSym].return_pct != null) ? win.etfs[bestSym].return_pct : bestVal;
 
-            var leadEl = document.getElementById('etfLead');
-            var leadSub = document.getElementById('etfLeadSub');
             if (botRet != null && !isNaN(botRet) && isFinite(botRet) && bestEtfRet != null && !isNaN(bestEtfRet) && isFinite(bestEtfRet) && bestSym) {
                 var diff = botRet - bestEtfRet;
                 var winning = diff >= 0;
-                leadEl.textContent = 'BOT ' + (winning ? 'LEADS' : 'TRAILS') + ' BY ' + fmtPct(diff).replace('%', '') + 'pp';
-                leadEl.className = 'chart-summary ' + (winning ? 'green' : 'red');
-                leadSub.textContent = 'vs ' + bestSym + ', the best of the three momentum ETFs this window';
+                var diffText = fmtPct(diff).replace('%', '') + 'pp';
+                document.getElementById('leadValue').textContent = diffText;
+                document.getElementById('leadValue').style.color = winning ? '#10b981' : '#ef4444';
+                document.getElementById('leadVs').textContent = winning ? 'vs ' + bestSym + ', the best momentum ETF this window' : 'trails ' + bestSym + ', the best momentum ETF this window';
             } else {
-                leadEl.textContent = '';
-                leadEl.className = 'chart-summary';
-                leadSub.textContent = '';
+                document.getElementById('leadValue').textContent = '--';
+                document.getElementById('leadValue').style.color = '#6b7280';
+                document.getElementById('leadVs').textContent = 'vs --';
             }
 
-            var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
-            var returns = { BOT: botRet };
-            var worst = { BOT: (win && win.bot && win.bot.worst_day_pct != null) ? win.bot.worst_day_pct : null };
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                returns[sym] = (win && win.etfs && win.etfs[sym] && win.etfs[sym].return_pct != null) ? win.etfs[sym].return_pct : (lastEtf[sym] || null);
-                worst[sym] = (win && win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
-            });
-
-            var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
-            var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
-            syms.forEach(function(s, i) {
-                var v = returns[s];
-                var cell = document.getElementById('rowReturn').children[i + 1];
-                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
-                cell.className = (s === 'BOT' && bestReturn != null && v != null && !isNaN(v) && isFinite(v) && v >= bestReturn - 0.001) ? 'winner'
-                    : (v != null && v < 0) ? 'loser'
-                    : 'neutral';
-            });
-            syms.forEach(function(s, i) {
-                var v = worst[s];
-                var cell = document.getElementById('rowWorst').children[i + 1];
-                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
-                cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
-            });
-
             document.getElementById('etfUpdated').textContent = 'As of ' + endDate + ' close · ETF prices via Alpaca SIP · distributions excluded';
-        }
-
-        function updateStructureTable() {
-            var meta = etfComparison && etfComparison.structure ? etfComparison.structure : {
-                BOT: {holdings:'10 + anchor', rebalanced:'daily', cash_buffer:'0-100%', fees:'$0'},
-                MTUM: {holdings:'~125', rebalanced:'quarterly', cash_buffer:'none', fees:'0.15%'},
-                SPMO: {holdings:'~100', rebalanced:'semi-ann.', cash_buffer:'none', fees:'0.13%'},
-                PDP: {holdings:'~100', rebalanced:'quarterly', cash_buffer:'none', fees:'0.62%'}
-            };
-            var rows = ['holdings', 'rebalanced', 'cash_buffer', 'fees'];
-            var ids = ['rowHoldings', 'rowRebalanced', 'rowCash', 'rowFees'];
-            var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
-            rows.forEach(function(row, ri) {
-                var tr = document.getElementById(ids[ri]);
-                syms.forEach(function(s, i) {
-                    var cell = tr.children[i + 1];
-                    cell.textContent = meta[s][row];
-                    var wins = row === 'rebalanced' || row === 'cash_buffer' || row === 'fees';
-                    cell.className = (s === 'BOT' && wins) ? 'winner' : 'neutral';
-                });
-            });
         }
 
         document.querySelectorAll('#etfPills .pill').forEach(function(btn) {
