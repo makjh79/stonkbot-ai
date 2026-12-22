@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="cache-buster-20261223-group-clip-v17" content="20261223-v17">
+    <meta name="cache-buster-20261223-no-end-labels-v18" content="20261223-v18">
     <title>StonkBOT.AI | Performance</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -418,16 +418,7 @@
                     svg += '<polygon clip-path="url(#chartClip)" points="' + areaPts.map(function(p) { return p.x + ',' + p.y; }).join(' ') + '" fill="' + ds.fill + '" stroke="none"/>';
                 }
                 var d = pts.map(function(p, i) { return (i === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' ');
-                svg += '<path clip-path="url(#chartClip)" d="' + d + '" fill="none" stroke="' + ds.color + '" stroke-width="' + (ds.width || 2.5) + '"' + (ds.dash ? ' stroke-dasharray="' + ds.dash + '"' : '') + '/>';
-                var last = pts[pts.length - 1];
-                // Clamp end-label text inside chart bounds so labels never spill outside
-                var tx = Math.min(Math.max(last.x + 8, padL + 5), width - padR - 5);
-                var anchor = 'start';
-                if (last.x > width - padR - 70) {
-                    tx = Math.max(last.x - 8, padL + 5);
-                    anchor = 'end';
-                }
-                svg += '<text x="' + tx + '" y="' + (last.y + 4) + '" fill="' + ds.color + '" font-size="11" font-weight="' + (ds.bold ? 700 : 600) + '" text-anchor="' + anchor + '">' + ds.endLabel + '</text>';
+                svg += '<path d="' + d + '" fill="none" stroke="' + ds.color + '" stroke-width="' + (ds.width || 2.5) + '"' + (ds.dash ? ' stroke-dasharray="' + ds.dash + '"' : '') + '/>';
             });
 
             svg += '</g>';  // end chartClip group
@@ -502,10 +493,10 @@
                 || ['MTUM','SPMO','PDP'].some(function(s) { return etfValues[s].some(function(v) { return v != null && !isNaN(v); }); });
             if (hasAny) {
                 buildSvgLineChart('etfChartWrap', [
-                    { values: etfValues.PDP, color: '#fb923c', width: 2, endLabel: 'PDP ' + fmtPct(lastEtf.PDP) },
-                    { values: etfValues.SPMO, color: '#a78bfa', width: 2, endLabel: 'SPMO ' + fmtPct(lastEtf.SPMO) },
-                    { values: etfValues.MTUM, color: '#38bdf8', width: 2, endLabel: 'MTUM ' + fmtPct(lastEtf.MTUM) },
-                    { values: botValues, color: '#10b981', width: 3.5, endLabel: 'BOT ' + fmtPct(lastBot), bold: true }
+                    { values: etfValues.PDP, color: '#fb923c', width: 2 },
+                    { values: etfValues.SPMO, color: '#a78bfa', width: 2 },
+                    { values: etfValues.MTUM, color: '#38bdf8', width: 2 },
+                    { values: botValues, color: '#10b981', width: 3.5, bold: true }
                 ], {
                     labels: dates,
                     base: 0,
