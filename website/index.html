@@ -12652,7 +12652,7 @@ function updateDashboard(data, marketStatus) {
                 const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKER');
                 const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
                 let card = '<div class="wl-card' + (qualifies ? ' wl-top10' : '') + ' wl-tier-' + tierCls + '" onclick="showStockDetail(\'' + stock.symbol + '\')">';
-                card += '  <div class="wl-card-left" style="min-width:0;">';
+                card += '  <div class="wl-card-left">';
                 let rankDelta = '';
                 if (stock.rank && stock.prev_rank == null) {
                     rankDelta = ' <span class="wl-rank-delta new">NEW</span>';
@@ -12661,14 +12661,14 @@ function updateDashboard(data, marketStatus) {
                     if (dr > 0) rankDelta = ' <span class="wl-rank-delta up">▲' + dr + '</span>';
                     else if (dr < 0) rankDelta = ' <span class="wl-rank-delta down">▼' + (-dr) + '</span>';
                 }
-                card += '    <div class="wl-rank' + (top10 ? ' top10' : '') + '" style="white-space:nowrap;">#' + (stock.rank || '-') + rankDelta + '</div>';
-                card += '    <div class="wl-symbol" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + stock.symbol + '</div>';
+                card += '    <div class="wl-rank' + (top10 ? ' top10' : '') + '">#' + (stock.rank || '-') + rankDelta + '</div>';
+                card += '    <div class="wl-symbol">' + stock.symbol + '</div>';
                 card += '    <div class="wl-name">' + stock.company + '</div>';
                 card += '  </div>';
-                card += '  <div class="wl-card-spark" data-spark="' + (stock.symbol) + '" style="flex-shrink:0;">' + spark + '</div>';
-                card += '  <div class="wl-card-right" style="align-items:flex-end;flex-shrink:0;">';
-                card += '    <div class="wl-price-val" style="white-space:nowrap;">' + priceDisplay + '</div>';
-                card += '    <div class="wl-change" style="color:' + changeColor + ';white-space:nowrap;">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
+                card += '  <div class="wl-card-spark" data-spark="' + (stock.symbol) + '">' + spark + '</div>';
+                card += '  <div class="wl-card-right" style="align-items:flex-end;">';
+                card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
+                card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
                 const compositeLabel = stock.compositeScore != null ? '<span style="font-size:0.65rem;color:var(--text-muted);">C ' + stock.compositeScore.toFixed(1) + '</span>' : '';
                 card += '    <div class="wl-card-tags">' + compositeLabel + '</div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
