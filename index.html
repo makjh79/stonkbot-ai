@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261220-global-disclaimer-toggle-v32" content="20261220-global-disclaimer-toggle-v32">
-    <script>(function(){var v='20261222-sp500-universe-v82';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261222-movers-bulletin-v83';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3956,6 +3956,8 @@
                 .bulletin-subtitle{font-size:0.64rem;font-weight:500;color:#5a6078;margin-bottom:0.25rem;letter-spacing:0.01em;}
                 .bulletin-line{font-size:0.8rem;color:var(--text-secondary);line-height:1.45;}
                 .bulletin-line b{color:var(--text-primary);font-weight:500;}
+                .bulletin-line .up-num{color:var(--accent-green);font-weight:600;}
+                .bulletin-line .down-num{color:var(--accent-red);font-weight:600;}
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);margin-top:0.1rem;}
                 .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin:0;padding-top:0.5rem;}
                 .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.15rem;margin-top:0.9rem;}
@@ -3972,6 +3974,19 @@
                         <div class="bulletin-title">Bot's day note · <span id="bot-voice-date"></span></div>
                         <div class="bulletin-subtitle">What the bot did during the trading day</div>
                         <div class="bulletin-line" id="bot-voice-text"></div>
+                    </div>
+                    <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+
+                <!-- 2. Holdings movers (top/worst since entry) -->
+                <a href="#holdings" onclick="switchTab('holdings'); return false;" id="movers-link" class="bulletin-row" style="display:none;">
+                    <div class="bulletin-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
+                    </div>
+                    <div class="bulletin-text">
+                        <div class="bulletin-title">Holdings movers &middot; since entry</div>
+                        <div class="bulletin-subtitle">Best and worst positions in the book</div>
+                        <div class="bulletin-line" id="movers-line"></div>
                     </div>
                     <svg class="bulletin-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
@@ -5804,6 +5819,60 @@ async function loadPnlAttribution() {
             } catch (e) { /* stay hidden on failure */ }
         }
 
+        // Highlights row 2: top/worst stock positions by since-entry return.
+        // Data = Alpaca portfolio_data.json (unrealized_plpc) + trades_log.json
+        // (entry timestamps). Hidden on failure or with <2 stock positions.
+        async function loadMoversBulletin() {
+            const link = document.getElementById('movers-link');
+            if (!link) return;
+            try {
+                const [pdRes, tlRes] = await Promise.all([
+                    fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' }),
+                    fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+                ]);
+                if (!pdRes || !pdRes.ok) return;
+                const pd = await pdRes.json();
+                const positions = (pd.positions || []).filter(p =>
+                    p.symbol && p.symbol !== 'SHY' && p.symbol !== 'CASH' && Number(p.market_value) > 0
+                );
+                if (positions.length < 2) return;
+                const rows = positions.map(p => ({
+                    symbol: p.symbol,
+                    plpc: (typeof p.unrealized_plpc === 'number' ? p.unrealized_plpc : 0) * 100
+                }));
+                rows.sort((a, b) => b.plpc - a.plpc);
+                const top = rows[0];
+                const worst = rows[rows.length - 1];
+                const lastBuy = {};
+                if (tlRes && tlRes.ok) {
+                    try {
+                        const tl = await tlRes.json();
+                        (tl.trades || []).forEach(t => {
+                            if ((t.action || '').toUpperCase() === 'BUY' && t.symbol) lastBuy[t.symbol] = t.timestamp || t.date;
+                        });
+                    } catch (e) { /* dates optional */ }
+                }
+                const fmtDate = (ts) => {
+                    if (!ts) return '';
+                    const d = new Date(ts);
+                    if (isNaN(d.getTime())) return '';
+                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+                };
+                const fmtPct = (v) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(1) + '%';
+                const topDate = fmtDate(lastBuy[top.symbol]);
+                let html = '<b>' + top.symbol + '</b> leads at <span class="up-num">' + fmtPct(top.plpc) + '</span> since the bot bought it' + (topDate ? ' ' + topDate : '');
+                const negCount = rows.filter(r => r.plpc < 0).length;
+                if (worst.plpc < 0) {
+                    html += '; <b>' + worst.symbol + '</b> trails at <span class="down-num">' + fmtPct(worst.plpc) + '</span>' +
+                        (negCount === 1 ? ', the only position in the red.' : ', the weakest of ' + negCount + ' positions in the red.');
+                } else {
+                    html += '; even the laggard, <b>' + worst.symbol + '</b>, is up <span class="up-num">' + fmtPct(worst.plpc) + '</span>.';
+                }
+                document.getElementById('movers-line').innerHTML = html;
+                link.style.display = 'flex';
+            } catch (e) { /* stay hidden on failure */ }
+        }
+
         async function loadSleeveDashboard() {
             try {
                 const [stateRes, miRes, pdRes] = await Promise.all([
@@ -5862,6 +5931,7 @@ async function loadPnlAttribution() {
                     pvEl.dataset.value = equity; // keeps applyLiveQuotes' tickFlash honest
                 }
                 loadBotVoice();
+                loadMoversBulletin();
 
                 let spRet = null;
                 if (miRes && miRes.ok) {
