@@ -242,6 +242,16 @@ def any_contains(strings: List[str], *needles: str) -> bool:
     return False
 
 
+def run_refresh_earnings_seed() -> Tuple[int, str]:
+    if os.geteuid() == 0:
+        quoted = ' '.join([sys.executable, "refresh_earnings_seed.py"])
+        cmd = ["su", "-", "stonkai", "-s", "/bin/bash", "-c", f"cd /opt/stonk-ai && {quoted}"]
+    else:
+        cmd = [sys.executable, "refresh_earnings_seed.py"]
+    rc, out, err = run_cmd(cmd, timeout=1800, env=guard_env())
+    return rc, (out + "\n" + err).strip()
+
+
 def heal_market_regime(report: Dict, state: Dict) -> bool:
     age = file_age_seconds(MARKET_REGIME)
     rg = report.get("checks", {}).get("radar_guard", {})
@@ -252,7 +262,22 @@ def heal_market_regime(report: Dict, state: Dict) -> bool:
         "earnings_momentum", "new_highs", "new_lows", "earnings_calendar",
         "story-ahead", "already-reported", "market_brief"
     )
-    if not (stale_by_age or stale_by_guard):
+    # Thin-calendar warning with a stale seed: refresh the seed first, then
+    # re-run the analyzer so the page picks it up (seed job is the fix, the
+    # analyzer re-run is just the pickup).
+    seed_stale_warning = any_contains(rg.get("warnings", []), "earnings_calendar thin")
+    if not (stale_by_age or stale_by_guard or seed_stale_warning):
+        return False
+    if seed_stale_warning and cooled_down(state, "refresh_earnings_seed"):
+        report.setdefault("heal_log", []).append(
+            "earnings_calendar thin with stale seed -> running refresh_earnings_seed.py"
+        )
+        rc_s, msg_s = run_refresh_earnings_seed()
+        record_heal(state, "refresh_earnings_seed")
+        report["heal_log"].append(f"refresh_earnings_seed exit={rc_s}")
+        if rc_s != 0:
+            report["heal_log"].append(f"refresh_earnings_seed stderr: {msg_s[-300:]}")
+    if not (stale_by_age or stale_by_guard or seed_stale_warning):
         return False
     if not cooled_down(state, "market_analyzer"):
         report.setdefault("heal_log", []).append(

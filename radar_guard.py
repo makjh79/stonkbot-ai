@@ -218,16 +218,29 @@ def validate_story_ahead_freshness(data: Dict[str, Any]) -> Tuple[bool, Failures
             ),
         )
 
-    # Sparsity warning: with the live Nasdaq feed unreliable and the weekly
-    # seed manually curated, the calendar can silently dwindle to almost
-    # nothing. Not wrong enough to fail the pipeline, but a human should
-    # refresh the seed (dm_paper/earnings_calendar_seed.json).
+    # Sparsity warning: with the live Nasdaq feed unreliable, the seed is the
+    # backstop. Since 2026-12-22 the seed auto-refreshes via
+    # refresh_earnings_seed.py (yfinance, Sun+Wed), so a thin calendar is only
+    # suspicious when the seed itself is stale; late-Dec/early-Jan is genuinely
+    # the quietest stretch of the earnings calendar and must not page anyone.
     total = ec.get("total_count")
     if isinstance(total, int) and total < 3:
-        warnings.append(
-            f"earnings_calendar thin ({total} events in next {ec.get('week_range', {}).get('days', 7)}d); "
-            "Nasdaq feed likely down and weekly seed stale — refresh earnings_calendar_seed.json"
-        )
+        seed_age_days = None
+        try:
+            seed = json.loads(Path("/opt/stonk-ai/dm_paper/earnings_calendar_seed.json").read_text())
+            gen = (seed.get("generated_at") or "").replace("Z", "+00:00")
+            if gen:
+                seed_age_days = (datetime.now(timezone.utc) - datetime.fromisoformat(gen)).total_seconds() / 86400
+        except Exception:
+            pass
+        if seed_age_days is None or seed_age_days > 10:
+            warnings.append(
+                f"earnings_calendar thin ({total} events in next {ec.get('week_range', {}).get('days', 7)}d) "
+                f"and seed is {'missing' if seed_age_days is None else f'{seed_age_days:.0f}d old'} — refresh earnings_calendar_seed.json"
+            )
+        elif total == 0:
+            warnings.append("earnings_calendar empty despite fresh seed — investigate refresh_earnings_seed.py")
+        # else: fresh seed + thin window = seasonal quiet; no warning.
 
     # Brief date mentions: warn on explicit past dates; fail if the brief cites
     # a date the calendar itself says has already been reported.
