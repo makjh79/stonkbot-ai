@@ -435,6 +435,40 @@ def heal_narratives(report: Dict, state: Dict) -> bool:
     return rc2 == 0
 
 
+def run_refresh_company_names() -> Tuple[int, str]:
+    # company_names.py refuses root; run via su if we are root.
+    if os.geteuid() == 0:
+        quoted = ' '.join([sys.executable, "refresh_company_names.py"])
+        cmd = ["su", "-", "stonkai", "-s", "/bin/bash", "-c", f"cd /opt/stonk-ai && {quoted}"]
+    else:
+        cmd = [sys.executable, "refresh_company_names.py"]
+    rc, out, err = run_cmd(cmd, timeout=120, env=guard_env())
+    return rc, (out + "\n" + err).strip()
+
+
+def heal_company_names(report: Dict, state: Dict) -> bool:
+    """Re-run refresh_company_names.py if site_coherence warns that universe
+    tickers are missing from company_names.json."""
+    sc = report.get("checks", {}).get("site_coherence", {})
+    warnings = sc.get("warnings", [])
+    if not any_contains(warnings, "company_names"):
+        return False
+    if not cooled_down(state, "refresh_company_names"):
+        report.setdefault("heal_log", []).append("company_names gaps but refresh on cooldown; skipped")
+        return False
+    report.setdefault("heal_log", []).append("company_names gaps -> running refresh_company_names.py")
+    rc, msg = run_refresh_company_names()
+    record_heal(state, "refresh_company_names")
+    report["heal_log"].append(f"refresh_company_names exit={rc}")
+    if rc != 0:
+        report["heal_log"].append(f"refresh_company_names stderr: {msg[-300:]}")
+        return False
+    # Re-sync web root so the updated names are served immediately.
+    rc2, msg2 = run_sync()
+    report["heal_log"].append(f"sync exit={rc2}")
+    return rc2 == 0
+
+
 def heal_web_mirror(report: Dict, state: Dict) -> bool:
     sc = report.get("checks", {}).get("site_coherence", {})
     if sc.get("ok"):
@@ -523,6 +557,11 @@ def main() -> int:
             did_heal = True
             report["checks"]["narrative_guard"] = run_guard(
                 "narrative_guard", [sys.executable, "narrative_guard.py"], timeout=120
+            )
+        if heal_company_names(report, state):
+            did_heal = True
+            report["checks"]["site_coherence"] = run_guard(
+                "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
             )
         if heal_web_mirror(report, state):
             did_heal = True

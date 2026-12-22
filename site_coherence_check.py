@@ -260,8 +260,32 @@ def check_sleeve_universe():
         fail("sleeve_universe", f"could not read universe file: {exc}")
 
 
+def check_company_names():
+    """company_names.json must cover the full sleeve universe so watchlist and
+    holdings cards render full names instead of bare tickers."""
+    universe_path = BASE / "dm_paper" / "ndx_universe.json"
+    names_path = BASE / "company_names.json"
+    if not universe_path.exists():
+        return warn("company_names", "no universe file to compare names against")
+    if not names_path.exists():
+        return fail("company_names", "company_names.json is missing")
+    try:
+        universe = set(json.loads(universe_path.read_text()))
+        names = json.loads(names_path.read_text())
+        if not isinstance(names, dict):
+            return fail("company_names", f"company_names.json is not a dict: {type(names)}")
+        missing = sorted(universe - set(names.keys()))
+        if missing:
+            warn("company_names", f"{len(missing)} universe tickers missing names: {', '.join(missing[:10])}{' ...' if len(missing) > 10 else ''}")
+        else:
+            ok("company_names", f"all {len(universe)} universe tickers have names")
+    except Exception as exc:
+        warn("company_names", f"could not check company names: {exc}")
+
+
 def main() -> int:
     check_sleeve_universe()
+    check_company_names()
     check_watchlist_is_sleeve_owned()
     check_trades_log_fractional()
     check_thinking_stream()
