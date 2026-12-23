@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-mobile-padded-v118" content="20261223-mobile-padded-v118">
-    <script>(function(){var v='20261223-mobile-padded-v118';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-video-cta-v119" content="20261223-video-cta-v119">
+    <script>(function(){var v='20261223-video-cta-v119';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -142,12 +142,12 @@
             width: 100%;
             max-width: 100%;
             margin: 0 auto;
-            padding: 0.375rem 0;
+            padding: 0.375rem 0.75rem;
             box-sizing: border-box;
         }
         @media (min-width: 769px) {
-            .container { max-width: 880px; padding: 0.375rem 0.75rem; }
-            .section-tabs { max-width: 880px; padding: 0.375rem 0.75rem 0.25rem; }
+            .container { max-width: 880px; }
+            .section-tabs { max-width: 880px; }
         }
 
         /* Desktop: widen container and center the mobile view */
@@ -2113,7 +2113,7 @@
             z-index: 90;
             background: rgba(13, 15, 22, 0.72);
             border-bottom: 1px solid rgba(255,255,255,0.06);
-            padding: 0.75rem 0 0.25rem;
+            padding: 0.75rem 0.75rem 0.25rem;
             margin: 0 auto !important;
             width: 100%;
             max-width: 100%;
@@ -2128,6 +2128,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+        }
+        @media (min-width: 769px) {
+            .site-header-bar { padding: 0.75rem 0.75rem 0.25rem; }
+            .site-header-inner { max-width: 880px; }
         }
         .site-header-logo {
             display: flex;
@@ -2172,8 +2176,8 @@
             border-color: rgba(255,255,255,0.15);
         }
         @media (min-width: 769px) {
-            .site-header-bar { margin: 0; padding: 0.75rem 0 0.25rem; }
-            .site-header-inner { max-width: 880px; padding: 0 0.75rem; }
+            .site-header-bar { margin: 0; padding: 0.75rem 0.75rem 0.25rem; }
+            .site-header-inner { max-width: 880px; padding: 0; }
         }
 
         .site-header {
@@ -2915,7 +2919,7 @@
             .strategy-card.expanded .strategy-card-content { padding: 0 0.75rem 0.75rem; }
             .strategy-card-text { font-size: 0.7rem; line-height: 1.5; }
 
-            .container { padding: 0.375rem 0.65rem !important; }
+            .container { padding: 0.375rem 0.75rem !important; }
             header { padding: 1.25rem 1rem 1rem !important; }
 
             /* Hero section */
@@ -3468,8 +3472,11 @@
         .section-tabs {
             width: 100%;
             margin: 0 auto;
-            padding: 0.375rem 0 0.25rem;
+            padding: 0.375rem 0.75rem 0.25rem;
             box-sizing: border-box;
+        }
+        @media (min-width: 769px) {
+            .section-tabs { max-width: 880px; }
         }
         .section-tabs .tab-btn {
             padding: 0.375rem 0.625rem;
@@ -3928,9 +3935,75 @@
             .hero-hook-tagline{font-size:clamp(1.05rem, 3.2vw, 1.55rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15;color:#ffffff;margin:0 auto;max-width:100%;text-wrap:balance;}
             .hero-hook-tagline .accent{color:var(--cyan);text-shadow:0 0 18px rgba(0,217,255,0.18);}
             @media (min-width: 768px) { .hero-hook-tagline{font-size:clamp(1.15rem, 2.6vw, 1.55rem);} .tagline-br { display: none; } /* desktop: one full-width line */ }
+            .hero-cta-wrap{margin-top:0.55rem;display:flex;justify-content:center;}
+            .hero-cta{
+                display:inline-flex;align-items:center;gap:0.45rem;
+                color:var(--text-secondary);font-size:0.72rem;font-weight:600;
+                text-decoration:none;padding:0.32rem 0.75rem 0.32rem 0.55rem;
+                border:1px solid var(--border);border-radius:999px;
+                background:rgba(255,255,255,0.03);transition:all .2s ease;
+                cursor:pointer;
+            }
+            .hero-cta:hover{color:var(--cyan);border-color:rgba(0,217,255,0.35);background:rgba(0,217,255,0.06);}
+            .hero-cta .play-chip{
+                width:18px;height:18px;border-radius:50%;background:var(--cyan);
+                display:flex;align-items:center;justify-content:center;flex-shrink:0;
+            }
+            .hero-cta .play-chip svg{width:8px;height:8px;fill:#000;margin-left:1px;}
+            .video-modal{
+                position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);
+                display:none;align-items:center;justify-content:center;padding:1rem;z-index:2000;
+            }
+            .video-modal.active{display:flex;}
+            .video-modal-card{
+                width:100%;max-width:min(92vw,720px);background:#15171f;
+                border:1px solid rgba(255,255,255,0.12);border-radius:16px;overflow:hidden;
+                box-shadow:0 24px 80px rgba(0,0,0,0.55);
+            }
+            .video-modal-header{
+                display:flex;align-items:center;justify-content:space-between;
+                padding:0.7rem 0.85rem;border-bottom:1px solid rgba(255,255,255,0.08);
+            }
+            .video-modal-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);}
+            .video-modal-close{width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,0.08);color:var(--text-secondary);font-size:1.1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+            .video-modal-close:hover{background:rgba(255,255,255,0.14);color:#fff;}
+            .video-modal-body{position:relative;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;}
+            .video-modal-body video{width:100%;height:100%;object-fit:contain;}
+            .video-modal-footer{padding:0.7rem 0.85rem;font-size:0.62rem;color:var(--text-secondary);line-height:1.45;text-align:center;}
+            @media (max-width:600px){
+                .video-modal-card{border-radius:12px;}
+                .video-modal{padding:0.5rem;}
+                .video-modal-title{font-size:0.65rem;}
+                .video-modal-footer{font-size:0.58rem;}
+            }
         </style>
         <div class="hero-hook">
             <div class="hero-hook-tagline">An AI tries to beat the <span class="accent">S&amp;P 500</span> with <span class="accent">$100k</span>—<span class="tagline-br"><br></span>every decision, every trade public.</div>
+            <div class="hero-cta-wrap">
+                <a class="hero-cta" href="#" id="heroVideoCta" aria-haspopup="dialog" aria-controls="videoModal">
+                    <span class="play-chip"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg></span>
+                    Watch the 60-second intro
+                </a>
+            </div>
+        </div>
+
+        <!-- Video intro modal -->
+        <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-label="StonkBOT intro video">
+            <div class="video-modal-card" role="document">
+                <div class="video-modal-header">
+                    <div class="video-modal-title">How StonkBOT works</div>
+                    <button class="video-modal-close" id="videoModalClose" aria-label="Close video">×</button>
+                </div>
+                <div class="video-modal-body">
+                    <video id="introVideo" controls playsinline preload="none">
+                        <source src="/stonkbot-intro-60s.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="video-modal-footer">
+                    A rules-based momentum Bot guided by a real-time Market Radar. Ranks the index, gauges breadth, and publishes every trade.
+                </div>
+            </div>
         </div>
         <div class="hero-card" style="background: #15171f; border-radius: 20px; padding: 1.5rem 1.25rem 1rem; text-align: center; border: 1px solid #2a2d36; margin-bottom: 0.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
             <!-- Account Value - BIG -->
@@ -13532,6 +13605,35 @@ async function showStockDetail(symbol, isRefresh = false) {
         function closeWatchlistModal() {
             ModalController.closeActive();
         }
+
+        // ---- hero video modal --------------------------------------------------
+        (function(){
+            var cta = document.getElementById('heroVideoCta');
+            var modal = document.getElementById('videoModal');
+            var close = document.getElementById('videoModalClose');
+            var video = document.getElementById('introVideo');
+            if (!cta || !modal || !close || !video) return;
+
+            function openModal(ev) {
+                if (ev) ev.preventDefault();
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                try { video.play(); } catch(e) {}
+            }
+            function closeModal() {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+                try { video.pause(); video.currentTime = 0; } catch(e) {}
+            }
+            cta.addEventListener('click', openModal);
+            close.addEventListener('click', closeModal);
+            modal.addEventListener('click', function(ev) {
+                if (ev.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function(ev) {
+                if (ev.key === 'Escape' && modal.classList.contains('active')) closeModal();
+            });
+        })();
 
     </script>
 
