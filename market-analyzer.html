@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261220-radar-v128-remove-footer-back';
+            window.__RADAR_VERSION='20261223-unified-header-v129';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -93,18 +93,15 @@
         /* Hero */
         .hero{text-align:center;margin:0 0 34px;}
         .hero-kicker{
-            display:inline-flex;align-items:center;gap:8px;
-            padding:7px 14px;border-radius:999px;
-            background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
-            color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.04em;
-            margin-bottom:18px;
+            color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.16em;
+            text-transform:uppercase;margin-bottom:14px;
         }
         .hero-title{
-            font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:-.03em;line-height:1.08;
+            font-size:clamp(32px,7vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1.05;
             margin-bottom:12px;
         }
         .hero-subtitle{
-            font-size:clamp(15px,3.5vw,18px);color:var(--muted);font-weight:400;max-width:560px;margin:0 auto 24px;
+            font-size:clamp(15px,3.5vw,18px);color:var(--muted);font-weight:400;max-width:560px;margin:0 auto 24px;line-height:1.45;
         }
 
 
@@ -613,7 +610,9 @@
         <div id="status-banner"></div>
 
         <header class="hero fade">
-            <h1 class="hero-title">Market Radar.</h1>
+            <div class="hero-kicker">Market Radar</div>
+            <h1 class="hero-title">Read the market before the Bot trades.</h1>
+            <p class="hero-subtitle">Rule-based signals across trend, breadth, credit, and options sentiment.</p>
         </header>
 
         <section class="card gauge-hero fade-2">

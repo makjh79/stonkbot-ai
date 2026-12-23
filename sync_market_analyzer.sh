@@ -4,7 +4,7 @@ set -e
 # Mirror critical HTML files from repo to web root.
 # Single source of truth: repo root index.html, market-analyzer.html, thinking.html.
 # We first keep /opt/stonk-ai/website/ mirror in sync, then copy to web root.
-for html in index.html market-analyzer.html thinking.html; do
+for html in index.html market-analyzer.html thinking.html performance.html; do
     repo_file="/opt/stonk-ai/$html"
     website_file="/opt/stonk-ai/website/$html"
     web_file="/var/www/hedge-fund-website/$html"

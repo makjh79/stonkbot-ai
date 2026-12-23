@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="-1">
+    <meta name="cache-buster-20261223-unified-header-v27" content="20261223-unified-header-v27">
+    <script>(function(){var v='20261223-unified-header-v27';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
+    <script>
+    (function() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+                regs.forEach(function(reg) { reg.unregister(); });
+            });
+        }
+        if ('caches' in window) {
+            caches.keys().then(function(names) {
+                names.forEach(function(name) { caches.delete(name); });
+            });
+        }
+    })();
+    </script>
+    <title>StonkBOT.AI | Performance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --border: rgba(255,255,255,0.08);
+            --text: #f5f5f5;
+            --muted: #9ca3af;
+            --green: #10b981;
+            --red: #ef4444;
+            --cyan: #06b6d4;
+            --yellow: #f59e0b;
+            --blue: #38bdf8;
+            --purple: #a78bfa;
+            --orange: #fb923c;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 1rem;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; cursor: pointer; }
+        .logo span { color: #00d1ff; }
+        .back-link {
+            color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+            padding: 0.45rem 0.75rem; border: 1px solid rgba(255,255,255,0.14); background: #121212;
+            border-radius: 8px;
+        }
+
+        .page-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.15rem; }
+        .page-subtitle { font-size: 0.7rem; color: var(--muted); margin-bottom: 1rem; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; }
+        .summary-label { font-size: 0.65rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 0.3rem; }
+        .summary-value { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .summary-sub { font-size: 0.65rem; color: var(--muted); }
+        .green { color: var(--green); }
+        .red { color: var(--red); }
+
+        .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; margin-bottom: 0.75rem; }
+        .section-eyebrow { font-size: 0.65rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; }
+        .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .section-subtitle { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.75rem; }
+
+        .pills { display: flex; gap: 0.4rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+        .pill {
+            border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--muted);
+            padding: 0.28rem 0.7rem; border-radius: 999px; font-size: 0.65rem; font-weight: 600;
+            cursor: pointer;
+        }
+        .pill.active { background: var(--green); color: #000; border-color: var(--green); }
+
+        .loading {
+            font-size: 0.7rem; color: var(--muted); padding: 2rem 1rem; text-align: center;
+            background: var(--card); border-radius: 10px;
+        }
+        .error-msg {
+            font-size: 0.65rem; color: var(--red); padding: 1rem; text-align: center;
+            background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px;
+        }
+
+        .chart-footnote { font-size: 0.65rem; color: #9ca3af; line-height: 1.4; }
+        .chart-summary { font-size: 0.85rem; font-weight: 700; margin: 0.4rem 0 0.2rem; }
+        .legend { display: flex; gap: 0.85rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.65rem; color: var(--muted); }
+        .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+        .card-title { font-size: 0.65rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 0.6rem; font-weight: 700; }
+        .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 0.3rem; }
+        .table-wrap::-webkit-scrollbar { height: 4px; }
+        .table-wrap::-webkit-scrollbar-track { background: transparent; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #2a2d36; border-radius: 2px; }
+        .metric-table { width: 100%; border-collapse: collapse; min-width: 320px; }
+        .metric-table th { text-align: right; font-size: 0.72rem; color: #9ca3af; padding: 0.4rem 0.2rem; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+        .metric-table th:first-child { text-align: left; }
+        .metric-table td { text-align: right; padding: 0.55rem 0.2rem; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+        .metric-table td:first-child { text-align: left; }
+        .metric-table tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+            .metric-table tr:last-child td { border-bottom: none; }
+        .winner { color: var(--green); font-weight: 700; }
+        .loser { color: var(--red); }
+
+
+
+        footer { max-width: 680px; margin: 1.5rem auto 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); text-align: center; color: #9ca3af; font-size: 0.65rem; line-height: 1.5; }
+        footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.14); }
+
+        @media (max-width: 600px) {
+            body { padding: 0.7rem; }
+            .site-header { margin-bottom: 0.9rem; padding-bottom: 0.6rem; }
+            .page-title { font-size: 1.15rem; }
+            .page-subtitle { font-size: 0.65rem; margin-bottom: 0.75rem; }
+            .summary-grid { grid-template-columns: 1fr; gap: 0.55rem; margin-bottom: 0.75rem; }
+            .summary-card { padding: 0.7rem; }
+            .summary-value { font-size: 1.15rem; }
+            .summary-sub { font-size: 0.6rem; }
+            .section-card { padding: 1rem; margin-bottom: 1rem; }
+            .section-title { font-size: 0.95rem; }
+            .section-subtitle { font-size: 0.65rem; margin-bottom: 0.55rem; }
+            .svg-chart { padding: 0.35rem; }
+            .svg-chart svg { max-height: 220px !important; }
+            .pills { margin-bottom: 0.55rem; }
+            .pill { padding: 0.24rem 0.6rem; font-size: 0.6rem; }
+            .table-wrap { position: relative; }
+            .table-wrap::after {
+                content: '← scroll →';
+                position: absolute;
+                bottom: -0.1rem;
+                right: 0;
+                font-size: 0.55rem;
+                color: #6b7280;
+                letter-spacing: 0.3px;
+            }
+            .metric-table th, .metric-table td { font-size: 0.68rem; padding: 0.45rem 0.1rem; }
+            .metric-table th:first-child, .metric-table td:first-child { padding-left: 0.25rem; }
+            .metric-table th:last-child, .metric-table td:last-child { padding-right: 0.25rem; }
+            .legend { flex-direction: column; gap: 0.25rem; }
+            .legend-item { font-size: 0.62rem; }
+            .card-title { margin-bottom: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="site-header">
+            <div class="logo" onclick="window.location.href='index.html'">Stonk<span>BOT.AI</span></div>
+            <a class="back-link" href="index.html">← Dashboard</a>
+        </header>
+
+        <div class="hero">
+            <div class="hero-kicker">Bot vs. ETFs</div>
+            <h1 class="hero-title">How the Bot stacks up.</h1>
+            <div class="hero-subtitle">Momentum-factor funds, side by side, since the sleeve reset.</div>
+        </div>
+        <div class="page-updated" id="pageUpdated" style="font-size:0.65rem;color:#9ca3af;margin-bottom:1rem;text-align:center;">Loading data…</div>
+
+        <div class="section-card">
+            <div class="card-title">Factor Benchmarks · Since Dec 6</div>
+            <div class="table-wrap">
+                <table class="metric-table">
+                    <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
+                    <tr id="rowReturn"><td>Window return</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowWorst"><td>Worst day</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                </table>
+            </div>
+            <div class="chart-footnote" style="margin-top:0.5rem;">Worst single-day move in the window — the honest cost of a 10-stock book. No winner highlighted here: concentration cuts both ways.</div>
+        </div>
+
+        <div class="section-card">
+            <div class="card-title">Structure</div>
+            <div class="table-wrap">
+                <table class="metric-table">
+                    <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
+                    <tr id="rowHoldings"><td>Holdings</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowRebalanced"><td>Rebalanced</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowCash"><td>Cash buffer</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                    <tr id="rowFees"><td>Fees</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
+                </table>
+            </div>
+        </div>
+
+
+
+        <footer>
+            For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk ·
+            <a href="#" onclick="event.preventDefault(); var d=document.getElementById('full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; return false;">Full disclaimer</a>
+            <div id="full-disclaimer" style="display:none; max-width:680px; margin:0.3rem auto 0;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
+        </footer>
+    </div>
+
+    <script>
+        var SLEEVE_ERA_BASELINE = 100000.0;
+        var ETF_RESET_DATE = '2026-12-07';
+
+        var portfolioData = [];
+        var spyHistory = [];
+        var etfHistory = {};
+        var etfComparison = null;
+        var liveQuotes = null;
+        var marketIndices = null;
+        var state = null;
+        var idxHistCache = null;
+        var currentEtfRange = 'era';
+
+        function fmtMoney(n) {
+            if (n == null || isNaN(n)) return '--';
+            var sign = n >= 0 ? '+' : '−';
+            return sign + '$' + Math.abs(n).toLocaleString('en-US', {maximumFractionDigits:0});
+        }
+        function fmtPct(n) {
+            if (n == null || isNaN(n) || !isFinite(n)) return '--';
+            var sign = n >= 0 ? '+' : '−';
+            return sign + Math.abs(n).toFixed(2) + '%';
+        }
+        function fmtK(v) { return '$' + (v / 1000).toFixed(1) + 'K'; }
+        function fmtDate(d) {
+            if (!d) return '';
+            var parts = d.split('-');
+            return 'Dec ' + parseInt(parts[2], 10);
+        }
+
+        function fetchText(url, cb) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) cb(null, xhr.responseText);
+                    else cb(new Error('status ' + xhr.status), null);
+                }
+            };
+            xhr.onerror = function() { cb(new Error('network'), null); };
+            xhr.send();
+        }
+        function fetchJSON(url, cb) {
+            fetchText(url, function(err, txt) {
+                if (err || !txt) return cb(err || new Error('empty'), null);
+                try { cb(null, JSON.parse(txt)); } catch (e) { cb(e, null); }
+            });
+        }
+
+        function loadData() {
+            var stamp = Date.now();
+            var pending = 6;
+            var newState = null, newIdxHist = null, csvLoaded = false;
+
+            function done() {
+                pending--;
+                if (pending > 0) return;
+                // only replace prior state if new fetch succeeded and has data
+                if (newState) state = newState;
+                if (newIdxHist && newIdxHist.series) idxHistCache = newIdxHist;
+                process(state, idxHistCache);
+            }
+
+            fetchJSON('dm_paper/sleeve_state.json?t=' + stamp, function(err, data) { if (data && !err) newState = data; done(); });
+            fetchJSON('market_indices.json?t=' + stamp, function(err, data) { if (data && !err) marketIndices = data; done(); });
+            fetchJSON('index_history.json?t=' + stamp, function(err, data) { if (data && !err && data.series) newIdxHist = data; done(); });
+            fetchJSON('etf_comparison.json?t=' + stamp, function(err, data) { if (data && !err) etfComparison = data; done(); });
+            fetchJSON('live_quotes.json?t=' + stamp, function(err, data) {
+                if (data && data.timestamp && (Date.now() - new Date(data.timestamp).getTime()) < 90000) liveQuotes = data;
+                done();
+            });
+
+            fetchText('dm_paper/sleeve_equity.csv?t=' + stamp, function(err, csv) {
+                var rows = [];
+                if (csv) {
+                    csv.trim().split(/\r?\n/).filter(Boolean).forEach(function(l) {
+                        var p = l.split(',');
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(p[0])) {
+                            var v = parseFloat(p[1]);
+                            if (!isNaN(v)) rows.push({ date: p[0], value: v });
+                        }
+                    });
+                }
+                if (!rows.length && newState && newState.equity) rows = [{ date: newState.last_date || '2026-12-06', value: newState.equity }];
+                if (liveQuotes && liveQuotes.portfolio_value != null && rows.length) {
+                    var today = new Date().toISOString().slice(0, 10);
+                    var last = rows[rows.length - 1];
+                    if (last.date === today) last.value = liveQuotes.portfolio_value;
+                    else rows.push({ date: today, value: liveQuotes.portfolio_value });
+                }
+                if (!rows.length && liveQuotes && liveQuotes.portfolio_value != null) {
+                    rows = [{ date: new Date().toISOString().slice(0, 10), value: liveQuotes.portfolio_value }];
+                }
+                if (rows.length) portfolioData = rows;
+                csvLoaded = true;
+                done();
+            });
+        }
+
+        function process(state, idxHist) {
+            etfHistory = {};
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                etfHistory[sym] = (idxHist && idxHist.series && idxHist.series[sym]) || [];
+                var liveEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
+                var price = liveEntry && liveEntry.current_price != null ? liveEntry.current_price
+                    : (liveEntry && liveEntry.current_value != null ? liveEntry.current_value : null);
+                if (price != null && etfHistory[sym].length) {
+                    var today = new Date().toISOString().slice(0, 10);
+                    var last = etfHistory[sym][etfHistory[sym].length - 1];
+                    if (last.d === today) last.c = price;
+                    else if (today !== last.d) etfHistory[sym].push({ d: today, c: price });
+                }
+            });
+
+            renderEtf();
+            updateStructureTable();
+
+            var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · live data';
+        }
+
+
+
+        function renderEtf() {
+            var range = 'era';
+            var win = etfComparison && etfComparison.windows ? etfComparison.windows[range] : null;
+            if (!win) return;
+
+            var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
+            var returns = { BOT: (win.bot && win.bot.return_pct != null) ? win.bot.return_pct : null };
+            var worst = { BOT: (win.bot && win.bot.worst_day_pct != null) ? win.bot.worst_day_pct : null };
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                returns[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].return_pct != null) ? win.etfs[sym].return_pct : null;
+                worst[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
+            });
+
+            var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
+            var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
+            syms.forEach(function(s, i) {
+                var v = returns[s];
+                var cell = document.getElementById('rowReturn').children[i + 1];
+                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
+                cell.className = (s === 'BOT' && bestReturn != null && v != null && !isNaN(v) && isFinite(v) && v >= bestReturn - 0.001) ? 'winner'
+                    : (v != null && v < 0) ? 'loser'
+                    : 'neutral';
+            });
+            syms.forEach(function(s, i) {
+                var v = worst[s];
+                var cell = document.getElementById('rowWorst').children[i + 1];
+                cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
+                cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
+            });
+        }
+
+        function updateStructureTable() {
+            var fallback = {
+                BOT: {holdings:'Up to 10 + anchor', rebalanced:'Daily', cash_buffer:'Regime-sized', fees:'$0'},
+                MTUM: {holdings:'~125', rebalanced:'Quarterly', cash_buffer:'None', fees:'0.15%'},
+                SPMO: {holdings:'~100', rebalanced:'Semi-annually', cash_buffer:'None', fees:'0.13%'},
+                PDP: {holdings:'~100', rebalanced:'Quarterly', cash_buffer:'None', fees:'0.62%'}
+            };
+            var meta = (etfComparison && etfComparison.structure) ? etfComparison.structure : fallback;
+            var rows = ['holdings', 'rebalanced', 'cash_buffer', 'fees'];
+            var ids = ['rowHoldings', 'rowRebalanced', 'rowCash', 'rowFees'];
+            var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
+            rows.forEach(function(row, ri) {
+                var tr = document.getElementById(ids[ri]);
+                if (!tr) return;
+                syms.forEach(function(s, i) {
+                    var cell = tr.children[i + 1];
+                    var val = (meta[s] && meta[s][row]) || fallback[s][row];
+                    cell.textContent = val;
+                    var wins = row === 'rebalanced' || row === 'cash_buffer' || row === 'fees';
+                    cell.className = (s === 'BOT' && wins) ? 'winner' : 'neutral';
+                });
+            });
+        }
+
+
+
+        loadData();
+        setInterval(function(){ loadData(); }, 120000);
+    </script>
+</body>
+</html>

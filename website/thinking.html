@@ -39,31 +39,30 @@
         h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
         .subtitle { color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem; }
         .logo { display: flex; align-items: center; cursor: pointer; }
-        .logo-wordmark { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+        .logo-wordmark { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
         .logo-wordmark .logo-accent { color: var(--accent-cyan); }
-        .page-title { margin-bottom: 1.25rem; }
         .back-link {
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.75rem;
-            font-weight: 500;
-            padding: 0.4rem 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.35rem 0.65rem;
             border: 1px solid var(--border);
             border-radius: 8px;
+            background: rgba(255,255,255,0.03);
             transition: all 0.2s;
         }
         .back-link:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.03); }
+        .hero { text-align: center; margin: 0 0 1.5rem; }
+        .hero-kicker { color: var(--accent-cyan); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 0.7rem; }
+        .hero-title { font-size: clamp(1.65rem, 6vw, 2.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.35rem; }
+        .hero-subtitle { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.5; max-width: 330px; margin: 0 auto; }
 
         .filters {
             display: flex;
             gap: 0.4rem;
             margin-bottom: 1.25rem;
             flex-wrap: wrap;
-        }
-        @media (max-width: 480px) {
-            .filters { gap: 0.3rem; margin-bottom: 0.9rem; }
-            .filter-chip { font-size: 0.62rem; padding: 0.28rem 0.55rem; }
-            .back-link { font-size: 0.65rem; padding: 0.3rem 0.5rem; }
         }
         .filter-chip {
             background: var(--bg-card);
@@ -164,9 +163,10 @@
             </div>
             <a href="index.html" class="back-link">← Dashboard</a>
         </header>
-        <div class="page-title">
-            <h1>Bot Thinking Log</h1>
-            <div class="subtitle">The Bot's daily record — rank moves, boundary crossings, and the rare decision. Not a recommendation.</div>
+        <div class="hero">
+            <div class="hero-kicker">Bot Thinking Log</div>
+            <h1 class="hero-title">Every decision, recorded.</h1>
+            <div class="hero-subtitle">Rank moves, boundary crossings, and the rare decision — published as they happen.</div>
         </div>
 
         <div class="filters" id="filters">

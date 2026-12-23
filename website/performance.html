@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-no-header-line-v26" content="20261223-v26">
-    <script>(function(){var v='20261223-no-end-labels-v18';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-unified-header-v27" content="20261223-unified-header-v27">
+    <script>(function(){var v='20261223-unified-header-v27';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -127,10 +127,6 @@
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
-        .why-list { list-style: none; padding-left: 0; }
-        .why-list li { position: relative; padding-left: 0.85rem; margin-bottom: 0.7rem; font-size: 0.72rem; line-height: 1.45; }
-        .why-list li strong { display: inline; }
-        .bullet { position: absolute; left: 0; top: 0.35rem; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
 
 
         footer { max-width: 680px; margin: 1.5rem auto 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); text-align: center; color: #9ca3af; font-size: 0.65rem; line-height: 1.5; }
@@ -167,7 +163,6 @@
             .metric-table th:last-child, .metric-table td:last-child { padding-right: 0.25rem; }
             .legend { flex-direction: column; gap: 0.25rem; }
             .legend-item { font-size: 0.62rem; }
-            .why-list li { font-size: 0.68rem; margin-bottom: 0.55rem; }
             .card-title { margin-bottom: 0.5rem; }
         }
     </style>
@@ -179,9 +174,12 @@
             <a class="back-link" href="index.html">← Dashboard</a>
         </header>
 
-        <div class="page-title">Bot vs. ETFs</div>
-        <div class="page-subtitle">How the bot stacks up against momentum factor funds</div>
-        <div class="page-updated" id="pageUpdated" style="font-size:0.65rem;color:#9ca3af;margin-bottom:1rem;">Loading data…</div>
+        <div class="hero">
+            <div class="hero-kicker">Bot vs. ETFs</div>
+            <h1 class="hero-title">How the Bot stacks up.</h1>
+            <div class="hero-subtitle">Momentum-factor funds, side by side, since the sleeve reset.</div>
+        </div>
+        <div class="page-updated" id="pageUpdated" style="font-size:0.65rem;color:#9ca3af;margin-bottom:1rem;text-align:center;">Loading data…</div>
 
         <div class="section-card">
             <div class="card-title">Factor Benchmarks · Since Dec 6</div>
@@ -208,14 +206,7 @@
             </div>
         </div>
 
-        <div class="section-card">
-            <div class="card-title">Why the gap</div>
-            <ul class="why-list">
-                <li><span class="bullet"></span><strong>Concentration.</strong> Up to 10 names, ~90% in semis this month. The funds hold ~100–125 stocks each.</li>
-                <li><span class="bullet"></span><strong>Speed.</strong> The bot re-ranks daily and exits fading leaders. The funds rebalance quarterly or semi-annually.</li>
-                <li><span class="bullet"></span><strong>Defensive buffer.</strong> The bot sat ~50% in cash while the radar was cautious. The funds stay ~100% invested.</li>
-            </ul>
-        </div>
+
 
         <footer>
             For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk ·
