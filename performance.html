@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-unified-header-v28" content="20261223-unified-header-v28">
-    <script>(function(){var v='20261223-unified-header-v28';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-unified-header-v29" content="20261223-unified-header-v29">
+    <script>(function(){var v='20261223-unified-header-v29';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -56,26 +56,29 @@
             background: radial-gradient(ellipse at 50% 0%, rgba(6,182,212,.12), transparent 70%);
             pointer-events: none; z-index: -1;
         }
+        .hero { text-align: center; margin: 0 0 1.25rem; }
+        .hero-kicker { color: var(--cyan); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 0.7rem; }
+        .hero-title { font-size: clamp(1.55rem, 5.5vw, 2.2rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.35rem; }
+        .hero-subtitle { font-size: 0.72rem; color: var(--muted); line-height: 1.5; max-width: 340px; margin: 0 auto; }
 
         .site-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 1.25rem;
-            padding-bottom: 0.75rem;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.75rem;
         }
-        .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; cursor: pointer; }
+        .logo { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; cursor: pointer; }
         .logo span { color: #00d1ff; }
         .back-link {
-            color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.9rem; font-weight: 500;
-            padding: 0.45rem 0.75rem; border: 1px solid rgba(255,255,255,0.14); background: #121212;
+            color: var(--muted); text-decoration: none; font-size: 0.7rem; font-weight: 600;
+            padding: 0.35rem 0.65rem; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.03);
             border-radius: 8px;
         }
+        .back-link:hover { color: #ffffff; border-color: rgba(255,255,255,0.22); }
 
-        .page-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.15rem; }
-        .page-subtitle { font-size: 0.7rem; color: var(--muted); margin-bottom: 1rem; }
+        .page-title, .page-subtitle { display: none; }
 
         .summary-grid {
             display: grid;
