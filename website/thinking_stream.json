@@ -1,12 +1,24 @@
 {
-  "timestamp": "2026-12-22T20:01:05.907372+00:00",
-  "generated_at": "2026-12-22T20:01:05.907372+00:00",
-  "generated_at_ts": 1797969667,
+  "timestamp": "2026-12-23T02:05:14.578123+00:00",
+  "generated_at": "2026-12-23T02:05:14.578123+00:00",
+  "generated_at_ts": 1797991514,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-22",
+      "ts": "2026-12-23T02:02:38.370328+00:00",
+      "et_date": "2026-12-22",
+      "type": "digest",
+      "text": "We trimmed MRNA, AMD, and MU today to keep each position from getting too big while conditions stay cautious. We sold MRVL, WDC, and LITE because they no longer meet our hold criteria, freeing up cash for stronger names. We bought AMCR, BE, DELL, and DD because each one moved into our buy zone. We also added to our short-term Treasury position as a defensive holding. Right now the book is split 22% stocks, 13% short-term Treasuries, and 65.0% cash.",
+      "rule_text": "Dec 22 close: Here's what we did today, and why: trimmed MRNA, FTNT, AMD, PANW, MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also exited MRVL (ranked #16) (50.6007 shares for $8,169) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited WDC (ranked #15) (14.4327 shares for $5,038) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited LITE (ranked #24) (7.6693 shares for $4,851) \u2014 the position is closed out entirely, and that capital moves to stronger candidates. We also bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #8) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #5) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 22% in stocks, 13% in short-term Treasuries (SHY), and 65% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Trimmed positions, sold weak names, bought four new stocks",
+      "stock_pct": 0.5,
+      "cash_pct": 65.04,
+      "gate": "SHY"
+    },
     {
       "id": "boundary-buyzone-2026-12-22-OKTA",
       "ts": "2026-12-22T20:01:05.907372+00:00",
@@ -30,18 +42,6 @@
       "type": "boundary",
       "symbol": "AMD",
       "text": "AMD slipped into the exit buffer at #11 (was #10). Held names leave the basket if they fall past #12."
-    },
-    {
-      "id": "digest-2026-12-22",
-      "ts": "2026-12-22T20:01:05.907372+00:00",
-      "et_date": "2026-12-22",
-      "type": "digest",
-      "text": "We trimmed MRNA, AMD, and MU to keep the book balanced and limit single-stock risk while the market stays fragile. We sold MRVL, WDC, and LITE because each one no longer met our hold criteria. We bought AMCR, BE, DELL, and DD because each one climbed into the top 8 buy zone. The portfolio is now 22% stocks, 13% short-term Treasuries, and 65.2% cash.",
-      "rule_text": "Dec 22 close: Here's what we did today, and why: trimmed MRNA, FTNT, AMD, PANW, MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also exited MRVL (ranked #17) (50.6007 shares for $8,169) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited WDC (ranked #15) (14.4327 shares for $5,038) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited LITE (ranked #24) (7.6693 shares for $4,851) \u2014 the position is closed out entirely, and that capital moves to stronger candidates. We also bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #6) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY and buy OKTA, per the latest after-close review. The book holds 10 names: about 22% in stocks, 13% in short-term Treasuries (SHY), and 65% in cash. The strategy stays defensive until conditions improve.",
-      "headline": "Trimmed MRNA, AMD, MU; sold MRVL, WDC, LITE; bought AMCR, BE, DELL, DD",
-      "stock_pct": 0.35,
-      "cash_pct": 65.15,
-      "gate": "SHY"
     },
     {
       "id": "decision-2026-12-22",
@@ -332,206 +332,6 @@
       "et_date": "2026-12-07",
       "type": "decision",
       "text": "Here's what we did, and why: as part of the monthly portfolio refresh we sold and immediately repurchased AMAT, AMD, AMGN, CSCO, GILD, ILMN, INTC, MRVL, MU, SHY, TXN \u2014 a bookkeeping reset, not a change of view. The book now stands at 11 names."
-    },
-    {
-      "id": "digest-2026-11-04",
-      "ts": "2026-11-04T22:13:02.134367+00:00",
-      "et_date": "2026-11-04",
-      "type": "digest",
-      "text": "AAPL snuck into #10 today, just two spots shy of earning a buy slot. GOOGL, which we already own, slipped to #11 and is now sitting inside the exit buffer, while SBUX climbed to #12 and is quietly making a run at the top 8. AMZN and NVDA both slipped a couple notches and AVGO moved up, but none of it triggered a trade. Still holding 10 names, $73.9K in equity, basically no cash, and the market mood stays risk-on.",
-      "rule_text": "Nov 4 close: AVGO climbed 24\u219219. AMZN slipped 18\u219222. SBUX climbed 15\u219212, 4 spots from the buy line. NVDA slipped 14\u219216. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-11-03",
-      "ts": "2026-11-03T22:13:02.122319+00:00",
-      "et_date": "2026-11-03",
-      "type": "digest",
-      "text": "Not much happened today. AAPL dropped out of the top 10 to #11, so it's no longer near the buy cutoff. GOOGL moved up to #10, which gets it closer to earning a spot but still short of the top 8. We're still holding 10 names, $76.2K in equity, 0.7% cash, and the market mood stays risk-on.",
-      "rule_text": "Nov 3 close: QCOM slipped 19\u219223. MSFT climbed 23\u219220. META climbed 18\u219216. GOOGL climbed 12\u219210. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-11-02",
-      "ts": "2026-11-02T22:13:01.666328+00:00",
-      "et_date": "2026-11-02",
-      "type": "digest",
-      "text": "AAPL cracked the top 10 today, landing at #10, which puts it just two spots shy of earning a buy slot. GILD slipped to #11, so it's hovering right above the exit line but hasn't crossed it. META and NVDA climbed a bit, ADP slid back, but none of it triggered a trade. Still holding 10 names, $73.7K in equity, 0.7% cash, and the market's still risk-on.",
-      "rule_text": "Nov 2 close: META climbed 22\u219218. ADP slipped 19\u219222. NVDA climbed 16\u219214. AAPL climbed 12\u219210, 2 spots from the buy line. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-30",
-      "ts": "2026-10-30T22:13:01.664955+00:00",
-      "et_date": "2026-10-30",
-      "type": "digest",
-      "text": "Monthly review hit today, so we sold REGN and bought AMAT, AMD, AMGN, CSCO, GOOGL, ILMN, INTC, MRVL, MU, and TXN. GOOGL slipped to #11, so it's sitting inside the exit buffer, while GILD climbed to #10 but hasn't crossed the buy line yet. We're still holding 10 names, equity is at $77.0K, cash is 0.6%, and the market stays risk-on.",
-      "rule_text": "Oct 30 close: ADP climbed 24\u219219. SBUX climbed 16\u219214. META slipped 20\u219222. AVGO slipped 23\u219225. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-29",
-      "ts": "2026-10-29T22:13:01.765993+00:00",
-      "et_date": "2026-10-29",
-      "type": "digest",
-      "text": "REGN, which we're holding, slipped past the exit line to #14, so that's a sell signal waiting on the next monthly review. GOOGL climbed into the top 10 at #10 and AAPL moved up to #12, so both are getting close to earning a buy slot but haven't crossed it yet. No trades today. Still holding 10 names, $80.8K in equity, 0.7% cash, and the market's still risk-on.",
-      "rule_text": "Oct 29 close: REGN slipped 10\u219214 \u2014 -1 spots from the exit edge. QCOM climbed 20\u219218. AAPL climbed 14\u219212, 4 spots from the buy line. AVGO slipped 21\u219223. Book: 10 names, cash 0.7%, gate risk-on. Action queued for next execution: sell REGN; buy GOOGL."
-    },
-    {
-      "id": "digest-2026-10-28",
-      "ts": "2026-10-28T22:13:01.557767+00:00",
-      "et_date": "2026-10-28",
-      "type": "digest",
-      "text": "GOOGL dropped to #11, which is the closest thing to action today \u2014 it's knocking on the exit door but hasn't walked through it. META and COST each moved up a few spots, while QCOM and MDLZ lost ground, but none of it changed any decisions. No trades. We're still holding 10 names, $85.9K in equity, 0.6% cash, and the market's still risk-on.",
-      "rule_text": "Oct 28 close: META climbed 23\u219219. QCOM slipped 16\u219220. MDLZ slipped 19\u219222. COST climbed 20\u219218. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-27",
-      "ts": "2026-10-27T22:13:01.804279+00:00",
-      "et_date": "2026-10-27",
-      "type": "digest",
-      "text": "GOOGL jumped into the top 10 at #10 and REGN, which we own, slipped to #11, so both are right up against the decision lines but neither actually crossed them \u2014 no trade today. MDLZ and COST climbed a few spots, while META and AVGO slid back, but none of it changed any buy or sell signals. We're still holding 10 names, $84.4K in equity, barely any cash, and the market is still risk-on.",
-      "rule_text": "Oct 27 close: MDLZ climbed 22\u219219. COST climbed 23\u219220. META slipped 20\u219223. AVGO slipped 19\u219221. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-26",
-      "ts": "2026-10-26T22:13:01.392403+00:00",
-      "et_date": "2026-10-26",
-      "type": "digest",
-      "text": "Slow day on the leaderboard. NVDA slid from 13 to 15, GILD and VRTX each climbed a rung, and MSFT moved up one spot, but it was all middle-of-the-pack noise \u2014 nobody earned a top 8 buy slot or crossed the past-12 exit line. No trades. We're still holding 10 names, $82.1K in equity, 0.7% cash, and risk-on is still the story.",
-      "rule_text": "Oct 26 close: NVDA slipped 13\u219215. VRTX climbed 15\u219214. MSFT climbed 22\u219221. GILD climbed 14\u219213. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-23",
-      "ts": "2026-10-23T22:13:01.840305+00:00",
-      "et_date": "2026-10-23",
-      "type": "digest",
-      "text": "GOOGL slipped out of the top 10 to #11, which was the most interesting move today, but it didn't cross the past-12 exit line and no one earned a top 8 buy slot, so we didn't trade. AMGN climbed to #9, ILMN moved up to #4, and META and CRM each nudged up a rung, but none of it changed any decisions. Book's still 10 names, ~$79.8K in equity, 0.7% cash, and the market stays risk-on.",
-      "rule_text": "Oct 23 close: AMGN climbed 11\u21929. META climbed 20\u219219. ILMN climbed 5\u21924. CRM climbed 25\u219224. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-22",
-      "ts": "2026-10-22T22:13:02.011794+00:00",
-      "et_date": "2026-10-22",
-      "type": "digest",
-      "text": "Nothing budged today \u2014 every stock held its spot on the leaderboard, so no one earned a top 8 buy slot and no one crossed the past-12 exit line. The book stayed put with 10 names, $78.9K in equity, and just 0.7% cash. Market's still risk-on, so we're letting momentum do its thing.",
-      "rule_text": "Oct 22 close: Ranks unchanged across the 25-name universe. Book: 10 names, cash 0.7%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-21",
-      "ts": "2026-10-21T22:13:01.987782+00:00",
-      "et_date": "2026-10-21",
-      "type": "digest",
-      "text": "TXN climbed from #8 to #7, so it's sitting right on the good side of the top 8 buy line, but no new slot opened and nothing triggered. The rest of the shuffling was bottom-half stuff \u2014 CRM fell to #25, MDLZ and COST each moved up a couple rungs \u2014 so the book stayed put with 10 names, $82.7K in equity, and basically no cash. Market's still risk-on.",
-      "rule_text": "Oct 21 close: CRM slipped 22\u219225. MDLZ climbed 23\u219221. COST climbed 25\u219223. TXN climbed 8\u21927. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-20",
-      "ts": "2026-10-20T22:13:01.852977+00:00",
-      "et_date": "2026-10-20",
-      "type": "digest",
-      "text": "All the leaderboard shuffling happened in the bottom half today \u2014 META jumped five spots to #20, MSFT climbed to #21, and MDLZ and COST each slipped a few rungs. None of them are anywhere near the top 8 buy line or the past-12 exit line, so the book sat still and no trades fired. We still have 10 holdings, $81.6K in equity, basically 0.6% cash, and the market's staying risk-on.",
-      "rule_text": "Oct 20 close: META climbed 25\u219220. MSFT climbed 24\u219221. MDLZ slipped 20\u219223. COST slipped 22\u219225. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-19",
-      "ts": "2026-10-19T22:13:01.302040+00:00",
-      "et_date": "2026-10-19",
-      "type": "digest",
-      "text": "CRM saw the biggest leaderboard move today, sliding four spots to #23, while COST, AVGO, and ADP each climbed a few rungs in the bottom half. None of them are close to earning a top 8 spot or falling through the past-12 exit line, so the book sat still and nothing triggered. We finished with $81K in equity, almost no cash on the sidelines, and the market's still in risk-on mode.",
-      "rule_text": "Oct 19 close: CRM slipped 19\u219223. COST climbed 25\u219222. AVGO climbed 21\u219219. ADP climbed 23\u219221. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-16",
-      "ts": "2026-10-16T22:13:01.278840+00:00",
-      "et_date": "2026-10-16",
-      "type": "digest",
-      "text": "Today was a quiet one \u2014 the leaderboard only had a few one-spot shuffles, with NVDA, MSFT, and AMZN each moving up a notch and SBUX sliding down one. None of them are anywhere near the top 8 buy line or the past-12 exit line, so the book stayed put and no trades fired. We closed with 10 holdings, $80.3K in equity, basically 0.6% cash, and the market still feeling risk-on.",
-      "rule_text": "Oct 16 close: NVDA climbed 16\u219215. MSFT climbed 23\u219222. AMZN climbed 18\u219217. SBUX slipped 15\u219216. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-15",
-      "ts": "2026-10-15T22:13:01.931884+00:00",
-      "et_date": "2026-10-15",
-      "type": "digest",
-      "text": "Not much to report today. AVGO and NVDA each climbed a few spots, while COST and META slipped, but none of them are anywhere near the buy line or the exit line. No trades fired, the ten holdings are untouched, and the account closed at $83.1K with basically no cash on the side. Risk-on is still the mood.",
-      "rule_text": "Oct 15 close: AVGO climbed 24\u219221. NVDA climbed 18\u219216. COST slipped 23\u219225. META climbed 25\u219224. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-14",
-      "ts": "2026-10-14T22:13:01.157491+00:00",
-      "et_date": "2026-10-14",
-      "type": "digest",
-      "text": "ILMN climbed another spot to #4, the only leaderboard move that really matters, but it was already inside the top 8 so nothing changes for the book. AVGO, ADP, and MDLZ shuffled around in the middle of the pack, all comfortably away from the buy line and the exit line. No trades fired today, the ten holdings are untouched, and the account closed at $83.9K with barely any cash on the sidelines. Risk-on is still the mood.",
-      "rule_text": "Oct 14 close: AVGO slipped 20\u219224. ADP climbed 24\u219221. MDLZ climbed 21\u219220. ILMN climbed 5\u21924. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-13",
-      "ts": "2026-10-13T22:13:01.372311+00:00",
-      "et_date": "2026-10-13",
-      "type": "digest",
-      "text": "Honestly, today was pretty quiet. NVDA slipped a couple notches, while QCOM and CRM each climbed two, but none of them are close to the buy line or the exit line. No trades went through, the book is unchanged, and we closed at $86.9K with almost no cash sitting idle. The risk-on mood is intact.",
-      "rule_text": "Oct 13 close: QCOM climbed 18\u219216. CRM climbed 21\u219219. NVDA slipped 16\u219218. MSFT climbed 23\u219222. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-12",
-      "ts": "2026-10-12T22:13:02.072372+00:00",
-      "et_date": "2026-10-12",
-      "type": "digest",
-      "text": "GOOGL climbed to #9, one spot below the buy line, so it's the only name close to forcing a decision. VRTX and ILMN also moved up a couple notches, but neither is near a buy or exit line. No trades went through, the ten names in the book stayed put, and we're at $87.2K with basically no cash on the side. Risk-on regime is still in place.",
-      "rule_text": "Oct 12 close: VRTX climbed 15\u219213. MSFT climbed 24\u219223. ILMN climbed 6\u21925. GOOGL climbed 10\u21929, 1 spot from the buy line. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-09",
-      "ts": "2026-10-10T03:20:19.277261+00:00",
-      "et_date": "2026-10-09",
-      "type": "digest",
-      "text": "AAPL was the only real story today, climbing from #15 to #12 and now sitting four spots below the buy line. VRTX slipped the other direction, from #12 to #15, while SBUX and QCOM each inched up a single rung but are still far from any decision line. No trades went through, so the ten names in the book stayed put and we closed at $89.1K with barely any cash on the sidelines. Risk-on regime is unchanged.",
-      "rule_text": "Oct 9 close: AAPL climbed 15\u219212, 4 spots from the buy line. VRTX slipped 12\u219215. SBUX climbed 14\u219213. QCOM climbed 19\u219218. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-08",
-      "ts": "2026-10-08T22:13:01.852462+00:00",
-      "et_date": "2026-10-08",
-      "type": "digest",
-      "text": "It was a quiet session with no trades and only small shuffles on the leaderboard. MSFT, MDLZ, and COST each moved a single rung, but all three sit well outside the buy and exit zones, so none of them are forcing a decision. We closed at $88.8K with the book essentially full and the risk-on regime unchanged.",
-      "rule_text": "Oct 8 close: MSFT climbed 25\u219224. MDLZ climbed 22\u219221. COST slipped 21\u219222. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-07",
-      "ts": "2026-10-07T22:13:01.219016+00:00",
-      "et_date": "2026-10-07",
-      "type": "digest",
-      "text": "The book stood still today even as the leaderboard kept moving. AMGN dropped three rungs to #11 and is now inside the exit buffer. GOOGL climbed into the top 10 at #10, still two spots shy of earning a seat. We ended at $91.2K, nearly fully invested, with the risk-on backdrop still in place.",
-      "rule_text": "Oct 7 close: AMGN slipped 8\u219211 \u2014 2 spots from the exit edge. SBUX climbed 16\u219214. QCOM climbed 21\u219219. CRM slipped 18\u219220. Book: 10 names, cash 0.5%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-06",
-      "ts": "2026-10-06T22:13:01.212492+00:00",
-      "et_date": "2026-10-06",
-      "type": "digest",
-      "text": "Nothing triggered a trade today, so our ten names stayed put while the leaderboard shifted around them. TXN climbed two spots to #9 and is now one rung below the buy line, while VRTX moved up to #12 but still has four spots to climb before it earns a seat. GOOGL slipped to #11, one spot above the exit line, so no sale was triggered. We closed at $91.5K with barely half a percent in cash, and the risk-on setting hasn't changed.",
-      "rule_text": "Oct 6 close: PAYX slipped 20\u219223. TXN climbed 11\u21929. VRTX climbed 13\u219212, 4 spots from the buy line. QCOM climbed 22\u219221. Book: 10 names, cash 0.5%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-05",
-      "ts": "2026-10-05T22:13:01.201276+00:00",
-      "et_date": "2026-10-05",
-      "type": "digest",
-      "text": "The leaderboard stayed busy even though the book didn\u2019t trade. GOOGL climbed to #10, now just two spots below the buy line, while TXN slipped to #11 and is sitting inside the exit buffer. VRTX also lost ground, falling from #11 to #13, so it will need to rebuild momentum before it can challenge for a seat. We ended the day at $91.4K with essentially no cash and the risk-on regime still intact.",
-      "rule_text": "Oct 5 close: PAYX climbed 22\u219220. GOOGL climbed 12\u219210, 2 spots from the buy line. VRTX slipped 11\u219213. QCOM slipped 20\u219222. Book: 10 names, cash 0.5%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-02",
-      "ts": "2026-10-02T22:13:01.693919+00:00",
-      "et_date": "2026-10-02",
-      "type": "digest",
-      "text": "A quiet day on the book, and we'll take it \u2014 no trades, no drama, just the leaderboard reshuffling around us. VRTX, which was knocking on the door yesterday, slipped back to number eleven and will have to earn its spot another time, while TXN climbed to ten and put a little more breathing room between itself and the exit line. PEP gave up a couple of rungs further down the board, but none of it touched our ten names. We closed at $90.9K, essentially fully invested, with the risk-on backdrop still in place.",
-      "rule_text": "Oct 2 close: PEP slipped 22\u219224. TXN climbed 11\u219210. QCOM climbed 21\u219220. PAYX climbed 23\u219222. Book: 10 names, cash 0.5%, gate risk-on. No action: nothing crossed a decision boundary."
-    },
-    {
-      "id": "digest-2026-10-01",
-      "ts": "2026-10-02T05:24:24.147430+00:00",
-      "et_date": "2026-10-01",
-      "type": "digest",
-      "text": "We opened October with our scheduled monthly review, selling MNST and rebuilding the $90K book around the ten names currently leading the momentum board. VRTX is closing in on the buy line after jumping to number ten, while TXN is hanging on at eleven, just inside the exit buffer, and kept its seat in today\u2019s reshuffle. We\u2019re nearly fully invested with under one percent in cash and the portfolio is back to ten names.",
-      "rule_text": "Oct 1 close: VRTX climbed 12\u219210, 2 spots from the buy line. PAYX climbed 24\u219223. COST climbed 21\u219220. TXN slipped 10\u219211 \u2014 2 spots from the exit edge. Book: 10 names, cash 0.6%, gate risk-on. No action: nothing crossed a decision boundary."
     }
   ]
 }

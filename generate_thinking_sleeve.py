@@ -50,7 +50,7 @@ DIARY_REPO = BASE / "website" / "diary.json"
 DIARY_WEB = WEB / "diary.json"
 
 ERA = "sleeve-v2"
-SLEEVE_ERA_START = "2026-09-28"  # paper account migrated to the momentum sleeve
+SLEEVE_ERA_START = "2026-12-06"  # sleeve-v2 daily-momentum era start (first trades Mon Dec 7)
 BUY_LINE = 8
 EXIT_LINE = 12
 TOP_N = 10
@@ -280,6 +280,9 @@ def main() -> None:
         meta = {"era": ERA, "last_gate": None}
     else:
         entries = stream.get("entries", [])
+        # Drop any legacy entries that pre-date the sleeve-v2 era; they may
+        # have crept back in via a restored file or missing era reset.
+        entries = [e for e in entries if (e.get("et_date") or SLEEVE_ERA_START) >= SLEEVE_ERA_START]
 
     existing_ids = {e.get("id") for e in entries}
     new_entries = []
