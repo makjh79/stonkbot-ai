@@ -8,7 +8,7 @@ import json
 import os
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List
 
@@ -126,7 +126,26 @@ def main():
         except Exception:
             pass
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # The "last_date" should track the last completed US market close (ET),
+    # not the UTC calendar date. After midnight UTC but before 16:00 ET, the
+    # last close is still the previous trading day. This keeps sleeve_state.json
+    # aligned with dm_tracker.py and the narrative pipeline, which describe the
+    # last close. Weekends/holidays roll back to the most recent trading day.
+    et = timezone(timedelta(hours=-4))
+    now_et = datetime.now(timezone.utc).astimezone(et)
+    if now_et.weekday() >= 5:
+        # Weekend: roll back to Friday
+        days_back = now_et.weekday() - 4
+    elif now_et.hour < 16:
+        # Pre-market / intraday: last close was yesterday (or prior trading day)
+        days_back = 1
+    else:
+        days_back = 0
+    last_close_et = now_et - timedelta(days=days_back)
+    # Skip weekends/holidays if the calculated day lands on Sat/Sun
+    while last_close_et.weekday() >= 5:
+        last_close_et -= timedelta(days=1)
+    last_date = last_close_et.strftime("%Y-%m-%d")
 
     # Determine last executed rebalance from log if available.
     last_rebalance_at = prev_state.get("last_rebalance_at")
@@ -146,7 +165,8 @@ def main():
         "inception": prev_state.get("inception", "2026-08-24"),
         "era_start": prev_state.get("era_start", "2026-09-29"),
         "era_baseline": prev_state.get("era_baseline", 87708.12),
-        "last_date": today,
+        "last_date": last_date,
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "last_signal_month": prev_state.get("last_signal_month"),
         "last_rebalance_at": last_rebalance_at,
         "gate": prev_state.get("gate", "QQQ"),
@@ -158,18 +178,18 @@ def main():
     # Append equity history
     hist_path = BASE / "sleeve_equity.csv"
     summary = "|".join(f"{s}:{v:.2f}" for s, v in sorted(holdings.items(), key=lambda x: -x[1])[:5])
-    line = f"{today},{equity:.2f},{summary}\n"
+    line = f"{last_date},{equity:.2f},{summary}\n"
     if hist_path.exists():
         existing = hist_path.read_text()
         if not existing.endswith("\n"):
             existing += "\n"
         # avoid duplicate date
-        if f"{today}," not in existing:
+        if f"{last_date}," not in existing:
             atomic_write(hist_path, existing + line)
         else:
             # replace last line for today
             lines = existing.strip().split("\n")
-            lines = [l for l in lines if not l.startswith(today + ",")]
+            lines = [l for l in lines if not l.startswith(last_date + ",")]
             lines.append(line.strip())
             atomic_write(hist_path, "\n".join(lines) + "\n")
     else:

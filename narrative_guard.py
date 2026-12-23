@@ -257,7 +257,10 @@ def output_predates_source(output_path: str | Path, source_paths: list[str | Pat
         data = _read_json(src)
         if not data:
             continue
-        src_ts = data.get("timestamp") or data.get("last_date") or data.get("date")
+        # Prefer semantic data date over file-write timestamp. A state file
+        # written at 02:00 UTC may carry last_date=previous close; narratives
+        # for that close are not stale just because the file was touched.
+        src_ts = data.get("last_date") or data.get("date") or data.get("timestamp")
         if not src_ts:
             continue
         try:
