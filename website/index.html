@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-video-cta-v120" content="20261223-video-cta-v120">
-    <script>(function(){var v='20261223-video-cta-v120';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261223-video-cta-v121" content="20261223-video-cta-v121">
+    <script>(function(){var v='20261223-video-cta-v121';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3935,21 +3935,14 @@
             .hero-hook-tagline{font-size:clamp(1.05rem, 3.2vw, 1.55rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15;color:#ffffff;margin:0 auto;max-width:100%;text-wrap:balance;}
             .hero-hook-tagline .accent{color:var(--cyan);text-shadow:0 0 18px rgba(0,217,255,0.18);}
             @media (min-width: 768px) { .hero-hook-tagline{font-size:clamp(1.15rem, 2.6vw, 1.55rem);} .tagline-br { display: none; } /* desktop: one full-width line */ }
-            .hero-cta-wrap{margin-top:0.55rem;display:flex;justify-content:center;}
+            .hero-cta-wrap{margin-top:0.5rem;display:flex;justify-content:center;}
             .hero-cta{
-                display:inline-flex;align-items:center;gap:0.45rem;
-                color:var(--text-secondary);font-size:0.72rem;font-weight:600;
-                text-decoration:none;padding:0.32rem 0.75rem 0.32rem 0.55rem;
-                border:1px solid var(--border);border-radius:999px;
-                background:rgba(255,255,255,0.03);transition:all .2s ease;
-                cursor:pointer;
+                display:inline-flex;align-items:center;gap:0.35rem;
+                color:var(--cyan);font-size:0.7rem;font-weight:600;
+                text-decoration:none;cursor:pointer;transition:opacity .2s ease;
             }
-            .hero-cta:hover{color:var(--cyan);border-color:rgba(0,217,255,0.35);background:rgba(0,217,255,0.06);}
-            .hero-cta .play-chip{
-                width:18px;height:18px;border-radius:50%;background:var(--cyan);
-                display:flex;align-items:center;justify-content:center;flex-shrink:0;
-            }
-            .hero-cta .play-chip svg{width:8px;height:8px;fill:#000;margin-left:1px;}
+            .hero-cta:hover{opacity:0.8;}
+            .hero-cta svg{width:12px;height:12px;fill:var(--cyan);flex-shrink:0;}
             .video-modal{
                 position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);
                 display:none;align-items:center;justify-content:center;padding:1rem;z-index:2000;
