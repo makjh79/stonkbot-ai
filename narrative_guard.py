@@ -675,6 +675,25 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         rt = _detect_trade_round_trips(trades)
         if rt:
             warnings.append(f"same-day round-trip trades detected: {', '.join(rt)}")
+            # Guard the thinking digest: if a same-day reversal symbol is only described
+            # as a sale in the latest digest, the narrative is misleading.
+            if thinking:
+                latest_digest = next((e for e in sorted(thinking.get("entries", []),
+                                                        key=lambda x: str(x.get("ts", "")),
+                                                        reverse=True)
+                                      if e.get("type") == "digest"), None)
+                if latest_digest:
+                    digest_text = (latest_digest.get("text") or "").lower()
+                    for sym in rt:
+                        # Flag if the digest mentions the exit side without any buy/add/reversal framing.
+                        exit_terms = (f"sold {sym.lower()}", f"exited {sym.lower()}",
+                                      f"trimmed {sym.lower()}")
+                        add_terms = (f"bought {sym.lower()}", f"added to {sym.lower()}",
+                                     f"reversal", f"bought and then")
+                        has_exit = any(t in digest_text for t in exit_terms)
+                        has_add = any(t in digest_text for t in add_terms)
+                        if has_exit and not has_add:
+                            warnings.append(f"thinking digest may misrepresent {sym} round-trip as a simple exit")
 
     return {
         "ok": not failures,

@@ -50,6 +50,7 @@ DIARY_REPO = BASE / "website" / "diary.json"
 DIARY_WEB = WEB / "diary.json"
 
 ERA = "sleeve-v2"
+NOTE_VERSION = 2  # bump when trade-narration logic changes enough to invalidate old digests
 SLEEVE_ERA_START = "2026-12-06"  # sleeve-v2 daily-momentum era start (first trades Mon Dec 7)
 BUY_LINE = 8
 EXIT_LINE = 12
@@ -97,7 +98,7 @@ How the strategy works (never name indicators): 25 stocks are ranked by momentum
 Today's facts ({facts['label']} close):
 - Book: {facts['n_held']} names, equity ${facts['equity_k']}. Current allocation: {facts['stk_pct']}% stocks, {facts['shy_pct']}% short-term Treasuries (SHY), {facts['cash_pct']}% cash. Use these exact numbers when you describe how the book is split — never round them into words like 'half', 'mostly', or 'the rest'.
 - Market posture: {facts['posture']} The target stock sleeve is {facts['stock_pct']} of the book. {facts['gate_note']} Do not describe the portfolio as defensive unless the posture says defensive.
-- Trades executed today, with reasons and ranks: {facts['trades'] or 'none'} (a symbol listed as both sold and bought today was sold and re-entered in the same session — narrate it once as a same-day reset, never as two separate decisions; and never say new buys are on hold or paused when buys appear in this list)
+- Trades executed today, with reasons and ranks: {facts['trades'] or 'none'} (a symbol listed as both sold and bought today falls into one of two cases: if the sell is much larger than the buy or the symbol is no longer held, it is a SAME-DAY REVERSAL — the bot added then fully exited in one session, so narrate it once and explain the reversal; if the sell and buy are roughly equal, it is a bookkeeping refresh — narrate it once as a same-day reset, never as two separate decisions; and never say new buys are on hold or paused when buys appear in this list)
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
@@ -202,6 +203,37 @@ def _trade_ctx(rec: dict) -> str:
     q = fmt_qty(rec["qty"])
     sh = "share" if rec["qty"] == 1 else "shares"
     return f"{q} {sh} for ${rec['total']:,.0f}"
+
+
+def _classify_round_trips(
+    day_trades: dict,
+    current_holdings: dict,
+    qty_threshold: float = 0.05,
+) -> tuple[set[str], set[str]]:
+    """Split same-day BUY+SELL symbols into (reversals, refreshes).
+
+    A reversal = the bot added to a name and then liquidated the whole position
+    (or sold materially more than it bought) later the same day. These should be
+    narrated as one decision: a same-day flip from adding to exiting.
+
+    A refresh = roughly equal-sized sell and repurchase, typically a monthly
+    rebalancing bookkeeping reset. These are narrated once as a reset.
+    """
+    reversal_syms = set()
+    refresh_syms = set()
+    for sym, buy_rec in day_trades.get("BUY", {}).items():
+        sell_rec = day_trades.get("SELL", {}).get(sym)
+        if not sell_rec:
+            continue
+        buy_qty = float(buy_rec.get("qty") or 0)
+        sell_qty = float(sell_rec.get("qty") or 0)
+        # If the sell is bigger than the buy OR the symbol is no longer held,
+        # it's an add-then-exit reversal, not a refresh.
+        if sell_qty > buy_qty * (1 + qty_threshold) or not current_holdings.get(sym):
+            reversal_syms.add(sym)
+        else:
+            refresh_syms.add(sym)
+    return reversal_syms, refresh_syms
 
 
 def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | None = None, full_exit: bool = False) -> str:
@@ -429,19 +461,38 @@ def main() -> None:
     # pairs and classify adds vs new entries from prior trade history.
     trades_today = by_day.get(today)
     trade_bits = []
+    reversal_today = []
     refresh_today = []
     adds_today = []
     new_entries_today = []
     if trades_today:
         out_set = set(signal.get("outgoing") or [])
         inc_set = set(signal.get("incoming") or [])
-        refresh_today = sorted(set(trades_today["SELL"]) & set(trades_today["BUY"]))
+        _cur_holdings = state.get("holdings", {})
+        reversal_today, refresh_today_raw = _classify_round_trips(trades_today, _cur_holdings)
+        reversal_today = sorted(reversal_today)
+        refresh_today = sorted(refresh_today_raw)
+        if reversal_today:
+            reversal_bits = []
+            for sym in reversal_today:
+                buy_rec = trades_today["BUY"][sym]
+                sell_rec = trades_today["SELL"][sym]
+                pct_match = re.search(r"([+-]?\d+\.?\d*)%", sell_rec.get("reason", ""))
+                pct = pct_match.group(1) + "%" if pct_match else None
+                add_time = "earlier in the day"
+                exit_time = "later in the day"
+                line = (f"the bot added to {sym} ({_trade_ctx(buy_rec)}) and then "
+                        f"exited the full position ({_trade_ctx(sell_rec)})")
+                if pct:
+                    line += f" at {pct}"
+                line += " — a same-day reversal, not two separate decisions"
+                reversal_bits.append(line)
+            trade_bits.append("Reversal: " + "; ".join(reversal_bits))
         if refresh_today:
             trade_bits.append("sold and re-entered " + ", ".join(refresh_today) +
                               " during the same session — a same-day position reset, not a change of view")
-        _cur_holdings = state.get("holdings", {})
         for sym, rec in trades_today["SELL"].items():
-            if sym in refresh_today:
+            if sym in reversal_today or sym in refresh_today:
                 continue
             # Full exit = sold today and no remaining position in current state.
             _full = not _cur_holdings.get(sym)
@@ -453,20 +504,40 @@ def main() -> None:
             if d < today:
                 prior_buy_syms.update(grp["BUY"].keys())
         for sym, rec in trades_today["BUY"].items():
-            if sym in refresh_today:
+            if sym in reversal_today or sym in refresh_today:
                 continue
             trade_bits.append(advisor_buy(sym, rec, inc_set, by_sym.get(sym)))
             (adds_today if sym in prior_buy_syms else new_entries_today).append(sym)
     # ---- deterministic day-note builder --------------------------------------
-    def _summarize_trades(sell_recs, buy_recs, out_set, inc_set, refresh_syms):
-        """Return a concise, non-repetitive trade summary. Same-day sell+buy
-        pairs (refresh_syms) are narrated once, not as contradictory stories."""
+    def _summarize_trades(sell_recs, buy_recs, out_set, inc_set, refresh_syms, reversal_syms):
+        """Return a concise, non-repetitive trade summary.
+
+        Same-day sell+buy pairs fall into two buckets:
+        - reversals: bot added then fully exited the same day (narrate once as a reversal)
+        - refreshes: roughly equal sell+repurchase bookkeeping reset
+        """
         _cur_holdings = state.get("holdings", {})
         sell_items = [(sym, advisor_sell(sym, rec, out_set, by_sym.get(sym), full_exit=not _cur_holdings.get(sym)))
-                      for sym, rec in sell_recs.items() if sym not in refresh_syms]
+                      for sym, rec in sell_recs.items() if sym not in refresh_syms and sym not in reversal_syms]
         buys = [advisor_buy(sym, rec, inc_set, by_sym.get(sym))
-                for sym, rec in buy_recs.items() if sym not in refresh_syms]
+                for sym, rec in buy_recs.items() if sym not in refresh_syms and sym not in reversal_syms]
         parts = []
+        if reversal_syms:
+            for sym in sorted(reversal_syms):
+                buy_rec = buy_recs.get(sym) or sell_recs.get(sym, {})
+                sell_rec = sell_recs.get(sym) or {}
+                buy_rec = buy_rec if buy_rec.get("action") == "BUY" else buy_recs.get(sym, sell_rec)
+                # recover actual buy rec from today trades
+                buy_rec = trades_today.get("BUY", {}).get(sym, buy_rec)
+                sell_rec = trades_today.get("SELL", {}).get(sym, sell_rec)
+                pct_match = re.search(r"([+-]?\d+\.?\d*)%", sell_rec.get("reason", ""))
+                pct = pct_match.group(1) + "%" if pct_match else None
+                line = (f"added to {sym} ({_trade_ctx(buy_rec)}) and then "
+                        f"exited the full position ({_trade_ctx(sell_rec)})")
+                if pct:
+                    line += f" at {pct}"
+                line += " — a same-day reversal, not two separate decisions"
+                parts.append(line)
         if refresh_syms:
             parts.append("sold and re-entered " + ", ".join(sorted(refresh_syms)) +
                          " during the same session — a same-day position reset, not a change of view")
@@ -490,7 +561,7 @@ def main() -> None:
         return "Here's what we did today, and why: " + ". We also ".join(parts) + "."
 
     trades_txt = "; ".join(trade_bits)
-    trade_summary = _summarize_trades(trades_today["SELL"], trades_today["BUY"], out_set, inc_set, set(refresh_today)) if trades_today else "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
+    trade_summary = _summarize_trades(trades_today["SELL"], trades_today["BUY"], out_set, inc_set, set(refresh_today), set(reversal_today)) if trades_today else "No trades today — nothing crossed a decision boundary, and quiet days are part of the plan."
 
     parts = [f"{label} close: "]
     parts.append(trade_summary + " ")
@@ -532,13 +603,15 @@ def main() -> None:
     posture_word = "defensive" if stock_pct < 0.55 else ("balanced" if stock_pct < 0.70 else "accumulate")
     if trades_today and (trades_today["SELL"] or trades_today["BUY"]):
         _bits = []
-        _exits = sorted(set(trades_today["SELL"]) - set(refresh_today))
+        _exits = sorted(set(trades_today["SELL"]) - set(refresh_today) - set(reversal_today))
         if new_entries_today and adds_today:
             _bits.append(f"added {len(new_entries_today)} names, topped up {len(adds_today)}")
         elif new_entries_today:
             _bits.append(f"added {len(new_entries_today)} names")
         elif adds_today:
             _bits.append(f"topped up {len(adds_today)} names")
+        if reversal_today:
+            _bits.append("reversed " + "/".join(reversal_today))
         if refresh_today and not (new_entries_today or adds_today):
             _bits.append("reset " + "/".join(refresh_today))
         if _exits:
@@ -561,6 +634,9 @@ def main() -> None:
         if old_cash_pct is not None and abs(float(old_cash_pct) - cash_pct) > 3:
             digest_stale = True
             print(f"[thinking-sleeve] digest cash_pct changed {float(old_cash_pct):.1f} -> {cash_pct:.1f}; regenerating")
+        if existing_digest.get("note_version") != NOTE_VERSION:
+            digest_stale = True
+            print(f"[thinking-sleeve] digest note_version {existing_digest.get('note_version')} != {NOTE_VERSION}; regenerating")
         alloc_issue = thinking_allocation_issue(existing_digest.get("text", ""), stk_pct, shy_pct, cash_pct)
         if alloc_issue:
             digest_stale = True
@@ -618,6 +694,7 @@ def main() -> None:
             e["stock_pct"] = round(stock_pct, 4)
             e["cash_pct"] = round(cash_pct, 2)
             e["gate"] = gate
+            e["note_version"] = NOTE_VERSION
 
     n_trades_today = len(trades_today["BUY"]) + len(trades_today["SELL"]) if trades_today else 0
     write_diary(note_text, today, now_iso, n_trades_today, equity, cash_pct)
