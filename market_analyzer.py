@@ -1407,14 +1407,15 @@ MACRO_CALENDAR: List[Dict] = [
     {"date": "2026-12-23", "label": "PCE inflation", "type": "data"},
 
     # 2027 events (official release schedules as of Dec 2026)
-    {"date": "2027-01-08", "label": "FOMC minutes", "type": "fomc"},
-    {"date": "2027-01-09", "label": "Nonfarm payrolls", "type": "data"},
+    {"date": "2027-01-07", "label": "FOMC minutes", "type": "fomc"},
+    {"date": "2027-01-08", "label": "Nonfarm payrolls", "type": "data"},      # BLS: Dec 2026 jobs, first Friday
     {"date": "2027-01-13", "label": "CPI inflation", "type": "data"},      # BLS: Dec 2026 CPI
     {"date": "2027-01-15", "label": "Retail sales", "type": "data"},
     {"date": "2027-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
     {"date": "2027-01-28", "label": "FOMC press conference", "type": "fomc"},
-    {"date": "2027-01-28", "label": "PCE inflation", "type": "data"},      # BEA: Dec 2026 PCE + Q4 GDP advance
-    {"date": "2027-02-06", "label": "Nonfarm payrolls", "type": "data"},
+    {"date": "2027-01-29", "label": "PCE inflation", "type": "data"},      # BEA: Dec 2026 PCE
+    {"date": "2027-01-30", "label": "Q4 2026 GDP advance", "type": "data"},  # BEA: advance GDP
+    {"date": "2027-02-05", "label": "Nonfarm payrolls", "type": "data"},  # BLS: Jan 2027 jobs, first Friday
     {"date": "2027-02-11", "label": "CPI inflation", "type": "data"},      # BLS: Jan 2027 CPI
 ]
 
