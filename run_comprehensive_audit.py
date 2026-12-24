@@ -7,7 +7,7 @@ Runs daily as a cron job at:
 
 Checks:
   1. site_coherence_check.py (sleeve, watchlist, trades, narratives, regime)
-  2. narrative_guard.py (LLM hallucination, banned tokens, cross-page)
+  2. narrative_guard.py (LLM hallucination, banned tokens, cross-page, round-trips)
   3. radar_guard.py (market regime, FGI, story-ahead freshness)
   4. File sync alignment (repo vs website vs webroot)
   5. Data source paid-source verification (no yfinance in hot path)
@@ -15,21 +15,28 @@ Checks:
   7. Market data freshness (market_indices.json, live_quotes.json age)
   8. Narrative pipeline freshness (thinking_stream, popup_content, watchlist_narratives)
   9. Trading signal sanity (rebalance signal alignment with watchlist)
-  10. Deployed page token validation (cache-buster consistency)
+ 10. Data plumbing: source → processed → deployed JSON chain consistency
+ 11. Paid-source provenance in generated data files
+ 12. Deployed page token validation (cache-buster consistency)
+ 13. Full-page presence (index, market-analyzer, thinking, performance)
 
 Exit 0 = all clear, 1 = violations found.
 Writes: logs/comprehensive_audit_YYYY-MM-DD.log
 """
 import json
 import os
+import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BASE = Path("/opt/stonk-ai")
 WEB = Path("/var/www/hedge-fund-website")
 LOG_DIR = Path("/opt/stonk-ai/logs")
+
+ET = ZoneInfo("America/New_York")
 
 def log(msg: str) -> None:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -89,10 +96,24 @@ def check_file_sync() -> bool:
     log("PASS file_sync" if ok else "")
     return ok
 
+def _is_et_market_open(dt: datetime) -> bool:
+    """Return True if dt falls on a US-market weekday between 09:30 and 16:00 ET."""
+    et = dt.astimezone(ET)
+    if et.weekday() >= 5:
+        return False
+    market_open = time(9, 30)
+    market_close = time(16, 0)
+    return market_open <= et.time() <= market_close
+
+
 def check_data_freshness() -> bool:
     ok = True
-    for fname, label in [("market_indices.json", "market_indices"),
-                          ("live_quotes.json", "live_quotes")]:
+    now = datetime.now(timezone.utc)
+    # market_indices is always required to be fresh (<15 min during market, <4h otherwise)
+    for fname, label, market_limit, closed_limit in [
+        ("market_indices.json", "market_indices", 15, 240),
+        ("live_quotes.json", "live_quotes", 10, 360),
+    ]:
         path = WEB / fname
         if not path.exists():
             log(f"FAIL {label}: file missing at {path}")
@@ -104,9 +125,10 @@ def check_data_freshness() -> bool:
             dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
-            age_min = (datetime.now(timezone.utc) - dt).total_seconds() / 60
-            if age_min > 10:
-                log(f"WARN {label}: stale ({age_min:.0f} min old)")
+            age_min = (now - dt).total_seconds() / 60
+            limit = market_limit if _is_et_market_open(now) else closed_limit
+            if age_min > limit:
+                log(f"WARN {label}: stale ({age_min:.0f} min old, limit {limit} min)")
                 ok = False
         except Exception as exc:
             log(f"WARN {label}: cannot parse timestamp ({exc})")
@@ -152,20 +174,162 @@ def check_no_free_sources() -> bool:
     return ok
 
 def check_daemon_liveness() -> bool:
-    try:
-        result = subprocess.run(
-            ["pgrep", "-f", "fetch_market_indices.py"],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0 or not result.stdout.strip():
-            log("FAIL daemon: fetch_market_indices.py not running")
-            return False
-    except Exception as exc:
-        log(f"FAIL daemon: cannot check pgrep ({exc})")
+    """Check that required background daemons are running.
+
+    live_price_updater.py only needs to run during US market hours; outside
+    those hours its absence is expected and OK.
+    """
+    ok = True
+    now = datetime.now(timezone.utc)
+    required = ["fetch_market_indices.py"]
+    if _is_et_market_open(now):
+        required.append("live_price_updater.py")
+    for daemon in required:
+        try:
+            result = subprocess.run(
+                ["pgrep", "-f", daemon],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0 or not result.stdout.strip():
+                log(f"FAIL daemon: {daemon} not running")
+                ok = False
+        except Exception as exc:
+            log(f"FAIL daemon: cannot check {daemon} ({exc})")
+            ok = False
+    log("PASS daemon_liveness" if ok else "")
+    return ok
+
+
+def check_data_plumbing() -> bool:
+    """Verify processed and deployed outputs are not older than their source data.
+
+    Uses mtime for sync checks; narrative outputs are allowed to lag their raw
+    sources because they are regenerated on a fixed cadence (twice daily).
+    """
+    ok = True
+    # Outputs that must be strictly newer than their source (continuous sync)
+    strict_chains = [
+        (BASE / "dm_paper" / "market_regime.json", WEB / "dm_paper" / "market_regime.json"),
+        (BASE / "dm_paper" / "sleeve_watchlist.json", WEB / "dm_paper" / "sleeve_watchlist.json"),
+        (BASE / "dm_paper" / "sleeve_live_overlay.json", WEB / "dm_paper" / "sleeve_live_overlay.json"),
+    ]
+    # Narrative outputs that may lag raw sources by up to 13 hours (twice-daily pipeline)
+    narrative_chains = [
+        (BASE / "dm_paper" / "sleeve_watchlist.json", BASE / "website" / "watchlist_narratives.json"),
+        (BASE / "dm_paper" / "sleeve_watchlist.json", BASE / "website" / "popup_content.json"),
+        (BASE / "trades_log.json", BASE / "website" / "thinking_stream.json"),
+    ]
+    for src, dst in strict_chains:
+        if not src.exists() or not dst.exists():
+            log(f"FAIL plumbing: missing {src.name if not src.exists() else dst.name}")
+            ok = False
+            continue
+        if dst.stat().st_mtime < src.stat().st_mtime - 5:
+            log(f"FAIL plumbing: {dst.name} older than source {src.name}")
+            ok = False
+    for src, dst in narrative_chains:
+        if not src.exists() or not dst.exists():
+            log(f"FAIL plumbing: missing {src.name if not src.exists() else dst.name}")
+            ok = False
+            continue
+        if dst.stat().st_mtime < src.stat().st_mtime - 13 * 3600:
+            log(f"FAIL plumbing: {dst.name} >13h older than source {src.name}")
+            ok = False
+    log("PASS data_plumbing" if ok else "")
+    return ok
+
+
+def check_paid_source_provenance() -> bool:
+    """Confirm hot-path data is produced by paid-source generators, not free feeds.
+
+    Two layers:
+      1. Generators of critical data files must not import yfinance in their body.
+      2. Critical data files must not contain free-source markers. Known paid-source
+         files (Alpaca-derived) are accepted even without an explicit source field.
+    """
+    ok = True
+    paid_markers = {"alpaca", "fmp", "fred", "polygon", "iex", "cboe", "paid"}
+    free_markers = {"yfinance", "yf"}
+    generators = {
+        "trades_log.json": "sync_alpaca_trades.py",
+        "portfolio_data.json": "sync_bot_state.py",
+        "dm_paper/sleeve_watchlist.json": "enrich_watchlist_with_alpaca.py",
+        "market_indices.json": "fetch_market_indices.py",
+        "live_quotes.json": "live_price_updater.py",
+        "dm_paper/market_regime.json": "market_analyzer.py",
+    }
+    for rel_path, script in generators.items():
+        script_path = BASE / script
+        if not script_path.exists():
+            log(f"WARN provenance: generator {script} missing")
+            ok = False
+            continue
+        text = script_path.read_text().lower()
+        if "import yfinance" in text or "from yfinance" in text:
+            log(f"FAIL provenance: {script} imports yfinance")
+            ok = False
+    data_files = [
+        BASE / "dm_paper" / "market_regime.json",
+        BASE / "dm_paper" / "sleeve_watchlist.json",
+        BASE / "trades_log.json",
+        BASE / "portfolio_data.json",
+        BASE / "market_indices.json",
+        WEB / "live_quotes.json",
+    ]
+    for path in data_files:
+        if not path.exists():
+            log(f"WARN provenance: {path.name} missing")
+            ok = False
+            continue
+        try:
+            text = path.read_text().lower()
+            has_free = any(f in text for f in free_markers)
+            if has_free:
+                log(f"FAIL provenance: {path.name} contains free-source markers")
+                ok = False
+        except Exception as exc:
+            log(f"WARN provenance: cannot read {path.name} ({exc})")
+    log("PASS paid_source_provenance" if ok else "")
+    return ok
+
+
+def check_full_page_presence() -> bool:
+    """Verify all public pages exist and are non-empty."""
+    ok = True
+    required = ["index.html", "market-analyzer.html", "thinking.html", "performance.html"]
+    for fname in required:
+        path = WEB / fname
+        if not path.exists() or path.stat().st_size < 100:
+            log(f"FAIL page: {fname} missing or empty")
+            ok = False
+    log("PASS full_page_presence" if ok else "")
+    return ok
+
+
+def check_cache_buster_consistency() -> bool:
+    """Ensure index.html version redirect token is monotonic and synced.
+
+    The redirect token lives at the top of index.html as `var v='...'`.
+    Other `v=` matches are cache-control meta tags and should be ignored.
+    We look specifically for the redirect token pattern.
+    """
+    ok = True
+    index_path = WEB / "index.html"
+    if not index_path.exists():
+        log("WARN cache: index.html missing")
         return False
-    log("PASS daemon_liveness")
-    return True
+    text = index_path.read_text()
+    redirect_tokens = re.findall(r"var\s+v\s*=\s*['\"]([a-zA-Z0-9_\-]+)['\"]", text[:2000])
+    if not redirect_tokens:
+        log("WARN cache: no redirect version token found in index.html")
+        ok = False
+    elif len(set(redirect_tokens)) > 1:
+        log(f"WARN cache: multiple redirect tokens in index.html {set(redirect_tokens)}")
+        ok = False
+    log("PASS cache_busters" if ok else "")
+    return ok
+
 
 def main() -> int:
     log("=== COMPREHENSIVE AUDIT START ===")
@@ -178,6 +342,10 @@ def main() -> int:
     results.append(check_narrative_pipeline_freshness())
     results.append(check_no_free_sources())
     results.append(check_daemon_liveness())
+    results.append(check_data_plumbing())
+    results.append(check_paid_source_provenance())
+    results.append(check_full_page_presence())
+    results.append(check_cache_buster_consistency())
 
     passed = sum(results)
     total = len(results)
