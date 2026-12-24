@@ -327,10 +327,9 @@ def thinking_allocation_issue(text: str, stocks_pct: float, shy_pct: float,
 
 
 def _check_sleeve_rank_consistency(signal: dict, sw: dict, popup: dict) -> list[str]:
-    """Ensure popup ranks match the current sleeve watchlist and incoming ranks are <=8.
-
-    Current holdings above rank 12 are allowed only if they are already queued
-    as outgoing (the engine is in the process of exiting them).
+    """Validate sleeve engine rules: incoming rank <= 8, current holdings <= 12
+    unless outgoing. Popup-vs-watchlist rank comparison is intentionally omitted
+    because the frontend now resolves ranks live from sleeve_live_overlay.json.
     """
     issues: list[str] = []
     ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
@@ -349,18 +348,25 @@ def _check_sleeve_rank_consistency(signal: dict, sw: dict, popup: dict) -> list[
             issues.append(f"current holding {s} not ranked in sleeve_watchlist")
         elif r > 12:
             issues.append(f"current holding {s} at rank {r} exceeds retention threshold 12")
-    popup_items = popup.get("holdings", {}) if isinstance(popup, dict) else {}
-    for sym, item in popup_items.items():
-        if sym in ("CASH",):
-            continue
-        narrative = " ".join(str(v) for v in item.values()) if isinstance(item, dict) else ""
-        live_rank = ranks.get(sym)
-        # Extract any rank claim like "Rank #10" from the narrative text.
-        import re
-        for m in re.finditer(r"rank\s*#\s*(\d+)", narrative, re.IGNORECASE):
-            claimed = int(m.group(1))
-            if live_rank is not None and claimed != live_rank:
-                issues.append(f"rank mismatch {sym}: popup #{claimed}, watchlist #{live_rank}")
+    return issues
+
+
+def _check_company_names(watchlist: dict | None, popup: dict | None) -> list[str]:
+    """Fail if any narrative uses the raw ticker as the display company name.
+
+    This catches generator regressions or stale files where company_names.json
+    was missing at generation time. Real company names must be present.
+    """
+    issues: list[str] = []
+    narratives = (watchlist or {}).get("narratives", {})
+    for symbol, item in narratives.items():
+        company = (item or {}).get("company")
+        if not company or company == symbol:
+            issues.append(f"watchlist company missing/raw: {symbol}")
+    for symbol, item in ((popup or {}).get("holdings", {}) or {}).items():
+        company = (item or {}).get("company")
+        if not company or company == symbol:
+            issues.append(f"popup company missing/raw: {symbol}")
     return issues
 
 
@@ -516,6 +522,8 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
             warnings.append(f"sleeve_watchlist has only {wl_len} entries (expected >= 25 for full universe coverage)")
         rank_issues = _check_sleeve_rank_consistency(signal, sw, popup or {})
         failures.extend(rank_issues)
+        company_issues = _check_company_names(watchlist, popup)
+        failures.extend(company_issues)
 
     # Sleeve universe size guard: ensure the engine is actually scanning the
     # S&P 500 (~500 names) and not a silently-shrunk subset.
@@ -559,15 +567,9 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         # Intentionally no-op: transient mismatch expected after rebalance.
         pass
 
-    if sw and popup:
-        ranks = {w["symbol"]: w.get("rank") for w in sw.get("watchlist", []) if isinstance(w, dict)}
-        for sym, h in popup.get("holdings", {}).items():
-            text = h.get("howItsDoing", "")
-            m = re.search(r"#(\d+)", text)
-            if m:
-                popup_rank = int(m.group(1))
-                if ranks.get(sym) is not None and popup_rank != ranks[sym]:
-                    failures.append(f"rank mismatch {sym}: popup #{popup_rank}, watchlist #{ranks[sym]}")
+    # Rank is now resolved live from sleeve_live_overlay.json on the frontend,
+    # so popup_content.json may contain placeholders. Do not compare popup ranks
+    # to sleeve_watchlist ranks here.
 
     if sw and watchlist:
         wl_syms = set(watchlist.get("narratives", {}).keys())

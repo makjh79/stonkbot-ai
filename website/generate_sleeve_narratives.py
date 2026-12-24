@@ -28,9 +28,29 @@ SLEEVE_WATCHLIST_FILE = DATA_DIR / "dm_paper" / "sleeve_watchlist.json"
 SLEEVE_REBALANCE_SIGNAL_FILE = DATA_DIR / "dm_paper" / "sleeve_rebalance_signal.json"
 TRADES_LOG_FILE = DATA_DIR / "trades_log.json"
 KNOWLEDGE_FILE = DATA_DIR / "company_knowledge.json"
+COMPANY_NAMES_FILE = DATA_DIR / "company_names.json"
 FMP_CACHE_FILE = DATA_DIR / "data" / "fmp_cache.json"
 WATCHLIST_OUT = WEB_DIR / "watchlist_narratives.json"
 POPUP_OUT = WEB_DIR / "popup_content.json"
+
+
+_NAMES_CACHE: dict[str, str] | None = None
+
+
+def _load_company_names() -> dict[str, str]:
+    """Load ticker -> human company name map from Alpaca assets."""
+    global _NAMES_CACHE
+    if _NAMES_CACHE is not None:
+        return _NAMES_CACHE
+    _NAMES_CACHE = load_json(COMPANY_NAMES_FILE) or {}
+    return _NAMES_CACHE
+
+
+def _company_name(symbol: str) -> str:
+    """Return a human company name for a ticker, falling back to the symbol itself."""
+    if symbol == "SHY":
+        return "iShares 1-3 Year Treasury Bond ETF"
+    return _load_company_names().get(symbol) or symbol
 
 
 def load_json(path: Path) -> dict:
@@ -1074,7 +1094,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
 
     return {
         "symbol": symbol,
-        "company": data.get("company") or symbol,
+        "company": _company_name(symbol),
         "whatItIs": _sentence(note),
         "whyOnWatchlist": why,
         "whatTriggersBuy": trigger,
@@ -1099,8 +1119,13 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
 
 
 
-def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[str, float]] | None) -> str:
-    """Per-symbol verified price-action description."""
+def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[str, float]] | None, session_label: str = "latest session") -> str:
+    """Per-symbol verified price-action description with placeholders.
+
+    The {today_pct} and {session_label} placeholders are resolved by the
+    frontend from sleeve_live_overlay.json so the static narrative never
+    embeds a live number that can drift.
+    """
     cp = _safe_pct(change_pct)
     if cp is None:
         session_by_symbol = {
@@ -1118,15 +1143,15 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
         }
         session = session_by_symbol.get(symbol, f"The latest price print for {symbol} is absent from the local session data.")
     elif cp > 1.5:
-        session = f"{symbol} is up sharply in the latest session, +{cp:.1f}%."
+        session = f"{symbol} is up sharply in the {{session_label}}, +{{today_pct}}%."
     elif cp >= 0.3:
-        session = f"{symbol} is up {cp:.1f}% in the latest session."
+        session = f"{symbol} is up {{today_pct}}% in the {{session_label}}."
     elif cp > -0.3:
-        session = f"{symbol} is little changed in the latest session."
+        session = f"{symbol} is little changed in the {{session_label}}."
     elif cp > -1.5:
-        session = f"{symbol} is off {abs(cp):.1f}% in the latest session, a routine pullback."
+        session = f"{symbol} is off {{today_pct}}% in the {{session_label}}, a routine pullback."
     else:
-        session = f"{symbol} is down {abs(cp):.1f}% in the latest session and having a rough day."
+        session = f"{symbol} is down {{today_pct}}% in the {{session_label}} and having a rough day."
 
     if symbol == "SHY":
         if trend_facts:
@@ -1335,7 +1360,7 @@ def _risk_text(symbol: str, risk: str) -> str:
 
 # Keep old names as thin aliases for backwards compatibility with any caller/tests.
 def _holdings_trend_sentence(symbol, change_pct=None, above_ema50=None, above_ema200=None, rank=None, prev_rank=None, is_shy=False, trend_facts=None):
-    return _trend_text(symbol, change_pct, trend_facts)
+    return _trend_text(symbol, change_pct, trend_facts, session_label="{session_label}")
 def _holdings_catalyst(symbol, momentum_252=None, rank=None, macd_hist=0.0, price_vs_vwap_pct=0.0, relvol=None, htext="", growth_facts=None, is_shy=False, note=""):
     return _catalyst_text(symbol, note, growth_facts or [], htext)
 def _holdings_why(symbol, is_new_entry=False, is_exiting=False, rank=None, score=None, weight=0.0, entry_return_pct=None, is_shy=False, note=""):
@@ -1582,20 +1607,14 @@ def _holding_identity_text(symbol: str, fallback: str) -> str:
 def holdings_strength_sentence(symbol: str, sleeve_holding: dict | None) -> str:
     """Verified momentum-strength standing for the holdings popup.
 
-    Deterministic and factual: the rank comes from the live sleeve scan only
-    (never cached), so the published number cannot be stale or LLM-invented.
+    Returns a template with a {rank} placeholder so the frontend can substitute
+    the live rank from sleeve_live_overlay.json. The static narrative never
+    embeds a fixed rank that can drift.
     """
     if symbol == "SHY":
         return ("SHY is not part of the momentum screen — it is the short-term "
                 "Treasury parking spot the bot uses while defensive.")
-    h = sleeve_holding or {}
-    try:
-        rank = int(h.get("rank"))
-    except (TypeError, ValueError):
-        rank = None
-    if not rank or rank <= 0:
-        return ""
-    return f"It currently ranks #{rank} in the bot's momentum-strength screen."
+    return "It currently ranks #{rank} in the bot's momentum-strength screen."
 
 
 def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None, portfolio_data: dict | None = None, sleeve_holding: dict | None = None, rebalance_signal: dict | None = None, state: dict | None = None, is_new_entry: bool = False, is_exiting: bool = False, quote: dict | None = None, trades_by_symbol: dict[str, list[dict]] | None = None) -> dict:
@@ -1661,7 +1680,9 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
     catalyst = _holdings_catalyst(symbol, momentum_252, rank, 0.0, 0.0, relvol, htext, growth_facts, is_shy=(symbol == "SHY"), note=note)
     why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score, weight, entry_return_pct, is_shy=(symbol == "SHY"), note=note)
 
-    # How it's doing: trend snapshot + verified momentum-strength standing.
+    # How it's doing: trend template + rank template. Both contain placeholders
+    # ({today_pct}, {session_label}, {rank}) resolved by the frontend from
+    # sleeve_live_overlay.json so the static narrative never embeds stale live data.
     how = trend_sentence
     strength = holdings_strength_sentence(symbol, sleeve_holding)
     if strength:
@@ -1674,6 +1695,7 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
 
     base = {
         "symbol": symbol,
+        "company": _company_name(symbol),
         "whatItIs": _holding_identity_text(symbol, what_it_is),
         "whyWeOwnIt": why,
         "howItsDoing": how,
