@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261223-trade-bulletin-list-v124" content="20261223-trade-bulletin-list-v124">
-    <script>(function(){var v='20261223-trade-bulletin-list-v124';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261224-round-trip-bulletin-v132" content="20261224-round-trip-bulletin-v132">
+    <script>(function(){var v='20261224-live-overlay-v126';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -5680,6 +5680,7 @@ async function loadPnlAttribution() {
                         (Array.isArray(shList) ? shList : []).forEach(h => { if (h && h.symbol && h.rank != null) holdingsRankMap[h.symbol] = h.rank; });
                         updateDashboard(data, marketStatus);
                         updateRaceValues().catch(e => console.error('updateRaceValues failed:', e));
+                        fetchSleeveOverlay().catch(e => console.log('Sleeve overlay fetch failed:', e));
                         fetchPopupContent().catch(e => console.log('Popup content fetch failed:', e));
                         fetchWatchlistNarratives().catch(e => console.log('Watchlist narratives fetch failed:', e));
                         // Load real price history, then render holdings with real sparklines
@@ -5856,6 +5857,14 @@ async function loadPnlAttribution() {
             }, 150);
         });
 
+        function formatTradeTimeOfDay(iso) {
+            const d = new Date(iso);
+            const h = Number(d.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
+            if (h < 12) return 'this morning';
+            if (h < 16) return 'this afternoon';
+            return 'after hours';
+        }
+
         async function loadTradeBulletin() {
             const link = document.getElementById('bot-voice-link');
             if (!link) return;
@@ -5876,12 +5885,10 @@ async function loadPnlAttribution() {
                 // Filter trades whose ISO timestamp starts with etKey
                 const todayTrades = trades.filter(tr => {
                     if (!tr.timestamp) return false;
-                    // timestamp is ISO like 2026-12-22T14:36:54...
                     return String(tr.timestamp).startsWith(etKey);
                 });
 
                 if (!todayTrades.length) {
-                    // No trades today — show next-rebalance teaser instead
                     const subtitle = 'No trades yet today';
                     const body = 'The book is resting until the next rebalance window.';
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
@@ -5891,19 +5898,32 @@ async function loadPnlAttribution() {
                     return;
                 }
 
+                // Group by symbol and classify round-trips vs pure buys/sells
+                const bySymbol = {};
+                for (const t of todayTrades) {
+                    if (!bySymbol[t.symbol]) bySymbol[t.symbol] = [];
+                    bySymbol[t.symbol].push(t);
+                }
+                const roundTripSymbols = [];
+                const pureBuySymbols = [];
+                const pureSellSymbols = [];
+                for (const [sym, list] of Object.entries(bySymbol)) {
+                    const hasBuy = list.some(t => t.action === 'BUY');
+                    const hasSell = list.some(t => t.action === 'SELL');
+                    if (hasBuy && hasSell) roundTripSymbols.push(sym);
+                    else if (hasBuy) pureBuySymbols.push(sym);
+                    else if (hasSell) pureSellSymbols.push(sym);
+                }
+
                 const buys = todayTrades.filter(t => t.action === 'BUY');
                 const sells = todayTrades.filter(t => t.action === 'SELL');
-                const buyTickers = [...new Set(buys.map(t => t.symbol))];
-                const sellTickers = [...new Set(sells.map(t => t.symbol))];
                 const buyTotal = buys.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
                 const sellTotal = sells.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
 
-                // Time-of-day label from earliest trade
                 const earliest = todayTrades.map(t => new Date(t.timestamp)).sort((a, b) => a - b)[0];
                 const etHour = Number(earliest.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
                 const timeOfDay = etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours';
 
-                // Cash %
                 let cashPct = 0;
                 if (pdRes && pdRes.ok) {
                     const pd = await pdRes.json();
@@ -5913,13 +5933,20 @@ async function loadPnlAttribution() {
                 }
 
                 // -- Build title --
+                const rtCount = roundTripSymbols.length;
+                const pureBuyCount = pureBuySymbols.length;
+                const pureSellCount = pureSellSymbols.length;
                 let title = '';
-                if (sellTickers.length > 0 && buyTickers.length > 0) {
-                    title = sellTickers.length + ' out, ' + buyTickers.length + ' in — the bot rotated its book ' + timeOfDay;
-                } else if (sellTickers.length > 0) {
-                    title = 'The bot trimmed ' + sellTickers.length + ' position' + (sellTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
-                } else if (buyTickers.length > 0) {
-                    title = 'The bot added ' + buyTickers.length + ' name' + (buyTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                if (rtCount > 0 && (pureBuyCount > 0 || pureSellCount > 0)) {
+                    title = rtCount + ' reversal' + (rtCount > 1 ? 's' : '') + ', ' + pureBuyCount + ' in, ' + pureSellCount + ' out — the bot rotated its book ' + timeOfDay;
+                } else if (rtCount > 0) {
+                    title = rtCount + ' position' + (rtCount > 1 ? 's' : '') + ' reversed ' + timeOfDay;
+                } else if (pureSellCount > 0 && pureBuyCount > 0) {
+                    title = pureSellCount + ' out, ' + pureBuyCount + ' in — the bot rotated its book ' + timeOfDay;
+                } else if (pureSellCount > 0) {
+                    title = 'The bot trimmed ' + pureSellCount + ' position' + (pureSellCount > 1 ? 's' : '') + ' ' + timeOfDay;
+                } else if (pureBuyCount > 0) {
+                    title = 'The bot added ' + pureBuyCount + ' name' + (pureBuyCount > 1 ? 's' : '') + ' ' + timeOfDay;
                 } else {
                     title = "The bot adjusted its book " + timeOfDay;
                 }
@@ -5933,36 +5960,60 @@ async function loadPnlAttribution() {
 
                 // -- Build body (prose) --
                 let body = '';
-                if (sellTickers.length > 0) {
-                    const topSells = sellTickers.slice(0, 3);
-                    const sellLine = 'The bot exited ' + sellTickers.length + ' position' + (sellTickers.length > 1 ? 's' : '') + ' ' + timeOfDay;
+
+                // Round-trips: mention add, then full exit, with rationale/return
+                if (roundTripSymbols.length > 0) {
+                    const rtParts = [];
+                    for (const sym of roundTripSymbols.slice(0, 3)) {
+                        const tradesForSym = bySymbol[sym].slice().sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                        const firstBuy = tradesForSym.find(t => t.action === 'BUY');
+                        const lastSell = tradesForSym.slice().reverse().find(t => t.action === 'SELL');
+                        const rationale = (lastSell && lastSell.rationale) || '';
+                        const pctMatch = rationale.match(/([+-]?\d+\.?\d*)%/);
+                        const pct = pctMatch ? pctMatch[1] + '%' : null;
+                        const addTime = firstBuy ? formatTradeTimeOfDay(firstBuy.timestamp) : 'earlier';
+                        const exitTime = lastSell ? formatTradeTimeOfDay(lastSell.timestamp) : 'later';
+                        let line = 'the bot added to ' + sym + ' ' + addTime + ', then exited the full position ' + exitTime;
+                        if (pct) line += ' at ' + pct;
+                        rtParts.push(line);
+                    }
+                    body += 'Reversal' + (roundTripSymbols.length > 1 ? 's' : '') + ': ' + rtParts.join('; ') + '.';
+                    if (roundTripSymbols.length > 3) {
+                        body += ' Plus ' + (roundTripSymbols.length - 3) + ' other same-day reversals.';
+                    }
+                }
+
+                // Pure sells
+                if (pureSellSymbols.length > 0) {
+                    if (body) body += ' ';
+                    const topSells = pureSellSymbols.slice(0, 3);
+                    const pureSellTotal = pureSellSymbols.reduce((s, sym) => s + bySymbol[sym].filter(t => t.action === 'SELL').reduce((ss, tt) => ss + (Number(tt.total_value) || 0), 0), 0);
+                    const sellLine = 'The bot also exited ' + pureSellSymbols.length + ' position' + (pureSellSymbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
                     let valueLine = '';
-                    if (sellTotal > 0) {
-                        valueLine = ', freeing roughly $' + Math.round(sellTotal / 1000) + 'K across ' + topSells.join(', ');
-                        if (sellTickers.length > topSells.length) {
-                            valueLine += ' and ' + (sellTickers.length - topSells.length) + ' other' + (sellTickers.length - topSells.length > 1 ? 's' : '');
+                    if (pureSellTotal > 0) {
+                        valueLine = ', freeing roughly $' + Math.round(pureSellTotal / 1000) + 'K across ' + topSells.join(', ');
+                        if (pureSellSymbols.length > topSells.length) {
+                            valueLine += ' and ' + (pureSellSymbols.length - topSells.length) + ' other' + (pureSellSymbols.length - topSells.length > 1 ? 's' : '');
                         }
                     } else {
                         valueLine = ' including ' + topSells.join(', ');
-                        if (sellTickers.length > topSells.length) {
-                            valueLine += ' and ' + (sellTickers.length - topSells.length) + ' other' + (sellTickers.length - topSells.length > 1 ? 's' : '');
+                        if (pureSellSymbols.length > topSells.length) {
+                            valueLine += ' and ' + (pureSellSymbols.length - topSells.length) + ' other' + (pureSellSymbols.length - topSells.length > 1 ? 's' : '');
                         }
                     }
                     body += sellLine + valueLine + '.';
                 }
-                if (buyTickers.length > 0) {
-                    const hasShy = buyTickers.includes('SHY');
-                    const nonShy = buyTickers.filter(s => s !== 'SHY');
+
+                // Pure buys
+                if (pureBuySymbols.length > 0) {
+                    if (body) body += ' ';
+                    const hasShy = pureBuySymbols.includes('SHY');
+                    const nonShy = pureBuySymbols.filter(s => s !== 'SHY');
                     const maxList = 10;
-
-                    let buyLine = '';
-                    if (body) buyLine += ' Fresh capital redeployed into ';
-                    else buyLine += 'The bot deployed capital into ';
-
+                    let buyLine = 'The bot deployed capital into ';
                     if (nonShy.length === 0 && hasShy) {
                         buyLine += 'a fresh Treasury anchor';
                     } else if (nonShy.length <= maxList) {
-                        // List every stock name; mention SHY separately if present
                         const names = [...nonShy];
                         if (hasShy) names.push('a Treasury anchor');
                         if (names.length === 1) {
@@ -10472,6 +10523,24 @@ function updateDashboard(data, marketStatus) {
             }
         }
 
+        let sleeveOverlayCache = {};
+        let sleeveOverlayLastFetch = 0;
+
+        async function fetchSleeveOverlay() {
+            try {
+                const response = await fetch('./dm_paper/sleeve_live_overlay.json?t=' + Date.now());
+                if (response.ok) {
+                    const data = await response.json();
+                    sleeveOverlayCache = data || {};
+                    sleeveOverlayLastFetch = Date.now();
+                    return sleeveOverlayCache;
+                }
+            } catch (e) {
+                console.log('Could not fetch sleeve overlay:', e);
+            }
+            return sleeveOverlayCache;
+        }
+
         async function fetchPopupContent() {
             try {
                 const response = await fetch('./popup_content.json?t=' + Date.now());
@@ -10487,12 +10556,24 @@ function updateDashboard(data, marketStatus) {
             return {};
         }
 
+        function substituteHowItsDoing(text, symbol) {
+            if (!text || typeof text !== 'string') return text;
+            const o = sleeveOverlayCache[symbol] || {};
+            const rank = o.rank != null ? String(o.rank) : '—';
+            const todayPct = o.today_pct != null ? o.today_pct.toFixed(2) : '—';
+            const sessionLabel = o.session_label || 'latest session';
+            const price = o.price != null ? o.price.toFixed(2) : '—';
+            return text
+                .replace(/\{rank\}/g, rank)
+                .replace(/\{today_pct\}/g, todayPct)
+                .replace(/\{session_label\}/g, sessionLabel)
+                .replace(/\{price\}/g, price);
+        }
+
         async function refreshActivePopup() {
             if (activePopupSymbol && document.getElementById('trade-modal')) {
-                // Fetch latest popup content and data
-                await fetchPopupContent();
-                await fetchPortfolioData();
-                await fetchWatchlistPrices();
+                // Fetch latest overlay + popup content + portfolio/watchlist data
+                await Promise.all([fetchSleeveOverlay(), fetchPopupContent(), fetchPortfolioData(), fetchWatchlistPrices()]);
                 // Re-render the popup with fresh data
                 showTradeDetails(activePopupSymbol, true);
             }
@@ -10750,6 +10831,10 @@ function updateDashboard(data, marketStatus) {
             if (!isRefresh || Date.now() - popupContentLastFetch > 30000) {
                 await fetchPopupContent();
             }
+            // Always load the live overlay so popup badges/text are current.
+            if (Object.keys(sleeveOverlayCache).length === 0 || Date.now() - sleeveOverlayLastFetch > 30000) {
+                await fetchSleeveOverlay();
+            }
             await fetchTradesLog();
             await fetchEarningsMap();
             await fetchXSentiment();
@@ -10852,7 +10937,7 @@ function updateDashboard(data, marketStatus) {
                     <!-- Context badges -->
                     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                         <span class="popup-badge ${isHeld ? 'popup-badge-status' : 'popup-badge-watch'}">${statusLabel}</span>
-                        <span class="popup-badge">Rank #${preGenerated.rank || '—'}</span>
+                        <span class="popup-badge">Rank #${(sleeveOverlayCache[symbol]?.rank) || preGenerated.rank || '—'}</span>
                         <span class="popup-badge">Weight ${(BotWeight * 100).toFixed(1)}%</span>
                         ${preGenerated.fmp && preGenerated.fmp.industry && preGenerated.fmp.industry !== '—' ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${preGenerated.fmp.industry}</span>` : ''}
                     </div>
@@ -10945,13 +11030,14 @@ function updateDashboard(data, marketStatus) {
                         const cooldownLine = getSymbolCooldownState(symbol, GUARDRAILS_CONFIG.stop_cooldown_hours);
                         return cooldownLine ? `<div style="padding: 0.5rem 0.7rem; background: rgba(255,255,255,0.03); border: none; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;"><span style="margin-right: 0.4rem;">⏱️</span>${cooldownLine}</div>` : '';
                     })()}
-                    <!-- Investment case: combine what/why/catalyst -->
+                    <!-- Investment case: combine what/why/catalyst + how it's doing -->
                     <div class="popup-card">
                         <div class="popup-card-title popup-card-title-blue">Why this matters</div>
                         <div class="popup-prose">
                             ${preGenerated.whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${preGenerated.whatItIs}</p>` : ''}
                             ${preGenerated.whyWeOwnIt ? `<p><strong style="color: var(--text-primary);">Why we own it.</strong> ${preGenerated.whyWeOwnIt}</p>` : ''}
                             ${preGenerated.catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${preGenerated.catalyst}</p>` : ''}
+                            ${preGenerated.howItsDoing ? `<p><strong style="color: var(--text-primary);">How it's doing.</strong> ${substituteHowItsDoing(preGenerated.howItsDoing, symbol)}</p>` : ''}
                         </div>
                         ${preGenerated.xSentiment ? `
                         <div class="popup-xnote">
