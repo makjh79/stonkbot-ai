@@ -370,6 +370,27 @@ def _check_company_names(watchlist: dict | None, popup: dict | None) -> list[str
     return issues
 
 
+def _check_internal_breadth_methodology(mr: dict | None) -> list[str]:
+    """Warn if internal-breadth fields are custom-universe figures that differ from public trackers.
+
+    These are methodology differences, not raw errors, but a sharp reader will
+    compare them to exchange/StockCharts counts. Emit warnings so they are logged
+    and surfaced without failing the pipeline closed.
+    """
+    issues: list[str] = []
+    if not mr:
+        return issues
+    ib = mr.get("internal_breadth", {})
+    if ib.get("mcClellan_oscillator") is not None and abs(ib.get("mcClellan_oscillator", 0)) > 200:
+        issues.append(f"custom McClellan oscillator {ib['mcClellan_oscillator']} differs from public classic figure")
+    if ib.get("new_highs") is not None and ib.get("new_highs") < 20 and ib.get("new_lows") == 0:
+        issues.append(f"new highs/lows {ib.get('new_highs')}/{ib.get('new_lows')} on custom universe may not match exchange counts")
+    vc = mr.get("vol_credit", {})
+    if vc.get("vix_term_source") == "fred_vix_vxv" and vc.get("vix_term_ratio") is not None:
+        issues.append(f"VIX term ratio uses VIX/VXV ({vc['vix_term_ratio']}); public trackers often use VIX/VIX3M")
+    return issues
+
+
 def _market_regime_component_schema(mr: dict) -> list[str]:
     """Validate that market_regime.json components contain the data the radar page expects."""
     issues: list[str] = []
@@ -524,6 +545,10 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         failures.extend(rank_issues)
         company_issues = _check_company_names(watchlist, popup)
         failures.extend(company_issues)
+
+    if mr:
+        methodology_warnings = _check_internal_breadth_methodology(mr)
+        warnings.extend(methodology_warnings)
 
     # Sleeve universe size guard: ensure the engine is actually scanning the
     # S&P 500 (~500 names) and not a silently-shrunk subset.

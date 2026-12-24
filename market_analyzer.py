@@ -1396,22 +1396,30 @@ def compute_risk_rotation(bars: Dict[str, List[Dict]], days: int = 20) -> Dict:
 
 
 # ---------------------------------------------------------------------------
-# 2026 macro calendar: manually curated because reliable free future-release APIs are poor.
-# Keep these up to date; they are only used to populate the "What to Watch" panel.
+# Macro calendar: manually curated because reliable free future-release APIs are poor.
+# Dates must be verified against official schedules (BLS CPI, BEA PCE/GDP, BLS payrolls, Fed).
 # ---------------------------------------------------------------------------
-MACRO_CALENDAR_2026: List[Dict] = [
+MACRO_CALENDAR: List[Dict] = [
+    # 2026 remaining events
     {"date": "2026-12-15", "label": "FOMC decision", "type": "fomc", "span": "Dec 15-16"},
     {"date": "2026-12-16", "label": "FOMC press conference", "type": "fomc"},
     {"date": "2026-12-17", "label": "Retail sales", "type": "data"},
     {"date": "2026-12-23", "label": "PCE inflation", "type": "data"},
-    {"date": "2026-01-08", "label": "FOMC minutes", "type": "fomc"},
-    {"date": "2026-01-09", "label": "Nonfarm payrolls", "type": "data"},
-    {"date": "2026-01-14", "label": "CPI inflation", "type": "data"},
-    {"date": "2026-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
-    {"date": "2026-01-28", "label": "FOMC press conference", "type": "fomc"},
-    {"date": "2026-02-11", "label": "CPI inflation", "type": "data"},
-    {"date": "2026-02-06", "label": "Nonfarm payrolls", "type": "data"},
+
+    # 2027 events (official release schedules as of Dec 2026)
+    {"date": "2027-01-08", "label": "FOMC minutes", "type": "fomc"},
+    {"date": "2027-01-09", "label": "Nonfarm payrolls", "type": "data"},
+    {"date": "2027-01-13", "label": "CPI inflation", "type": "data"},      # BLS: Dec 2026 CPI
+    {"date": "2027-01-15", "label": "Retail sales", "type": "data"},
+    {"date": "2027-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
+    {"date": "2027-01-28", "label": "FOMC press conference", "type": "fomc"},
+    {"date": "2027-01-28", "label": "PCE inflation", "type": "data"},      # BEA: Dec 2026 PCE + Q4 GDP advance
+    {"date": "2027-02-06", "label": "Nonfarm payrolls", "type": "data"},
+    {"date": "2027-02-11", "label": "CPI inflation", "type": "data"},      # BLS: Jan 2027 CPI
 ]
+
+# Deprecated alias kept for backwards compatibility with any old imports/tests.
+MACRO_CALENDAR_2026 = MACRO_CALENDAR
 
 
 def compute_macro_dates(lookahead_days: int = 14) -> Dict:
@@ -1419,7 +1427,7 @@ def compute_macro_dates(lookahead_days: int = 14) -> Dict:
     ny_now = datetime.now(ZoneInfo("America/New_York"))
     end = ny_now + timedelta(days=lookahead_days)
     events = []
-    for evt in MACRO_CALENDAR_2026:
+    for evt in MACRO_CALENDAR:
         try:
             ed = datetime.strptime(evt["date"], "%Y-%m-%d").replace(tzinfo=ZoneInfo("America/New_York"))
             if ny_now <= ed <= end:
@@ -1429,7 +1437,7 @@ def compute_macro_dates(lookahead_days: int = 14) -> Dict:
     return {
         "lookahead_days": lookahead_days,
         "events": events,
-        "next_after": [e for e in MACRO_CALENDAR_2026 if e["date"] > ny_now.strftime("%Y-%m-%d")][:3],
+        "next_after": [e for e in MACRO_CALENDAR if e["date"] > ny_now.strftime("%Y-%m-%d")][:3],
     }
 
 
@@ -3315,6 +3323,9 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "Use a sophisticated but accessible tone. Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
         f"Today is {et_today} US Eastern; the earnings_calendar and macro_dates in the data list ONLY upcoming events — "
         "refer to them strictly in future tense and never frame an already-reported event (e.g. earnings dated before today) as upcoming. "
+        "Internal-breadth metrics (advance-decline, McClellan oscillator, 52-week highs/lows, percent of names above moving averages) are "
+        "computed on the site's custom 503-name universe; they may differ from public trackers such as WSJ or StockCharts. "
+        "When citing them, do not present them as the canonical market-wide figure. "
         "Do not use the abbreviation CNN."
     )
 
@@ -3349,7 +3360,9 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
                 "Then continue with 2–3 flowing paragraphs, 8–14 sentences, roughly 180–260 words, "
                 "in an elegant investment-analyst voice. Do not round, re-label, or repeat the index later. "
                 f"Today is {et_today} US Eastern: earnings_calendar and macro_dates list only upcoming events; "
-                "never frame an already-reported event as upcoming.\n\n" +
+                "never frame an already-reported event as upcoming. "
+                "Internal-breadth metrics (advance-decline, McClellan oscillator, 52-week highs/lows, percent above moving averages) are "
+                "site-computed on a custom 503-name universe and may differ from public trackers; cite them as such, not as canonical market-wide figures.\n\n" +
                 metrics_summary
             )
         payload = {**payload_base, "messages": [{"role": "system", "content": sp}, {"role": "user", "content": up}]}
