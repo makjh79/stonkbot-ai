@@ -18,6 +18,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+# Macro calendar fact-check helper
+sys.path.insert(0, str(Path(__file__).parent))
+import macro_calendar_fact_check as macro_fc
+sys.path.pop(0)
+
 try:
     from zoneinfo import ZoneInfo
 except Exception:  # pragma: no cover
@@ -308,6 +313,19 @@ def validate_story_ahead_freshness(data: Dict[str, Any]) -> Tuple[bool, Failures
             "macro_dates entries fall on a weekend (likely wrong dates in MACRO_CALENDAR_2026): "
             + ", ".join(sorted(set(weekend_events)))
         )
+
+    # 3) Macro calendar fact-check against official release schedules. We run the
+    #    rule-based validator and surface its failures as radar warnings because
+    #    re-running market_analyzer alone cannot fix a hardcoded bad date.
+    try:
+        fc_failures, fc_warnings = macro_fc.fact_check()
+        if fc_failures:
+            failures.extend([f"macro_calendar_fact_check: {f}" for f in fc_failures])
+            ok = False
+        if fc_warnings:
+            warnings.extend([f"macro_calendar_fact_check: {w}" for w in fc_warnings])
+    except Exception as exc:
+        warnings.append(f"macro_calendar_fact_check: validator failed ({exc})")
 
     return ok, failures, warnings
 

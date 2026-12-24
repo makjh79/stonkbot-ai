@@ -1414,7 +1414,7 @@ MACRO_CALENDAR: List[Dict] = [
     {"date": "2027-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
     {"date": "2027-01-28", "label": "FOMC press conference", "type": "fomc"},
     {"date": "2027-01-29", "label": "PCE inflation", "type": "data"},      # BEA: Dec 2026 PCE
-    {"date": "2027-01-30", "label": "Q4 2026 GDP advance", "type": "data"},  # BEA: advance GDP
+    {"date": "2027-01-28", "label": "Q4 2026 GDP advance", "type": "data"},  # BEA: advance GDP (last Thu)
     {"date": "2027-02-05", "label": "Nonfarm payrolls", "type": "data"},  # BLS: Jan 2027 jobs, first Friday
     {"date": "2027-02-11", "label": "CPI inflation", "type": "data"},      # BLS: Jan 2027 CPI
 ]

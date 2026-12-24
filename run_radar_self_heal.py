@@ -215,6 +215,34 @@ def run_sync() -> Tuple[int, str]:
     return rc, (out + "\n" + err).strip()
 
 
+def run_macro_calendar_fact_check(state: Dict, report: Dict) -> None:
+    """Run deterministic macro-calendar fact-check.
+
+    Self-heal only if a safe weekday correction exists; otherwise record a
+    hard-fail for human review."""
+    key = "macro_calendar_fact_check"
+    if not cooled_down(state, key):
+        report.setdefault("heal_notes", []).append(f"{key}: cooldown active")
+        return
+    rc, out, err = run_cmd(["python3", str(BASE / "macro_calendar_fact_check.py")], timeout=60)
+    if rc != 0:
+        try:
+            parsed = json.loads(out)
+            failures = parsed.get("failures", [])
+        except Exception:
+            failures = ["macro_calendar_fact_check returned invalid JSON"]
+        report.setdefault("heal_notes", []).append(
+            f"{key}: detected {len(failures)} issue(s): {failures}"
+        )
+        # Hardcoded macro dates cannot be safely auto-corrected without human
+        # verification; surface them as hard-fails instead of silently changing
+        # market_analyzer.py.
+        report.setdefault("hard_fails", []).extend(failures)
+        record_heal(state, key)
+    else:
+        report.setdefault("heal_notes", []).append(f"{key}: ok")
+
+
 def run_guard(name: str, cmd: List[str], timeout: int = 120) -> Dict:
     env = guard_env()
     rc, out, err = run_cmd(cmd, timeout=timeout, env=env)
@@ -648,10 +676,15 @@ def main() -> int:
             report["checks"]["site_coherence"] = run_guard(
                 "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
             )
+        # Macro calendar fact-check is not auto-healable (dates are hardcoded).
+        # Run it once per pass and surface hard-fails for human review.
+        if attempts == 1:
+            run_macro_calendar_fact_check(state, report)
         if not did_heal:
             break
 
     # Final status.
+    report["ok"] = report.get("ok", True) and not report.get("hard_fails", [])
     all_ok = all(c.get("ok") for c in report["checks"].values())
     report["ok"] = all_ok
     report["healed"] = bool(report["heal_log"])
