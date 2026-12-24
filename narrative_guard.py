@@ -370,6 +370,35 @@ def _check_company_names(watchlist: dict | None, popup: dict | None) -> list[str
     return issues
 
 
+def _detect_trade_round_trips(trades: dict | None) -> list[str]:
+    """Return symbols with both BUY and SELL on the same ET date.
+
+    These round-trips can be narrated misleadingly as simple exits, so the
+    trade bulletin (and thinking digest) must explicitly call out the add-then-exit.
+    """
+    if not trades:
+        return []
+    by_date_sym: dict[str, set[str]] = {}
+    for t in trades.get("trades", []):
+        ts = t.get("timestamp", "")
+        if not ts or not isinstance(ts, str):
+            continue
+        date = ts[:10]
+        sym = t.get("symbol", "")
+        action = (t.get("action") or "").upper()
+        if not sym or action not in ("BUY", "SELL"):
+            continue
+        key = f"{date}:{sym}"
+        if key not in by_date_sym:
+            by_date_sym[key] = set()
+        by_date_sym[key].add(action)
+    round_trips = []
+    for key, actions in by_date_sym.items():
+        if "BUY" in actions and "SELL" in actions:
+            round_trips.append(key.split(":", 1)[1])
+    return sorted(set(round_trips))
+
+
 def _check_internal_breadth_methodology(mr: dict | None) -> list[str]:
     """Warn if internal-breadth fields are custom-universe figures that differ from public trackers.
 
@@ -641,6 +670,11 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         for d in recent_days:
             if d not in decision_days:
                 warnings.append(f"trade day {d} missing in thinking_stream decisions")
+
+    if trades:
+        rt = _detect_trade_round_trips(trades)
+        if rt:
+            warnings.append(f"same-day round-trip trades detected: {', '.join(rt)}")
 
     return {
         "ok": not failures,
