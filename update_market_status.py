@@ -3,9 +3,11 @@
 import json
 import os
 import stat
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import requests
+
+import market_calendar
 
 BASE = Path('/opt/stonk-ai')
 WEB = Path('/var/www/hedge-fund-website')
@@ -29,22 +31,44 @@ headers = {
     'APCA-API-SECRET-KEY': cfg['api_secret'],
 }
 
+def _et_date_label(iso: str) -> str:
+    """Return a friendly ET weekday label like 'Mon' or 'today'."""
+    try:
+        dt = datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(timezone(timedelta(hours=-5)))
+        et_now = datetime.now(timezone(timedelta(hours=-5)))
+        if dt.date() == et_now.date():
+            return 'today'
+        return dt.strftime('%a')
+    except Exception:
+        return ''
+
+
 try:
     r = requests.get(url, headers=headers, timeout=10)
     r.raise_for_status()
     data = r.json()
+    today = datetime.now(timezone.utc).date()
+    next_trading = market_calendar.next_trading_day(today)
     out = {
         'is_open': bool(data.get('is_open')),
         'mode': 'open' if data.get('is_open') else 'closed',
         'next_open': data.get('next_open'),
         'next_close': data.get('next_close'),
+        'is_trading_day': market_calendar.is_trading_day(today),
+        'next_trading_day': next_trading.isoformat(),
+        'next_open_local_label': _et_date_label(data.get('next_open')) if data.get('next_open') else _et_date_label(next_trading.isoformat()),
         'timestamp': data.get('timestamp') or datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
     }
 except Exception as exc:
+    today = datetime.now(timezone.utc).date()
+    next_trading = market_calendar.next_trading_day(today)
     out = {
         'is_open': False,
         'mode': 'error',
         'error': str(exc),
+        'is_trading_day': market_calendar.is_trading_day(today),
+        'next_trading_day': next_trading.isoformat(),
+        'next_open_local_label': _et_date_label(next_trading.isoformat()),
         'timestamp': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
     }
 

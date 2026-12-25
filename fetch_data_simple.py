@@ -14,6 +14,8 @@ from alpaca_data import get_data_hub
 from datetime import datetime, timezone
 from pathlib import Path
 
+import market_calendar
+
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
@@ -427,7 +429,8 @@ def is_market_open():
     Jul 21 fix: previously checked weekday + holiday only — no time-of-day —
     so on weekdays it returned True around the clock and the main loop spun at
     5-second cadence 24h/day, hammering the Alpaca API and ballooning
-    portfolio_history.json. Now also requires 09:30-16:00 ET.
+    portfolio_history.json. Now also requires 09:30-16:00 ET and uses the
+    centralized market_calendar for holiday handling.
     """
     now = _ny_now()
 
@@ -435,7 +438,7 @@ def is_market_open():
     if now.weekday() >= 5:  # Saturday=5, Sunday=6
         return False
 
-    if _is_us_holiday(now):
+    if not market_calendar.is_trading_day(now):
         return False
 
     # Regular session: 09:30-16:00 ET
@@ -454,7 +457,7 @@ def is_extended_hours():
     if now.weekday() >= 5:
         return False
 
-    if _is_us_holiday(now):
+    if not market_calendar.is_trading_day(now):
         return False
 
     mins = now.hour * 60 + now.minute
@@ -472,22 +475,11 @@ def _ny_now():
 
 
 def _is_us_holiday(now):
-    """Hard-coded 2026 US equity market holidays."""
-    market_holidays_2026 = [
-        (1, 1),   # New Year's Day
-        (1, 19),  # Martin Luther King Jr. Day
-        (2, 16),  # Presidents' Day
-        (4, 3),   # Good Friday
-        (5, 25),  # Memorial Day
-        (6, 19),  # Juneteenth
-        (7, 4),   # Independence Day
-        (9, 7),   # Labor Day
-        (10, 12), # Columbus Day
-        (11, 11), # Veterans Day
-        (11, 26), # Thanksgiving
-        (12, 25), # Christmas
-    ]
-    return (now.month, now.day) in market_holidays_2026
+    """Delegate to the centralized market calendar.
+
+    Kept for compatibility with any external callers that still import this name.
+    """
+    return not market_calendar.is_trading_day(now)
 
 
 if __name__ == "__main__":

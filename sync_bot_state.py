@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List
 
+import market_calendar
+
 if os.geteuid() == 0:
     print("ERROR: sync_bot_state.py must not run as root.", file=sys.stderr)
     sys.exit(1)
@@ -130,22 +132,18 @@ def main():
     # not the UTC calendar date. After midnight UTC but before 16:00 ET, the
     # last close is still the previous trading day. This keeps sleeve_state.json
     # aligned with dm_tracker.py and the narrative pipeline, which describe the
-    # last close. Weekends/holidays roll back to the most recent trading day.
+    # last close. Use the centralized market_calendar so weekends AND holidays
+    # roll back to the most recent trading day.
     et = timezone(timedelta(hours=-4))
     now_et = datetime.now(timezone.utc).astimezone(et)
-    if now_et.weekday() >= 5:
-        # Weekend: roll back to Friday
-        days_back = now_et.weekday() - 4
+    if now_et.weekday() >= 5 or not market_calendar.is_trading_day(now_et.date()):
+        # Weekend/holiday: roll back to the previous trading day
+        last_date = market_calendar.previous_trading_day(now_et.date()).isoformat()
     elif now_et.hour < 16:
-        # Pre-market / intraday: last close was yesterday (or prior trading day)
-        days_back = 1
+        # Pre-market / intraday: last close was yesterday
+        last_date = market_calendar.previous_trading_day(now_et.date()).isoformat()
     else:
-        days_back = 0
-    last_close_et = now_et - timedelta(days=days_back)
-    # Skip weekends/holidays if the calculated day lands on Sat/Sun
-    while last_close_et.weekday() >= 5:
-        last_close_et -= timedelta(days=1)
-    last_date = last_close_et.strftime("%Y-%m-%d")
+        last_date = now_et.strftime("%Y-%m-%d")
 
     # Determine last executed rebalance from log if available.
     last_rebalance_at = prev_state.get("last_rebalance_at")

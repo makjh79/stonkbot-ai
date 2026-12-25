@@ -9,6 +9,8 @@ import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import market_calendar
+
 # Configuration
 BOT_DIR = '/opt/stonk-ai'
 WEB_DIR = '/var/www/hedge-fund-website'
@@ -19,21 +21,7 @@ WATCHLIST_FILE = f'{WEB_DIR}/ai_watchlist_live.json'
 
 def is_market_open():
     """Check if US stock market is currently open"""
-    now = datetime.now()
-    
-    # Check if weekend
-    if now.weekday() >= 5:
-        return False
-    
-    # Check holidays
-    market_holidays_2026 = [
-        (1, 1), (1, 19), (2, 16), (4, 3), (5, 25), (6, 19),
-        (7, 4), (9, 7), (10, 12), (11, 11), (11, 26), (12, 25),
-    ]
-    if (now.month, now.day) in market_holidays_2026:
-        return False
-    
-    return True
+    return market_calendar.is_trading_day(datetime.now())
 
 
 class SignalTracker:

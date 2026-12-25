@@ -315,6 +315,11 @@ def heal_market_regime(report: Dict, state: Dict) -> bool:
     report.setdefault("heal_log", []).append(
         f"market_regime stale ({age/3600:.1f}h) -> running market_analyzer.py"
     )
+    if not _is_trading_day():
+        report.setdefault("heal_log", []).append(
+            f"market_regime stale but {datetime.now(timezone.utc).date().isoformat()} is a market holiday; skipping analyzer heal"
+        )
+        return False
     rc, msg = run_market_analyzer()
     record_heal(state, "market_analyzer")
     report["heal_log"].append(f"market_analyzer exit={rc}")
@@ -442,6 +447,11 @@ def heal_signal_alignment(report: Dict, state: Dict) -> bool:
         )
         return False
     report.setdefault("heal_log", []).append(f"dm_tracker triggers: {triggers}")
+    if not _is_trading_day():
+        report.setdefault("heal_log", []).append(
+            f"sleeve signal drift but {datetime.now(timezone.utc).date().isoformat()} is a market holiday; skipping dm_tracker heal"
+        )
+        return False
     rc, msg = run_dm_tracker()
     record_heal(state, "dm_tracker")
     report["heal_log"].append(f"dm_tracker exit={rc}")
@@ -479,6 +489,11 @@ def heal_sleeve_watchlist(report: Dict, state: Dict) -> bool:
         )
         return False
     report.setdefault("heal_log", []).append(f"sleeve_watchlist triggers: {triggers}")
+    if not _is_trading_day():
+        report.setdefault("heal_log", []).append(
+            f"sleeve_watchlist mismatch but {datetime.now(timezone.utc).date().isoformat()} is a market holiday; skipping dm_tracker heal"
+        )
+        return False
     rc, msg = run_dm_tracker()
     record_heal(state, "dm_tracker")
     report["heal_log"].append(f"dm_tracker exit={rc}")
@@ -508,20 +523,22 @@ def heal_narratives(report: Dict, state: Dict) -> bool:
     drift = any_contains(warnings, "radar FGI drift")
     stale_narrative = narrative_files_age() > NARRATIVE_STALE_SECONDS
     # Site coherence can catch a missing decision entry when trades happened
-    # after the last narrative pipeline run. Treat that as a narrative gap.
+    # after the last narrative pipeline run. This is a data-integrity issue,
+    # so bypass the normal cooldown rather than leave the site incoherent.
     missing_decision = any_contains(
         sc.get("failures", []),
         "thinking_stream: trades happened but no decision entry",
     )
     if not failures and not drift and not stale_narrative and not missing_decision:
         return False
-    if not cooled_down(state, "narrative_pipeline"):
+    on_cooldown = not cooled_down(state, "narrative_pipeline")
+    if on_cooldown and not missing_decision:
         report.setdefault("heal_log", []).append("narrative stale/drift but pipeline on cooldown; skipped")
         return False
     if failures:
         reason = "narrative_guard failures"
     elif missing_decision:
-        reason = "site_coherence missing decision entry -> rerun narrative pipeline"
+        reason = "site_coherence missing decision entry -> force narrative pipeline (cooldown bypassed)"
     elif drift:
         reason = "narrative FGI drift"
     else:

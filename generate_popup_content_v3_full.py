@@ -32,11 +32,7 @@ ENRICHMENT_FILE = BOT_DIR / "signal_enrichment.json"
 RISK_STATE_FILE = BOT_DIR / "risk_state.json"
 RISK_CONFIG_FILE = BOT_DIR / "risk_config.json"
 
-# 2026 US market holidays (month, day)
-MARKET_HOLIDAYS_2026 = {
-    (1, 1), (1, 19), (2, 16), (4, 3), (5, 25), (6, 19),
-    (7, 4), (9, 7), (10, 12), (11, 11), (11, 26), (12, 25),
-}
+import market_calendar
 
 
 def now() -> datetime:
@@ -46,9 +42,7 @@ def now() -> datetime:
 def is_market_open() -> bool:
     """Rough US market hours check in UTC (14:30-21:00 UTC, Mon-Fri, no holidays)."""
     n = now()
-    if n.weekday() >= 5:
-        return False
-    if (n.month, n.day) in MARKET_HOLIDAYS_2026:
+    if not market_calendar.is_trading_day(n):
         return False
     # 14:30-21:00 UTC = 09:30-16:00 ET
     start = n.replace(hour=14, minute=30, second=0, microsecond=0)

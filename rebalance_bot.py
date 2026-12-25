@@ -17,6 +17,8 @@ from typing import Dict, List, Tuple
 
 from strategy_config import DIP_WEIGHT_MULTIPLIER
 
+import market_calendar
+
 # The canonical stock universe lives in dm_paper/dm_tracker.py (S&P 500 as of
 # 2026-12-22). A stale hardcoded copy used to live here — removed to prevent
 # universe drift. Import from dm_tracker if ever needed.
@@ -25,6 +27,34 @@ from strategy_config import DIP_WEIGHT_MULTIPLIER
 if os.geteuid() == 0:
     print("ERROR: rebalance_bot.py must not run as root.", file=sys.stderr)
     sys.exit(1)
+
+
+def ensure_trading_day() -> None:
+    """Exit gracefully if today is not a US equity trading day.
+
+    The cron schedule uses weekday ranges, but holidays like Christmas fall on
+    weekdays and must not trigger a rebalance. This gate also records a skip in
+    the execution log so the dashboard can show 'market holiday' instead of
+    silence.
+    """
+    today = datetime.now(timezone.utc).date()
+    if not market_calendar.is_trading_day(today):
+        next_day = market_calendar.next_trading_day(today)
+        msg = f"Skipping rebalance: {today.isoformat()} is not a US trading day. Next session: {next_day.isoformat()}."
+        print(msg)
+        append_execution_record(
+            executed=False,
+            signal_date=None,
+            pre_equity=0.0,
+            pre_cash=0.0,
+            pre_holdings={},
+            orders=[],
+            order_results=[],
+            dry_run=True,
+            reason=msg,
+        )
+        sys.exit(0)
+
 
 BASE = Path("/opt/stonk-ai")
 WEB = Path("/var/www/hedge-fund-website")
@@ -625,6 +655,8 @@ def main():
     parser.add_argument("--reserve", type=float, default=500.0, help="Cash reserve to leave in account")
     parser.add_argument("--skip-log", action="store_true", help="Skip writing execution record")
     args = parser.parse_args()
+
+    ensure_trading_day()
 
     cfg = load_alpaca_config()
     client = AlpacaClient(cfg)
