@@ -1291,7 +1291,7 @@ def _catalyst_text(symbol: str, note: str, growth_facts: list[str] | None, htext
     return core + growth + news
 
 
-def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | None, is_new_entry: bool, is_exiting: bool) -> str:
+def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | None, is_new_entry: bool, is_exiting: bool, active_gate: str | None = None) -> str:
     """Per-symbol ownership thesis."""
     weight = _safe_pct(weight)
     entry_return_pct = _safe_pct(entry_return_pct)
@@ -1300,9 +1300,10 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
     prefix = ""
     if is_new_entry:
         prefix = f"We just added {symbol}. "
-    elif is_exiting and symbol != "SHY":
-        # SHY can appear in outgoing_set as a weight-rebalance bookkeeping entry,
-        # but it should never be narrated as leaving while the defensive gate is active.
+    elif is_exiting and symbol != (active_gate or ""):
+        # A defensive gate asset (e.g. SHY) can appear in outgoing_set as a
+        # weight-rebalance bookkeeping entry, but it should never be narrated
+        # as leaving while it is still the active gate.
         prefix = f"{symbol} is scheduled to leave at the next review; until then, the live thesis is unchanged. "
 
     if symbol == "SHY":
@@ -1383,8 +1384,8 @@ def _holdings_trend_sentence(symbol, change_pct=None, above_ema50=None, above_em
     return _trend_text(symbol, change_pct, trend_facts, session_label="{session_label}")
 def _holdings_catalyst(symbol, momentum_252=None, rank=None, macd_hist=0.0, price_vs_vwap_pct=0.0, relvol=None, htext="", growth_facts=None, is_shy=False, note=""):
     return _catalyst_text(symbol, note, growth_facts or [], htext)
-def _holdings_why(symbol, is_new_entry=False, is_exiting=False, rank=None, score=None, weight=0.0, entry_return_pct=None, is_shy=False, note=""):
-    return _why_text(symbol, note, weight, entry_return_pct, is_new_entry, is_exiting)
+def _holdings_why(symbol, is_new_entry=False, is_exiting=False, rank=None, score=None, weight=0.0, entry_return_pct=None, is_shy=False, note="", active_gate=None):
+    return _why_text(symbol, note, weight, entry_return_pct, is_new_entry, is_exiting, active_gate=active_gate)
 def _holdings_risk(symbol, risk=""):
     return _risk_text(symbol, risk)
 
@@ -1698,7 +1699,8 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
 
     trend_sentence = _holdings_trend_sentence(symbol, change_pct, above_ema50, above_ema200, rank, prev_rank, is_shy=(symbol == "SHY"), trend_facts=trend_facts)
     catalyst = _holdings_catalyst(symbol, momentum_252, rank, 0.0, 0.0, relvol, htext, growth_facts, is_shy=(symbol == "SHY"), note=note)
-    why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score, weight, entry_return_pct, is_shy=(symbol == "SHY"), note=note)
+    active_gate = (state or {}).get("gate")
+    why = _holdings_why(symbol, is_new_entry, is_exiting, rank, score, weight, entry_return_pct, is_shy=(symbol == "SHY"), note=note, active_gate=active_gate)
 
     # How it's doing: trend template + rank template. Both contain placeholders
     # ({today_pct}, {session_label}, {rank}) resolved by the frontend from

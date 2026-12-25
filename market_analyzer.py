@@ -29,6 +29,9 @@ import csv
 import io
 import json
 import logging
+
+# Shared band/scoring utilities — single source of truth for label thresholds
+from narrative_bands import get_band_label, band_config
 import math
 import os
 import re
@@ -3315,8 +3318,8 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "Separate paragraphs with a blank line. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN. "
-        "SCORING REFERENCE: every component score maps to a band label as follows: "
-        "≥ 70 = Favorable, ≥ 50 = Neutral, ≥ 30 = Caution, < 30 = Stress. "
+        f"SCORING REFERENCE: every component score maps to a band label as follows: "
+        f"{band_config()['prompt_reference']}. "
         "You must cite the exact score AND the exact band label from this mapping — never invent a different name. "
         "When citing scores, USE ONLY the modern engine components in the provided data: "
         "components.primary_trend.composite_score (Primary Trend), "
@@ -3757,6 +3760,9 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Write outputs
     atomic_write_json(output_dir / "market_regime.json", market_regime)
     atomic_write_json(output_dir / "sector_conviction.json", sector_data)
+    # Export shared band config so the frontend stays in sync with the prompt
+    from narrative_bands import export_band_config
+    export_band_config(output_dir / "band_config.json")
 
     update_market_radar_history(
         output_dir,
