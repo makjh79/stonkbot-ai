@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-daily-file-v5" content="20261225-daily-file-v5">
+    <meta name="cache-buster-20261225-daily-file-v6" content="20261225-daily-file-v6">
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -172,21 +172,11 @@
         .siglog .row b { color:var(--text-secondary); font-weight:600; }
         .quiet-body { border-top:1px solid var(--border); padding:12px 16px; font-size:11px; color:var(--text-muted); font-style:italic; }
 
-        /* Milestone + legacy */
-        .milestone { background:linear-gradient(90deg,rgba(167,139,250,.10),transparent); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:10px 16px; margin:16px 0 10px; font-size:11px; color:var(--accent-purple); font-weight:600; }
-        .milestone .milestone-toggle { color:var(--accent-cyan); cursor:pointer; font-weight:700; margin-left:6px; white-space:nowrap; }
-        .lg-label { font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.07em; margin:12px 0 4px; }
-        .entry { display:flex; gap:10px; padding:4px 0; align-items:baseline; }
-        .entry-time { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--text-muted); flex-shrink:0; width:74px; }
-        .entry.day-note .entry-time { color:var(--accent-green); }
-        .entry.decision .entry-time { color:var(--accent-cyan); }
-        .entry.boundary .entry-time { color:var(--accent-blue); }
-        .entry.gate .entry-time { color:var(--accent-purple); }
-        .entry-text { font-size:11px; color:var(--text-secondary); line-height:1.5; }
-        .entry.day-note .entry-text { color:#cfd3dc; }
-
         .empty { color:var(--text-muted); font-size:11px; padding:14px 4px; }
-        .foot { text-align:center; color:#4b5261; font-size:10px; margin-top:18px; }
+
+        .footer { margin-top:34px; text-align:center; color:var(--text-secondary); font-size:11px; }
+        .footer a { color:var(--accent-cyan); text-decoration:none; font-weight:600; }
+        .footer p+p { margin-top:6px; }
 
         @media (max-width:680px) {
             .container { padding:14px 12px 40px; }
@@ -493,29 +483,6 @@
             return s;
         }
 
-        function milestoneHtml() {
-            const n = LEGACY.length;
-            const d = fmtDayLabel(ERA_START).replace(/^\w+,\s*/, '');
-            return '<div class="milestone">⚑ Era began ' + esc(d) + ' — top-10 momentum, bot-ranked · previous era: ' + n + ' entries archived' +
-                (n ? ' <span class="milestone-toggle" id="legacy-toggle">▸ show</span>' : '') + '</div>' +
-                '<div id="legacy-block" style="display:none;"></div>';
-        }
-
-        function renderLegacy() {
-            const by = {};
-            for (const e of LEGACY) { const k = e.et_date || etDate(e.ts); (by[k] = by[k] || []).push(e); }
-            const days = Object.keys(by).sort().reverse();
-            let h = '';
-            for (const d of days) {
-                h += '<div class="lg-label">' + fmtDayLabel(d) + '</div>';
-                for (const e of by[d]) {
-                    const t = e.ts ? new Date(e.ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ET }) + ' ET' : '';
-                    h += '<div class="entry ' + esc(e.type || '') + '"><span class="entry-time">' + t + '</span><span class="entry-text">' + esc(e.text || '') + '</span></div>';
-                }
-            }
-            return h || '<div class="empty">No archived entries.</div>';
-        }
-
         function renderAll() {
             const list = $('#day-list');
             let html = '';
@@ -530,7 +497,6 @@
                 if (open) firstActiveDone = true;
                 html += dayCardHtml(day, open);
             }
-            html += milestoneHtml();
             list.innerHTML = html;
             applyFilter();
         }
@@ -563,15 +529,6 @@
         }
 
         $('#day-list').addEventListener('click', (ev) => {
-            const toggle = ev.target.closest('#legacy-toggle');
-            if (toggle) {
-                const block = $('#legacy-block');
-                const open = block.style.display === 'none';
-                if (open && !block.dataset.rendered) { block.innerHTML = renderLegacy(); block.dataset.rendered = '1'; }
-                block.style.display = open ? 'block' : 'none';
-                toggle.textContent = open ? '▾ hide' : '▸ show';
-                return;
-            }
             const hdr = ev.target.closest('.day-hdr');
             if (hdr) {
                 const card = hdr.closest('.day');
@@ -603,7 +560,10 @@
     });
     </script>
 
-    <div class="foot">Data: thinking_stream.json · trades_log.json · market_holidays.json</div>
+    <footer class="footer fade" id="thinking-footer">
+        <div style="max-width:680px;margin:0 auto;line-height:1.55;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#" aria-controls="radar-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('radar-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;">Full disclaimer</a></div>
+        <div id="radar-full-disclaimer" style="display:none;max-width:680px;margin:6px auto 0;line-height:1.55;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
+    </footer>
 </div>
 </body>
 </html>
