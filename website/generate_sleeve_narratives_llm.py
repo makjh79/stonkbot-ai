@@ -359,7 +359,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
         "holdings_writing_brief": (
             "Write like a punchy analyst explaining to a retail trader. Give every company a materially different angle rooted in its own products, markets, growth, news, and risk; do not reuse openings or templates. "
             "For whyWeOwnIt, explain the specific operating business, the real position weight, and the live entry return (positive or negative). "
-            "For howItsDoing, describe today's move and the big-picture trend in plain English; then state the current bot allocation posture (defensive assets vs stocks vs cash). "
+            "For howItsDoing, describe the latest session move and the big-picture trend in plain English; then state the current bot allocation posture (defensive assets vs stocks vs cash). Never use words like 'today', 'yesterday', or 'tomorrow' — the text must remain accurate when read on any calendar day. "
             "For catalyst, connect the company's products to any verified business growth and relevant company headline; include the year-long return and volume color when available. "
             "For risk, name the supplied company-specific business, valuation, or regime risk and defensive portfolio protection. "
             "Never use RSI, MACD, EMA, moving averages, VWAP, 'relative strength', 'confirmations', 'readiness', 'momentum gauge', 'oversold'. "
@@ -507,9 +507,10 @@ def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = Non
 _PLACEHOLDER_HOW = (
     "PLACEHOLDER RULE for howItsDoing only: if the base text contains "
     "{today_pct}, {session_label}, {rank}, or {price}, keep them unchanged. "
-    "The frontend resolves them from live data. When you mention today's move, "
-    "use {today_pct} exactly once and do NOT write any literal percent number "
-    "for today's session move (no 'of 1.23%' style duplicates).\n"
+    "The frontend resolves them from live data. When you mention the "
+    "session move, use {today_pct} exactly once and do NOT write any literal percent number "
+    "for the session move (no 'of 1.23%' style duplicates). Never use absolute temporal "
+    "words like 'today', 'yesterday', or 'tomorrow' — the text must read accurately any calendar day.\n"
 )
 
 
@@ -541,7 +542,7 @@ def _build_pass_prompt(batch: list[str], fields: list[str], facts: dict, strict_
         "(you may reference its verified strength rank naturally — e.g. 'the strongest name in the strategy's screen' for a #1, or 'ranks #N' otherwise), "
         "the real position weight, and whether the live entry is up or down. The key message: does the data still justify owning it? "
         "Add context on how the business figures support the thesis and what would change the picture.\n"
-        "- howItsDoing: the tape read. Today's move in the context of the bigger trend and what demand looks like — then what it means for the position. "
+        "- howItsDoing: the tape read. The latest session move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
         "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
         "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"
@@ -593,7 +594,7 @@ def _build_pass_prompt(symbols: list[str], fields: list[str], facts: dict, stric
         "(you may reference its verified strength rank naturally — e.g. 'the strongest name in the strategy's screen' for a #1, or 'ranks #N' otherwise), "
         "the real position weight, and whether the live entry is up or down. The key message: does the data still justify owning it? "
         "Add context on how the business figures support the thesis and what would change the picture.\n"
-        "- howItsDoing: the tape read. Today's move in the context of the bigger trend and what demand looks like — then what it means for the position. "
+        "- howItsDoing: the tape read. The latest session move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
         "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
         "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"

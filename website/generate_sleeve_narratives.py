@@ -125,14 +125,29 @@ def _trade_reason_in_trader_voice(
     is_holding: bool,
     gate: str = "QQQ",
 ) -> str:
-    """Explain today's trades for one symbol like a trader talking to a client.
+    """Explain trades for one symbol like a trader talking to a client.
 
     Uses the raw trade strategy/rationale and the rebalance signal to give
-    context: entry, exit, trim, or rebalance swap.
+    context: entry, exit, trim, or rebalance swap. Temporal words like
+    'today' are replaced with the actual ET trade date so the text stays
+    accurate when read on subsequent days.
     """
+    # Derive ET date from the first trade timestamp (YYYY-MM-DD)
+    trade_date = ""
+    if trades:
+        ts = (trades[0].get("timestamp") or "").split("T")[0]
+        if ts:
+            try:
+                from datetime import datetime
+                dt = datetime.strptime(ts, "%Y-%m-%d")
+                trade_date = dt.strftime("%b %-d")  # e.g. "Dec 24"
+            except ValueError:
+                pass
+    when = f" on {trade_date}" if trade_date else " today"
+
     if not trades:
         if is_holding:
-            return f"No trades in {symbol} today. We are holding the position and letting the stop do its job."
+            return f"No trades in {symbol} in this session. We are holding the position and letting the stop do its job."
         return ""
 
     rebalance_signal = rebalance_signal or {}
@@ -156,59 +171,59 @@ def _trade_reason_in_trader_voice(
         if strategy in ("entry", "avg-in") and action == "BUY":
             if symbol in incoming:
                 reasons.append(
-                    f"We initiated a new position in {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                    f"We initiated a new position in {symbol}{when} — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). {symbol} climbed into the top 8 in the latest rankings — the strategy's entry rule — so we initiated a position."
                 )
             elif small_trade:
                 reasons.append(
-                    f"We added a small slice to {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                    f"We added a small slice to {symbol}{when} — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). The sleeve still likes the name, so we topped up a little."
                 )
             else:
                 reasons.append(
-                    f"We added to {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                    f"We added to {symbol}{when} — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                     f"({dollars}). The setup still scores well, so we averaged in on strength."
                 )
         elif strategy in ("thesis_exit", "cash_raise", "stop_exit", "full_sell") or action == "SELL":
             if symbol in outgoing:
                 reasons.append(
-                    f"We closed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
+                    f"We closed {symbol}{when} — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). It fell past the top-12 retention line in the latest rankings, so we rotated the capital into stronger candidates."
                 )
             elif "stop" in rationale.lower() or "stop" in strategy:
                 reasons.append(
-                    f"We sold {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
+                    f"We sold {symbol}{when} — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). The stop was hit, so we honored the risk rule and moved on."
                 )
             elif "thesis" in rationale.lower() or "thesis" in strategy:
                 reasons.append(
-                    f"We exited {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
+                    f"We exited {symbol}{when} — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). The thesis broke, so we took the loss before it got worse."
                 )
             elif "concentration" in rationale.lower() or "sector" in rationale.lower():
                 reasons.append(
-                    f"We trimmed {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
+                    f"We trimmed {symbol}{when} — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). Position or sector sizing got too heavy, so we reduced risk."
                 )
             elif "cash" in strategy or "cash raise" in rationale.lower():
                 if symbol == "SHY":
                     reasons.append(
-                        f"We trimmed SHY today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                        f"We trimmed SHY{when} — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                         f"({dollars}). SHY is the portfolio's Treasury parking spot; we freed up a little of it to help fund new purchases."
                     )
                 else:
                     reasons.append(
-                        f"We trimmed a small slice of {symbol} today — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
+                        f"We trimmed a small slice of {symbol}{when} — {verb} {_fmt_qty(qty)} {share_word} at {_price_fmt(price)} "
                         f"({dollars}) to free up cash for new purchases."
                     )
             else:
                 reasons.append(
-                    f"We sold {symbol} today — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
+                    f"We sold {symbol}{when} — {verb} {_fmt_qty(qty)} shares at {_price_fmt(price)} "
                     f"({dollars}). Reason: {rationale or strategy}."
                 )
         else:
             reasons.append(
-                f"We {verb} {_fmt_qty(qty)} {share_word} of {symbol} today at {_price_fmt(price)} "
+                f"We {verb} {_fmt_qty(qty)} {share_word} of {symbol}{when} at {_price_fmt(price)} "
                 f"({dollars}). Context: {rationale or strategy or 'routine rebalance'}."
             )
 
@@ -219,7 +234,7 @@ def _trade_reason_in_trader_voice(
     net_qty = sum(float(t.get("qty") or 0) for t in trades)
     net_dollars = sum(float(t.get("total_value") or 0) * (1 if float(t.get("qty") or 0) > 0 else -1) for t in trades)
     direction = "added to" if net_qty > 0 else "reduced" if net_qty < 0 else "traded"
-    summary = f"Net today: we {direction} {symbol} for roughly ${abs(net_dollars):,.0f}. "
+    summary = f"Net{when}: we {direction} {symbol} for roughly ${abs(net_dollars):,.0f}. "
     return summary + " ".join(reasons)
 
 
@@ -250,14 +265,14 @@ def _watchlist_todays_trade(
     incoming = set(rebalance_signal.get("incoming") or [])
     outgoing = set(rebalance_signal.get("outgoing") or [])
     if symbol in incoming:
-        return f"{symbol} was on the buy list today, but the order flow did not execute yet — likely because we are in a {gate} defensive posture and new stock buys are gated."
+        return f"{symbol} was on the buy list, but the order flow did not execute yet — likely because we are in a {gate} defensive posture and new stock buys are gated."
     if symbol in outgoing:
-        return f"{symbol} was marked for exit today, but no fill happened yet. If it is still in the account, it is waiting for the next available session."
+        return f"{symbol} was marked for exit, but no fill happened yet. If it is still in the account, it is waiting for the next available session."
     if rank and rank <= 8:
-        return f"{symbol} is ranked #{rank} and eligible, but we did not buy it today. With the bot in {gate} mode, only names already in the sleeve get capital; fresh entries wait for risk-on."
+        return f"{symbol} is ranked #{rank} and eligible, but we did not buy it in this session. With the bot in {gate} mode, only names already in the sleeve get capital; fresh entries wait for risk-on."
     if rank and rank <= 12:
-        return f"{symbol} is close to the entry zone at rank #{rank}, but not quite strong enough to pull cash away from current holdings today."
-    return f"No trade in {symbol} today. It is on the radar but not at the top of the queue."
+        return f"{symbol} is close to the entry zone at rank #{rank}, but not quite strong enough to pull cash away from current holdings."
+    return f"No trade in {symbol} in this session. It is on the radar but not at the top of the queue."
 
 
 def _summarize_todays_trades(
@@ -342,7 +357,7 @@ def _summarize_todays_trades(
             "Risk management drove the sales."
         )
     else:
-        parts.append("No trades filled today. The bot is holding current positions and waiting for the next clean entry or exit signal.")
+        parts.append("No trades filled in this session. The bot is holding current positions and waiting for the next clean entry or exit signal.")
 
     if stock_pct is not None and defensive_pct is not None:
         parts.append(
