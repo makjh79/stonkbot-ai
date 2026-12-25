@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-daily-file-v1" content="20261225-daily-file-v1">
+    <meta name="cache-buster-20261225-daily-file-v2" content="20261225-daily-file-v2">
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -33,6 +33,27 @@
         .skip-link { position:absolute; left:-9999px; }
         .container { max-width:920px; margin:0 auto; padding:20px 16px 48px; }
         a { color:var(--accent-cyan); text-decoration:none; }
+
+        /* Brand topbar (matches market-analyzer styling, with mobile drawer) */
+        .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:34px; flex-wrap:wrap; gap:12px; }
+        .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+        .brand-name { font-size:1.25rem; font-weight:800; letter-spacing:-0.02em; color:var(--text-primary); }
+        .brand-accent { color:var(--accent-cyan); }
+        .page-title { display:none; }
+        .topbar-actions { display:flex; align-items:center; gap:8px; }
+        .back-link { font-size:12px; color:var(--text-secondary); text-decoration:none; font-weight:600; transition:color .2s; }
+        .back-link:hover { color:var(--accent-cyan); }
+        .nav-toggle { display:none; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--text-secondary); font-size:0.9rem; line-height:1; padding:0.35rem 0.6rem; cursor:pointer; }
+        .nav-toggle:hover { color:var(--text-primary); border-color:rgba(255,255,255,0.18); }
+        .mobile-nav { display:none; border:1px solid var(--border); border-radius:10px; background:var(--card); padding:8px; margin-bottom:14px; }
+        .mobile-nav.open { display:block; }
+        .mobile-nav a { display:block; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-secondary); text-decoration:none; }
+        .mobile-nav a:hover { background:var(--card2); color:var(--text-primary); }
+        @media (max-width:680px) {
+            .nav-toggle { display:inline-block; }
+            .masthead .nav { display:none; }
+            .topbar { margin-bottom:18px; }
+        }
 
         .masthead { margin-bottom:16px; }
         .masthead h1 { font-size:20px; font-weight:800; letter-spacing:-0.01em; }
@@ -140,6 +161,23 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="container" id="main">
+    <header class="topbar">
+        <a class="brand" href="index.html" title="StonkBOT home">
+            <span class="brand-name">Stonk<span class="brand-accent">BOT.AI</span></span>
+        </a>
+        <span class="page-title">Bot Thinking Log</span>
+        <div class="topbar-actions">
+            <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+            <a href="index.html" class="back-link">← Bot Home</a>
+        </div>
+    </header>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="index.html">Bot Home</a>
+        <a href="performance.html">Performance</a>
+        <a href="market-analyzer.html">Market Radar</a>
+        <a href="index.html#holdings">Holdings</a>
+        <a href="index.html#watchlist">Watchlist</a>
+    </div>
     <header class="masthead">
         <h1>Bot Thinking Log</h1>
         <p class="sub">Every trade and the reasoning behind it — no secrets, no hindsight edits.</p>
@@ -197,6 +235,29 @@
         } catch (e) {}
     }
     loadDiary();
+
+    // Brand topbar hamburger (mobile drawer)
+    (function () {
+        var t = document.getElementById('nav-toggle');
+        var m = document.getElementById('mobile-nav');
+        if (!t || !m) return;
+        function setOpen(open) {
+            m.classList.toggle('open', open);
+            t.setAttribute('aria-expanded', String(open));
+        }
+        t.addEventListener('click', function () {
+            setOpen(!m.classList.contains('open'));
+        });
+        m.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', function () { setOpen(false); });
+        });
+        document.addEventListener('click', function (e) {
+            if (!m.classList.contains('open')) return;
+            if (!m.contains(e.target) && e.target !== t && !t.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+    })();
     </script>
 
     <div class="sect">BY DAY <div class="line"></div></div>
