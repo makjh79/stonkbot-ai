@@ -1,18 +1,54 @@
 {
-  "timestamp": "2026-12-24T02:17:10.425625+00:00",
-  "generated_at": "2026-12-24T02:17:10.425625+00:00",
-  "generated_at_ts": 1798078631,
+  "timestamp": "2026-12-25T00:16:57.958854+00:00",
+  "generated_at": "2026-12-25T00:16:57.958854+00:00",
+  "generated_at_ts": 1798157817,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
     {
+      "id": "boundary-top10-2026-12-24-P",
+      "ts": "2026-12-24T16:50:04.514867+00:00",
+      "et_date": "2026-12-24",
+      "type": "boundary",
+      "symbol": "P",
+      "text": "P entered the top 10 at #10 (was #11) \u2014 the buy line is #8."
+    },
+    {
+      "id": "boundary-top10-out-2026-12-24-VLO",
+      "ts": "2026-12-24T16:50:04.514867+00:00",
+      "et_date": "2026-12-24",
+      "type": "boundary",
+      "symbol": "VLO",
+      "text": "VLO dropped out of the top 10 (#10 \u2192 #12)."
+    },
+    {
+      "id": "digest-2026-12-24",
+      "ts": "2026-12-24T16:50:04.514867+00:00",
+      "et_date": "2026-12-24",
+      "type": "digest",
+      "text": "We trimmed small slices of MU, FTNT, PANW, and MRNA today to free up cash while the strategy stays defensive. The book is 24% stocks, 24% short-term Treasuries, and 52% cash. P moved close to the buy line at rank 10, and VLO dropped past the retention line at rank 12, so we may adjust positions at Monday's session.",
+      "rule_text": "Dec 24 close: Here's what we did today, and why: trimmed MU, FTNT, PANW, MRNA \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 24% in stocks, 24% in short-term Treasuries (SHY), and 52% in cash. The strategy stays defensive until conditions improve.",
+      "headline": "Trimmed four names for cash; defensive posture held",
+      "stock_pct": 0.35,
+      "cash_pct": 52.04,
+      "gate": "SHY",
+      "note_version": 2
+    },
+    {
+      "id": "decision-2026-12-24",
+      "ts": "2026-12-24T14:35:06.579743Z",
+      "et_date": "2026-12-24",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed a small slice of MU (0.699 shares for $540) to free up cash for new purchases; trimmed a small slice of FTNT (3.1712 shares for $639) to free up cash for new purchases; trimmed a small slice of PANW (1.1163 shares for $559) to free up cash for new purchases; trimmed a small slice of MRNA (2.0513 shares for $518) to free up cash for new purchases. The book now stands at 10 names."
+    },
+    {
       "id": "digest-2026-12-23",
       "ts": "2026-12-24T02:17:10.425625+00:00",
       "et_date": "2026-12-23",
       "type": "digest",
-      "text": "We bought seven new names today after each one climbed into the top 8 of our momentum rankings: FTNT, PANW, MU, MRNA, DELL, BE, AMCR, DD, and OKTA. We also bought and then fully sold AMD in a same-day reversal, capturing a 4.5% gain. The book is now 26% stocks, 24% short-term Treasuries, and 50% cash. The strategy stays cautious, with new stock buys gated until market conditions improve.",
+      "text": "We topped up eight existing positions today \u2014 FTNT, PANW, MU, MRNA, DELL, BE, AMCR, and DD \u2014 and opened one new name, OKTA, after it climbed into the top 8 of our momentum rankings. We also bought and then fully sold AMD in a same-day reversal, capturing a 4.5% gain. The book is now 26% stocks, 24% short-term Treasuries, and 50% cash. The strategy stays cautious, with new stock buys gated until market conditions improve.",
       "rule_text": "Dec 23 close: Here's what we did today, and why: added to AMD (0.8312 shares for $392) and then exited the full position (9.3414 shares for $4,468) at +4.5% \u2014 a same-day reversal, not two separate decisions. We also bought FTNT (ranked #7) (2.5757 shares for $509) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #5) (1.0676 shares for $528) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MU (ranked #6) (0.7039 shares for $538) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (2.2282 shares for $553) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DELL (ranked #4) (4.3156 shares for $1,508) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (7.2861 shares for $1,506) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $11,645 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought AMCR (ranked #2) (37.0966 shares for $1,518) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (3.6792 shares for $556) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought OKTA (ranked #8) (2.4294 shares for $561) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 26% in stocks, 24% in short-term Treasuries (SHY), and 50% in cash. The strategy stays defensive until conditions improve.",
       "headline": "Bought nine names on momentum; reversed AMD for 4.5% gain",
       "stock_pct": 0.35,
@@ -41,7 +77,7 @@
       "ts": "2026-12-23T14:57:41.923795+00:00",
       "et_date": "2026-12-22",
       "type": "digest",
-      "text": "Dec 22 close: Here's what we did today, and why: trimmed MRNA, FTNT, AMD, PANW, MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also exited MRVL (ranked #16) (50.6007 shares for $8,169) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited WDC (ranked #15) (14.4327 shares for $5,038) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited LITE (ranked #24) (7.6693 shares for $4,851) \u2014 the position is closed out entirely, and that capital moves to stronger candidates. We also bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #8) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #5) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 27% in stocks, 22% in short-term Treasuries (SHY), and 51% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "text": "Dec 22 close: Here's what we did today, and why: trimmed MRNA, FTNT, AMD, PANW, MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. We also exited MRVL (ranked #16) (50.6007 shares for $8,169) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited WDC (ranked #15) (14.4327 shares for $5,038) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; exited LITE (ranked #24) (7.6693 shares for $4,851) \u2014 the position is closed out entirely, and that capital moves to stronger candidates. We also bought AMCR (ranked #2) (18.7992 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #8) (3.7928 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $13,510 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought DELL (ranked #5) (2.2718 shares for $768) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (0.335 shares for $50) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. The after-close review flagged SHY for sale, but that plan was superseded before execution and SHY stayed in the book. The book holds 10 names: about 27% in stocks, 22% in short-term Treasuries (SHY), and 51% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
       "headline": "Added 4 names, topped up 1; exited amd/ftnt/lite/mrna/mrvl/mu/panw/wdc \u2014 defensive posture held",
       "stock_pct": 0.5,
       "cash_pct": 51.25,
@@ -226,7 +262,7 @@
       "ts": "2026-12-16T22:17:49.663159+00:00",
       "et_date": "2026-12-16",
       "type": "digest",
-      "text": "Today we made several moves to keep the portfolio aligned with the strategy's rules. We sold SBUX because it stopped meeting our criteria, so we moved on without hesitation. That freed up cash, along with a small amount from our Treasury parking spot, to buy eight new names: AMAT, TXN, AMGN, ILMN, AMD, INTC, MRVL, MU, and GILD. Each of these stocks climbed into the top tier of our momentum rankings, which is the signal to buy. The portfolio remains in an Accumulate posture, meaning we are leaning into these leading stocks with about 70% of our target allocation, while holding the rest in short-term Treasuries for a cushion. Looking ahead, COST is close to the buy zone, so we will watch it closely at the next check.",
+      "text": "Today we made several moves to keep the portfolio aligned with the strategy's rules. We sold SBUX because it stopped meeting our criteria, so we moved on without hesitation. That freed up cash, along with a small amount from our Treasury parking spot, to buy nine new names: AMAT, TXN, AMGN, ILMN, AMD, INTC, MRVL, MU, and GILD. Each of these stocks climbed into the top tier of our momentum rankings, which is the signal to buy. The portfolio remains in an Accumulate posture, meaning we are leaning into these leading stocks with about 70% of our target allocation, while holding the rest in short-term Treasuries for a cushion. Looking ahead, COST is close to the buy zone, so we will watch it closely at the next check.",
       "rule_text": "Dec 16 close: Here's what we did today, and why: trimmed SHY (409.0399 shares for $33,341) \u2014 SHY is the portfolio's short-term Treasury parking spot; we freed up a little of it to help fund purchases. We also bought AMAT (ranked #9) (12.0707 shares for $3,712) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought TXN (ranked #4) (13.7771 shares for $3,720) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought AMGN (ranked #7) (8.1596 shares for $3,757) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought ILMN (ranked #6) (16.8236 shares for $3,574) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought AMD (ranked #2) (8.1783 shares for $3,591) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought INTC (ranked #5) (68.6773 shares for $3,727) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRVL (ranked #3) (23.3131 shares for $3,688) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MU (ranked #1) (4.5989 shares for $3,663) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought GILD (ranked #8) (25.7672 shares for $3,909) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll , per the latest after-close review. The book holds 10 names with 5.4% in cash, and the strategy is in an Accumulate posture, leaning heavily into leading stocks.",
       "stock_pct": 0.7,
       "gate": "SHY"
@@ -308,7 +344,7 @@
       "ts": "2026-12-12T12:36:54.494945+00:00",
       "et_date": "2026-12-11",
       "type": "digest",
-      "text": "Dec 11 close: Here's what we did today, and why: we trimmed SHY (0.7814 shares for $64) \u2014 SHY is the portfolio's short-term Treasury parking spot; we freed up a little of it to help fund purchases; we trimmed a small slice of MU (0.1168 shares for $89) to free up cash for new purchases. At the next scheduled execution we'll , per the latest after-close review. The book holds 11 names with 2.2% in cash, and the strategy stays defensive, with a large share parked in short-term Treasuries (SHY)."
+      "text": "Dec 11 close: Here's what we did today, and why: we trimmed SHY (0.7814 shares for $64) \u2014 SHY is the portfolio's short-term Treasury parking spot; we freed up a little of it to help fund purchases; we trimmed a small slice of MU (0.1168 shares for $89) to free up cash for new purchases. The after-close review queued no changes. The book holds 11 names with 2.2% in cash, and the strategy stays defensive, with a large share parked in short-term Treasuries (SHY)."
     },
     {
       "id": "decision-2026-12-11",

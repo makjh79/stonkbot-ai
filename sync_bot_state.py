@@ -145,6 +145,17 @@ def main():
     else:
         last_date = now_et.strftime("%Y-%m-%d")
 
+    # Derive last_signal_month from the current signal file so the coherence
+    # invariant stays alive (nothing else stamps it in the daily-signal era).
+    last_signal_month = prev_state.get("last_signal_month")
+    try:
+        sig = json.loads((BASE / "sleeve_rebalance_signal.json").read_text())
+        sig_date = str(sig.get("date") or "")
+        if len(sig_date) >= 7:
+            last_signal_month = sig_date[:7]
+    except Exception:
+        pass
+
     # Determine last executed rebalance from log if available.
     last_rebalance_at = prev_state.get("last_rebalance_at")
     if exec_log_path.exists():
@@ -165,7 +176,7 @@ def main():
         "era_baseline": prev_state.get("era_baseline", 87708.12),
         "last_date": last_date,
         "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "last_signal_month": prev_state.get("last_signal_month"),
+        "last_signal_month": last_signal_month,
         "last_rebalance_at": last_rebalance_at,
         "gate": prev_state.get("gate", "QQQ"),
         "mode": "paper",
