@@ -6,7 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-daily-file-v6" content="20261225-daily-file-v6">
+    <meta name="cache-buster-20261225-daily-file-v7" content="20261225-daily-file-v7">
+    <script>(function(){var v='20261225-daily-file-v7';var k='stonkbot_thinking_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -212,8 +213,6 @@
         <h1 class="hero-title">Bot Thinking Log</h1>
         <div class="hero-subtitle">Every trade and the reasoning behind it — no secrets, no hindsight edits.</div>
     </div>
-    <div class="page-status" id="page-status" style="font-size:0.65rem;color:#9ca3af;margin-bottom:1rem;text-align:center;">Bot status: live · data as of <span id="asof">…</span> · latest: <span id="asof-note">…</span></div>
-
     <!-- The Bot Diary: latest day note, unchanged -->
     <div id="diary-card" style="display:none;margin-bottom:1.25rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.14);border-radius:12px;padding:1rem 1.125rem;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;">
@@ -303,7 +302,6 @@
 
         // Status line
         const pts = stream.timestamp || stream.generated_at;
-        if (pts) $('#asof').textContent = new Date(pts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
         // Group entries/trades by ET day
         const byDay = {}, tradesByDay = {};
@@ -328,9 +326,7 @@
             if (latestActive.digest) bits.push('day note');
             if (latestActive.tds.length) bits.push('trades');
             if (latestActive.bounds.length) bits.push('signals');
-            $('#asof-note').textContent = fmtDayLabel(latestActive.date) + ' · ' + (bits.join(' + ') || 'quiet');
         } else {
-            $('#asof-note').textContent = 'quiet';
         }
 
         function buildDay(date, byDay, tradesByDay) {
