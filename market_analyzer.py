@@ -3316,7 +3316,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN. "
         "SCORING REFERENCE: every component score maps to a band label as follows: "
-        "0–25 = Stress, 26–50 = Caution, 51–75 = Neutral, 76–100 = Favorable. "
+        "≥ 70 = Favorable, ≥ 50 = Neutral, ≥ 30 = Caution, < 30 = Stress. "
         "You must cite the exact score AND the exact band label from this mapping — never invent a different name. "
         "When citing scores, USE ONLY the modern engine components in the provided data: "
         "components.primary_trend.composite_score (Primary Trend), "
@@ -3688,7 +3688,6 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "regime": regime,
             "signal": signal_label,
             "trend_regime": trend_regime,
-            "lenses": lenses,
             "components": components_dict,
             "rule_based_brief": market_brief,
         },
