@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-aurora-v31" content="20261225-aurora-v31">
-    <script>(function(){var v='20261225-aurora-v31';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261225-aurora-v32" content="20261225-aurora-v32">
+    <script>(function(){var v='20261225-aurora-v32';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -63,7 +63,13 @@
             background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
             opacity:.35;
         }
-        .hero { text-align: center; margin: 0 0 1.25rem; }
+        .hero { text-align: center; margin: 0 0 1.25rem; position: relative; }
+        .hero-glow{
+            position:absolute;left:50%;top:0;transform:translateX(-50%);
+            width:min(120%,680px);height:220px;
+            background:radial-gradient(ellipse at 50% 0%, rgba(0,217,255,.12), transparent 70%);
+            pointer-events:none;z-index:-1;
+        }
         .hero-kicker { color: var(--cyan); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 0.7rem; }
         .hero-title { font-size: clamp(1.55rem, 5.5vw, 2.2rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.35rem; }
         .hero-subtitle { font-size: 0.72rem; color: var(--muted); line-height: 1.5; max-width: 340px; margin: 0 auto; }
@@ -192,7 +198,8 @@
             <a class="back-link" href="index.html">← Dashboard</a>
         </header>
 
-        <div class="hero">
+        <div class="hero" style="position:relative;">
+            <div class="hero-glow"></div>
             <div class="hero-kicker">Bot vs. ETFs</div>
             <h1 class="hero-title">How the Bot stacks up.</h1>
             <div class="hero-subtitle">Momentum-factor funds, side by side.</div>
