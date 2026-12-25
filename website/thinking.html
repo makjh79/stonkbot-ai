@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-daily-file-v7" content="20261225-daily-file-v7">
-    <script>(function(){var v='20261225-daily-file-v7';var k='stonkbot_thinking_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261225-split-diary12" content="20261225-split-diary12">
+    <script>(function(){var v='20261225-split-diary12';var k='sb_th_v12';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -240,7 +240,6 @@
             document.getElementById('diary-body').textContent = e0.body;
             const chips = [];
             if (e0.trades) chips.push(e0.trades + ' trades');
-            if (e0.date) chips.push(e0.date);
             document.getElementById('diary-chips').innerHTML = chips.map(c =>
                 '<span style="font-size:0.58rem;padding:0.15rem 0.45rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-weight:600;">' + esc(c) + '</span>'
             ).join('');
@@ -249,10 +248,7 @@
                 '<div style="font-size:0.58rem;color:var(--text-muted);margin-bottom:0.15rem;">' + esc(e.date) + (e.trades ? ' · ' + e.trades + ' trades' : '') + '</div>' +
                 '<div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.55;white-space:pre-line;">' + esc(e.body) + '</div></div>'
             ).join('');
-            if (older) {
-                document.getElementById('diary-older').innerHTML =
-                    '<div onclick="const b=document.getElementById(\'diary-older-list\');const open=b.style.display===\'none\';b.style.display=open?\'block\':\'none\';this.textContent=open?\'▾ Earlier entries\':\'▸ Earlier entries\'" style="font-size:0.64rem;color:var(--accent-cyan,#06b6d4);cursor:pointer;user-select:none;">▸ Earlier entries</div><div id="diary-older-list" style="display:none;">' + older + '</div>';
-            }
+
             document.getElementById('diary-card').style.display = 'block';
         } catch (e) {}
     }
