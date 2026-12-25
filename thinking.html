@@ -34,6 +34,25 @@
         .container { max-width:920px; margin:0 auto; padding:20px 16px 48px; }
         a { color:var(--accent-cyan); text-decoration:none; }
 
+        /* Brand topbar (restored per owner: matches market-analyzer/performance) */
+        .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; }
+        .brand { display:flex; align-items:center; cursor:pointer; text-decoration:none; }
+        .brand-name { font-size:1.05rem; font-weight:800; letter-spacing:-0.02em; color:var(--text-primary); }
+        .brand-accent { color:var(--accent-cyan); }
+        .topbar-actions { display:flex; align-items:center; gap:8px; }
+        .back-link { color:var(--text-secondary); text-decoration:none; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:0.4rem 0.7rem; border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,0.03); transition:all 0.2s; }
+        .back-link:hover { color:var(--text-primary); border-color:rgba(255,255,255,0.18); }
+        .nav-toggle { display:none; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; color:var(--text-secondary); font-size:0.9rem; line-height:1; padding:0.35rem 0.6rem; cursor:pointer; }
+        .nav-toggle:hover { color:var(--text-primary); border-color:rgba(255,255,255,0.18); }
+        .mobile-nav { display:none; border:1px solid var(--border); border-radius:10px; background:var(--card); padding:8px; margin-bottom:14px; }
+        .mobile-nav.open { display:block; }
+        .mobile-nav a { display:block; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-secondary); }
+        .mobile-nav a:hover { background:var(--card2); color:var(--text-primary); }
+        @media (max-width:680px) {
+            .nav-toggle { display:inline-block; }
+            .masthead .nav { display:none; }
+        }
+
         .masthead { margin-bottom:16px; }
         .masthead h1 { font-size:20px; font-weight:800; letter-spacing:-0.01em; }
         .masthead .sub { color:var(--text-muted); font-size:11px; margin-top:4px; }
@@ -140,6 +159,22 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="container" id="main">
+    <header class="topbar">
+        <a class="brand" href="index.html" title="StonkBOT home">
+            <span class="brand-name">Stonk<span class="brand-accent">BOT.AI</span></span>
+        </a>
+        <div class="topbar-actions">
+            <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">≡</button>
+            <a href="index.html" class="back-link">← Bot Home</a>
+        </div>
+    </header>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="index.html">Bot Home</a>
+        <a href="performance.html">Performance</a>
+        <a href="market-analyzer.html">Market Radar</a>
+        <a href="index.html#holdings">Holdings</a>
+        <a href="index.html#watchlist">Watchlist</a>
+    </div>
     <header class="masthead">
         <h1>Bot Thinking Log</h1>
         <p class="sub">Every trade and the reasoning behind it — no secrets, no hindsight edits.</p>
@@ -197,6 +232,17 @@
         } catch (e) {}
     }
     loadDiary();
+
+    // Brand topbar hamburger (mobile drawer)
+    (function () {
+        var t = document.getElementById('nav-toggle');
+        var m = document.getElementById('mobile-nav');
+        if (!t || !m) return;
+        t.addEventListener('click', function () {
+            var open = m.classList.toggle('open');
+            t.setAttribute('aria-expanded', String(open));
+        });
+    })();
     </script>
 
     <div class="sect">BY DAY <div class="line"></div></div>
