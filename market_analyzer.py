@@ -3270,8 +3270,17 @@ def _fgi_label_from_index(fgi: float) -> str:
 
 
 def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None) -> bool:
-    """Return True if the brief cites a materially different FGI value or label."""
-    if fgi is None or not text:
+    """Return True if the brief cites a materially different FGI value or label,
+    or if it uses banned legacy vocabulary."""
+    if not text:
+        return False
+    # Ban legacy lens names
+    banned_legacy = ["trend & stress", "market breadth", "greedy", "extreme greed"]
+    lowered = text.lower()
+    for term in banned_legacy:
+        if term in lowered:
+            return True
+    if fgi is None:
         return False
     expected_label = (fg_label or _fgi_label_from_index(fgi)).lower().replace(" ", "")
     mentions = _extract_fgi_mentions(text)
@@ -3306,22 +3315,29 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "Separate paragraphs with a blank line. "
         "IMPORTANT: Use ONLY the Fear & Greed index value and label provided in the data. "
         "Do not round, re-label, or invent a different value. Do not call it CNN. "
-        "When you cite any scored metric (a lens, Primary Trend, Internal Breadth, credit, options), "
-        "use its exact score and label from the data — never paraphrase a number into a different one. "
-        "The site cards display components.primary_trend.composite_score and "
-        "components.internal_breadth.overall_score alongside the lens scores; if a lens reading conflicts "
-        "with one of those components (e.g. Trend & Stress Optimistic while Primary Trend is Caution), "
-        "name that tension explicitly instead of citing only one side."
+        "SCORING REFERENCE: every component score maps to a band label as follows: "
+        "0–25 = Stress, 26–50 = Caution, 51–75 = Neutral, 76–100 = Favorable. "
+        "You must cite the exact score AND the exact band label from this mapping — never invent a different name. "
+        "When citing scores, USE ONLY the modern engine components in the provided data: "
+        "components.primary_trend.composite_score (Primary Trend), "
+        "components.internal_breadth.overall_score (Internal Breadth), "
+        "components.vol_credit.score (Volatility & Credit), "
+        "components.options_fear.score (Options Sentiment), and "
+        "components.fundamentals_score (Fundamentals). "
+        "DO NOT refer to old legacy lenses such as 'Trend & Stress' or 'Market Breadth'."
     )
     et_today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     user_prompt = (
         f"Write a refined market radar brief. The Fear & Greed index is exactly {fgi} with label '{fg_label}'. "
         f"Begin the brief by citing that exact value and label once, then weave the data below into a cohesive, "
-        f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between lenses "
-        f"(and between a lens and the Primary Trend / Internal Breadth component scores, when they disagree), "
+        f"eloquent narrative. Explain the most important market story, highlight any contradictions or tension between "
+        f"the Primary Trend, Internal Breadth, Volatility & Credit, Options Sentiment, and Fundamentals scores, "
         f"and close with what to watch.\n\n{metrics_summary}\n\n"
         "Rules: write 2–3 concise, flowing paragraphs separated by blank lines, 8–14 sentences in total and roughly 180–260 words. "
         "Use a sophisticated but accessible tone. Mention the Fear & Greed index only at the opening; do not restate, round, re-label, or imply a different reading later. "
+        "Cite ONLY the component scores and their band labels (Stress/Caution/Neutral/Favorable per the scoring reference). "
+        "Do NOT use legacy lens names such as 'Trend & Stress' or 'Market Breadth'. "
+        "If component scores conflict (e.g. Primary Trend Caution while Internal Breadth Favorable), name that tension explicitly. "
         f"Today is {et_today} US Eastern; the earnings_calendar and macro_dates in the data list ONLY upcoming events — "
         "refer to them strictly in future tense and never frame an already-reported event (e.g. earnings dated before today) as upcoming. "
         "Internal-breadth metrics (advance-decline, McClellan oscillator, 52-week highs/lows, percent of names above moving averages) are "
