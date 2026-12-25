@@ -16,6 +16,7 @@ if a problem could not be auto-healed.
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -198,25 +199,34 @@ def run_refresh_universe() -> Tuple[int, str]:
     return rc, (out + "\n" + err).strip()
 
 
+def _su_env_prefix(env: Dict[str, str]) -> str:
+    """Build env var exports for su command strings (su - strips parent env)."""
+    return " ".join([f'{k}={shlex.quote(v)}' for k, v in env.items()])
+
+
 def run_narrative_pipeline() -> Tuple[int, str]:
     env = guard_env()
     env["HOME"] = str(Path.home())
     env.setdefault("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
     env.setdefault("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
     env.setdefault("STONKBOT_LLM_KEY_FILE", str(BASE / ".secrets" / "deepinfra_narrative.key"))
-    rc, out, err = run_cmd(
-        [sys.executable, "run_narrative_pipeline.py"],
-        timeout=600,
-        env=env,
-    )
+    if os.geteuid() == 0:
+        quoted = ' '.join([sys.executable, "run_narrative_pipeline.py"])
+        env_prefix = _su_env_prefix(env)
+        cmd = ["su", "-", "stonkai", "-s", "/bin/bash", "-c", f"cd /opt/stonk-ai && {env_prefix} {quoted}"]
+    else:
+        cmd = [sys.executable, "run_narrative_pipeline.py"]
+    rc, out, err = run_cmd(cmd, timeout=600, env=env)
     return rc, (out + "\n" + err).strip()
 
 
 def run_sync() -> Tuple[int, str]:
-    rc, out, err = run_cmd(
-        ["bash", str(BASE / "sync_market_analyzer.sh")],
-        timeout=60,
-    )
+    quoted = f"bash {BASE / 'sync_market_analyzer.sh'}"
+    if os.geteuid() == 0:
+        cmd = ["su", "-", "stonkai", "-s", "/bin/bash", "-c", f"cd /opt/stonk-ai && {quoted}"]
+    else:
+        cmd = ["bash", str(BASE / "sync_market_analyzer.sh")]
+    rc, out, err = run_cmd(cmd, timeout=60)
     return rc, (out + "\n" + err).strip()
 
 
