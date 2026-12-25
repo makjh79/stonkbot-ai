@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-daily-file-v7" content="20261225-daily-file-v7">
-    <script>(function(){var v='20261225-daily-file-v7';var k='stonkbot_thinking_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261225-daily-file-v8" content="20261225-daily-file-v8">
+    <script>(function(){var v='20261225-daily-file-v8';var k='stonkbot_thinking_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
         .page-title, .page-subtitle { display: none; }
 
         /* Diary card */
-        #diary-card .lbl { color:var(--accent-green); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+        #diary-card .lbl { display:inline-block; background:rgba(6,182,212,0.18); color:#00eaff; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding:4px 10px; border-radius:6px; margin-bottom:8px; }
 
         /* Section headers + week separators */
         .sect { color:var(--text-secondary); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:18px 0 10px; display:flex; align-items:center; }
@@ -214,7 +214,7 @@
         <div class="hero-subtitle">Every trade and the reasoning behind it — no secrets, no hindsight edits.</div>
     </div>
     <!-- The Bot Diary: latest day note, unchanged -->
-    <div id="diary-card" style="display:none;margin-bottom:1.25rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.14);border-radius:12px;padding:1rem 1.125rem;">
+    <div id="diary-card" style="display:none;margin-bottom:1.25rem;border:1px solid var(--border);border-radius:12px;padding:1rem 1.125rem;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;">
             <div class="lbl">The Bot Diary</div>
             <div id="diary-date" style="font-size:0.62rem;color:var(--text-muted);"></div>
