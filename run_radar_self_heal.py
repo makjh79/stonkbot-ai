@@ -72,6 +72,11 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def _is_trading_day() -> bool:
+    """Return True if today is a weekday. Does not model exchange holidays."""
+    return datetime.now(timezone.utc).weekday() < 5
+
+
 def file_age_seconds(path: Path) -> float:
     if not path.exists():
         return float("inf")
