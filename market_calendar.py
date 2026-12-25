@@ -160,8 +160,42 @@ def trading_days_in_range(start: date | str, end: date | str, inclusive: bool = 
     return days
 
 
+# Human-readable names for the full-day closures (used by the site's holiday cards).
+_HOLIDAY_NAMES = {
+    "2025-01-01": "New Year's Day", "2025-01-20": "MLK Jr. Day", "2025-02-17": "Presidents' Day",
+    "2025-04-18": "Good Friday", "2025-05-26": "Memorial Day", "2025-06-19": "Juneteenth",
+    "2025-07-04": "Independence Day", "2025-09-01": "Labor Day", "2025-11-27": "Thanksgiving",
+    "2025-12-25": "Christmas",
+    "2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day",
+    "2026-04-03": "Good Friday", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth",
+    "2026-07-03": "Independence Day (observed)", "2026-09-07": "Labor Day",
+    "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas",
+    "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day",
+    "2027-03-26": "Good Friday", "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth (observed)",
+    "2027-07-05": "Independence Day (observed)", "2027-09-06": "Labor Day",
+    "2027-11-25": "Thanksgiving", "2027-12-24": "Christmas (observed)",
+    "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-04-14": "Good Friday",
+    "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "Independence Day",
+    "2028-09-04": "Labor Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas",
+    "2029-01-01": "New Year's Day", "2029-01-15": "MLK Jr. Day", "2029-02-19": "Presidents' Day",
+    "2029-03-30": "Good Friday", "2029-05-28": "Memorial Day", "2029-06-19": "Juneteenth",
+    "2029-07-04": "Independence Day", "2029-09-03": "Labor Day",
+    "2029-11-22": "Thanksgiving", "2029-12-25": "Christmas",
+    "2030-01-01": "New Year's Day", "2030-01-21": "MLK Jr. Day", "2030-02-18": "Presidents' Day",
+    "2030-04-19": "Good Friday", "2030-05-27": "Memorial Day", "2030-06-19": "Juneteenth",
+    "2030-07-04": "Independence Day", "2030-09-02": "Labor Day",
+    "2030-11-28": "Thanksgiving", "2030-12-25": "Christmas",
+}
+
+
+def holiday_name(d: Optional[date | datetime | str]) -> Optional[str]:
+    """Return the human-readable name of the holiday on date d, or None."""
+    return _HOLIDAY_NAMES.get(_to_date(d).isoformat())
+
+
 def cli() -> int:
     parser = argparse.ArgumentParser(description="NYSE market calendar CLI")
+    parser.add_argument("--write-json", metavar="PATH", help="Write holidays+names+early closes as JSON for the frontend")
     parser.add_argument("--is-open", metavar="DATE", help="Exit 0 if DATE (YYYY-MM-DD) is a trading day")
     parser.add_argument("--is-early-close", metavar="DATE", help="Exit 0 if DATE is an early-close day")
     parser.add_argument("--next", metavar="DATE", help="Print next trading day after DATE")
@@ -186,6 +220,19 @@ def cli() -> int:
         year = str(args.list_holidays)
         holidays = sorted(h for h in _MARKET_HOLIDAYS if h.startswith(year))
         print("\n".join(holidays))
+        return 0
+    if args.write_json:
+        import json
+        from pathlib import Path
+        payload = {
+            "holidays": {h: _HOLIDAY_NAMES.get(h, "Market holiday") for h in sorted(_MARKET_HOLIDAYS)},
+            "early_closes": sorted(_EARLY_CLOSES),
+            "generated": datetime.now().isoformat(),
+        }
+        p = Path(args.write_json)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(payload, indent=1) + "\n")
+        print(f"wrote {p} ({len(payload['holidays'])} holidays)")
         return 0
     parser.print_help()
     return 2

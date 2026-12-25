@@ -3,334 +3,534 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StonkBOT.AI | Bot Thinking Log</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="-1">
+    <meta name="cache-buster-20261225-daily-file-v1" content="20261225-daily-file-v1">
+    <title>Bot Thinking Log — StonkBOT.AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0a0a0a;
-            --bg-elevated: #111111;
-            --bg-card: #151515;
-            --border: rgba(255,255,255,0.08);
-            --text-primary: #f5f5f5;
-            --text-secondary: #9ca3af;
+            --bg: #0b0d12;
+            --card: #15171f;
+            --card2: #10131a;
+            --border: #262a35;
+            --border2: #22262f;
+            --text-primary: #e8eaf0;
+            --text-secondary: #9aa0ae;
             --text-muted: #6b7280;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
             --accent-cyan: #06b6d4;
-            --accent-yellow: #f59e0b;
+            --accent-green: #34d399;
+            --accent-red: #ef4444;
+            --accent-amber: #fbbf24;
+            --accent-purple: #a78bfa;
+            --accent-blue: #60a5fa;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text-primary);
-            min-height: 100vh;
-            padding: 1.5rem 1rem;
-        }
-        .container { max-width: 720px; margin: 0 auto; position: relative; }
-        .hero-glow {
-            position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-            width: min(120%, 620px); height: 220px;
-            background: radial-gradient(ellipse at 50% 0%, rgba(6,182,212,.12), transparent 70%);
-            pointer-events: none; z-index: -1;
-        }
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1.25rem;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-        h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-        .subtitle { color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem; }
-        .logo { display: flex; align-items: center; cursor: pointer; }
-        .logo-wordmark { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
-        .logo-wordmark .logo-accent { color: var(--accent-cyan); }
-        .back-link {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 0.35rem 0.65rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: rgba(255,255,255,0.03);
-            transition: all 0.2s;
-        }
-        .back-link:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.03); }
-        .hero { text-align: center; margin: 0 0 1.5rem; }
-        .hero-kicker { color: var(--accent-cyan); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 0.7rem; }
-        .hero-title { font-size: clamp(1.65rem, 6vw, 2.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.35rem; }
-        .hero-subtitle { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.5; max-width: 330px; margin: 0 auto; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { -webkit-text-size-adjust:100%; }
+        body { background:var(--bg); color:var(--text-primary); font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif; }
+        .skip-link { position:absolute; left:-9999px; }
+        .container { max-width:920px; margin:0 auto; padding:20px 16px 48px; }
+        a { color:var(--accent-cyan); text-decoration:none; }
 
-        .filters {
-            display: flex;
-            gap: 0.4rem;
-            margin-bottom: 1.25rem;
-            flex-wrap: wrap;
-        }
-        .filter-chip {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.15s;
-            font-family: inherit;
-        }
-        .filter-chip:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.18); }
-        .filter-chip.active {
-            color: var(--accent-cyan);
-            border-color: rgba(6,182,212,0.4);
-            background: rgba(6,182,212,0.08);
-        }
+        .masthead { margin-bottom:16px; }
+        .masthead h1 { font-size:20px; font-weight:800; letter-spacing:-0.01em; }
+        .masthead .sub { color:var(--text-muted); font-size:11px; margin-top:4px; }
+        .masthead .status { color:var(--text-muted); font-size:10px; margin-top:6px; font-family:'JetBrains Mono',monospace; }
+        .nav { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+        .nav a { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-secondary); border:1px solid var(--border); border-radius:7px; padding:6px 11px; }
+        .nav a.on { color:#04222a; background:var(--accent-cyan); border-color:var(--accent-cyan); }
 
-        .day-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--text-muted);
-            margin: 1.5rem 0 0.6rem;
-        }
-        .day-label:first-of-type { margin-top: 0; }
+        /* Diary card */
+        #diary-card .lbl { color:var(--accent-green); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
 
-        .entry {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--border);
-            border-radius: 10px;
-            padding: 0.7rem 0.9rem;
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: baseline;
-            gap: 0.75rem;
-        }
-        .entry.trade-buy  { border-left-color: var(--accent-green); background: linear-gradient(90deg, rgba(16,185,129,0.05), transparent 40%), var(--bg-card); }
-        .entry.trade-sell { border-left-color: var(--accent-red); background: linear-gradient(90deg, rgba(239,68,68,0.05), transparent 40%), var(--bg-card); }
-        .entry.digest     { border-left-color: var(--accent-cyan); background: linear-gradient(90deg, rgba(6,182,212,0.05), transparent 40%), var(--bg-card); }
-        .entry.skip       { border-left-color: var(--accent-yellow); background: linear-gradient(90deg, rgba(245,158,11,0.05), transparent 40%), var(--bg-card); }
-        .entry.boundary   { border-left-color: #f59e0b; background: linear-gradient(90deg, rgba(245,158,11,0.05), transparent 40%), var(--bg-card); }
-        .entry.decision   { border-left-color: var(--accent-green); background: linear-gradient(90deg, rgba(16,185,129,0.06), transparent 40%), var(--bg-card); }
-        .entry.gate       { border-left-color: #8b5cf6; background: linear-gradient(90deg, rgba(139,92,246,0.06), transparent 40%), var(--bg-card); }
-        .entry.scan       { padding: 0.5rem 0.9rem; }
+        /* Section headers + week separators */
+        .sect { color:var(--text-secondary); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:18px 0 10px; display:flex; align-items:center; }
+        .sect .line { flex:1; height:1px; background:var(--border); margin-left:10px; }
+        .wksep { display:flex; align-items:center; margin:16px 0 8px; }
+        .wksep .wl { font-size:10px; font-weight:700; color:#5b6270; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+        .wksep .ws { font-size:9.5px; color:#454b58; margin-left:8px; white-space:nowrap; }
+        .wksep .line { flex:1; height:1px; background:#1e222b; margin-left:10px; }
 
-        .entry-time {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-            flex-shrink: 0;
-            width: 42px;
-        }
-        .entry-text { font-size: 0.8rem; line-height: 1.45; color: var(--text-primary); }
-        .entry.scan .entry-text { color: var(--text-muted); font-size: 0.74rem; }
-        .entry.digest .entry-text { font-weight: 600; }
-        .entry-why {
-            display: block;
-            font-size: 0.72rem;
-            font-weight: 400;
-            font-style: italic;
-            color: var(--text-secondary);
-            margin-top: 0.2rem;
-            line-height: 1.4;
-        }
+        /* Filter bar */
+        .filterbar { display:flex; align-items:center; background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:12px; }
+        .fchip { font-size:10px; font-weight:700; color:var(--text-secondary); border-radius:6px; padding:5px 11px; margin-right:4px; cursor:pointer; user-select:none; border:1px solid transparent; }
+        .fchip:hover { color:var(--text-primary); }
+        .fchip.on { background:var(--accent-cyan); color:#04222a; }
+        .fsearch { margin-left:auto; background:var(--bg); border:1px solid #2a2d36; border-radius:6px; color:var(--text-secondary); font-size:10.5px; padding:5px 9px; width:130px; font-family:inherit; }
+        .fsearch:focus { outline:none; border-color:var(--accent-cyan); }
 
-        .empty, .offline {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            padding: 3rem 1rem;
-            border: 1px dashed var(--border);
-            border-radius: 10px;
-        }
-        .offline { display: none; }
+        /* Day cards */
+        .day { background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+        .day-hdr { display:flex; align-items:center; padding:13px 16px; cursor:pointer; gap:12px; }
+        .day-hdr:hover { background:#1a1d26; }
+        .hdr-top { display:contents; }
+        .day-date { width:104px; flex-shrink:0; }
+        .day-date .d1 { font-size:13px; font-weight:700; }
+        .day-date .d2 { font-size:10px; color:var(--text-muted); }
+        .day-teaser { flex:1; min-width:0; font-size:11.5px; color:var(--text-secondary); line-height:1.4; }
+        .day.closed .day-teaser { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chips { display:flex; flex-shrink:0; }
+        .chip { font-size:9px; font-weight:700; padding:3px 8px; border-radius:5px; margin-left:5px; white-space:nowrap; }
+        .c-trim { background:rgba(251,191,36,.13); color:var(--accent-amber); }
+        .c-buy { background:rgba(52,211,153,.13); color:var(--accent-green); }
+        .c-exit { background:rgba(239,68,68,.13); color:var(--accent-red); }
+        .c-sig { background:rgba(96,165,250,.13); color:var(--accent-blue); }
+        .c-rev { background:rgba(167,139,250,.15); color:var(--accent-purple); }
+        .c-quiet { background:rgba(107,114,128,.15); color:var(--text-secondary); }
+        .chev { color:var(--text-muted); font-size:11px; margin-left:4px; }
+        .day-body { border-top:1px solid var(--border); padding:14px 16px; }
+        .day.closed .day-body { display:none; }
 
-        footer {
-            margin-top: 2.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.68rem;
+        /* Day body sections */
+        .gate-banner { background:linear-gradient(90deg,rgba(167,139,250,.10),transparent); border:1px solid rgba(167,139,250,.3); border-radius:8px; padding:9px 12px; margin-bottom:12px; font-size:11px; color:var(--accent-purple); font-weight:600; }
+        .note { border-left:3px solid var(--accent-green); padding:4px 0 4px 12px; margin-bottom:14px; }
+        .note .lbl { color:var(--accent-green); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+        .note .q { font-size:12.5px; line-height:1.55; color:#cfd3dc; font-style:italic; }
+        .trades-lbl { color:var(--text-secondary); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; display:flex; }
+        .trades-lbl .tot { margin-left:auto; color:var(--text-muted); font-weight:600; text-transform:none; letter-spacing:0; }
+        .trow { display:flex; align-items:center; padding:8px 10px; background:var(--card2); border:1px solid var(--border2); border-left:3px solid #2a2d36; border-radius:8px; margin-bottom:6px; }
+        .trow.trim { border-left-color:var(--accent-amber); }
+        .trow.buy { border-left-color:var(--accent-green); }
+        .trow.exit { border-left-color:var(--accent-red); }
+        .trow.rev { border-left-color:var(--accent-purple); }
+        .trow.hl { background:rgba(6,182,212,.08); border-color:rgba(6,182,212,.4); }
+        .trow .badge { width:46px; flex-shrink:0; font-size:8.5px; font-weight:800; text-transform:uppercase; }
+        .trow .sym { width:54px; flex-shrink:0; font-weight:800; font-size:12px; }
+        .trow .det { flex:1; min-width:0; font-size:10.5px; color:var(--text-secondary); line-height:1.4; }
+        .trow .amt { font-size:11px; font-weight:700; text-align:right; white-space:nowrap; font-family:'JetBrains Mono',monospace; }
+        .b-trim { color:var(--accent-amber); } .b-buy { color:var(--accent-green); }
+        .b-exit { color:var(--accent-red); } .b-rev { color:var(--accent-purple); }
+        .siglog { margin-top:12px; background:#0e1118; border:1px dashed #2a2d36; border-radius:8px; padding:10px 12px; }
+        .siglog .lbl { color:var(--accent-blue); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+        .siglog .row { font-size:10.5px; color:#7d8494; padding:3px 0; }
+        .siglog .row b { color:var(--text-secondary); font-weight:600; }
+        .quiet-body { border-top:1px solid var(--border); padding:12px 16px; font-size:11px; color:var(--text-muted); font-style:italic; }
+
+        /* Milestone + legacy */
+        .milestone { background:linear-gradient(90deg,rgba(167,139,250,.10),transparent); border:1px solid rgba(167,139,250,.3); border-radius:10px; padding:10px 16px; margin:16px 0 10px; font-size:11px; color:var(--accent-purple); font-weight:600; }
+        .milestone .milestone-toggle { color:var(--accent-cyan); cursor:pointer; font-weight:700; margin-left:6px; white-space:nowrap; }
+        .lg-label { font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.07em; margin:12px 0 4px; }
+        .entry { display:flex; gap:10px; padding:4px 0; align-items:baseline; }
+        .entry-time { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--text-muted); flex-shrink:0; width:74px; }
+        .entry.day-note .entry-time { color:var(--accent-green); }
+        .entry.decision .entry-time { color:var(--accent-cyan); }
+        .entry.boundary .entry-time { color:var(--accent-blue); }
+        .entry.gate .entry-time { color:var(--accent-purple); }
+        .entry-text { font-size:11px; color:var(--text-secondary); line-height:1.5; }
+        .entry.day-note .entry-text { color:#cfd3dc; }
+
+        .empty { color:var(--text-muted); font-size:11px; padding:14px 4px; }
+        .foot { text-align:center; color:#4b5261; font-size:10px; margin-top:18px; }
+
+        @media (max-width:680px) {
+            .container { padding:14px 12px 40px; }
+            .day-hdr { display:block; padding:11px 12px 10px; }
+            .hdr-top { display:flex; align-items:center; }
+            .day-date { width:auto; }
+            .day-date .d2 { display:inline; margin-left:6px; }
+            .chips { margin-left:auto; }
+            .day-teaser { margin-top:5px; }
+            .fsearch { width:84px; }
+            .trow .det { font-size:9.5px; }
         }
-        footer a { color: var(--text-secondary); text-decoration: none; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="hero-glow"></div>
-        <header>
-            <div class="logo" onclick="window.location.href='index.html'" title="StonkBOT home">
-                <div class="logo-wordmark">Stonk<span class="logo-accent">BOT.AI</span></div>
-            </div>
-            <a href="index.html" class="back-link">← Dashboard</a>
-        </header>
-        <div class="hero">
-            <div class="hero-kicker">Bot Thinking Log</div>
-            <h1 class="hero-title">Every decision, recorded.</h1>
-            <div class="hero-subtitle">Rank moves, boundary crossings, and the rare decision — published as they happen.</div>
-        </div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="container" id="main">
+    <header class="masthead">
+        <h1>Bot Thinking Log</h1>
+        <p class="sub">Every trade and the reasoning behind it — no secrets, no hindsight edits.</p>
+        <div class="status">Bot status: live · data as of <span id="asof">…</span> · latest: <span id="asof-note">…</span></div>
+        <nav class="nav">
+            <a href="index.html">Bot Home</a>
+            <a href="performance.html">Performance</a>
+            <a href="market-analyzer.html">Market Radar</a>
+            <a href="index.html#holdings">Holdings</a>
+            <a href="index.html#watchlist">Watchlist</a>
+        </nav>
+    </header>
 
-        <div class="filters" id="filters">
-            <button class="filter-chip active" data-f="all">All</button>
-            <button class="filter-chip" data-f="digest">Day notes</button>
-            <button class="filter-chip" data-f="boundary">Boundary</button>
-            <button class="filter-chip" data-f="decision">Decisions</button>
-            <button class="filter-chip" data-f="gate">Gate</button>
+    <!-- The Bot Diary: latest day note, unchanged -->
+    <div id="diary-card" style="display:none;margin-bottom:1.25rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.14);border-radius:12px;padding:1rem 1.125rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;">
+            <div class="lbl">The Bot Diary</div>
+            <div id="diary-date" style="font-size:0.62rem;color:var(--text-muted);"></div>
         </div>
-
-        <div id="diary-card" style="display:none;margin-bottom:1.25rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.14);border-radius:12px;padding:1rem 1.125rem;">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.4rem;">
-                <div style="font-size:0.68rem;color:var(--accent-cyan,#06b6d4);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Bot Diary — the daily record</div>
-                <div id="diary-date" style="font-size:0.62rem;color:var(--text-muted);"></div>
-            </div>
-            <div id="diary-body" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.65;white-space:pre-line;"></div>
-            <div id="diary-chips" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.6rem;"></div>
-            <div id="diary-older" style="margin-top:0.6rem;"></div>
-        </div>
-        <script>
-        (async function fetchDiary() {
-            try {
-                const r = await fetch('diary.json');
-                if (!r.ok) return;
-                const d = await r.json();
-                const entries = (d.entries || []).slice(0, 8);
-                if (!entries.length) return;
-                const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                const e0 = entries[0];
-                document.getElementById('diary-date').textContent = new Date(e0.date + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
-                document.getElementById('diary-body').textContent = e0.body;
-                const s = e0.stats || {};
-                const chips = [];
-                if (s.trades != null) chips.push(`${s.trades} trade${s.trades === 1 ? '' : 's'}`);
-                if (s.blocks) chips.push(`${s.blocks} gate block${s.blocks === 1 ? '' : 's'}`);
-                if (s.pv) chips.push(`PV $${Math.round(s.pv).toLocaleString()}`);
-                if (s.cash_pct != null) chips.push(`${s.cash_pct}% cash`);
-                if (s.day_pp != null) chips.push(`${s.day_pp >= 0 ? '+' : ''}${s.day_pp}% day`);
-                document.getElementById('diary-chips').innerHTML = chips.map(c =>
-                    `<span style="font-size:0.62rem;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--text-muted);">${esc(c)}</span>`).join('');
-                if (entries.length > 1) {
-                    const older = entries.slice(1).map(e =>
-                        `<div style="margin-top:0.5rem;"><div style="font-size:0.62rem;color:var(--text-muted);margin-bottom:2px;">${esc(new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}))}</div><div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.55;">${esc(e.body)}</div></div>`).join('');
-                    document.getElementById('diary-older').innerHTML =
-                        `<div onclick="const b=document.getElementById('diary-older-list');const open=b.style.display==='none';b.style.display=open?'block':'none';this.textContent=open?'▾ Earlier entries':'▸ Earlier entries'" style="font-size:0.64rem;color:var(--accent-cyan,#06b6d4);cursor:pointer;user-select:none;">▸ Earlier entries</div><div id="diary-older-list" style="display:none;">${older}</div>`;
-                }
-                document.getElementById('diary-card').style.display = 'block';
-            } catch(e) {}
-        })();
-        </script>
-
-        <div id="stream">
-            <div class="empty">Loading the Bot's mind…</div>
-        </div>
-        <div class="offline" id="offline">
-            Stream offline — the Bot is still running, this page just can't reach its notes.
-        </div>
-
-        <footer>
-            <a href="index.html">StonkBOT.AI</a> · Data from Alpaca
-            <div style="max-width:680px;margin:0.45rem auto 0;line-height:1.55;">For informational purposes only · Not financial advice · AI commentary may be incorrect · Trading involves risk · <a href="#" aria-controls="thinking-full-disclaimer" aria-expanded="false" onclick="event.preventDefault(); var d=document.getElementById('thinking-full-disclaimer'); var open=d.style.display==='block'; d.style.display=open?'none':'block'; this.textContent=open?'Full disclaimer':'Hide disclaimer'; this.setAttribute('aria-expanded', String(!open)); return false;">Full disclaimer</a></div>
-            <div id="thinking-full-disclaimer" style="display:none;max-width:680px;margin:0.35rem auto 0;line-height:1.55;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect — verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
-        </footer>
+        <div id="diary-body" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.65;white-space:pre-line;"></div>
+        <div id="diary-chips" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.6rem;"></div>
+        <div id="diary-older" style="margin-top:0.6rem;"></div>
     </div>
 
     <script>
-        let allEntries = [];
-        let activeFilter = 'all';
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-        const ET_FMT_TIME = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false
-        });
-        const ET_FMT_DAY = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric'
-        });
-        const ET_FMT_ISO = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
-        });
+    async function loadDiary() {
+        try {
+            const r = await fetch('diary.json');
+            if (!r.ok) return;
+            const d = await r.json();
+            const entries = (d.entries || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+            if (!entries.length) return;
+            const e0 = entries[0];
+            document.getElementById('diary-date').textContent = new Date(e0.date + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+            document.getElementById('diary-body').textContent = e0.body;
+            const chips = [];
+            if (e0.trades) chips.push(e0.trades + ' trades');
+            if (e0.date) chips.push(e0.date);
+            document.getElementById('diary-chips').innerHTML = chips.map(c =>
+                '<span style="font-size:0.58rem;padding:0.15rem 0.45rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-weight:600;">' + esc(c) + '</span>'
+            ).join('');
+            const older = entries.slice(1, 6).map(e =>
+                '<div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(255,255,255,0.05);">' +
+                '<div style="font-size:0.58rem;color:var(--text-muted);margin-bottom:0.15rem;">' + esc(e.date) + (e.trades ? ' · ' + e.trades + ' trades' : '') + '</div>' +
+                '<div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.55;white-space:pre-line;">' + esc(e.body) + '</div></div>'
+            ).join('');
+            if (older) {
+                document.getElementById('diary-older').innerHTML =
+                    '<div onclick="const b=document.getElementById(\'diary-older-list\');const open=b.style.display===\'none\';b.style.display=open?\'block\':\'none\';this.textContent=open?\'▾ Earlier entries\':\'▸ Earlier entries\'" style="font-size:0.64rem;color:var(--accent-cyan,#06b6d4);cursor:pointer;user-select:none;">▸ Earlier entries</div><div id="diary-older-list" style="display:none;">' + older + '</div>';
+            }
+            document.getElementById('diary-card').style.display = 'block';
+        } catch (e) {}
+    }
+    loadDiary();
+    </script>
 
-        function etDate(iso) { return ET_FMT_ISO.format(new Date(iso)); }
+    <div class="sect">BY DAY <div class="line"></div></div>
 
-        function dayLabel(isoDay, todayIso, yesterdayIso) {
-            if (isoDay === todayIso) return 'Today';
-            if (isoDay === yesterdayIso) return 'Yesterday';
-            return ET_FMT_DAY.format(new Date(isoDay + 'T12:00:00Z'));
+    <div class="filterbar" id="filters">
+        <span class="fchip on" data-f="all">All</span>
+        <span class="fchip" data-f="digest">Day notes</span>
+        <span class="fchip" data-f="trades">Trades</span>
+        <span class="fchip" data-f="signals">Signals</span>
+        <input class="fsearch" id="ticker-q" placeholder="Filter: e.g. MU" autocomplete="off">
+    </div>
+
+    <div id="day-list"><div class="empty">Loading the Bot's mind…</div></div>
+
+    <script>
+    (async function () {
+        const ET = 'America/New_York';
+        const etDate = (isoTs) => new Date(isoTs).toLocaleDateString('en-CA', { timeZone: ET }); // YYYY-MM-DD
+        const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: ET });
+        const wdOf = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+        const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+        const fmtDayLabel = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+        const fmtWeekLabel = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+        let DAYS = [], LEGACY = [], ERA_START = '2026-12-07', HOL = {}, EARLY = [], TODAY = todayET(), MKT_NEXT = '';
+        let currentFilter = 'all', tickerQ = '';
+
+        const [stream, tradesLog, holData, mktStatus] = await Promise.all([
+            fetch('thinking_stream.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()),
+            fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ trades: [] })),
+            fetch('market_holidays.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ holidays: {}, early_closes: [] })),
+            fetch('market_status.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        ]);
+
+        const current = stream.current || stream.entries || [];
+        LEGACY = stream.legacy || [];
+        ERA_START = (stream.meta && stream.meta.era_start) || ERA_START;
+        HOL = holData.holidays || {};
+        EARLY = holData.early_closes || [];
+        if (mktStatus && mktStatus.next_open_local_label) MKT_NEXT = mktStatus.next_open_local_label + ' 9:30 AM ET';
+
+        // Status line
+        const pts = stream.timestamp || stream.generated_at;
+        if (pts) $('#asof').textContent = new Date(pts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+        // Group entries/trades by ET day
+        const byDay = {}, tradesByDay = {};
+        for (const e of current) { const k = e.et_date || etDate(e.ts); (byDay[k] = byDay[k] || []).push(e); }
+        for (const t of (tradesLog.trades || [])) { if (!t.timestamp) continue; const k = etDate(t.timestamp); (tradesByDay[k] = tradesByDay[k] || []).push(t); }
+
+        // Enumerate weekdays eraStart..today, newest first
+        DAYS = [];
+        let cur = ERA_START;
+        let guard = 0;
+        while (cur <= TODAY && guard++ < 400) {
+            const wd = wdOf(cur);
+            if (wd >= 1 && wd <= 5) DAYS.push(buildDay(cur, byDay, tradesByDay));
+            cur = addDays(cur, 1);
+        }
+        DAYS.reverse();
+
+        // Status note: latest active day
+        const latestActive = DAYS.find(d => d.kind === 'active');
+        if (latestActive) {
+            const bits = [];
+            if (latestActive.digest) bits.push('day note');
+            if (latestActive.tds.length) bits.push('trades');
+            if (latestActive.bounds.length) bits.push('signals');
+            $('#asof-note').textContent = fmtDayLabel(latestActive.date) + ' · ' + (bits.join(' + ') || 'quiet');
+        } else {
+            $('#asof-note').textContent = 'quiet';
         }
 
-        function esc(s) {
-            return String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        function buildDay(date, byDay, tradesByDay) {
+            const entries = (byDay[date] || []).slice().sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')));
+            const tds = (tradesByDay[date] || []).slice().sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+            const digest = entries.find(e => e.type === 'digest') || null;
+            const gate = entries.find(e => e.type === 'gate') || null;
+            const bounds = entries.filter(e => e.type === 'boundary');
+            const hol = HOL[date] || null;
+            const early = EARLY.indexOf(date) !== -1;
+            const kind = (entries.length || tds.length) ? 'active' : hol ? 'holiday' : 'quiet';
+            return { date, entries, tds, digest, gate, bounds, hol, early, kind };
         }
 
-        function entryClass(e) {
-            if (e.type === 'trade') return e.action === 'BUY' ? 'trade-buy' : 'trade-sell';
-            return e.type;
+        function chipsFor(day) {
+            if (day.kind === 'holiday') return [['quiet', 'closed']];
+            if (day.kind === 'quiet') return [['quiet', 'quiet']];
+            const chips = [];
+            const bySym = daySymMap(day.tds);
+            let buys = 0, exits = 0, trims = 0, revs = 0;
+            for (const [sym, o] of Object.entries(bySym)) {
+                if (o.b > 0 && o.s > 0) { revs++; continue; }
+                if (o.s > 0) { if (/exit|stop/i.test(o.rat)) exits++; else trims++; }
+                else if (o.b > 0 && sym !== 'SHY') buys++;
+            }
+            if (exits) chips.push(['exit', exits + ' exit' + (exits > 1 ? 's' : '')]);
+            if (buys) chips.push(['buy', buys + ' buy' + (buys > 1 ? 's' : '')]);
+            if (trims) chips.push(['trim', trims + ' trim' + (trims > 1 ? 's' : '')]);
+            if (revs) chips.push(['rev', 'reversal']);
+            if (day.bounds.length) chips.push(['sig', day.bounds.length + ' signal' + (day.bounds.length > 1 ? 's' : '')]);
+            return chips;
         }
 
-        function render() {
-            const el = document.getElementById('stream');
-            const now = new Date();
-            const todayIso = etDate(now.toISOString());
-            const yesterdayIso = etDate(new Date(now.getTime() - 86400000).toISOString());
+        function daySymMap(tds) {
+            const bySym = {};
+            for (const t of tds) {
+                const o = bySym[t.symbol] = bySym[t.symbol] || { b: 0, s: 0, rat: '' };
+                if (t.action === 'BUY') o.b += Number(t.qty) || 0;
+                else { o.s += Number(t.qty) || 0; o.rat += ' ' + String(t.rationale || '') + ' ' + String(t.strategy || ''); }
+            }
+            return bySym;
+        }
 
-            const list = allEntries.filter(e => activeFilter === 'all' || e.type === activeFilter);
-            if (!list.length) {
-                el.innerHTML = '<div class="empty">The bot hasn\'t said anything yet. It does that.</div>';
+        function teaserFor(day) {
+            if (day.kind === 'holiday') {
+                let t = 'Market closed — ' + day.hol;
+                if (day.date === TODAY && MKT_NEXT) t += ' · next session ' + MKT_NEXT;
+                return t;
+            }
+            if (day.kind === 'quiet') return 'No trades — quiet days are part of the plan';
+            if (day.digest && day.digest.headline) {
+                return String(day.digest.headline).replace(/\s*[—-]\s*(defensive|balanced|accumulate) posture held\.?$/i, '');
+            }
+            if (day.digest) {
+                const parts = String(day.digest.text || '').split('. ');
+                let s = parts[0] + (parts.length > 1 ? '.' : '');
+                return s.length > 110 ? s.slice(0, 107).trim() + '…' : s;
+            }
+            if (day.tds.length) return day.tds.length + ' fill' + (day.tds.length > 1 ? 's' : '') + ' executed';
+            return 'Signals only';
+        }
+
+        function searchText(day) {
+            let t = teaserFor(day) + ' ';
+            if (day.digest) t += String(day.digest.text || '') + ' ';
+            t += day.tds.map(x => x.symbol).join(' ') + ' ';
+            t += day.bounds.map(x => x.text || '').join(' ');
+            return t.toUpperCase();
+        }
+
+        function cleanReason(t) {
+            let r = String(t.rationale || '').trim();
+            if (!r) return '';
+            if (/^buy [\d.]+\s+\w+\s*@/i.test(r)) return ''; // generic buy placeholder
+            r = r.replace(/^cash raise:?\s*trim\s+\w+\s*\((.+)\)/i, 'cash raise · $1');
+            r = r.replace(/^trim\s+\w+\s+at\s+/i, 'trim at ');
+            return r.charAt(0).toLowerCase() + r.slice(1);
+        }
+
+        function tradeRowHtml(t, bySym) {
+            const o = bySym[t.symbol] || { b: 0, s: 0, rat: '' };
+            const isRev = o.b > 0 && o.s > 0;
+            let badge, cls;
+            if (isRev) { badge = 'REV'; cls = 'rev'; }
+            else if (t.action === 'SELL') {
+                if (/exit|stop/i.test(o.rat)) { badge = 'EXIT'; cls = 'exit'; }
+                else { badge = 'TRIM'; cls = 'trim'; }
+            } else { badge = 'BUY'; cls = 'buy'; }
+            const qty = Number(t.qty) || 0, px = Number(t.price) || 0;
+            const reason = cleanReason(t);
+            const det = qty + ' sh @ $' + px.toFixed(2) + (reason ? ' — ' + reason : '');
+            const amt = t.total_value ? '$' + Math.round(Number(t.total_value)).toLocaleString() : '';
+            return '<div class="trow ' + cls + '" data-sym="' + esc(t.symbol) + '">' +
+                '<div class="badge b-' + cls + '">' + badge + '</div>' +
+                '<div class="sym">' + esc(t.symbol) + '</div>' +
+                '<div class="det">' + esc(det) + '</div>' +
+                '<div class="amt">' + esc(amt) + '</div></div>';
+        }
+
+        function bodyHtml(day) {
+            let h = '';
+            if (day.gate) h += '<div class="gate-banner">' + esc(day.gate.text || '') + '</div>';
+            if (day.digest) {
+                h += '<div class="note" data-type="digest"><div class="lbl">Day note</div><div class="q">' + esc(day.digest.text || '') + '</div></div>';
+            }
+            if (day.tds.length) {
+                const bySym = daySymMap(day.tds);
+                const sellSum = day.tds.filter(t => t.action === 'SELL').reduce((s, t) => s + (Number(t.total_value) || 0), 0);
+                const buySum = day.tds.filter(t => t.action === 'BUY').reduce((s, t) => s + (Number(t.total_value) || 0), 0);
+                let tot = '';
+                if (sellSum > 0 && buySum > 0) tot = '~$' + Math.round(sellSum / 1000) + 'K freed · ~$' + Math.round(buySum / 1000) + 'K deployed';
+                else if (sellSum > 0) tot = '~$' + Math.round(sellSum / 1000) + 'K freed';
+                else if (buySum > 0) tot = '~$' + Math.round(buySum / 1000) + 'K deployed';
+                h += '<div class="trades" data-type="trades"><div class="trades-lbl">Trades — ' + day.tds.length + ' fills<span class="tot">' + tot + '</span></div>' +
+                    day.tds.map(t => tradeRowHtml(t, bySym)).join('') + '</div>';
+            }
+            if (day.bounds.length) {
+                h += '<div class="siglog" data-type="signals"><div class="lbl">Signal log</div>' +
+                    day.bounds.map(b => '<div class="row">' + esc(b.text || '').replace(/^([A-Z]{1,5})\b/, '<b>$1</b>') + '</div>').join('') + '</div>';
+            }
+            return h;
+        }
+
+        function dayCardHtml(day, open) {
+            const chips = chipsFor(day).map(c => '<span class="chip c-' + c[0] + '">' + esc(c[1]) + '</span>').join('');
+            const sub = day.kind === 'holiday' ? 'holiday' : day.kind === 'quiet' ? 'quiet day' : day.early ? 'half session' : day.tds.length ? day.tds.length + ' fills' : 'day note';
+            const types = [day.digest && 'digest', day.tds.length && 'trades', day.bounds.length && 'signals'].filter(Boolean).join(' ');
+            const body = day.kind === 'active' ? bodyHtml(day)
+                : '<div class="quiet-body">' + (day.kind === 'holiday' ? 'No session, no decisions. The bot resumes at the next open.' : 'Nothing crossed a decision boundary today — quiet days are the strategy working.') + '</div>';
+            return '<div class="day' + (open ? '' : ' closed') + '" data-types="' + types + '" data-kind="' + day.kind + '" data-text="' + esc(searchText(day)) + '">' +
+                '<div class="day-hdr"><div class="hdr-top">' +
+                '<div class="day-date"><span class="d1">' + fmtDayLabel(day.date) + '</span> <span class="d2">' + sub + '</span></div>' +
+                '<div class="chips">' + chips + '</div><div class="chev">' + (open ? '▲' : '▼') + '</div>' +
+                '</div><div class="day-teaser">' + esc(teaserFor(day)) + '</div></div>' +
+                '<div class="day-body" style="display:' + (open ? 'block' : 'none') + '">' + body + '</div>' +
+                '</div>';
+        }
+
+        const weekMonday = (iso) => addDays(iso, -(wdOf(iso) - 1));
+        function weekFacts(monIso) {
+            let n = 0, hasHol = false;
+            for (let i = 0; i < 5; i++) {
+                const d = addDays(monIso, i);
+                if (d > TODAY) break;
+                if (HOL[d]) { hasHol = true; continue; }
+                n++;
+            }
+            let s = n + ' trading day' + (n !== 1 ? 's' : '');
+            if (hasHol) s += ' · holiday-shortened';
+            return s;
+        }
+
+        function milestoneHtml() {
+            const n = LEGACY.length;
+            const d = fmtDayLabel(ERA_START).replace(/^\w+,\s*/, '');
+            return '<div class="milestone">⚑ Era began ' + esc(d) + ' — top-10 momentum, bot-ranked · previous era: ' + n + ' entries archived' +
+                (n ? ' <span class="milestone-toggle" id="legacy-toggle">▸ show</span>' : '') + '</div>' +
+                '<div id="legacy-block" style="display:none;"></div>';
+        }
+
+        function renderLegacy() {
+            const by = {};
+            for (const e of LEGACY) { const k = e.et_date || etDate(e.ts); (by[k] = by[k] || []).push(e); }
+            const days = Object.keys(by).sort().reverse();
+            let h = '';
+            for (const d of days) {
+                h += '<div class="lg-label">' + fmtDayLabel(d) + '</div>';
+                for (const e of by[d]) {
+                    const t = e.ts ? new Date(e.ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ET }) + ' ET' : '';
+                    h += '<div class="entry ' + esc(e.type || '') + '"><span class="entry-time">' + t + '</span><span class="entry-text">' + esc(e.text || '') + '</span></div>';
+                }
+            }
+            return h || '<div class="empty">No archived entries.</div>';
+        }
+
+        function renderAll() {
+            const list = $('#day-list');
+            let html = '';
+            let lastWeek = null, firstActiveDone = false;
+            for (const day of DAYS) {
+                const mon = weekMonday(day.date);
+                if (mon !== lastWeek) {
+                    lastWeek = mon;
+                    html += '<div class="wksep" data-week="' + mon + '"><span class="wl">Week of ' + fmtWeekLabel(mon) + '</span><span class="ws">' + weekFacts(mon) + '</span><div class="line"></div></div>';
+                }
+                const open = day.kind === 'active' && !firstActiveDone;
+                if (open) firstActiveDone = true;
+                html += dayCardHtml(day, open);
+            }
+            html += milestoneHtml();
+            list.innerHTML = html;
+            applyFilter();
+        }
+
+        function applyFilter() {
+            document.querySelectorAll('#day-list .day').forEach(card => {
+                const types = (card.dataset.types || '').split(' ').filter(Boolean);
+                let show = true;
+                if (currentFilter !== 'all') show = types.indexOf(currentFilter) !== -1;
+                if (show && tickerQ) show = (card.dataset.text || '').indexOf(tickerQ) !== -1;
+                card.style.display = show ? '' : 'none';
+                card.querySelectorAll('[data-type]').forEach(sec => {
+                    sec.style.display = (currentFilter === 'all' || sec.dataset.type === currentFilter) ? '' : 'none';
+                });
+            });
+            document.querySelectorAll('#day-list .trow').forEach(r => {
+                r.classList.toggle('hl', !!tickerQ && (r.dataset.sym || '') === tickerQ);
+            });
+            // Hide week separators whose week has no visible cards
+            let sep = null, sepVisible = false;
+            document.querySelectorAll('#day-list .wksep, #day-list .day').forEach(el => {
+                if (el.classList.contains('wksep')) {
+                    if (sep && !sepVisible) sep.style.display = 'none';
+                    sep = el; sepVisible = false;
+                } else if (el.style.display !== 'none') {
+                    sepVisible = true;
+                }
+            });
+            if (sep && !sepVisible) sep.style.display = 'none';
+        }
+
+        $('#day-list').addEventListener('click', (ev) => {
+            const toggle = ev.target.closest('#legacy-toggle');
+            if (toggle) {
+                const block = $('#legacy-block');
+                const open = block.style.display === 'none';
+                if (open && !block.dataset.rendered) { block.innerHTML = renderLegacy(); block.dataset.rendered = '1'; }
+                block.style.display = open ? 'block' : 'none';
+                toggle.textContent = open ? '▾ hide' : '▸ show';
                 return;
             }
-
-            let html = '';
-            let lastDay = null;
-            for (const e of list) {
-                const d = e.et_date || etDate(e.ts);
-                if (d !== lastDay) {
-                    html += `<div class="day-label">${dayLabel(d, todayIso, yesterdayIso)}</div>`;
-                    lastDay = d;
-                }
-                const time = ET_FMT_TIME.format(new Date(e.ts));
-                const why = e.explainer ? `<span class="entry-why">${esc(e.explainer)}</span>` : '';
-                html += `<div class="entry ${entryClass(e)}">` +
-                        `<span class="entry-time">${time}</span>` +
-                        `<span class="entry-text">${esc(e.text)}${why}</span></div>`;
+            const hdr = ev.target.closest('.day-hdr');
+            if (hdr) {
+                const card = hdr.closest('.day');
+                const body = card.querySelector('.day-body');
+                const open = card.classList.toggle('closed');
+                body.style.display = open ? 'none' : 'block';
+                hdr.querySelector('.chev').textContent = open ? '▼' : '▲';
             }
-            el.innerHTML = html;
-        }
-
-        async function loadStream() {
-            try {
-                const r = await fetch('thinking_stream.json?t=' + Date.now(), { cache: 'no-store' });
-                if (!r.ok) throw new Error(r.status);
-                const d = await r.json();
-                allEntries = d.entries || [];
-                document.getElementById('offline').style.display = 'none';
-                render();
-            } catch (err) {
-                if (!allEntries.length) {
-                    document.getElementById('stream').innerHTML = '';
-                    document.getElementById('offline').style.display = 'block';
-                }
-            }
-        }
-
-        document.getElementById('filters').addEventListener('click', (ev) => {
-            const btn = ev.target.closest('.filter-chip');
-            if (!btn) return;
-            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-            btn.classList.add('active');
-            activeFilter = btn.dataset.f;
-            render();
         });
 
-        loadStream();
-        setInterval(loadStream, 60000);
-        // Telegram in-app webviews freeze timers when backgrounded — re-fetch
-        // the moment the page becomes visible again so resumed pages self-heal.
-        document.addEventListener('visibilitychange', function() { if (!document.hidden) loadStream(); });
+        $('#filters').addEventListener('click', (ev) => {
+            const b = ev.target.closest('.fchip');
+            if (!b) return;
+            document.querySelectorAll('#filters .fchip').forEach(c => c.classList.remove('on'));
+            b.classList.add('on');
+            currentFilter = b.dataset.f;
+            applyFilter();
+        });
+        $('#ticker-q').addEventListener('input', (ev) => {
+            tickerQ = ev.target.value.trim().toUpperCase();
+            applyFilter();
+        });
+
+        renderAll();
+    })().catch(err => {
+        console.error(err);
+        const el = document.getElementById('day-list');
+        if (el) el.innerHTML = '<div class="empty">Could not load the thinking stream. Try refreshing.</div>';
+    });
     </script>
+
+    <div class="foot">Data: thinking_stream.json · trades_log.json · market_holidays.json</div>
+</div>
 </body>
 </html>

@@ -59,6 +59,29 @@ for file in popup_content.json thinking_stream.json watchlist_narratives.json; d
     fi
 done
 
+# Live overlay for sleeve narratives (resolved by the frontend from popup_content.json)
+if [ -f "/opt/stonk-ai/dm_paper/sleeve_live_overlay.json" ]; then
+    cp -f "/opt/stonk-ai/dm_paper/sleeve_live_overlay.json" "/var/www/hedge-fund-website/dm_paper/sleeve_live_overlay.json"
+    chown stonkai:stonkai "/var/www/hedge-fund-website/dm_paper/sleeve_live_overlay.json"
+    chmod 0644 "/var/www/hedge-fund-website/dm_paper/sleeve_live_overlay.json"
+fi
+
+# Static site files that must exist at web root (404 fixes, Dec 25 audit)
+for file in favicon.ico sitemap.xml; do
+    if [ -f "/opt/stonk-ai/$file" ]; then
+        cp -f "/opt/stonk-ai/$file" "/var/www/hedge-fund-website/$file"
+        chown stonkai:stonkai "/var/www/hedge-fund-website/$file"
+        chmod 0644 "/var/www/hedge-fund-website/$file"
+    fi
+done
+
+# Market holiday calendar (repo root; thinking.html fetches ./market_holidays.json)
+if [ -f "/opt/stonk-ai/market_holidays.json" ]; then
+    cp -f "/opt/stonk-ai/market_holidays.json" "/var/www/hedge-fund-website/market_holidays.json"
+    chown stonkai:stonkai "/var/www/hedge-fund-website/market_holidays.json"
+    chmod 0644 "/var/www/hedge-fund-website/market_holidays.json"
+fi
+
 # Ticker -> company name map (lives at repo root; the site fetches ./company_names.json)
 if [ -f "/opt/stonk-ai/company_names.json" ]; then
     cp -f "/opt/stonk-ai/company_names.json" "/var/www/hedge-fund-website/company_names.json"
