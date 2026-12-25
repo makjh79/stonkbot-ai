@@ -33,6 +33,7 @@ from pathlib import Path
 
 import requests
 
+import market_calendar
 from narrative_guard import thinking_allocation_issue
 
 BASE = Path(os.environ.get("STONKBOT_BOT_DIR", "/opt/stonk-ai"))
@@ -100,6 +101,8 @@ Today's facts ({facts['label']} close):
 - Market posture: {facts['posture']} The target stock sleeve is {facts['stock_pct']} of the book. {facts['gate_note']} Do not describe the portfolio as defensive unless the posture says defensive.
 - Trades executed today, with reasons and ranks: {facts['trades'] or 'none'} (a symbol listed as both sold and bought today falls into one of two cases: if the sell is much larger than the buy or the symbol is no longer held, it is a SAME-DAY REVERSAL — the bot added then fully exited in one session, so narrate it once and explain the reversal; if the sell and buy are roughly equal, it is a bookkeeping refresh — narrate it once as a same-day reset, never as two separate decisions; and never say new buys are on hold or paused when buys appear in this list)
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
+- Exact trade classification (use these counts and lists VERBATIM — never call an add a 'new name', and never write a count that disagrees with these lists): {facts['trade_counts']}
+- Next trading session: {facts['next_session']}. Never say 'tomorrow' when you mean the next session — markets may be closed for weekends/holidays. Say 'at the next session' or name the day ('{facts['next_session']}').
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
 Rules:
@@ -465,6 +468,8 @@ def main() -> None:
     refresh_today = []
     adds_today = []
     new_entries_today = []
+    trims_today = []
+    exits_today = []
     if trades_today:
         out_set = set(signal.get("outgoing") or [])
         inc_set = set(signal.get("incoming") or [])
@@ -496,6 +501,7 @@ def main() -> None:
                 continue
             # Full exit = sold today and no remaining position in current state.
             _full = not _cur_holdings.get(sym)
+            (exits_today if _full else trims_today).append(sym)
             trade_bits.append(advisor_sell(sym, rec, out_set, by_sym.get(sym), full_exit=_full))
         # A buy is an ADD if the symbol was traded before today or sold earlier
         # today; otherwise it is a NEW entry. Used for honest headline counts.
@@ -572,7 +578,12 @@ def main() -> None:
             act.append("sell " + ", ".join(out))
         if inc:
             act.append("buy " + ", ".join(inc))
-        parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", per the latest after-close review. ")
+        if act:
+            parts.append("At the next scheduled execution we'll " + " and ".join(act) + ", per the latest after-close review. ")
+        else:
+            # signal=true with empty incoming/outgoing used to render the broken
+            # sentence "we'll , per the latest after-close review" (Dec 11).
+            parts.append("The after-close review queued no changes. ")
     else:
         parts.append("No new orders are queued. ")
 
@@ -656,11 +667,29 @@ def main() -> None:
             existing_ids.discard(f"digest-{today}")
         prior_notes = [e.get("text", "") for e in entries if e.get("type") == "digest"]
         _buys_today = bool(trades_today and trades_today["BUY"])
+        # Exact trade classification for the LLM so it can't call adds "new
+        # names" or write a count that disagrees with its own list (Dec 23 audit).
+        _counts = []
+        if new_entries_today:
+            _counts.append(f"{len(new_entries_today)} NEW entries ({', '.join(new_entries_today)})")
+        if adds_today:
+            _counts.append(f"{len(adds_today)} adds to existing positions ({', '.join(adds_today)})")
+        if trims_today:
+            _counts.append(f"{len(trims_today)} trims ({', '.join(trims_today)})")
+        if exits_today:
+            _counts.append(f"{len(exits_today)} full exits ({', '.join(exits_today)})")
+        try:
+            _next_sess = market_calendar.next_trading_day(today)
+            _next_sess_lbl = _next_sess.strftime('%a %b %-d')
+        except Exception:
+            _next_sess_lbl = "the next trading day"
         facts = {
             "label": label, "n_held": n_held, "cash_pct": f"{cash_pct:.1f}",
             "stk_pct": f"{stk_pct:.0f}", "shy_pct": f"{shy_pct:.0f}",
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
             "stock_pct": f"{stock_pct*100:.0f}%", "posture": stance,
+            "trade_counts": "; ".join(_counts) or "no trades today",
+            "next_session": _next_sess_lbl,
             # Grok audit: the old line said "new buys are blocked" unconditionally,
             # so the note listed eight buys and then claimed buys were on hold.
             "gate_note": (

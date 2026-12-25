@@ -44,7 +44,10 @@ def build_overlay(watchlist: dict) -> dict:
         change_pct = item.get("change_pct")
         if change_pct is None:
             change_pct = base.get("session_change_pct") if isinstance(base := item, dict) else None
-        today_pct = round(float(change_pct) * 100, 2) if change_pct is not None else None
+        # change_pct in sleeve_watchlist.json is already a percent (written by
+        # live_price_updater / enrich_watchlist_with_alpaca). Do NOT multiply
+        # again — the old *100 turned +0.93% into "93.00" in popups.
+        today_pct = round(float(change_pct), 2) if change_pct is not None else None
         overlay[sym] = {
             "rank": item.get("rank"),
             "prev_rank": item.get("prev_rank"),

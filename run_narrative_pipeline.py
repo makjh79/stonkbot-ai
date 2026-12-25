@@ -181,6 +181,23 @@ def main() -> int:
         _send_failure_alert(msg)
         return 1
 
+    # Build the live overlay from the latest watchlist and resolve placeholders
+    # for non-JS consumers (e.g. wkhtmltoimage screenshots).
+    try:
+        run([sys.executable, "build_sleeve_overlay.py"], as_user="stonkai", timeout=60)
+    except Exception as exc:
+        msg = f"build_sleeve_overlay failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
+    try:
+        run([sys.executable, "resolve_popup_templates.py"], as_user="stonkai", timeout=60)
+    except Exception as exc:
+        msg = f"resolve_popup_templates failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
+
     # Run thinking-sleeve note.
     try:
         run([sys.executable, "generate_thinking_sleeve.py"],

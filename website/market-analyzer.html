@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261223-unified-header-v130';
+            window.__RADAR_VERSION='20261224-methodology-footnote-v131';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261223-unified-header-v130">
+    <meta name="stonkbot-cache-buster" content="20261224-methodology-footnote-v131">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -668,13 +668,14 @@
         <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
         <section class="macro-snapshot fade-3" id="macro-snapshot">
             <div class="macro-tile" data-key="consumer-sentiment"><div class="macro-help" data-key="consumer-sentiment" title="What this means">?</div><div class="macro-label">Consumer Sentiment</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">U. Michigan monthly survey</div></div>
-            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">McClellan oscillator</div></div>
-            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 extremity</div></div>
+            <div class="macro-tile" data-key="market-breadth"><div class="macro-help" data-key="market-breadth" title="What this means">?</div><div class="macro-label">Market Breadth</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">McClellan oscillator · custom universe</div></div>
+            <div class="macro-tile" data-key="new-highs-lows"><div class="macro-help" data-key="new-highs-lows" title="What this means">?</div><div class="macro-label">52W Highs / Lows</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 extremity · custom universe</div></div>
             <div class="macro-tile" data-key="stock-bond-corr"><div class="macro-help" data-key="stock-bond-corr" title="What this means">?</div><div class="macro-label">Stock-Bond Correlation</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">SPY vs TLT, 60-day</div></div>
             <div class="macro-tile" data-key="credit-stress"><div class="macro-help" data-key="credit-stress" title="What this means">?</div><div class="macro-label">Credit Stress</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">HYG / LQD 20-day change</div></div>
             <div class="macro-tile" data-key="earnings-momentum"><div class="macro-help" data-key="earnings-momentum" title="What this means">?</div><div class="macro-label">Earnings Momentum</div><div class="macro-value macro-neutral">-</div><div class="macro-sub">S&amp;P 500 beat/revision mix</div></div>
         </section>
         <div class="vital-timestamp" id="vital-timestamp" style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Last refresh: -</div>
+        <p class="methodology-footnote" style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45;max-width:720px;margin-left:auto;margin-right:auto;">Market breadth, 52-week highs/lows, and McClellan readings are computed on StonkBOT's custom 503-name S&amp;P 500 universe and may differ from exchange or public-tracker counts.</p>
 
         <div class="macro-flags" id="macro-flags"></div>
 
@@ -1002,21 +1003,21 @@
                     key: 'market-breadth',
                     render() {
                         const mc = ms.mcClellan_oscillator;
-                        if (mc == null) return {value: '-', sub: 'McClellan oscillator', cls: 'macro-neutral'};
+                        if (mc == null) return {value: '-', sub: 'McClellan oscillator · custom universe', cls: 'macro-neutral'};
                         const cls = mc > 0 ? 'macro-bull' : mc < -80 ? 'macro-bear' : 'macro-neutral';
                         const ad = ms.advance_decline_line;
-                        return {value: (mc > 0 ? '+' : '') + mc, sub: ad != null ? `A/D line ${ad}` : 'McClellan oscillator', cls};
+                        return {value: (mc > 0 ? '+' : '') + mc, sub: ad != null ? `A/D line ${ad} · custom universe` : 'McClellan oscillator · custom universe', cls};
                     }
                 },
                 {
                     key: 'new-highs-lows',
                     render() {
                         const nh = ms.new_highs, nl = ms.new_lows, nhp = ms.new_highs_pct, nlp = ms.new_lows_pct;
-                        if (nh == null || nl == null) return {value: '-', sub: 'S&P 500 extremity', cls: 'macro-neutral'};
+                        if (nh == null || nl == null) return {value: '-', sub: 'S&P 500 extremity · custom universe', cls: 'macro-neutral'};
                         const cls = nl > nh * 3 ? 'macro-bear' : nh > nl * 3 ? 'macro-bull' : 'macro-neutral';
                         const sub = (nh === 0 && nl > 0)
-                            ? `${fmt(nlp ?? 0, 0)}% of S&P 500 at 52-week lows`
-                            : `${fmt(nhp ?? 0, 0)}% at highs · ${fmt(nlp ?? 0, 0)}% at lows`;
+                            ? `${fmt(nlp ?? 0, 0)}% of custom universe at 52-week lows`
+                            : `${fmt(nhp ?? 0, 0)}% at highs · ${fmt(nlp ?? 0, 0)}% at lows · custom universe`;
                         return {value: `${nh} / ${nl}`, sub, cls};
                     }
                 },

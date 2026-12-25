@@ -409,6 +409,10 @@ def _validate_field_with_reason(text, sym: str, rank, prev_rank=None, field: str
         return False, "text is not a string"
     t = text.strip()
 
+    # Placeholder templates are resolved by the frontend from
+    # sleeve_live_overlay.json. They are valid in howItsDoing.
+    has_template = bool(re.search(r"\{rank\}|\{today_pct\}|\{session_label\}|\{price\}", t))
+
     def _reject(reason: str) -> tuple[bool, str]:
         if verbose:
             preview = (t[:80] + "..." if len(t) > 80 else t).replace("\n", " ")
@@ -422,11 +426,14 @@ def _validate_field_with_reason(text, sym: str, rank, prev_rank=None, field: str
     banned = _first_banned_token(low)
     if banned:
         return _reject(f"banned token '{banned}'")
-    for m in re.finditer(r"#(\d+)", t):
-        n = int(m.group(1))
-        allowed = {x for x in (rank, prev_rank, 8, 10, 12, 25) if x}
-        if n not in allowed:
-            return _reject(f"invented rank #{n} (allowed {sorted(allowed)})")
+    # Allow the literal #{rank} template placeholder. Only concrete invented
+    # ranks like #5 are rejected.
+    if not re.search(r"#\{rank\}", t):
+        for m in re.finditer(r"#(\d+)", t):
+            n = int(m.group(1))
+            allowed = {x for x in (rank, prev_rank, 8, 10, 12, 25) if x}
+            if n not in allowed:
+                return _reject(f"invented rank #{n} (allowed {sorted(allowed)})")
 
     pack = pack or {}
     is_holding = field in {"whyWeOwnIt", "howItsDoing"} or "holdings_writing_brief" in pack
@@ -464,10 +471,11 @@ def _validate_field_with_reason(text, sym: str, rank, prev_rank=None, field: str
                 return _reject("defensive mode missing defensive asset reference")
 
     if is_holding and field in HOLDING_FIELDS:
-        for match in re.finditer(r"([+-]?\d+(?:\.\d+)?)%", t):
-            val = round(abs(float(match.group(1))), 1)
-            if val not in allowed_pcts:
-                return _reject(f"holdings percentage {match.group(1)}% ({val}%) not in allowed {sorted(allowed_pcts)}")
+        if field != "howItsDoing" or not has_template:
+            for match in re.finditer(r"([+-]?\d+(?:\.\d+)?)%", t):
+                val = round(abs(float(match.group(1))), 1)
+                if val not in allowed_pcts:
+                    return _reject(f"holdings percentage {match.group(1)}% ({val}%) not in allowed {sorted(allowed_pcts)}")
         if "alpaca" in low or "fmp" in low:
             return _reject("holdings names data provider")
         if "nearly fully invested" in low:
@@ -494,6 +502,15 @@ def validate_field(text, sym: str, rank, prev_rank=None, field: str | None = Non
     """Backward-compatible validation wrapper returning only a boolean."""
     return _validate_field_with_reason(text, sym, rank, prev_rank, field, pack, verbose=True)[0]
 
+
+
+_PLACEHOLDER_HOW = (
+    "PLACEHOLDER RULE for howItsDoing only: if the base text contains "
+    "{today_pct}, {session_label}, {rank}, or {price}, keep them unchanged. "
+    "The frontend resolves them from live data. When you mention today's move, "
+    "use {today_pct} exactly once and do NOT write any literal percent number "
+    "for today's session move (no 'of 1.23%' style duplicates).\n"
+)
 
 
 def _build_pass_prompt(batch: list[str], fields: list[str], facts: dict, strict_errors: dict | None = None) -> str:
@@ -526,7 +543,8 @@ def _build_pass_prompt(batch: list[str], fields: list[str], facts: dict, strict_
         "Add context on how the business figures support the thesis and what would change the picture.\n"
         "- howItsDoing: the tape read. Today's move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
-        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash).\n"
+        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
+        "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"
         "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next. "
         "Explain why the catalyst matters for the next 1-3 months.\n"
         "- risk: what breaks the story — the supplied company-specific risk, plus how the book protects itself (review rules, trailing-stop, defensive rotation). "
@@ -577,7 +595,8 @@ def _build_pass_prompt(symbols: list[str], fields: list[str], facts: dict, stric
         "Add context on how the business figures support the thesis and what would change the picture.\n"
         "- howItsDoing: the tape read. Today's move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
-        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash).\n"
+        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
+        "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"
         "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next. "
         "Explain why the catalyst matters for the next 1-3 months.\n"
         "- risk: what breaks the story — the supplied company-specific risk, plus how the book protects itself (review rules, trailing-stop, defensive rotation). "

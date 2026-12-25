@@ -837,7 +837,10 @@ def _pick_fundamental_facts(data: dict) -> list[str]:
         clauses = []
         for label, value, is_capped in growth:
             if is_capped and value >= 0.0005:
-                clauses.append(f"{label} have returned to profit")
+                # Capped at +200%: could be a turnaround OR genuine hyper-growth.
+                # "Returned to profit" falsely implies a prior loss (e.g. PANW's
+                # real +200% surge), so use direction-agnostic phrasing.
+                clauses.append(f"{label} surged more than 200%")
             else:
                 clauses.append(_fmp_growth_clause(label, value))
         has_positive = any(value >= 0.0005 for _, value, _ in growth)
@@ -1038,7 +1041,7 @@ def _trigger_data_snapshot(data: dict) -> str:
         clauses = []
         for label, value, is_capped in growth:
             if is_capped and value >= 0.0005:
-                clauses.append(f"{label} have returned to profit")
+                clauses.append(f"{label} surged more than 200%")
             else:
                 clauses.append(_fmp_growth_clause(label, value))
         has_positive = any(value >= 0.0005 for _, value, _ in growth)

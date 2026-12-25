@@ -34,6 +34,15 @@ def load_json(path: Path) -> dict:
         return {}
 
 
+# Duplication guard: some LLM passages mix the placeholder with a stale
+# hardcoded percent ("Today's {today_pct} gain of 1.23%"). Drop the literal.
+_DUP_PCT_RE = re.compile(
+    r"\{today_pct\}(\s+(?:gain|decline|move|rise|drop|increase|decrease|slide|pullback))?"
+    r"\s+of\s+-?\d+\.?\d*%",
+    re.IGNORECASE,
+)
+
+
 def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     if not isinstance(text, str):
         return text
@@ -43,8 +52,12 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     session_label = o.get("session_label") or "latest session"
     price = o.get("price")
 
+    text = _DUP_PCT_RE.sub(lambda m: "{today_pct}" + (m.group(1) or ""), text)
     text = text.replace("{rank}", str(rank) if rank is not None else "—")
-    text = text.replace("{today_pct}", f"{today_pct:.2f}" if today_pct is not None else "—")
+    # today_pct is already a percent in the overlay; always render with % sign,
+    # and tolerate the template carrying its own % ("{today_pct}%").
+    pct_str = f"{today_pct:.2f}%" if today_pct is not None else "—"
+    text = re.sub(r"\{today_pct\}%?", pct_str, text)
     text = text.replace("{session_label}", str(session_label))
     text = text.replace("{price}", f"{price:.2f}" if price is not None else "—")
     return text

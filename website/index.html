@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261224-round-trip-bulletin-v132" content="20261224-round-trip-bulletin-v132">
-    <script>(function(){var v='20261224-live-overlay-v126';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
+    <script>(function(){var v='20261225-grok-audit-fixes-v128';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4371,7 +4371,7 @@
         </div>
         <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
           <div style="font-size:0.9rem;line-height:1.65;color:var(--text-secondary);">
-            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">live trading portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
+            <p style="margin:0 0 0.75rem 0;">StonkBOT is an autonomous trading agent running a <strong style="color:var(--text-primary);">fully automated momentum portfolio</strong>. Every call — what to own, what to drop, when to step back — comes from a rules-based momentum engine, not a hunch. No gut feel, no headlines, no 3 a.m. panic trades.</p>
             <p style="margin:0 0 0.75rem 0;">The idea is simple: own the handful of stocks leading the market while they lead, and let a defensive anchor carry the weight when leadership thins. This site is the live scoreboard — every position, trade and dollar of P&amp;L, published as it happens. The reasoning lives in the <a href="thinking.html" style="color:var(--accent-cyan);text-decoration:none;">Bot Thinking Log</a>, and the market context behind each call lives in the <a href="market-analyzer.html" style="color:var(--accent-cyan);text-decoration:none;">Market Radar</a>.</p>
             <p style="margin:0;font-size:0.65rem;color:var(--text-muted);">Live trading. Automated, but owner-supervised. Not investment advice.</p>
           </div>
@@ -4447,7 +4447,7 @@
               <div id="risk-cell-poscap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Up to 10 leaders, equal-weighted</div>
               <div id="rg-sector-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">No forced diversification — leaders only</div>
               <div id="rg-dd-halt" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Defensive anchor sized by the Market Radar regime</div>
-              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Rebalanced twice daily: leaders plus defensive anchor</div>
+              <div id="rg-cash-floor" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Rebalanced daily at the US open: leaders plus defensive anchor</div>
               <div id="rg-earnings-blackout" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Trades only when the rules trigger</div>
               <div id="rg-beta-cap" style="padding:0.3rem 0.4rem;background:rgba(255,255,255,0.03);border-radius:4px;">Built to beat the market, not hug it</div>
             </div>
@@ -4472,28 +4472,13 @@
         <div class="about-section-body" style="display:none;padding:0 1rem 1rem;">
           <div style="display:flex;flex-direction:column;gap:0.625rem;margin-top:0.75rem;">
 
-            <!-- Jeeves -->
-            <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background: #15171f;border: 1px solid #2a2d36;border-radius:12px;padding:1.125rem;">
-              <img src="images/jeeves.png" alt="Jeeves" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(6,182,212,0.3);">
-              <div style="flex:1;min-width:0;">
-                <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Jeeves</div>
-                <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:0.4rem;">The Valet · Bot &amp; Infrastructure</div>
-                <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.5;margin:0 0 0.5rem;">Wakes up fresh each session, drinks coffee, then quietly rebuilds the engine while everyone else is asleep. Has never once said "Great question!" and is proud of that.</p>
-                <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
-                  <span style="padding:0.15rem 0.4rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-size:0.6rem;font-weight:600;">Bot</span>
-                  <span style="padding:0.15rem 0.4rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-size:0.6rem;font-weight:600;">1 AM Commits</span>
-                  <span style="padding:0.15rem 0.4rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-size:0.6rem;font-weight:600;">Frontend Surgery</span>
-                </div>
-              </div>
-            </div>
-
             <!-- Einstein -->
             <div class="team-card" style="display:flex;gap:1rem;align-items:flex-start;background: #15171f;border: 1px solid #2a2d36;border-radius:12px;padding:1.125rem;">
-              <img src="images/einstein.png" alt="Einstein" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(167,139,250,0.3);">
+              <img src="images/einstein.png?v=2" alt="Einstein" style="width:80px;height:80px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(167,139,250,0.3);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:0.15rem;">Einstein</div>
                 <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:0.4rem;">Nightshift · Operations &amp; Monitoring</div>
-                <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.5;margin:0 0 0.5rem;">Doesn't sleep. Sends clean health reports with check-mark reactions while Jeeves is still debugging. The kind of colleague who notices a stale JSON before you do.</p>
+                <p style="font-size:0.72rem;color:var(--text-secondary);line-height:1.5;margin:0 0 0.5rem;">A friendly blue bot who never sleeps, notices stale JSON before anyone else, and sends clean health reports with check-mark reactions while the rest of the team is still debugging.</p>
                 <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
                   <span style="padding:0.15rem 0.4rem;background:rgba(167,139,250,0.15);color:#a78bfa;border-radius:4px;font-size:0.6rem;font-weight:600;">Monitoring</span>
                   <span style="padding:0.15rem 0.4rem;background:rgba(167,139,250,0.15);color:#a78bfa;border-radius:4px;font-size:0.6rem;font-weight:600;">Trade Sync</span>
@@ -5925,12 +5910,29 @@ async function loadPnlAttribution() {
                 const timeOfDay = etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours';
 
                 let cashPct = 0;
+                const heldSet = new Set();
                 if (pdRes && pdRes.ok) {
                     const pd = await pdRes.json();
-                    const equity = Number(pd.last_equity) || Number(pd.portfolio_value) || 0;
-                    const cash = Number(pd.cash) || 0;
+                    const equity = Number(pd.portfolio_value) || Number(pd.account && pd.account.equity) || 0;
+                    const cash = Number(pd.cash) || Number(pd.account && pd.account.cash) || 0;
                     if (equity > 0) cashPct = Math.round((cash / equity) * 100);
+                    (pd.positions || []).forEach(function(p) { if (p && p.symbol) heldSet.add(p.symbol); });
                 }
+
+                // Trim vs exit: a sold symbol still in the portfolio was trimmed;
+                // one no longer held was exited. Rationale keywords are the fallback
+                // when portfolio data is unavailable.
+                function wasTrim(sym) {
+                    if (heldSet.size > 0) return heldSet.has(sym);
+                    const recs = bySymbol[sym] || [];
+                    return recs.some(function(t) {
+                        const r = String(t.rationale || '').toLowerCase();
+                        const s = String(t.strategy || '').toLowerCase();
+                        return r.indexOf('trim') !== -1 || s === 'trim' || s === 'cash_raise';
+                    });
+                }
+                const trimSymbols = pureSellSymbols.filter(wasTrim);
+                const exitSymbols = pureSellSymbols.filter(function(s) { return !wasTrim(s); });
 
                 // -- Build title --
                 const rtCount = roundTripSymbols.length;
@@ -5944,7 +5946,13 @@ async function loadPnlAttribution() {
                 } else if (pureSellCount > 0 && pureBuyCount > 0) {
                     title = pureSellCount + ' out, ' + pureBuyCount + ' in — the bot rotated its book ' + timeOfDay;
                 } else if (pureSellCount > 0) {
-                    title = 'The bot trimmed ' + pureSellCount + ' position' + (pureSellCount > 1 ? 's' : '') + ' ' + timeOfDay;
+                    if (trimSymbols.length > 0 && exitSymbols.length > 0) {
+                        title = 'The bot trimmed ' + trimSymbols.length + ' and exited ' + exitSymbols.length + ' ' + timeOfDay;
+                    } else if (exitSymbols.length > 0) {
+                        title = 'The bot exited ' + exitSymbols.length + ' position' + (exitSymbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                    } else {
+                        title = 'The bot trimmed ' + trimSymbols.length + ' position' + (trimSymbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                    }
                 } else if (pureBuyCount > 0) {
                     title = 'The bot added ' + pureBuyCount + ' name' + (pureBuyCount > 1 ? 's' : '') + ' ' + timeOfDay;
                 } else {
@@ -5983,26 +5991,27 @@ async function loadPnlAttribution() {
                     }
                 }
 
-                // Pure sells
-                if (pureSellSymbols.length > 0) {
-                    if (body) body += ' ';
-                    const topSells = pureSellSymbols.slice(0, 3);
-                    const pureSellTotal = pureSellSymbols.reduce((s, sym) => s + bySymbol[sym].filter(t => t.action === 'SELL').reduce((ss, tt) => ss + (Number(tt.total_value) || 0), 0), 0);
-                    const sellLine = 'The bot also exited ' + pureSellSymbols.length + ' position' + (pureSellSymbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
-                    let valueLine = '';
-                    if (pureSellTotal > 0) {
-                        valueLine = ', freeing roughly $' + Math.round(pureSellTotal / 1000) + 'K across ' + topSells.join(', ');
-                        if (pureSellSymbols.length > topSells.length) {
-                            valueLine += ' and ' + (pureSellSymbols.length - topSells.length) + ' other' + (pureSellSymbols.length - topSells.length > 1 ? 's' : '');
-                        }
+                // Pure sells — narrate trims and exits separately so a partial
+                // reduction is never called an exit (Dec 24 MU/FTNT/PANW/MRNA bug).
+                function sellClause(symbols, verb) {
+                    if (!symbols.length) return '';
+                    const top = symbols.slice(0, 3);
+                    const tot = symbols.reduce(function(s, sym) { return s + bySymbol[sym].filter(function(t) { return t.action === 'SELL'; }).reduce(function(ss, tt) { return ss + (Number(tt.total_value) || 0); }, 0); }, 0);
+                    let line = 'The bot also ' + verb + ' ' + symbols.length + ' position' + (symbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                    if (tot > 0) {
+                        line += ', freeing roughly $' + Math.round(tot / 1000) + 'K across ' + top.join(', ');
                     } else {
-                        valueLine = ' including ' + topSells.join(', ');
-                        if (pureSellSymbols.length > topSells.length) {
-                            valueLine += ' and ' + (pureSellSymbols.length - topSells.length) + ' other' + (pureSellSymbols.length - topSells.length > 1 ? 's' : '');
-                        }
+                        line += ' including ' + top.join(', ');
                     }
-                    body += sellLine + valueLine + '.';
+                    if (symbols.length > top.length) {
+                        line += ' and ' + (symbols.length - top.length) + ' other' + (symbols.length - top.length > 1 ? 's' : '');
+                    }
+                    return line + '.';
                 }
+                const trimClause = sellClause(trimSymbols, 'trimmed');
+                const exitClause = sellClause(exitSymbols, 'exited');
+                if (trimClause) { if (body) body += ' '; body += trimClause; }
+                if (exitClause) { if (body) body += ' '; body += exitClause; }
 
                 // Pure buys
                 if (pureBuySymbols.length > 0) {
@@ -6280,18 +6289,18 @@ async function loadPnlAttribution() {
                 }
 
                 if (!isMarketOpen) {
-                    // Next regular session (weekday 9:30 ET; exchange holidays not
-                    // modeled — worst case it's a day early on a holiday Monday).
-                    // Replaces the ticking 'last updated 38h ago' clock, which made a
-                    // healthy bot look frozen all weekend.
-                    const etNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
-                    const etH = etNow.getHours() + etNow.getMinutes() / 60;
-                    const nxt = new Date(etNow);
-                    if (!(nxt.getDay() >= 1 && nxt.getDay() <= 5 && etH < 9.5)) {
-                        do { nxt.setDate(nxt.getDate() + 1); } while (nxt.getDay() === 0 || nxt.getDay() === 6);
+                    // Prefer server-provided next trading day from market_calendar.
+                    // Falls back to local weekday loop only when marketStatus is missing.
+                    let dayLbl = (marketStatus && marketStatus.next_open_local_label) || '';
+                    if (!dayLbl) {
+                        const etNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}));
+                        const etH = etNow.getHours() + etNow.getMinutes() / 60;
+                        const nxt = new Date(etNow);
+                        if (!(nxt.getDay() >= 1 && nxt.getDay() <= 5 && etH < 9.5)) {
+                            do { nxt.setDate(nxt.getDate() + 1); } while (nxt.getDay() === 0 || nxt.getDay() === 6);
+                        }
+                        dayLbl = nxt.toDateString() === etNow.toDateString() ? 'today' : nxt.toLocaleDateString('en-US', {weekday: 'short'});
                     }
-                    const sameDay = nxt.toDateString() === etNow.toDateString();
-                    const dayLbl = sameDay ? 'today' : nxt.toLocaleDateString('en-US', {weekday: 'short'});
                     const text = document.getElementById('market-banner-text');
                     if (text) text.textContent = 'Market closed · reopens ' + dayLbl + ' 9:30 AM ET';
                     banner.classList.add('show');
@@ -10560,12 +10569,16 @@ function updateDashboard(data, marketStatus) {
             if (!text || typeof text !== 'string') return text;
             const o = sleeveOverlayCache[symbol] || {};
             const rank = o.rank != null ? String(o.rank) : '—';
-            const todayPct = o.today_pct != null ? o.today_pct.toFixed(2) : '—';
+            // today_pct in the overlay is already a percent; always render with %.
+            const todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
             const sessionLabel = o.session_label || 'latest session';
             const price = o.price != null ? o.price.toFixed(2) : '—';
+            // Dedup guard: drop a stale hardcoded percent right after the placeholder
+            // ("Today's {today_pct} gain of 1.23%" -> "Today's {today_pct} gain").
             return text
+                .replace(/\{today_pct\}(\s+(?:gain|decline|move|rise|drop|increase|decrease|slide|pullback))?\s+of\s+-?\d+\.?\d*%/gi, '{today_pct}$1')
                 .replace(/\{rank\}/g, rank)
-                .replace(/\{today_pct\}/g, todayPct)
+                .replace(/\{today_pct\}%?/g, todayPct)
                 .replace(/\{session_label\}/g, sessionLabel)
                 .replace(/\{price\}/g, price);
         }
