@@ -852,8 +852,32 @@
         function fmtDateShort(iso){ return iso ? new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '-'; }
         function hexToRgba(hex, a){ const v = parseInt(hex.slice(1),16); return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; }
 
+        // BAND THRESHOLDS — these must stay in sync with narrative_bands.py (Python).
+        // If you change one, change the other. The canonical source is narrative_bands.py.
+        const BANDS = [
+            { max: 30, label: 'Stress',   color: '#ef4444' },
+            { max: 50, label: 'Caution',  color: '#ffbe46' },
+            { max: 70, label: 'Neutral',  color: '#94a3b8' },
+            { max: 100, label: 'Favorable', color: '#22c55e' }
+        ];
+        function bandLabelForScore(s){
+            if(typeof s !== 'number' || isNaN(s)) return 'Neutral';
+            for(const b of BANDS){
+                if(s < b.max) return b.label;
+            }
+            return 'Favorable';
+        }
+        function bandColorForScore(s){
+            if(typeof s !== 'number' || isNaN(s)) return '#94a3b8';
+            for(const b of BANDS){
+                if(s < b.max) return b.color;
+            }
+            return '#22c55e';
+        }
+
         function scoreColor(s){
             // For macro composite 0-100 regime score: higher = risk-on (green), lower = defensive (red)
+            // NOTE: these are display colours, not the card band labels (see bandColorForScore above).
             if(s >= 70) return '#22d47c';
             if(s >= 50) return '#00d9ff';
             if(s >= 30) return '#ffbe46';
@@ -1222,7 +1246,7 @@
                 div.innerHTML = `
                     <div class="lens-top">
                         <div class="lens-name">${l.name}</div>
-                        <div class="lens-status" style="background:${hexToRgba(col,0.12)};color:${col};border:1px solid ${hexToRgba(col,0.3)}"><span style="background:${col}"></span>${l.score >= 70 ? 'Favorable' : l.score >= 50 ? 'Neutral' : l.score >= 30 ? 'Caution' : 'Stress'}</div>
+                        <div class="lens-status" style="background:${hexToRgba(bandColorForScore(l.score),0.12)};color:${bandColorForScore(l.score)};border:1px solid ${hexToRgba(bandColorForScore(l.score),0.3)}"><span style="background:${bandColorForScore(l.score)}"></span>${bandLabelForScore(l.score)}</div>
                     </div>
                     <div class="lens-body">
                         <div class="lens-score" style="color:${col}">${Math.round(l.score)}</div>

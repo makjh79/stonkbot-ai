@@ -90,13 +90,13 @@ def export_band_config(path: str | Path) -> None:
 # CLI helper
 # ------------------------------------------------------------------
 if __name__ == "__main__":
-    # python narrative_bands.py [--export] [path]
     dest = "/opt/stonk-ai/band_config.json"
-    if "--export" in sys.argv:
-        idx = sys.argv.index("--export")
-        if idx + 1 < len(sys.argv):
-            dest = sys.argv[idx + 1]
-    elif len(sys.argv) > 1:
-        dest = sys.argv[1]
+    args = sys.argv[1:]
+    if "--export" in args:
+        idx = args.index("--export")
+        if idx + 1 < len(args):
+            dest = args[idx + 1]
+    elif args:
+        dest = args[0]
     export_band_config(dest)
     print(f"[OK] Exported band config to {dest}")

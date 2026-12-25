@@ -10892,14 +10892,16 @@ function updateDashboard(data, marketStatus) {
             const thesisShort = simplifyThesis(preGenerated.thesis || (staticData ? staticData.thesis : ''), symbol);
 
             // Key levels for the holdings popup — reference only, not trade instructions.
-            // Prefer live Alpaca position data over stale preGenerated cache.
+            // avgEntry is the only field that prefers live Alpaca data; stops and
+            // targets are computed by the Python generator from reliable ATR and
+            // cost-basis logic, so we keep preGenerated values for consistency.
             const liveAvgEntry = position && position.avg_entry ? position.avg_entry : null;
             const avgEntry = liveAvgEntry || preGenerated.avgEntry || 0;
-            const hardStop = liveAvgEntry ? liveAvgEntry * 0.95 : preGenerated.hardStop || 0;
+            const hardStop = preGenerated.hardStop || (position ? position.avg_entry * 0.95 : 0);
             const trailingStop = preGenerated.trailingStop || 0;
             const currentStop = trailingStop > hardStop ? trailingStop : hardStop;
             const stopDistNum = livePrice > 0 ? ((currentStop - livePrice) / livePrice * 100) : 0;
-            const profitTarget = liveAvgEntry ? liveAvgEntry * 1.50 : preGenerated.profit50 || 0;
+            const profitTarget = preGenerated.profit50 || (position ? position.avg_entry * 1.50 : 0);
             const targetDistNum = livePrice > 0 ? ((profitTarget - livePrice) / livePrice * 100) : 0;
             const stopDist = stopDistNum.toFixed(1);
             const targetDist = targetDistNum.toFixed(1);
