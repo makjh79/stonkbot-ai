@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-split-diary12" content="20261225-split-diary12">
-    <script>(function(){var v='20261225-split-diary12';var k='sb_th_v12';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261225-daily-file-v7" content="20261225-daily-file-v7">
+    <script>(function(){var v='20261225-diary-split13';var k='sb_th_v13';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -106,9 +106,6 @@
         .back-link:hover { color: #ffffff; border-color: rgba(255,255,255,0.22); }
 
         .page-title, .page-subtitle { display: none; }
-
-        /* Diary card */
-        #diary-card .lbl { color:var(--accent-green); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
 
         /* Section headers + week separators */
         .sect { color:var(--text-secondary); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:18px 0 10px; display:flex; align-items:center; }
@@ -213,12 +210,12 @@
         <h1 class="hero-title">Bot Thinking Log</h1>
         <div class="hero-subtitle">Every trade and the reasoning behind it — no secrets, no hindsight edits.</div>
     </div>
-    <!-- The Bot Diary: latest day note, unchanged -->
-    <div id="diary-card" style="display:none;margin-bottom:1.25rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.14);border-radius:12px;padding:1rem 1.125rem;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;">
-            <div class="lbl">The Bot Diary</div>
-            <div id="diary-date" style="font-size:0.62rem;color:var(--text-muted);"></div>
-        </div>
+    <!-- The Bot Diary: title row + separate note card -->
+    <div id="diary-header" style="display:none;margin-bottom:0.5rem;padding:0 0.125rem;">
+        <span style="display:inline-block;background:rgba(6,182,212,0.18);color:#00eaff;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:6px;">The Bot Diary</span>
+        <span id="diary-date" style="font-size:0.62rem;color:var(--text-muted);margin-left:0.5rem;"></span>
+    </div>
+    <div id="diary-card" style="display:none;margin-bottom:1.25rem;border:1px solid var(--border);border-radius:12px;padding:1rem 1.125rem;">
         <div id="diary-body" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.65;white-space:pre-line;"></div>
         <div id="diary-chips" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.6rem;"></div>
         <div id="diary-older" style="margin-top:0.6rem;"></div>
@@ -240,6 +237,7 @@
             document.getElementById('diary-body').textContent = e0.body;
             const chips = [];
             if (e0.trades) chips.push(e0.trades + ' trades');
+
             document.getElementById('diary-chips').innerHTML = chips.map(c =>
                 '<span style="font-size:0.58rem;padding:0.15rem 0.45rem;background:rgba(6,182,212,0.12);color:#06b6d4;border-radius:4px;font-weight:600;">' + esc(c) + '</span>'
             ).join('');
@@ -249,6 +247,7 @@
                 '<div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.55;white-space:pre-line;">' + esc(e.body) + '</div></div>'
             ).join('');
 
+            document.getElementById('diary-header').style.display = 'block';
             document.getElementById('diary-card').style.display = 'block';
         } catch (e) {}
     }

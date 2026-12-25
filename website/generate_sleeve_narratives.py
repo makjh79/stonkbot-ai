@@ -1300,7 +1300,9 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
     prefix = ""
     if is_new_entry:
         prefix = f"We just added {symbol}. "
-    elif is_exiting:
+    elif is_exiting and symbol != "SHY":
+        # SHY can appear in outgoing_set as a weight-rebalance bookkeeping entry,
+        # but it should never be narrated as leaving while the defensive gate is active.
         prefix = f"{symbol} is scheduled to leave at the next review; until then, the live thesis is unchanged. "
 
     if symbol == "SHY":
