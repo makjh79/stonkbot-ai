@@ -41,18 +41,23 @@ def build_overlay(watchlist: dict) -> dict:
         if not sym:
             continue
         indicators = item.get("indicators", {}) or {}
-        change_pct = item.get("change_pct")
-        if change_pct is None:
-            change_pct = base.get("session_change_pct") if isinstance(base := item, dict) else None
-        # change_pct in sleeve_watchlist.json is already a percent (written by
-        # live_price_updater / enrich_watchlist_with_alpaca). Do NOT multiply
-        # again — the old *100 turned +0.93% into "93.00" in popups.
-        today_pct = round(float(change_pct), 2) if change_pct is not None else None
+        # Use the Alpaca snapshot price as the single source of truth.
+        # The top-level item.price may be stale from an earlier pipeline stage;
+        # indicators.price is the latest Alpaca tick. Compute today_pct inline
+        # from indicators.price and item.prev_close so the displayed price and
+        # the perent always come from the same snapshot.
+        price = indicators.get("price") or item.get("price") or 0
+        prev_close = item.get("prev_close") or 0
+        today_pct = None
+        if price and prev_close:
+            today_pct = round((price - prev_close) / prev_close * 100, 2)
+        elif item.get("change_pct") is not None:
+            today_pct = round(float(item["change_pct"]), 2)
         overlay[sym] = {
             "rank": item.get("rank"),
             "prev_rank": item.get("prev_rank"),
             "today_pct": today_pct,
-            "price": item.get("price") or indicators.get("price"),
+            "price": price,
             "session_label": item.get("session_label"),
             "momentum_score": item.get("momentum_score") or indicators.get("momentum_score"),
             "confirmation_count": item.get("confirmation_count"),
