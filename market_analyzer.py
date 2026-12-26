@@ -3796,6 +3796,20 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     # Write outputs
     atomic_write_json(output_dir / "market_regime.json", market_regime)
     atomic_write_json(output_dir / "sector_conviction.json", sector_data)
+
+    # ── Schema guard: fail fast if JSON drifts from frontend contract ──────
+    try:
+        import radar_schema_guard
+        schema_path = output_dir / "market_regime.json"
+        schema_errors = radar_schema_guard.validate(market_regime)
+        if schema_errors:
+            print(f"[RADAR SCHEMA FAIL] {'; '.join(schema_errors)}", file=sys.stderr)
+            # Non-zero exit so cron alerts and doesn't sync broken data
+            sys.exit(1)
+        print("[RADAR SCHEMA OK] Frontend contract validated.")
+    except Exception as e:
+        print(f"[RADAR SCHEMA WARN] Guard error (not fatal): {e}", file=sys.stderr)
+
     # Export shared band config so the frontend stays in sync with the prompt
     from narrative_bands import export_band_config
     export_band_config(output_dir / "band_config.json")
