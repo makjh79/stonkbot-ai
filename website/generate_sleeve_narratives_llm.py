@@ -17,9 +17,9 @@ from pathlib import Path
 import requests
 
 try:
-    from .generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
+    from .generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
 except ImportError:
-    from generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
+    from generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
 
 BOT_DIR = Path(os.environ.get("STONKBOT_BOT_DIR", "/opt/stonk-ai"))
 DATA_DIR = Path(os.environ.get("STONKBOT_DATA_DIR", "/opt/stonk-ai"))
@@ -359,7 +359,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
         "holdings_writing_brief": (
             "Write like a punchy analyst explaining to a retail trader. Give every company a materially different angle rooted in its own products, markets, growth, news, and risk; do not reuse openings or templates. "
             "For whyWeOwnIt, explain the specific operating business, the real position weight, and the live entry return (positive or negative). "
-            "For howItsDoing, describe the latest session move and the big-picture trend in plain English; then state the current bot allocation posture (defensive assets vs stocks vs cash). Never use words like 'today', 'yesterday', or 'tomorrow' — the text must remain accurate when read on any calendar day. "
+            "For howItsDoing, describe the latest session move and the big-picture trend in plain English; say what demand looks like and what it means for the position. Never use words like 'today', 'yesterday', or 'tomorrow' — the text must remain accurate when read on any calendar day. Do NOT include allocation percentages or claim the portfolio is 'fully allocated' or that any asset represents 100% of the book — that data is injected separately after generation. "
             "For catalyst, connect the company's products to any verified business growth and relevant company headline; include the year-long return and volume color when available. "
             "For risk, name the supplied company-specific business, valuation, or regime risk and defensive portfolio protection. "
             "Never use RSI, MACD, EMA, moving averages, VWAP, 'relative strength', 'confirmations', 'readiness', 'momentum gauge', 'oversold'. "
@@ -544,7 +544,7 @@ def _build_pass_prompt(batch: list[str], fields: list[str], facts: dict, strict_
         "Add context on how the business figures support the thesis and what would change the picture.\n"
         "- howItsDoing: the tape read. The latest session move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
-        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
+        "Do NOT include portfolio allocation percentages - those are injected after generation from live holdings. "
         "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"
         "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next. "
         "Explain why the catalyst matters for the next 1-3 months.\n"
@@ -596,7 +596,7 @@ def _build_pass_prompt(symbols: list[str], fields: list[str], facts: dict, stric
         "Add context on how the business figures support the thesis and what would change the picture.\n"
         "- howItsDoing: the tape read. The latest session move in the context of the bigger trend and what demand looks like — then what it means for the position. "
         "Frame the tension between short-term move and longer-term trend. "
-        "Close with one clause on the current allocation posture (defensive assets vs stocks vs cash). "
+        "Do NOT include portfolio allocation percentages - those are injected after generation from live holdings. "
         "PRESERVE PLACEHOLDERS: if the base howItsDoing text contains {today_pct}, {session_label}, {rank}, or {price}, keep them unchanged — the frontend resolves them from live data.\n"
         "- catalyst: what drives the next leg — verified business growth, the company headline if any, and what a holder should watch next. "
         "Explain why the catalyst matters for the next 1-3 months.\n"
@@ -783,13 +783,31 @@ def main() -> int:
     n1 = run_pass("holdings", h_syms, HOLDING_FIELDS, holding_packs, holdings_map)
     # The holdings validator strips rank language from LLM prose by design, so
     # re-append the verified strength-rank line after polishing.
+    # Also strip LLM-hallucinated allocation clauses and append the real
+    # sleeve posture computed from live Alpaca holdings.
+    posture = _sleeve_posture(state)
     for sym, entry in holdings_map.items():
         if not isinstance(entry, dict):
             continue
-        line = holdings_strength_sentence(sym, resolved_holdings.get(sym))
+        # Strip any hallucinated allocation clauses before appending verified posture
         cur = entry.get("howItsDoing") or ""
+        if cur:
+            # Remove common LLM allocation sentence patterns so the
+            # real posture is the only allocation mention in the field.
+            cur = re.sub(
+                r"\s*(?:The portfolio is fully allocated to defensive assets, with no exposure to stocks or cash\."
+                r"|The portfolio is roughly \d+% stocks and \d+% defensive assets\."
+                r"|Right now the bot is (?:risk-on|playing defense):?[^.]*\."
+                r"|New stock buys wait until risk-on returns\."
+                r"|Current mix: roughly \d+% stocks and \d+% defensive assets\.)",
+                "", cur, flags=re.IGNORECASE,
+            ).strip()
+            entry["howItsDoing"] = cur
+        line = holdings_strength_sentence(sym, resolved_holdings.get(sym))
         if line and line not in cur:
             entry["howItsDoing"] = (cur + " " + line).strip()
+        if posture and posture not in (entry.get("howItsDoing") or ""):
+            entry["howItsDoing"] = (entry.get("howItsDoing", "") + " " + posture).strip()
     holdings_only = os.environ.get("STONKBOT_NARRATIVE_LLM_HOLDINGS_ONLY", "").strip() == "1"
     if holdings_only:
         output = Path(os.environ.get("STONKBOT_NARRATIVE_LLM_OUTPUT", "/tmp/popup_content_llm.json"))

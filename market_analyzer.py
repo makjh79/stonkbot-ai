@@ -3272,9 +3272,42 @@ def _fgi_label_from_index(fgi: float) -> str:
     return "Extreme Fear"
 
 
-def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None) -> bool:
+def _extract_component_score_mentions(text: str) -> list[tuple[float, str]]:
+    """Find explicit component score mentions and their band labels in either order."""
+    import re
+    mentions = []
+    band_labels = r"Stress|Caution|Neutral|Favorable"
+    # Pattern 1: score first, then label
+    # e.g. "composite score of 52.42 ... sits in Caution territory"
+    p1 = re.compile(
+        r"(?:score|composite)\s+(?:of\s+)?([0-9]+(?:\.[0-9]+)?)"
+        r"(?:[^.,;!?]*?)?"
+        r"(?:\b(" + band_labels + r")\b)",
+        re.IGNORECASE,
+    )
+    # Pattern 2: label first, then score
+    # e.g. "sits in Caution territory at 52.42" or "is Favorable at 73.94"
+    p2 = re.compile(
+        r"(?:\b(" + band_labels + r")\b)"
+        r"(?:[^.,;!?]*?)?"
+        r"(?:\b(?:score|composite)\b\s+(?:of\s+)?)?([0-9]+(?:\.[0-9]+)?)",
+        re.IGNORECASE,
+    )
+    for p in (p1, p2):
+        for m in p.finditer(text):
+            try:
+                val = float(m.group(1))
+            except (TypeError, ValueError):
+                continue
+            label = (m.group(2) or "").strip()
+            mentions.append((val, label))
+    return mentions
+
+
+def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None,
+                               components: dict | None = None) -> bool:
     """Return True if the brief cites a materially different FGI value or label,
-    or if it uses banned legacy vocabulary."""
+    a component score with a mismatched band label, or uses banned legacy vocabulary."""
     if not text:
         return False
     # Ban legacy lens names
@@ -3283,19 +3316,22 @@ def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = 
     for term in banned_legacy:
         if term in lowered:
             return True
-    if fgi is None:
-        return False
-    expected_label = (fg_label or _fgi_label_from_index(fgi)).lower().replace(" ", "")
-    mentions = _extract_fgi_mentions(text)
-    if not mentions:
-        return False
-    for val, label in mentions:
-        if abs(val - fgi) > 3:
-            return True
-        if label:
-            norm = label.lower().replace(" ", "")
-            if expected_label not in norm and norm not in expected_label:
+    if fgi is not None:
+        expected_label = (fg_label or _fgi_label_from_index(fgi)).lower().replace(" ", "")
+        mentions = _extract_fgi_mentions(text)
+        for val, label in mentions:
+            if abs(val - fgi) > 3:
                 return True
+            if label:
+                norm = label.lower().replace(" ", "")
+                if expected_label not in norm and norm not in expected_label:
+                    return True
+    # Validate component score/band label pairs
+    comp_mentions = _extract_component_score_mentions(text)
+    for val, label in comp_mentions:
+        expected = get_band_label(val)
+        if expected.lower() != label.lower():
+            return True
     return False
 
 
@@ -3418,7 +3454,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
                 if not text:
                     break
                 if _llm_brief_is_hallucinated(text, fgi, fg_label):
-                    logger.warning("LLM brief attempt %s rejected for FGI hallucination: %s", attempt + 1, text[:200])
+                    logger.warning("LLM brief attempt %s rejected for FGI or component-score hallucination: %s", attempt + 1, text[:200])
                     continue
                 return text
             except Exception as e:
