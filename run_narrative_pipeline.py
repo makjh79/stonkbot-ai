@@ -158,10 +158,12 @@ def main() -> int:
         return 1
 
     # Re-mirror fresh rule-based outputs to web before LLM pass.
+    # Narrative JSON files live in /website/ on the web root to match the
+    # frontend fetch paths and narrative_guard expectations.
     try:
         for name in ("popup_content.json", "watchlist_narratives.json"):
             src_repo = REPO_WEB / name
-            dst_web = WEB / name
+            dst_web = WEB / "website" / name
             if src_repo.exists():
                 mirror_to_web(src_repo, dst_web)
                 log(f"pre-llm mirror {name}")
@@ -302,28 +304,29 @@ def main() -> int:
     except Exception as exc:
         log(f"score_narrative_quality failed: {exc}")
 
-    # Sync final web outputs back to the repo so git can track the latest.
+    # Sync final repo outputs to the web root so the guard and frontend see them.
+    # Narrative JSON files live in /website/ on the web root; the repo is the source of truth.
     try:
         for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-            src_web = WEB / name
-            dst_repo = REPO_WEB / name
-            if src_web.exists():
-                mirror_to_web(src_web, dst_repo)
-                log(f"final web->repo sync {name}")
+            src_repo = REPO_WEB / name
+            dst_web = WEB / "website" / name
+            if src_repo.exists():
+                mirror_to_web(src_repo, dst_web)
+                log(f"final repo->web sync {name}")
     except Exception as exc:
-        msg = f"final web->repo sync failed: {exc}"
+        msg = f"final repo->web sync failed: {exc}"
         log(msg)
         _send_failure_alert(msg)
         return 1
 
-    # Self-heal: if repo narrative files are still older than web root after sync,
+    # Self-heal: if web narrative files are still older than repo after sync,
     # something is preventing writes (permissions, disk, etc.). Fail loudly.
     for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-        web_file = WEB / name
+        web_file = WEB / "website" / name
         repo_file = REPO_WEB / name
         if web_file.exists() and repo_file.exists():
-            if web_file.stat().st_mtime - repo_file.stat().st_mtime > 60:
-                msg = f"repo mirror stale after sync: {name}"
+            if repo_file.stat().st_mtime - web_file.stat().st_mtime > 60:
+                msg = f"web mirror stale after sync: {name}"
                 log(msg)
                 _send_failure_alert(msg)
                 return 1
