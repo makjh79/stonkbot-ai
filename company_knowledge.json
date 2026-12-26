@@ -1,0 +1,1086 @@
+{
+  "AAPL": {
+    "note": "iPhone cash cow, services flywheel compounding margins. $3T ecosystem lock-in.",
+    "risk": "iPhone upgrade cycle stalling, China demand erosion, services regulatory risk"
+  },
+  "ABBV": {
+    "note": "pharma giant. Humira biosimilar competition phased, Skyrizi + Rinvoq immunology growth.",
+    "risk": "Patent cliffs, biosimilar erosion, pipeline setbacks"
+  },
+  "ABNB": {
+    "note": "travel marketplace. Host supply growth drives take rate. Cyclical travel demand exposure.",
+    "risk": "Travel demand normalization post-revenge-spend, host regulation risk, hotels competing on price"
+  },
+  "ADBE": {
+    "note": "creative software monopoly. Photoshop, Acrobat, Experience Cloud. AI Firefly monetization.",
+    "risk": "AI disruption of creative tools, subscription fatigue, Figma deal regulatory risk"
+  },
+  "AFRM": {
+    "note": "buy-now-pay-later platform for e-commerce. Interest income + merchant network growth. Consumer credit cycle exposure.",
+    "risk": "consumer credit losses in downturn, merchant concentration, rising funding costs"
+  },
+  "AMAT": {
+    "note": "Semiconductor manufacturing equipment supplier. Deposition, etch, metrology, and inspection tools for leading-edge fabs.",
+    "risk": "Capex cycle downturn, China export restrictions, customer concentration"
+  },
+  "AMD": {
+    "note": "CPU and GPU designer. Ryzen for PCs, Radeon for gaming, MI Instinct accelerators for AI data centers.",
+    "risk": "NVIDIA data-center dominance, x86 market share pressure, console cycle"
+  },
+  "AMZN": {
+    "note": "AWS margins fund retail dominance. Logistics moat nobody can replicate at scale.",
+    "risk": "AWS growth slowing, retail margin compression, re-investment cycle eating FCF"
+  },
+  "APP": {
+    "note": "mobile ad tech platform. Game monetization + AI-driven ad optimization/AppLovin.",
+    "risk": "Ad market cyclicality, Apple ATT impact, high multiple de-risking"
+  },
+  "ARM": {
+    "note": "Arm architecture licensing. Royalty model. AI data center adoption is the growth story.",
+    "risk": "Royalty rate compression, client concentration (Google/Apple), high-multiple de-rating risk"
+  },
+  "ASML": {
+    "note": "EUV lithography monopoly. Every advanced chip needs their machines. China export risk.",
+    "risk": "China export restrictions are the binary risk, EUV shipment delays, fab capex pull-ins already price the upside"
+  },
+  "AVGO": {
+    "note": "Custom AI silicon for Google and Meta. VMware acquisition shifts mix toward recurring software revenue.",
+    "risk": "VMware integration risk, customer concentration (Google/Meta buy 40%+ of revenue), semiconductor cyclicality"
+  },
+  "BAC": {
+    "note": "money-center bank. Consumer + commercial. Net interest income and rate sensitivity.",
+    "risk": "Rate cuts compress NII, credit cycle deterioration, regulatory capital requirements"
+  },
+  "BLK": {
+    "note": "asset management colossus. iShares ETF monopoly. Aladdin risk platform. $10T AUM.",
+    "risk": "AUM outflows in risk-off, fee compression, Aladdin competition"
+  },
+  "BMY": {
+    "note": "big pharma. Revlimid patent cliff, Opdivo oncology franchise. Pipeline M&A (Karuna) story.",
+    "risk": "Revlimid erosion, Opdivo patent cliff, pipeline disappointments"
+  },
+  "CAT": {
+    "note": "heavy machinery and construction equipment. Global infrastructure / mining capex. China demand macro bellwether.",
+    "risk": "China construction slowdown, commodity price collapse, inventory destocking"
+  },
+  "CDNS": {
+    "note": "EDA software. Cadence, chip design tools for semiconductor industry. AI-assisted design.",
+    "risk": "Semiconductor cycle downturn, Synopsys competition, AI design disruption"
+  },
+  "CFLT": {
+    "note": "Confluent. Managed Kafka streaming data. Event streaming for real-time apps.",
+    "risk": "Cloud hyperscaler competition, consumption growth volatility, path to profitability"
+  },
+  "CHTR": {
+    "note": "cable broadband monopoly. Spectrum brand. Video cord-cutting continues, broadband grows.",
+    "risk": "Broadband subscriber loss, wireless competition, video decline"
+  },
+  "CHWY": {
+    "note": "online pet food and pharmacy subscription. Chewy brand. Sticky auto-ship revenue.",
+    "risk": "Customer acquisition slowdown, margin compression, competition from Amazon/retailers"
+  },
+  "CMCSA": {
+    "note": "cable + NBCUniversal. Broadband pricing. Peacock streaming. Theme parks.",
+    "risk": "Broadband saturation, streaming losses, theme parks cyclicality"
+  },
+  "COIN": {
+    "note": "crypto exchange. Revenue volatile with trading volumes. Diversifying into staking and Base L2.",
+    "risk": "Crypto volume collapse in risk-off, regulation (SEC), staking revenue under legal threat"
+  },
+  "COP": {
+    "note": "oil and gas exploration. Permian and Alaska assets. Production growth story.",
+    "risk": "Oil price collapse, capital discipline erosion, energy transition pressure"
+  },
+  "COST": {
+    "note": "membership warehouse retail. Low prices, ultra-loyal customers, defensive consumer play.",
+    "risk": "membership growth saturation, international expansion execution, wage inflation"
+  },
+  "CRM": {
+    "note": "Salesforce. CRM cloud leader. Data Cloud + AI. Acquisitions (Slack, Tableau) integration.",
+    "risk": "Growth deceleration, AI monetization pressure, executive turnover"
+  },
+  "CRWD": {
+    "note": "endpoint security leader. Falcon platform dominance. Recovery from 2024 outage.",
+    "risk": "Post-outage churn risk, PANW and S competitive pressure, large-enterprise deal lengthening"
+  },
+  "CVX": {
+    "note": "integrated supermajor. Permian, LNG, renewables. Dividend fortress.",
+    "risk": "Oil price collapse, energy transition, mega-project cost overruns"
+  },
+  "CYBR": {
+    "note": "cybersecurity. Privileged access management (PAM). Identity security.",
+    "risk": "Competition from larger platforms, sales cycle elongation, breach risk"
+  },
+  "DDOG": {
+    "note": "cloud infrastructure monitoring. Multi-cloud observability play. Usage-based revenue.",
+    "risk": "Cloud spend optimization hitting usage revenue, competition from Grafana and Splunk"
+  },
+  "DE": {
+    "note": "agricultural equipment. John Deere precision farming. Commodity price sensitivity.",
+    "risk": "Commodity price collapse, farm income decline, high inventory"
+  },
+  "DIS": {
+    "note": "media empire in transition. Streaming profitability improving. Parks cash cow. Linear TV decline.",
+    "risk": "Linear TV decline accelerating, streaming unprofitability, parks cyclicality, CEO transition risk"
+  },
+  "DKNG": {
+    "note": "sports betting and iGaming platform. State legalization tailwind. Marketing spend intensive.",
+    "risk": "State regulatory setbacks, marketing ROI pressure, competition from FanDuel"
+  },
+  "DOCN": {
+    "note": "developer cloud for SMBs. Simple pricing vs AWS. Niche player with sticky revenue.",
+    "risk": "Hyperscaler price war crushing SMB cloud pricing, scale disadvantage, churn risk in down cycle"
+  },
+  "DUOL": {
+    "note": "language learning app. Subscription growth and DAU engagement. AI-powered content creation.",
+    "risk": "Language learning market saturation, AI competition from ChatGPT, monetization ceiling uncertain"
+  },
+  "ELF": {
+    "note": "mass-market beauty / cosmetics. Gen Z brand power. Growth outpacing legacy beauty.",
+    "risk": "Category slowdown, retailer concentration, valuation de-rating"
+  },
+  "EOG": {
+    "note": "shale oil and gas. Permian + Bakken. Low-cost producer. Capital returns focused.",
+    "risk": "Oil price collapse, well productivity degradation, shareholder return sustainability"
+  },
+  "ESTC": {
+    "note": "Elastic. Search + observability + security. Open-source ELK stack. Consumption pricing.",
+    "risk": "Consumption growth volatility, OpenSearch competition, cloud spending slowdown"
+  },
+  "ETSY": {
+    "note": "handmade / artisan e-commerce. Pandemic pull-forward normalizing. Marketplace flywheel.",
+    "risk": "GMV deceleration, fee increase pushback, Amazon/eBay competition"
+  },
+  "EXPE": {
+    "note": "online travel agency. Expedia / Hotels.com brands. Travel recovery and margin story.",
+    "risk": "Travel demand normalization, Google competition, hotel direct booking push"
+  },
+  "FIS": {
+    "note": "fintech infrastructure. Core banking and payments tech. Spun out Worldpay.",
+    "risk": "Banking IT spend slowdown, Worldpay spin complexity, margin pressure"
+  },
+  "FTNT": {
+    "note": "Fortinet. Network security (firewall) + SASE. Enterprise cybersecurity leader.",
+    "risk": "SASE market crowding, firewall commoditization, billings growth deceleration"
+  },
+  "GE": {
+    "note": "conglomerate breakup. Vernova (power/renewables) and GE Aerospace spin. Aviation is core.",
+    "risk": "Aerospace cycle downturn, supply chain disruption, spin execution"
+  },
+  "GILD": {
+    "note": "biotech. HIV treatment leader, cell therapy and oncology pivot. M&A for growth.",
+    "risk": "HIV franchise maturation, oncology pipeline setbacks, M&A integration"
+  },
+  "GOOGL": {
+    "note": "Search ad monopoly under regulatory pressure. YouTube and Cloud are the real growth drivers.",
+    "risk": "Search disruption from AI chatbots, antitrust breakup risk, YouTube ad pricing pressure"
+  },
+  "GS": {
+    "note": "investment bank + wealth management. Trading, M&A, asset management. Market proxy.",
+    "risk": "Trading/M&A revenue cyclicality, regulatory scrutiny, consumer banking losses"
+  },
+  "GTLB": {
+    "note": "DevOps platform. AI-powered CI/CD. Usage-based revenue. Competing with Microsoft GitHub.",
+    "risk": "GitHub (Microsoft) competition, AI feature monetization uncertain, usage-based revenue volatile"
+  },
+  "HD": {
+    "note": "home improvement retail fortress. Housing turnover and rate sensitive. Cyclical but margin resilient.",
+    "risk": "housing market freeze from high rates, DIY demand normalization, lumber cost volatility"
+  },
+  "HON": {
+    "note": "industrial conglomerate. Aerospace, building tech, safety. Software-driven manufacturing.",
+    "risk": "Aerospace cycle, China exposure, conglomerate discount"
+  },
+  "HOOD": {
+    "note": "retail brokerage. Payment for order flow model. Crypto and options revenue growing.",
+    "risk": "PFOF regulatory risk, crypto volume volatility, retail trading decline in bear markets"
+  },
+  "IBM": {
+    "note": "hybrid cloud + consulting + mainframe. AI (Watson, Granite). Turnaround story.",
+    "risk": "Consulting demand cyclicality, AI monetization lag, mainframe decline"
+  },
+  "ILMN": {
+    "note": "DNA sequencing and array technologies leader. Instruments and consumables for research and clinical genomics.",
+    "risk": "GRAIL regulatory overhang, long-read competition, reimbursement pressure"
+  },
+  "INTC": {
+    "note": "Semiconductor manufacturer and CPU designer. Pushing a foundry turnaround under Intel Foundry Services.",
+    "risk": "Manufacturing process delays, foundry losses, x86 share erosion"
+  },
+  "INTU": {
+    "note": "financial software. TurboTax and QuickBooks. Mint shutdown. AI-assisted finances.",
+    "risk": "Free filing competition, SMB downturn, AI disruption of tax prep"
+  },
+  "ISRG": {
+    "note": "surgical robotics. Da Vinci install base drives recurring instrument sales. Procedure growth tailwind.",
+    "risk": "Procedure volume slowdown, competition from Medtronic/J&J, high valuation"
+  },
+  "JNJ": {
+    "note": "healthcare conglomerate. Pharma + med devices + consumer. Spinning off Kenvue. Defensive staple.",
+    "risk": "Talc litigation overhang, pharma patent cliffs, consumer weakness"
+  },
+  "JPM": {
+    "note": "biggest US bank. Universal banking model. Fortress balance sheet under Jamie Dimon.",
+    "risk": "Rate cuts compress NII, credit cycle deterioration, regulatory burden"
+  },
+  "KLAC": {
+    "note": "process control equipment for chip fabs. Near-monopoly in defect inspection.",
+    "risk": "Inspection equipment cycle, China export risk, fab capex deferral"
+  },
+  "LCID": {
+    "note": "luxury EV maker. Burning cash, Saudi-backed. Production ramp is the only thing that matters.",
+    "risk": "Cash burn runway, production ramp delays, Saudi ownership overhang. Not investable without execution."
+  },
+  "LLY": {
+    "note": "pharma giant riding the GLP-1 obesity wave. Mounjaro/Zepbound revenue compounding. Duopoly with Novo Nordisk.",
+    "risk": "GLP-1 supply constraints, Novo Nordisk competition, insurance formulary pushback"
+  },
+  "LMND": {
+    "note": "AI-native insurance disruptor. Home / renters / pet coverage. Loss ratio -> profitability path.",
+    "risk": "loss ratio volatility, catastrophic event exposure, cash runway to profitability"
+  },
+  "LMT": {
+    "note": "defense prime. F-35, missile systems. Government budget dependent.",
+    "risk": "Defense budget cuts, program delays, cost overruns"
+  },
+  "LRCX": {
+    "note": "wafer fab equipment. Highly leveraged to NAND capex cycles.",
+    "risk": "NAND capex cuts, China export exposure, memory cycle downturn hitting WFE spend"
+  },
+  "LULU": {
+    "note": "premium athleisure. Lululemon brand. International expansion. Peloton adjacency.",
+    "risk": "Growth normalization, inventory mismanagement, international execution"
+  },
+  "META": {
+    "note": "Facebook + Instagram ad machine prints cash. Reality Labs is a long-term metaverse bet.",
+    "risk": "Reels monetization lag, Reality Labs cash drain, ad market cyclicality"
+  },
+  "MDB": {
+    "note": "NoSQL database. Atlas cloud revenue growing 30%+. Developer mindshare leader.",
+    "risk": "Atlas growth deceleration, competition from Snowflake and Databricks, developer preference shifts"
+  },
+  "MPC": {
+    "note": "oil refiner + midstream + retail. Marathon brand. Crack spread sensitive.",
+    "risk": "Crack spread collapse, renewable transition, refining overcapacity"
+  },
+  "MRK": {
+    "note": "big pharma. Keytruda is the world's top-selling drug. Animal health spin. Patent cliff coming.",
+    "risk": "Keytruda patent cliff, pipeline setbacks, animal health spin execution"
+  },
+  "MRVL": {
+    "note": "Data infrastructure semiconductor company. Custom AI silicon, networking, storage, and security chips.",
+    "risk": "Cyclical data-center spend, customer concentration, integration of acquisitions"
+  },
+  "MS": {
+    "note": "investment bank + E*Trade + asset management. Wealth management fees.",
+    "risk": "Trading/M&A cyclicality, wealth management fee pressure, credit losses"
+  },
+  "MSFT": {
+    "note": "Azure is #2 cloud, Office is a monopoly, OpenAI partnership gives them AI distribution.",
+    "risk": "Azure growth deceleration, AI monetization lag, OPEX bloat from OpenAI investment"
+  },
+  "MU": {
+    "note": "Memory and storage semiconductor leader. DRAM, NAND, and high-bandwidth memory for AI accelerators.",
+    "risk": "Memory cycle volatility, price-fixing scrutiny, capex timing"
+  },
+  "NET": {
+    "note": "Cloudflare. CDN, zero-trust, edge compute. Internet infrastructure layer.",
+    "risk": "SASE competition from ZS and PANW, zero-trust market fragmenting, code-key incident reputation risk"
+  },
+  "NFLX": {
+    "note": "streaming leader. Ad-tier and password crackdown driving subscriber growth. Content moat.",
+    "risk": "Content spend arms race, ad-tier ARPU dilution, sub saturation in developed markets"
+  },
+  "NIO": {
+    "note": "Chinese EV maker. Battery swap stations. Competitive with Tesla / BYD in China.",
+    "risk": "China EV price war, cash burn, geopolitical delisting risk"
+  },
+  "NKE": {
+    "note": "sportswear global leader. Direct-to-consumer pivot. China market exposure.",
+    "risk": "China demand weakness, inventory glut, DTC execution"
+  },
+  "NOW": {
+    "note": "ServiceNow. Enterprise workflow SaaS. ITSM leader. AI copilots.",
+    "risk": "IT spend slowdown, workflow commoditization, AI feature pricing pressure"
+  },
+  "NVDA": {
+    "note": "GPU monopoly for AI training. Data center revenue compounding 80%+. CUDA moat is unbreachable near-term.",
+    "risk": "AI capex air pocket, China export restrictions, AMD/Google internal chip competition"
+  },
+  "NXPI": {
+    "note": "automotive semiconductor. EV power electronics, radar, secure connectivity.",
+    "risk": "Auto demand slowdown, EV adoption plateau, China exposure"
+  },
+  "OKTA": {
+    "note": "identity management. SSO and access control. Margins expanding post-Salesforce competition.",
+    "risk": "Security incident overhang, Salesforce competition in identity, large-deal cycle elongation"
+  },
+  "ON": {
+    "note": "ON Semiconductor. Power management, SiC for EVs. Industrial + automotive.",
+    "risk": "EV demand slowdown, industrial inventory destocking, SiC competition"
+  },
+  "ORCL": {
+    "note": "enterprise database and cloud. Multi-cloud database. Cerner healthcare data. AI RAG.",
+    "risk": "Cloud growth deceleration, Cerner integration, AI RAG competition"
+  },
+  "OXY": {
+    "note": "oil and gas. Permian focus. Buffett-backed. Occidental / Anadarko synergies.",
+    "risk": "Oil price collapse, Permian cost inflation, Berkshire ownership overhang"
+  },
+  "PANW": {
+    "note": "Palo Alto Networks. Enterprise firewall + security platform. SASE and zero-trust.",
+    "risk": "Platformization execution, billings deceleration, SASE competition"
+  },
+  "PARA": {
+    "note": "Paramount Global. CBS, cable, Paramount+. Streaming wars. M&A target (Skydance deal).",
+    "risk": "Linear TV decline, streaming losses, M&A uncertainty"
+  },
+  "PATH": {
+    "note": "UiPath. Robotic process automation (RPA). Enterprise automation, AI integration.",
+    "risk": "RPA commoditization by AI agents, growth deceleration, profitability path"
+  },
+  "PAYO": {
+    "note": "cross-border payments for SMBs and freelancers. Emerging market revenue. Take rate expansion story.",
+    "risk": "regulatory scrutiny on cross-border payments, FX volatility, SMB customer churn"
+  },
+  "PFE": {
+    "note": "pharma. COVID windfall gone. Oncology rebuild via Seagen acquisition. Pipeline dependent.",
+    "risk": "Pipeline setbacks, Seagen integration, patent cliffs"
+  },
+  "PINS": {
+    "note": "visual search and social commerce. Ad recovery play. Amazon partnership driving monetization.",
+    "risk": "User growth plateau, Amazon partnership revenue ramp uncertain, ad market cyclicality"
+  },
+  "PLTR": {
+    "note": "government and enterprise data analytics. AI platform expansion driving commercial growth.",
+    "risk": "Government contract lumpiness, high multiple means growth miss punishes the stock"
+  },
+  "PSTG": {
+    "note": "Pure Storage. Flash storage arrays. Evergreen subscription model. Enterprise IT spend.",
+    "risk": "IT spend slowdown, competition from incumbents, consumption growth volatility"
+  },
+  "PSX": {
+    "note": "downstream refiner and midstream. Phillips 66. Energy infrastructure consolidation.",
+    "risk": "Crack spread collapse, energy transition, midstream regulatory risk"
+  },
+  "PYPL": {
+    "note": "digital payments. Braintree growing, branded checkout losing share to Apple Pay.",
+    "risk": "Branded checkout losing share to Apple Pay, Braintree take rate compression, turnaround execution risk"
+  },
+  "QCOM": {
+    "note": "mobile Snapdragon chips and 5G modems. Apple modem threat looming.",
+    "risk": "Apple in-house modem threat, handset cycle weakness, royalty disputes"
+  },
+  "REGN": {
+    "note": "biotech. Dupixent franchise (dermatitis, asthma). Monoclonal antibody platform powerhouse.",
+    "risk": "Dupixent competition, patent cliffs, pipeline setbacks"
+  },
+  "RELY": {
+    "note": "digital remittance platform. Competing with Western Union wire transfers. Latam volume growth.",
+    "risk": "remittance volume tied to immigration flows, FX headwinds, regulatory licensing"
+  },
+  "RIVN": {
+    "note": "adventure EV trucks and vans. Amazon delivery fleet contract is the lifeline. Cash burn is critical risk.",
+    "risk": "Cash burn is existential, Amazon van contract renegotiation risk, pickup truck demand weakening"
+  },
+  "RKLB": {
+    "note": "small launch vehicle. Neutron rocket development is the next catalyst. Space systems revenue growing.",
+    "risk": "Launch failure risk, Neutron rocket schedule slippage, small-launch market limited, cash runway"
+  },
+  "ROKU": {
+    "note": "streaming device and platform. Roku OS for TV OEMs. Ad inventory monetization.",
+    "risk": "Platform competition, ad market cyclicality, account growth saturation"
+  },
+  "RTX": {
+    "note": "defense and aerospace. Pratt & Whitney engines, Collins. Supply chain recovery.",
+    "risk": "Engine recall costs, defense budget pressure, supply chain disruption"
+  },
+  "S": {
+    "note": "AI-native endpoint security. Growth rate slowing but differentiation vs CRWD is the debate.",
+    "risk": "CRWD competitive pressure, growth rate slowing, path to profitability longer than peers"
+  },
+  "SCHW": {
+    "note": "brokerage and wealth. Zero-commission model, NIM sensitive to rates.",
+    "risk": "Rate cuts compress NIM, deposit outflows, trading volume decline"
+  },
+  "SGEN": {
+    "note": "biotech, acquired by Pfizer. ADC (antibody-drug conjugate) oncology tech.",
+    "risk": "Integration with Pfizer, pipeline competition, ADC market saturation"
+  },
+  "SHOP": {
+    "note": "e-commerce platform for SMBs. Merchant solutions revenue growing. Margin turnaround story.",
+    "risk": "SMB churn in downturn, competitive pressure from Amazon and WooCommerce, revenue take rate pressure"
+  },
+  "SLB": {
+    "note": "oilfield services. Completion, drilling, digital. Rig count levered.",
+    "risk": "Rig count collapse, energy transition, international project delays"
+  },
+  "SNAP": {
+    "note": "ephemeral social media. Snap Ads and AR lens. Alternatives to Meta.",
+    "risk": "Ad market cyclicality, Meta competition, ARPU stagnation"
+  },
+  "SNOW": {
+    "note": "cloud data warehouse. Consumption model. Growth slowing, profitability improving.",
+    "risk": "Consumption growth slowing, competition from Databricks and BigQuery, NRR declining"
+  },
+  "SNPS": {
+    "note": "Synopsys. EDA + IP for chip design monopoly. AI design tools acquisition.",
+    "risk": "Semiconductor cycle downturn, AI design disruption, Ansys integration"
+  },
+  "SOFI": {
+    "note": "neobank with lending, deposits, and Galileo fintech infra. Student loan refinancing origin story.",
+    "risk": "student loan refinancing policy risk, deposit beta pressure, Galileo customer concentration"
+  },
+  "SPOT": {
+    "note": "audio streaming leader. Premium subscriber growth and margin expansion from cost discipline.",
+    "risk": "Label relationship renegotiation, podcast investment ROI unclear, ad-tier margin dilution"
+  },
+  "SQ": {
+    "note": "fintech ecosystem. Cash App and Square POS. Bitcoin revenue is volatile, margins are the story.",
+    "risk": "Cash App regulatory scrutiny, Bitcoin revenue volatility, forward-guidance risk from macro sensitivity"
+  },
+  "SWKS": {
+    "note": "Skyworks. RF semiconductors for smartphones and IoT. Apple concentration risk.",
+    "risk": "Apple concentration, handset cycle weakness, RF competition"
+  },
+  "TEAM": {
+    "note": "Atlassian. Jira + Confluence developer tools. Cloud shift. Team collaboration.",
+    "risk": "Microsoft competition, IT spend slowdown, cloud migration saturation"
+  },
+  "TER": {
+    "note": "semiconductor test equipment leader. Robotics/automation arm. Cyclical recovery tied to chip demand.",
+    "risk": "memory overbuild cutting test demand, auto/robotics slowdown, China fab restrictions"
+  },
+  "TMO": {
+    "note": "life sciences tools and diagnostics giant. Biopharma capex cycle. M&A roll-up strategy.",
+    "risk": "biopharma R&D budget cuts, China diagnostics competition, M&A integration risk"
+  },
+  "TMUS": {
+    "note": "mobile carrier. 5G network leader. Customer poaching from Verizon/AT&T.",
+    "risk": "Price war with Verizon/AT&T, spectrum costs, regulatory scrutiny"
+  },
+  "TSLA": {
+    "note": "EV market leader losing share to BYD and legacy OEMs. Real optionality is FSD and robotaxi.",
+    "risk": "EV demand normalization, FSD timeline slippage, China price war crushing margins"
+  },
+  "TTD": {
+    "note": "Trade Desk. Programmatic ad tech platform. Connected TV (CTV) growth. Cookie deprecation play.",
+    "risk": "CTV growth deceleration, Google competition, DSP commoditization"
+  },
+  "TXN": {
+    "note": "Analog and embedded semiconductor manufacturer. Long-life-cycle chips for industrial, automotive, and communications.",
+    "risk": "Automotive and industrial downturn, capex intensity, competition from Asian analog peers"
+  },
+  "TWLO": {
+    "note": "cloud communications API. Engagement data platform expanding. Path to profitability is the thesis.",
+    "risk": "Growth deceleration, competitive pressure from AWS Pinpoint and Bandwidth, path to GAAP profitability unproven"
+  },
+  "UBER": {
+    "note": "ride-share and delivery dominance. FCF inflection. Autonomous vehicle partner risk.",
+    "risk": "AV partners could disintermediate, driver supply/demand imbalance, regulatory pressure on gig classification"
+  },
+  "UNH": {
+    "note": "managed care titan \u2014 health insurance, pharmacy benefits (Optum), Medicare. Moves on CMS rates and drug pricing policy.",
+    "risk": "CMS rate cuts, GLP-1 cost inflation for insurers, regulatory overhaul risk"
+  },
+  "UNP": {
+    "note": "Union Pacific Railroad. Cross-country freight. Economic activity barometer.",
+    "risk": "Freight volume slowdown, labor inflation, derailment/operational risk"
+  },
+  "UPS": {
+    "note": "parcel delivery duopoly with FedEx. B2C e-commerce spikes. Margin compression.",
+    "risk": "Volume slowdown, labor costs, Amazon logistics competition"
+  },
+  "UPST": {
+    "note": "AI-powered lending marketplace. Personal / auto loans. High credit-cycle beta.",
+    "risk": "recession -> loan defaults spike, funding partner pullback, AI model bias scrutiny"
+  },
+  "V": {
+    "note": "payments network duopoly. VisaNet infrastructure. Cross-border volume recovery.",
+    "risk": "Cross-border slowdown, regulatory pressure on swipe fees, fintech disruption"
+  },
+  "VEEV": {
+    "note": "life sciences SaaS. Pharma CRM, clinical data, and marketing. Subscription model for biotech.",
+    "risk": "Biotech spending cuts, CRM competition, growth deceleration"
+  },
+  "VRTX": {
+    "note": "gene therapy. Cystic fibrosis monopoly (Trikafta). Casgevy CRISPR launch for sickle cell.",
+    "risk": "Trikafta patent cliff, gene therapy competition, Casgevy adoption"
+  },
+  "WBD": {
+    "note": "Warner Bros Discovery. HBOMax + Discovery+ merger. Content cost cutting focus.",
+    "risk": "Streaming losses, content spend pressure, linear TV decline"
+  },
+  "WFC": {
+    "note": "US bank, recovering from scandals. Consumer focused. Rate and turnaround story.",
+    "risk": "Asset cap lingering, consumer credit deterioration, rate sensitivity"
+  },
+  "WMT": {
+    "note": "retail fortress. Walmart US, Sam's Club, international. Grocery + omnichannel.",
+    "risk": "Margin pressure from grocery mix, Amazon competition, consumer trade-down"
+  },
+  "XOM": {
+    "note": "supermajor oil. Upstream + downstream + chemicals. Permian and Guyana acceleration.",
+    "risk": "Oil price collapse, energy transition pressure, project cost overruns"
+  },
+  "XPEV": {
+    "note": "Chinese EV maker. XPeng. Autonomous driving focus. Sedan / SUV models.",
+    "risk": "China EV price war, cash burn, geopolitical delisting risk"
+  },
+  "ZBH": {
+    "note": "orthopedic devices. Knees, hips, spine. Elective procedure recovery.",
+    "risk": "Elective procedure slowdown, pricing pressure, robotics competition"
+  },
+  "ZS": {
+    "note": "zero-trust security gateway. Cloud-native. Competing with NET in SASE market.",
+    "risk": "SASE market crowding, zero-trust commoditization, sales cycle lengthening"
+  },
+  "ARES": {
+    "note": "Ares Management is a global alternative investment manager providing credit, private equity, and real estate investment strategies.",
+    "risk": "Capital markets and fundraising sensitivity, regulatory scrutiny of private markets, performance fee and AUM volatility"
+  },
+  "APH": {
+    "note": "Amphenol is a global manufacturer of electrical, electronic, and fiber-optic connectors and interconnect systems for communications, automotive, industrial, military, and data markets.",
+    "risk": "Cyclical demand in key end markets, supply chain and raw material cost pressures, integration risk from frequent acquisitions"
+  },
+  "ANET": {
+    "note": "Arista Networks supplies cloud-grade data center switching, routing, and software-defined networking solutions to hyperscalers and enterprises.",
+    "risk": "High customer concentration among large cloud providers, intense competition from Cisco and other networking vendors, exposure to cloud capex and supply chain volatility"
+  },
+  "JCI": {
+    "note": "Johnson Controls International is a global building technology company that provides HVAC, controls, fire, and security systems for commercial, industrial, and residential buildings.",
+    "risk": "Cyclical construction and commercial real estate demand, raw material cost inflation and supply chain disruptions, competitive pricing and margin pressure"
+  },
+  "NCLH": {
+    "note": "NCLH is a global cruise company operating the Norwegian Cruise Line, Oceania Cruises, and Regent Seven Seas Cruises brands.",
+    "risk": "High leverage and debt-servicing burden, sensitivity to macroeconomic downturns and travel disruptions, exposure to fuel costs and foreign exchange volatility"
+  },
+  "PRU": {
+    "note": "Prudential Financial (PRU) is a global insurance, retirement, and investment management company.",
+    "risk": "Sensitivity to interest rate and equity market fluctuations, changes in insurance regulation and capital requirements, mortality and longevity assumption uncertainty"
+  },
+  "BR": {
+    "note": "Broadridge Financial Solutions provides investor communications, governance, and technology solutions to financial services firms and public companies.",
+    "risk": "Exposure to financial services industry cyclicality, cybersecurity and data integrity threats, regulatory and compliance changes"
+  },
+  "FISV": {
+    "note": "Fiserv is a global financial services technology company that provides payment processing, core banking, merchant acquiring, and digital solutions to banks, merchants, and businesses.",
+    "risk": "Acquisition integration challenges, intense competition from fintech and payment disruptors, cybersecurity and data breach exposure"
+  },
+  "GEN": {
+    "note": "Genesis Healthcare is one of the largest U.S. providers of post-acute care, operating skilled nursing facilities and rehabilitation therapy services.",
+    "risk": "Heavy dependence on Medicare/Medicaid reimbursement rates, ongoing labor shortages and wage pressures, regulatory scrutiny and litigation exposure"
+  },
+  "AXON": {
+    "note": "Axon Enterprise develops Tasers, body-worn cameras, and cloud-based digital evidence software for law enforcement and public safety agencies.",
+    "risk": "Dependence on government agency budgets and procurement cycles, regulatory and public scrutiny over Taser safety and surveillance privacy concerns, competition and rapid technology change"
+  },
+  "TTWO": {
+    "note": "Take-Two Interactive Software is a leading video game publisher best known for blockbuster franchises such as Grand Theft Auto, Red Dead Redemption, and NBA 2K.",
+    "risk": "Heavy reliance on a few hit franchises, long and costly game development cycles, competition and shifting consumer spending"
+  },
+  "RMD": {
+    "note": "ResMed is a global leader in sleep apnea and respiratory care devices, including CPAP machines, masks, and cloud-connected software for remote patient monitoring.",
+    "risk": "Device recall and regulatory scrutiny, competition from Philips and new CPAP entrants, reimbursement pressure and insurance coverage changes"
+  },
+  "GIS": {
+    "note": "General Mills is a global packaged-food company behind brands like Cheerios, Betty Crocker, Pillsbury, Haagen-Dazs, and Blue Buffalo pet food.",
+    "risk": "Input cost inflation and pricing pushback, volume elasticity as consumers trade down, competitive pressure from private-label and emerging food brands"
+  },
+  "CVS": {
+    "note": "CVS Health is a diversified healthcare company operating retail pharmacies, pharmacy benefits management, and health insurance through Aetna.",
+    "risk": "Prescription reimbursement pressure, opioid litigation and regulatory scrutiny, integration and medical cost risk from Aetna"
+  },
+  "AKAM": {
+    "note": "Akamai Technologies operates a global content delivery network and provides cloud security and edge computing services.",
+    "risk": "Intense competition from cloud and CDN rivals, pricing pressure in media delivery, dependence on continued growth in internet traffic and digital content consumption"
+  },
+  "AJG": {
+    "note": "Arthur J. Gallagher is a global insurance brokerage and risk management services firm serving commercial and personal clients.",
+    "risk": "Insurance pricing cycle softness, acquisition integration risk, catastrophe losses and claims inflation"
+  },
+  "DLR": {
+    "note": "Global data center REIT providing colocation and interconnection solutions.",
+    "risk": "Interest rate sensitivity, data center oversupply risk, hyperscaler customer concentration"
+  },
+  "BDX": {
+    "note": "Becton, Dickinson and Company (BDX) is a global medical technology company that manufactures and sells medical devices, diagnostic systems, and supplies used by hospitals, laboratories, and clinicians.",
+    "risk": "Regulatory scrutiny and product recalls, pricing pressure and reimbursement changes, supply chain disruptions and raw material shortages"
+  },
+  "DELL": {
+    "note": "Dell Technologies is a publicly traded IT company that designs, manufactures, and sells personal computers, servers, storage, networking products, and related services to consumers and enterprises.",
+    "risk": "Intense competition and pricing pressure in PC and infrastructure markets, cyclical enterprise IT spending tied to macroeconomic conditions, supply chain disruptions and component cost volatility"
+  },
+  "APA": {
+    "note": "APA Corporation is an independent oil and gas exploration and production company with operations in the Permian Basin, Egypt, and the North Sea.",
+    "risk": "Volatile oil and gas prices, geopolitical and regulatory uncertainty in international operations, high leverage to commodity cycles"
+  },
+  "ECHO": {
+    "note": "Echo Global Logistics is a technology-enabled third-party logistics provider that connects shippers with freight carriers across truckload, less-than-truckload, and intermodal transportation.",
+    "risk": "Freight market cyclicality, carrier capacity shortages and cost volatility, intense competition and margin compression"
+  },
+  "COHR": {
+    "note": "Coherent Corp. is a global provider of lasers, photonic materials, and optical components serving industrial, communications, electronics, and instrumentation markets.",
+    "risk": "Cyclical end-market demand, customer concentration, supply chain and raw material cost volatility"
+  },
+  "ABT": {
+    "note": "Abbott Laboratories is a global diversified healthcare company that develops and sells medical devices, diagnostics, branded generic pharmaceuticals, and nutrition products.",
+    "risk": "Regulatory and product recall exposure, pricing pressure and reimbursement changes, supply chain and foreign exchange volatility"
+  },
+  "SNDK": {
+    "note": "Flash-based data storage company that designs and sells NAND memory products including memory cards, SSDs, USB drives, and embedded storage.",
+    "risk": "Cyclical NAND flash pricing and oversupply, intense competition from Samsung and other memory makers, demand sensitivity in consumer and enterprise electronics"
+  },
+  "CIEN": {
+    "note": "Ciena provides optical and packet networking hardware, software, and services to communications service providers, cable operators, and web-scale data center operators.",
+    "risk": "Telecom capital spending cycles, customer concentration among large service providers, intense competition from Huawei, Nokia, and Cisco"
+  },
+  "KKR": {
+    "note": "KKR is a publicly traded global alternative asset manager that invests in private equity, credit, real estate, infrastructure, and other strategies on behalf of clients.",
+    "risk": "Market downturns reducing asset valuations and fundraising, regulatory and tax scrutiny of private equity, dependence on performance fees tied to cyclical investment returns"
+  },
+  "BEN": {
+    "note": "Global investment manager offering mutual funds, ETFs, and institutional asset management under the Franklin Templeton brand.",
+    "risk": "Assets under management volatility and outflows, fee compression from passive competition, regulatory and compliance changes"
+  },
+  "DVN": {
+    "note": "Devon Energy Corporation is an independent oil and natural gas exploration and production company focused on onshore North American basins.",
+    "risk": "Commodity price volatility, operational and drilling risks, regulatory and environmental compliance costs"
+  },
+  "CEG": {
+    "note": "Constellation Energy generates and sells electricity, primarily from the largest U.S. nuclear fleet, and supplies retail energy customers.",
+    "risk": "Nuclear operational and regulatory risks, wholesale electricity price volatility, policy and competitive pressures from the energy transition"
+  },
+  "FANG": {
+    "note": "Diamondback Energy is an independent oil and natural gas exploration and production company focused on the Permian Basin.",
+    "risk": "Commodity price volatility, environmental regulations and drilling restrictions, operational risks in shale development"
+  },
+  "CASY": {
+    "note": "Casey's General Stores operates convenience stores and gas stations across the Midwestern U.S., selling fuel, groceries, and prepared foods such as pizza.",
+    "risk": "Fuel margin volatility, intense competition from larger convenience and grocery chains, labor and food cost inflation"
+  },
+  "CRL": {
+    "note": "Charles River Laboratories is a contract research organization providing preclinical drug discovery, safety assessment, and manufacturing support services to biopharmaceutical companies.",
+    "risk": "Dependence on biopharma R&D spending cycles, regulatory and animal welfare scrutiny, supply constraints and pricing volatility for research models"
+  },
+  "CMG": {
+    "note": "Chipotle Mexican Grill is a fast-casual restaurant chain serving customizable Mexican-inspired food primarily in the U.S. and select international markets.",
+    "risk": "Food safety incidents and supply chain contamination, labor and food cost inflation pressures, intense competition in the fast-casual dining sector"
+  },
+  "CPAY": {
+    "note": "Corpay, Inc. is a global corporate payments company providing fuel cards, fleet, toll, lodging, and accounts payable solutions.",
+    "risk": "Fuel price and credit spread volatility, regulatory and compliance changes, customer concentration"
+  },
+  "CPRT": {
+    "note": "Copart operates an online global auction marketplace for salvage and used vehicle remarketing, primarily serving insurers, dealers, and fleet operators.",
+    "risk": "Tied to insurance claim volumes and accident severity, weather-dependent catastrophe volumes, competition from physical and digital vehicle remarketing platforms"
+  },
+  "FDS": {
+    "note": "FactSet Research Systems is a financial data and analytics provider serving investment professionals with research, portfolio analytics, and risk tools.",
+    "risk": "Competition from large data providers and fintech disruptors, reliance on asset management industry cyclicality, regulatory and data licensing cost pressures"
+  },
+  "AZO": {
+    "note": "AutoZone is a leading retailer and distributor of automotive replacement parts, maintenance items, and accessories, primarily serving the do-it-yourself and commercial repair markets.",
+    "risk": "Demand sensitivity to macroeconomic conditions and vehicle miles driven, competition from online and omnichannel auto parts sellers, exposure to rising interest rates and consumer credit costs"
+  },
+  "CTSH": {
+    "note": "Cognizant Technology Solutions is a global IT services and consulting firm that helps enterprises modernize systems, digitize operations, and manage business processes.",
+    "risk": "Intense competition from offshore IT services peers, U.S. visa and immigration policy changes, macro-driven cuts in enterprise technology spending"
+  },
+  "HPQ": {
+    "note": "HP Inc. designs, manufactures, and sells personal computers, printers, and related supplies and services for consumers and businesses worldwide.",
+    "risk": "Cyclical PC demand and pricing pressure, ongoing decline in printing/supplies markets, supply chain and component cost volatility"
+  },
+  "TGT": {
+    "note": "Target Corp is a U.S. general merchandise and food retailer operating large-format stores and e-commerce.",
+    "risk": "Soft consumer spending, intense retail competition, inventory and shrink pressures"
+  },
+  "MA": {
+    "note": "Mastercard operates a global payment network connecting consumers, merchants, and financial institutions to process digital transactions.",
+    "risk": "Regulatory and antitrust scrutiny, cybersecurity breaches and fraud, competition from digital wallets and fintech payment platforms"
+  },
+  "MRNA": {
+    "note": "Biotechnology company developing messenger RNA-based vaccines and therapeutics, best known for its COVID-19 vaccine.",
+    "risk": "Heavy reliance on COVID-19 vaccine revenue, clinical trial and regulatory approval failures, competition from rival vaccine and therapy platforms"
+  },
+  "DLTR": {
+    "note": "Dollar Tree, Inc. operates discount retail chains Dollar Tree and Family Dollar, selling low-priced consumable and general merchandise.",
+    "risk": "Inflationary cost pressures and margin compression, intense competition from other discount and big-box retailers, economic weakness impacting lower-income consumer spending"
+  },
+  "JKHY": {
+    "note": "Jack Henry & Associates provides core banking, payments processing, and technology solutions primarily to banks and credit unions.",
+    "risk": "Customer concentration in community banks and credit unions, competition from larger fintech and cloud providers, regulatory and data security compliance requirements"
+  },
+  "PGR": {
+    "note": "Progressive Corporation is a leading U.S. personal and commercial auto and property insurer known for usage-based pricing and direct-to-consumer sales.",
+    "risk": "Underwriting losses from severe claims and catastrophes, intense price competition in auto insurance, regulatory rate-approval and pricing constraints"
+  },
+  "NDSN": {
+    "note": "Nordson is a global precision technology company that designs and manufactures dispensing, fluid management, test and inspection, and surface treatment systems for packaging, electronics, medical, and industrial manufacturing.",
+    "risk": "Cyclical demand from industrial end markets, supply chain and raw material cost volatility, acquisition integration risk"
+  },
+  "MOS": {
+    "note": "The Mosaic Company is one of the world\u2019s largest producers of phosphate and potash crop nutrients used in agriculture.",
+    "risk": "Fertilizer commodity price volatility, agricultural demand tied to crop prices and weather, environmental and mining regulatory costs"
+  },
+  "ROST": {
+    "note": "Ross Stores is an off-price retailer in the U.S. operating Ross Dress for Less and dd's DISCOUNTS, selling apparel, footwear, accessories, and home goods at discounted prices.",
+    "risk": "Sensitivity to discretionary consumer spending and macroeconomic weakness, reliance on opportunistic inventory buying that can pressure margins, intense competition from other off-price retailers and e-commerce"
+  },
+  "DG": {
+    "note": "Dollar General operates a nationwide chain of discount variety stores selling everyday consumables and household goods at low prices, primarily in rural and suburban U.S. markets.",
+    "risk": "Economic pressure on low-income consumers, rising labor and supply chain costs, intense competition from dollar stores and big-box retailers"
+  },
+  "BKR": {
+    "note": "Baker Hughes is an energy technology company providing oilfield services, equipment, and digital solutions for oil and gas production and the broader energy transition.",
+    "risk": "Cyclical oil and gas prices and upstream capex cuts, geopolitical and regulatory shifts affecting fossil fuel demand, competitive and operational pressures in energy markets"
+  },
+  "ERIE": {
+    "note": "Erie Indemnity is a publicly traded management services company that administers the Erie Insurance Exchange and supports property/casualty insurance sales, underwriting, and policy issuance.",
+    "risk": "Exposure to catastrophe losses and severe weather, dependence on the Erie Insurance Exchange relationship, regulatory and pricing pressures in property/casualty insurance"
+  },
+  "BBY": {
+    "note": "Best Buy is a leading U.S. consumer electronics retailer selling products and services through stores and e-commerce.",
+    "risk": "Intense competition from Amazon and online retailers, cyclical demand for discretionary electronics, pressure on margins from price matching and promotions"
+  },
+  "F": {
+    "note": "Ford Motor Company designs, manufactures, markets, and services cars, trucks, SUVs, and electric vehicles globally.",
+    "risk": "Cyclical auto demand sensitive to economic downturns, costly and competitive electric vehicle transition, supply chain disruptions and commodity/input cost volatility"
+  },
+  "ALLE": {
+    "note": "Allegion plc is a global provider of security products and solutions, including door hardware, access control, and electronic locks for residential and commercial buildings.",
+    "risk": "Exposure to construction and housing cyclicality, raw material cost inflation, competitive pricing pressure in security hardware markets"
+  },
+  "CLX": {
+    "note": "Clorox is a global consumer and professional products company known for cleaning, disinfecting, and household brands.",
+    "risk": "Raw material and freight cost inflation, intense competition from private-label and larger consumer staples rivals, supply chain disruptions"
+  },
+  "HPE": {
+    "note": "Hewlett Packard Enterprise provides enterprise IT infrastructure, including servers, storage, networking, and hybrid cloud services.",
+    "risk": "Intense competition from cloud providers and traditional IT vendors, cyclical enterprise IT spending, supply chain and component cost volatility"
+  },
+  "SMCI": {
+    "note": "Super Micro Computer (SMCI) designs and manufactures high-performance, energy-efficient servers, storage, networking and data center solutions for enterprise, cloud and AI workloads.",
+    "risk": "Customer concentration, dependence on key semiconductor suppliers, intense competition from Dell, HPE and other server vendors"
+  },
+  "T": {
+    "note": "AT&T is a global telecommunications provider offering wireless, broadband, and wireline services to consumers and businesses.",
+    "risk": "Intense competition from wireless and cable rivals, high capital intensity and debt leverage, ongoing decline in legacy wireline services"
+  },
+  "ACN": {
+    "note": "Accenture is a global professional services firm providing strategy, consulting, digital, technology, and operations services to enterprises and governments.",
+    "risk": "Macroeconomic downturns reducing client technology and consulting spending, intense competition and pricing pressure in IT services, talent shortages and wage inflation affecting margins"
+  },
+  "AES": {
+    "note": "AES Corporation is a global power company that generates and distributes electricity, with growing investments in renewable energy and energy storage.",
+    "risk": "Commodity and wholesale power price volatility, regulatory and environmental policy changes, operational and currency exposure in emerging markets"
+  },
+  "LITE": {
+    "note": "Lumentum Holdings Inc. designs and manufactures optical and photonic products, including lasers, optical components, and 3D sensing solutions, for telecom, datacom, and consumer electronics markets.",
+    "risk": "Customer concentration with large OEMs, cyclical telecom and datacom capital spending, supply chain and geopolitical disruptions"
+  },
+  "IVZ": {
+    "note": "Invesco Ltd is a global investment management firm offering mutual funds, ETFs, and institutional asset management.",
+    "risk": "AUM sensitivity to market volatility, fee compression from passive products, regulatory and compliance changes"
+  },
+  "BG": {
+    "note": "Bunge Limited is a global agribusiness and food company that sources, processes, and supplies oilseeds, grains, and ingredients.",
+    "risk": "Commodity price volatility, adverse weather and crop yields, geopolitical trade restrictions"
+  },
+  "TECH": {
+    "note": "Bio-Techne is a life sciences company that develops and sells reagents, instruments, and services for research and diagnostic applications.",
+    "risk": "Dependent on biopharma and academic research spending, intense competition in reagents and diagnostics, regulatory and reimbursement changes for clinical products"
+  },
+  "FCX": {
+    "note": "Freeport-McMoRan is a leading international mining company producing copper, gold, and molybdenum from large-scale open-pit and underground operations.",
+    "risk": "Volatile copper and gold prices, operational and geopolitical risks at key mines in Indonesia and South America, environmental and regulatory compliance costs"
+  },
+  "CF": {
+    "note": "CF Industries Holdings is a leading producer and distributor of nitrogen-based fertilizers for agricultural and industrial markets.",
+    "risk": "Volatile natural gas and commodity prices, cyclical agricultural demand, environmental regulations and carbon policy costs"
+  },
+  "BNY": {
+    "note": "BNY is a global financial services company providing asset servicing, investment management, and wealth management to institutions and individuals.",
+    "risk": "Interest rate and market volatility impacting fee revenue, regulatory and compliance pressures, cybersecurity and operational disruptions"
+  },
+  "OKE": {
+    "note": "ONEOK is a North American midstream energy company that gathers, processes, transports, and stores natural gas and natural gas liquids.",
+    "risk": "Commodity price volatility affecting NGL margins and throughput volumes, regulatory and pipeline permitting delays, elevated leverage and interest-rate sensitivity from capital-intensive expansion"
+  },
+  "MDT": {
+    "note": "Medtronic plc is one of the world's largest medical device companies, developing and manufacturing therapeutic technologies for cardiovascular, neurological, diabetes, and other chronic conditions.",
+    "risk": "Product recalls and regulatory enforcement, pricing and reimbursement pressure from payors and governments, intense competition and rapid technological innovation"
+  },
+  "AWK": {
+    "note": "American Water Works is the largest publicly traded U.S. water and wastewater utility, providing regulated and market-based services to residential, commercial, and industrial customers.",
+    "risk": "Regulatory rate-setting pressure, drought and water supply scarcity, aging infrastructure replacement costs"
+  },
+  "TRGP": {
+    "note": "Targa Resources Corp. is a U.S. midstream energy company that gathers, processes, fractionates, stores, and transports natural gas and natural gas liquids.",
+    "risk": "Commodity price volatility, regulatory and environmental policy changes, high capital intensity and leverage"
+  },
+  "IQV": {
+    "note": "IQVIA Holdings is a global life sciences services company providing clinical research, real-world data, and technology/analytics solutions to healthcare and pharmaceutical clients.",
+    "risk": "Clinical trial delays and regulatory changes, concentration among large pharmaceutical customers, data privacy and cybersecurity breaches"
+  },
+  "SOLV": {
+    "note": "Solventum is a global health care company spun off from 3M that provides wound care, oral care, health information systems, and biopharma filtration products.",
+    "risk": "Legacy litigation and environmental liabilities inherited from 3M, customer concentration among hospitals and group purchasing organizations, reimbursement and regulatory changes"
+  },
+  "RVTY": {
+    "note": "Revvity is a life sciences and diagnostics company providing instruments, reagents, assays, and services to biopharma, academic, and clinical customers.",
+    "risk": "Biopharma R&D spending cyclicality, diagnostic regulatory and reimbursement changes, integration and divestiture execution risk"
+  },
+  "CVNA": {
+    "note": "Carvana is an online used-car retailer that sells, finances, and delivers vehicles through an e-commerce platform and distinctive car vending machines.",
+    "risk": "Persistent losses and high debt burden, used vehicle price and demand volatility, dependence on auto loan securitization and interest rate sensitivity"
+  },
+  "C": {
+    "note": "Citigroup is a global diversified financial services company offering consumer banking, credit cards, wealth management, and institutional investment banking.",
+    "risk": "Interest rate and credit cycle volatility, regulatory and litigation exposure, macroeconomic or geopolitical downturns affecting loan quality and capital markets activity"
+  },
+  "BRK.B": {
+    "note": "Warren Buffett-led conglomerate holding company with diversified insurance, railroad, utility, manufacturing and large equity investment businesses.",
+    "risk": "Key person dependency on Buffett, concentrated equity portfolio holdings, exposure to economic cycles and catastrophe insurance losses"
+  },
+  "EXPD": {
+    "note": "Expeditors International is a global logistics and freight-forwarding company providing air and ocean freight, customs brokerage, and supply chain services.",
+    "risk": "Freight rate and volume volatility, global trade slowdown and geopolitical disruptions, intense competition in logistics services"
+  },
+  "LYB": {
+    "note": "LyondellBasell is one of the world's largest producers of plastics, chemicals, and fuels, manufacturing polyethylene, polypropylene, and propylene oxide for packaging, automotive, and industrial markets.",
+    "risk": "Feedstock and commodity price volatility, cyclical downturns in chemical demand, tightening environmental and plastic-waste regulations"
+  },
+  "COR": {
+    "note": "Global pharmaceutical sourcing and distribution company connecting drug manufacturers with pharmacies, health systems, and animal health customers.",
+    "risk": "Drug pricing and regulatory reform pressure, opioid litigation and reputational exposure, customer concentration among large pharmacy and healthcare chains"
+  },
+  "PM": {
+    "note": "Philip Morris International is a global tobacco company that manufactures and sells cigarettes, smoke-free nicotine products, and related devices outside the United States.",
+    "risk": "Declining cigarette volumes and smoking rates worldwide, tightening regulation and flavor bans on nicotine products, litigation and excise tax increases"
+  },
+  "ADM": {
+    "note": "ADM is a global agricultural processor and commodities trader that converts oilseeds, corn, wheat, and other crops into food, feed, fuel, and industrial ingredients.",
+    "risk": "Commodity price and margin volatility, weather and crop supply disruptions, regulatory and trade policy changes"
+  },
+  "NTAP": {
+    "note": "NetApp provides hybrid cloud data storage and management solutions, including all-flash arrays, software-defined storage, and data services.",
+    "risk": "IT spending cyclicality, intense competition from Dell EMC and cloud storage providers, cloud transition pressuring margins and revenue recognition"
+  },
+  "KR": {
+    "note": "Kroger is one of the largest U.S. grocery retailers, operating supermarkets, multi-department stores, and fulfillment centers under banners such as Kroger, Ralphs, and Fred Meyer.",
+    "risk": "Intense competition from Walmart, Amazon/Whole Foods, and discount grocers pressuring margins, labor cost inflation and union workforce disruptions, thin grocery margins amplifying any volume or pricing weakness"
+  },
+  "GDDY": {
+    "note": "GoDaddy provides domain registration, web hosting, website-building tools, and online commerce solutions to small businesses and entrepreneurs.",
+    "risk": "Intense competition from low-cost and free web platforms, reliance on domain registration economics and registry relationships, cybersecurity and data privacy incidents"
+  },
+  "IT": {
+    "note": "Gartner is a research and advisory firm serving IT and business leaders with insights, conferences, and consulting services.",
+    "risk": "Macroeconomic pressures cutting client tech spending, competition from alternative research and free digital content, dependence on subscription renewals"
+  },
+  "CDW": {
+    "note": "CDW is a multi-brand technology solutions provider that sells IT hardware, software and services to business, government, education and healthcare customers.",
+    "risk": "Intense competition and pricing pressure from other resellers and direct manufacturers, dependence on key vendor relationships and supply chain disruptions, macroeconomic downturns that reduce enterprise IT spending"
+  },
+  "CNC": {
+    "note": "Centene Corp is a managed care organization providing Medicaid, Medicare, and individual marketplace health insurance plans.",
+    "risk": "Medicaid reimbursement pressure, regulatory and political changes, rising medical costs"
+  },
+  "DGX": {
+    "note": "Quest Diagnostics provides clinical laboratory testing, diagnostic information, and related services to healthcare providers and patients.",
+    "risk": "Reimbursement pressure from government and private payors, volume sensitivity to employment levels and pandemic-related testing shifts, regulatory and data privacy compliance requirements"
+  },
+  "AMT": {
+    "note": "American Tower is a REIT that owns and operates a global portfolio of communications sites, leasing tower space primarily to wireless carriers and broadcasters.",
+    "risk": "Tenant concentration among major carriers, sensitivity to rising interest rates and leverage, international regulatory and zoning challenges"
+  },
+  "PG": {
+    "note": "Procter & Gamble is a global consumer goods company that manufactures and markets household and personal care brands such as Tide, Pampers, Gillette, and Crest.",
+    "risk": "Commodity and input cost inflation, foreign exchange volatility, intense competition from private-label and global consumer brands"
+  },
+  "EA": {
+    "note": "Electronic Arts is a leading developer and publisher of video games, including major franchises like EA Sports FC, Madden, The Sims, Apex Legends, and Battlefield.",
+    "risk": "Heavy reliance on annual sports franchises, live service game execution and player retention, regulatory scrutiny over loot boxes and microtransactions"
+  },
+  "NUE": {
+    "note": "Nucor is North America's largest steel producer, operating electric arc furnace mini-mills that recycle scrap metal into steel and steel products for construction, automotive, and manufacturing markets.",
+    "risk": "Cyclical steel demand and pricing volatility, scrap metal and energy cost fluctuations, import competition and trade policy uncertainty"
+  },
+  "A": {
+    "note": "Agilent Technologies provides bio-analytical instruments, software, services, and consumables for life sciences, diagnostics, and applied chemical markets.",
+    "risk": "Cyclical pharma and biotech R&D spending, intense competition from larger life sciences peers, evolving regulatory requirements for diagnostics products"
+  },
+  "DHR": {
+    "note": "Danaher is a global science and technology conglomerate that designs and manufactures medical, diagnostic, life sciences, and environmental products.",
+    "risk": "Acquisition integration risk, regulatory and product quality compliance exposure, foreign exchange and macroeconomic cyclicality"
+  },
+  "MET": {
+    "note": "Global provider of life insurance, annuities, employee benefits, and asset management.",
+    "risk": "Interest rate and credit spread volatility, mortality and longevity assumption uncertainty, regulatory capital and accounting changes"
+  },
+  "FFIV": {
+    "note": "F5, Inc. provides multi-cloud application security and delivery solutions, including load balancing, web application firewall, and distributed denial-of-service protection.",
+    "risk": "Intense competition from cloud-native providers, ongoing transition from hardware to software/subscription pressuring revenue and margins, macroeconomic IT spending slowdown reducing enterprise demand"
+  },
+  "MTD": {
+    "note": "Mettler-Toledo International is a global supplier of precision weighing and analytical instruments for laboratories, industrial, and food retailing markets.",
+    "risk": "Sensitivity to industrial capital spending cycles, foreign currency exchange volatility, competitive pricing pressure"
+  },
+  "ETN": {
+    "note": "Eaton Corporation is a global power management company providing electrical, aerospace and hydraulic solutions for buildings, vehicles and machinery.",
+    "risk": "Cyclical industrial and construction demand, supply chain and commodity cost pressures, international operations and currency/geopolitical risks"
+  },
+  "BIIB": {
+    "note": "Biogen Inc. is a global biotechnology company that discovers, develops, and commercializes therapies for neurological and neurodegenerative diseases.",
+    "risk": "Late-stage pipeline clinical trial failures, loss of exclusivity on key multiple sclerosis products, reimbursement and pricing pressure for specialty therapies"
+  },
+  "DXCM": {
+    "note": "DexCom is a medical device company that develops continuous glucose monitoring (CGM) systems for people with diabetes.",
+    "risk": "Reimbursement and payer coverage changes, intense competition from Abbott and Medtronic, regulatory and product quality scrutiny"
+  },
+  "KEYS": {
+    "note": "Keysight Technologies is an electronic measurement and test company that provides design, validation, and automation software and instruments for communications, aerospace, semiconductor, and automotive markets.",
+    "risk": "Cyclicality tied to semiconductor and telecom capex, customer concentration among large tech and defense buyers, intense competition from R&S and Tektronix/Anritsu"
+  },
+  "HUM": {
+    "note": "Humana is a managed care company focused primarily on Medicare Advantage health insurance and related health services.",
+    "risk": "Medicare reimbursement and regulatory changes, rising medical costs, intense competition in managed care"
+  },
+  "SBUX": {
+    "note": "Global coffeehouse chain. Recurring daily beverage habit, loyalty program, China expansion.",
+    "risk": "China consumer softness, unionization pressure, U.S. traffic slowdown"
+  },
+  "PEP": {
+    "note": "Snack and beverage giant. Frito-Lay pricing power, Gatorade, Quaker. Defensive cash flows.",
+    "risk": "Volume elasticity from price hikes, obesity regulation, commodity cost inflation"
+  },
+  "PAYX": {
+    "note": "Payroll and HR outsourcing for small and mid-sized businesses. Interest on float adds leverage.",
+    "risk": "Small-business employment softness, interest-rate cuts reducing float income, competition from ADP"
+  },
+  "MDLZ": {
+    "note": "Global snack-food leader. Oreo, Cadbury, Toblerone, Ritz. Emerging-market growth and pricing power.",
+    "risk": "Commodity cost inflation, consumer trade-down, volume pressure in developed markets"
+  },
+  "ADP": {
+    "note": "Human capital management and payroll giant. Recurring revenue, SMB to enterprise coverage.",
+    "risk": "Labor-market slowdown, margin compression, fintech payroll disruptors"
+  },
+  "CSCO": {
+    "note": "Enterprise networking, security, and collaboration provider. Routers, switches, and observability via Splunk.",
+    "risk": "Cloud transition pressure, security competition, macro IT spend slowdown"
+  },
+  "AMGN": {
+    "note": "Biotechnology company focused on oncology, cardiovascular, inflammation, and bone health therapeutics.",
+    "risk": "Patent cliffs, biosimilar competition, drug pricing policy"
+  },
+  "TEL": {
+    "note": "Leading Japanese supplier of semiconductor production equipment, including lithography coater/developers, etch, deposition, and cleaning systems for chip fabs.",
+    "risk": "Semiconductor capex cyclicality, customer concentration among large memory and logic chipmakers, geopolitical export restrictions affecting China sales"
+  },
+  "MNST": {
+    "note": "Monster Beverage Corp develops, markets, and sells energy drinks and alternative beverages globally.",
+    "risk": "Health and regulatory scrutiny over caffeine and sugar content, intense competition from Red Bull and Coca-Cola/Pepsi, dependence on the Coca-Cola distribution network"
+  },
+  "PFG": {
+    "note": "Global financial services firm providing retirement, asset management, and insurance products.",
+    "risk": "Interest rate and capital markets volatility, regulatory and compliance changes, intense competition in retirement and asset management"
+  },
+  "MSTR": {
+    "note": "Enterprise analytics software company turned leveraged Bitcoin treasury vehicle; raises debt and equity to accumulate BTC.",
+    "risk": "Bitcoin price drawdowns, premium-to-NAV compression, refinancing and dilution risk"
+  },
+  "WDAY": {
+    "note": "Cloud ERP vendor for human capital management and corporate financials, sold by subscription to large enterprises.",
+    "risk": "Enterprise IT budget slowdowns, SAP/Oracle competition, AI pressure on seat-based pricing"
+  },
+  "ADSK": {
+    "note": "Design software leader behind AutoCAD, Revit, and Fusion for architecture, engineering, construction, and manufacturing.",
+    "risk": "Construction cycle sensitivity, license-transition execution, cloud-native design competition"
+  },
+  "CTAS": {
+    "note": "Uniform rental and facility services provider running route-based delivery to over a million North American businesses.",
+    "risk": "Employment-driven demand, route labor and fuel inflation, premium valuation"
+  },
+  "CSX": {
+    "note": "Class I freight railroad operating roughly 20,000 route miles across the eastern United States.",
+    "risk": "Coal volume decline, industrial economy sensitivity, labor and fuel costs"
+  },
+  "PCAR": {
+    "note": "Heavy-duty truck maker behind Kenworth, Peterbilt, and DAF, with high-margin parts and financing arms.",
+    "risk": "Truck order cycle downturns, freight recession, emissions regulation costs"
+  },
+  "ODFL": {
+    "note": "Premium less-than-truckload freight carrier known for industry-leading service quality and operating ratio.",
+    "risk": "Freight cycle softness, pricing competition, premium multiple for a cyclical"
+  },
+  "VRSK": {
+    "note": "Data analytics and risk-assessment provider whose underwriting and claims platforms serve the insurance industry.",
+    "risk": "Insurance client budget cycles, data-use regulation, acquisition integration"
+  },
+  "FAST": {
+    "note": "Industrial and construction supplies distributor built on vending machines, on-site locations, and national accounts.",
+    "risk": "Manufacturing cycle exposure, large-account margin pressure, premium valuation"
+  },
+  "CCEP": {
+    "note": "The largest Coca-Cola bottler in the world, serving Western Europe, the Pacific, and Southeast Asia.",
+    "risk": "FX translation, sugar and health regulation, input cost inflation"
+  },
+  "KDP": {
+    "note": "Beverage company pairing the Keurig single-serve coffee system with Dr Pepper and a portfolio of soft drink brands.",
+    "risk": "Coffee commodity costs, soda volume decline, private-label competition"
+  },
+  "KHC": {
+    "note": "Packaged-food giant behind Kraft, Heinz, Oscar Mayer, and Lunchables, weighted toward condiments and grocery staples.",
+    "risk": "Center-store volume decline, input costs, brand relevance with younger consumers"
+  },
+  "BKNG": {
+    "note": "The world's largest online travel agency \u2014 Booking.com, Priceline, Agoda, and Kayak \u2014 spanning hotels, flights, and rentals.",
+    "risk": "Travel demand cyclicality, Google disintermediation, European regulation"
+  },
+  "WDC": {
+    "note": "Western Digital designs and builds data-storage hardware \u2014 HDDs for cloud and enterprise plus NAND flash through its SanDisk arm \u2014 so its results swing with storage pricing cycles, cloud capex, and the HDD-to-flash transition.",
+    "risk": "Storage pricing is deeply cyclical and the HDD business faces long-term substitution by flash; margin compression in a downturn or a slower cloud capex cycle would hit earnings quickly."
+  },
+  "AMCR": {
+    "note": "Amcor is one of the world's largest packaging companies, making flexible and rigid packaging for food, beverage, healthcare, and personal-care brands \u2014 a defensive, volume-driven business with pricing tied to resin costs.",
+    "risk": "Packaging is a low-growth, margin-thin business; soft consumer volumes, resin cost spikes it cannot pass through, or customer destocking would pressure results."
+  },
+  "BE": {
+    "note": "Bloom Energy builds solid-oxide fuel-cell servers that generate on-site power for data centers, utilities, and industrials \u2014 its growth case is tied to AI-driven data-center power demand and grid constraints.",
+    "risk": "Bloom is still proving consistent profitability; project delays, subsidy dependence, and the capital intensity of fuel-cell manufacturing make earnings volatile."
+  },
+  "DD": {
+    "note": "DuPont de Nemours is a specialty chemicals and materials company serving electronics, water treatment, and industrial markets \u2014 semiconductor materials and filtration are its key growth engines.",
+    "risk": "Specialty materials track industrial and semiconductor cycles; a slowdown in electronics demand or pricing pressure in commoditized lines would weigh on margins."
+  },
+  "SN": {
+    "note": "SharkNinja makes small home appliances \u2014 vacuums, air fryers, blenders, and beauty devices \u2014 and grows by rapid product launches and share gains in the US and international markets.",
+    "risk": "Consumer hardware is hit-driven and promotion-heavy; a weak product cycle, tariff costs, or retailer destocking would quickly dent growth."
+  },
+  "VLO": {
+    "note": "Valero Energy is one of the largest independent oil refiners in the US, converting crude into gasoline, diesel, and jet fuel \u2014 earnings are driven by refining crack spreads.",
+    "risk": "Refining margins are notoriously cyclical; a collapse in crack spreads or weaker fuel demand hits profits fast, and the energy transition is a long-term headwind."
+  },
+  "P": {
+    "note": "Everpure (formerly Pentair's water-treatment operations) sells filtration and water-treatment systems for residential and commercial customers, including the food-service industry.",
+    "risk": "Water treatment is tied to housing and food-service capex cycles; a slowdown in new installs or aftermarket cartridge demand would slow its recurring-revenue story."
+  },
+  "STX": {
+    "note": "Seagate Technology is a leading hard-disk-drive and data-storage supplier, serving cloud data centers, enterprise IT, and consumer markets. Its results swing with HDD capacity demand, cloud capex, and storage pricing cycles.",
+    "risk": "HDD demand is cyclical and faces long-term substitution by solid-state storage; cloud capex cuts or pricing pressure would hit revenue and margins quickly."
+  },
+  "SHY": {
+    "note": "iShares 1-3 Year Treasury Bond ETF. A cash-like, short-duration U.S. Treasury ETF used to park capital when the strategy is defensive.",
+    "risk": "Rate moves and inflation expectations can nibble at price, but the job here is capital preservation, not growth."
+  },
+  "ROIV": {
+    "note": "Roivant Sciences is a biotech holding company that incubates drugs through subsidiary 'vant' companies. Its pipeline spans immunology, oncology, and rare diseases, with key assets including brensocatib for inflammatory diseases.",
+    "risk": "Clinical trial failures, regulatory rejection of pipeline assets, funding needs for pre-revenue programs, and dependence on partnership milestones"
+  },
+  "GNRC": {
+    "note": "Generac is the leading US manufacturer of backup power generators for homes, businesses, and industry. It has expanded into energy storage, solar, and grid-services software to capitalize on grid instability and electrification trends.",
+    "risk": "Cyclical residential generator demand, competition from battery-backup rivals, commodity cost inflation, and execution risk in grid-services software"
+  }
+}
