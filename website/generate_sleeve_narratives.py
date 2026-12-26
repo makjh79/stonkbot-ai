@@ -2070,6 +2070,67 @@ def atomic_write_json(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
+# ── Event-triggered catalyst refresh ──────────────────────────────
+_CATALYST_MATERIAL_EVENTS = {
+    "phase 3", "phase 2", "phase 1", "pivotal trial", "topline data",
+    "fda approval", "fda grants", "fda clears", "regulatory approval",
+    "clinical trial results", "study results", "data readout",
+    "earnings", "revenue", "guidance", "outlook", "forecast",
+    "ceo departs", "ceo leaves", "chief executive", "management change",
+    "acquires", "acquisition", "merger closes", "buyout", "takeover",
+    "product launch", "launches", "introduces", "rolls out", "unveils",
+    "partnership with", "strategic agreement", "collaboration with",
+    "layoff", "job cuts", "restructuring", "spin-off", "divest",
+    "stockholder vote", "proxy battle", "activist investor",
+}
+
+def _headline_is_material_event(headline: str) -> bool:
+    """Return True if headline names an event that could change a company's value driver."""
+    h = headline.lower()
+    return any(p in h for p in _CATALYST_MATERIAL_EVENTS)
+
+def _refresh_catalyst_for_event(symbol: str, headline: str, knowledge: dict, api_key: str | None) -> str | None:
+    """Regenerate a single ticker's catalyst using the headline. Returns new catalyst or None."""
+    if not api_key:
+        return None
+    info = knowledge.get(symbol, {})
+    note = info.get("note", "").strip()
+    old_catalyst = info.get("catalyst", "").strip()
+    if not note:
+        return None
+    prompt = (
+        f"Company: {symbol}\n"
+        f"Business description: {note}\n"
+        f"Previous value driver: {old_catalyst or '(none)'}\n"
+        f"New headline: {headline}\n\n"
+        f"Rewrite the value driver as ONE SENTENCE (20–45 words) that reflects the "
+        f"new headline. This is what could move the stock. Use active verbs. "
+        f"Return ONLY the sentence, nothing else."
+    )
+    try:
+        import requests
+        resp = requests.post(
+            f"{os.environ.get('STONKBOT_LLM_BASE', 'https://api.deepinfra.com/v1/openai')}/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash"),
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.3,
+                "max_tokens": 256,
+            },
+            timeout=60,
+        )
+        resp.raise_for_status()
+        text = resp.json()["choices"][0]["message"]["content"].strip()
+        # Clean
+        text = text.lstrip('"').rstrip('"').rstrip(".").strip()
+        if text:
+            return _sentence(text)
+    except Exception as e:
+        print(f"  [WARN] Catalyst refresh failed for {symbol}: {e}", file=sys.stderr)
+    return None
+
+
 def main() -> None:
     sleeve_state = load_json(SLEEVE_STATE_FILE)
     sleeve_holdings = load_json(SLEEVE_HOLDINGS_FILE)
@@ -2098,6 +2159,7 @@ def main() -> None:
     creds = load_alpaca_config()
     headlines: dict[str, dict] = {}
     quotes: dict[str, dict] = {}
+    llm_key: str | None = None
     if creds:
         api_key, api_secret = creds
         batch = fetch_news_headlines(all_symbols, api_key, api_secret)
@@ -2105,8 +2167,29 @@ def main() -> None:
         headlines = merge_headlines(batch, individual)
         quotes = fetch_latest_quotes(all_symbols, api_key, api_secret)
         print(f"[sleeve-narratives] Got headlines for {len(headlines)} symbols", file=sys.stderr)
+        # Try to load LLM key for possible event-triggered catalyst refresh
+        try:
+            key_file = os.environ.get("STONKBOT_LLM_KEY_FILE")
+            if key_file and Path(key_file).exists():
+                llm_key = Path(key_file).read_text().strip()
+        except Exception:
+            pass
     else:
         print("[sleeve-narratives] Alpaca creds unavailable; headlines will be empty", file=sys.stderr)
+
+    # ── Event-triggered catalyst refresh ───────────────────────────
+    refreshed = 0
+    for sym, hl in headlines.items():
+        htext = hl.get("headline", "")
+        if htext and _headline_is_material_event(htext) and _headline_is_relevant(sym, htext):
+            new_c = _refresh_catalyst_for_event(sym, htext, knowledge, llm_key)
+            if new_c:
+                knowledge.setdefault(sym, {})["catalyst"] = new_c
+                refreshed += 1
+                print(f"  [catalyst-refresh] {sym}: {new_c[:80]}...", file=sys.stderr)
+    if refreshed:
+        atomic_write_json(KNOWLEDGE_FILE, knowledge)
+        print(f"[sleeve-narratives] Refreshed catalyst for {refreshed} ticker(s)", file=sys.stderr)
 
     # Portfolio data with real entry prices/returns from Alpaca.
     portfolio_data = load_json(WEB_DIR / "portfolio_data.json")
