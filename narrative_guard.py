@@ -555,14 +555,15 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
             warnings.append("market_regime.json is >2h old")
 
     # Data-mirror guard: web root must match the repo source of truth.
-    # For HTML files, the canonical source is /opt/stonk-ai/*.html (repo root),
+    # For HTML files, the canonical source is /opt/stonk-ai/*.html (repo root).
+    # For narrative JSON files, the canonical source is /opt/stonk-ai/website/*.json.
+    # The sync script copies to /var/www/hedge-fund-website/website/ for JSON files.
     # NOT the /opt/stonk-ai/website/ mirror which is a build artifact.
     # The sync script copies repo root → web root directly.
-    # Note: thinking_stream.json lives in /website/ subdirectory on both sides.
     for web_file, repo_file in [
         (web / "portfolio_data.json", Path("/opt/stonk-ai/portfolio_data.json")),
-        (web / "popup_content.json", Path("/opt/stonk-ai/website/popup_content.json")),
-        (web / "watchlist_narratives.json", Path("/opt/stonk-ai/website/watchlist_narratives.json")),
+        (web / "website" / "popup_content.json", Path("/opt/stonk-ai/website/popup_content.json")),
+        (web / "website" / "watchlist_narratives.json", Path("/opt/stonk-ai/website/watchlist_narratives.json")),
         (web / "website" / "thinking_stream.json", Path("/opt/stonk-ai/website/thinking_stream.json")),
         (web / "market-analyzer.html", Path("/opt/stonk-ai/market-analyzer.html")),  # repo root is source
     ]:

@@ -99,16 +99,35 @@ def verify_digest(et_date: str, text: str, trades: list[dict]) -> list[str]:
     errors = []
     pre = positions_before_date(trades, et_date)
     day_trades = [t for t in trades if t.get("timestamp", "").startswith(et_date)]
-    classify = classify_day_trades(day_trades, pre)
+    text_lower = text.lower()
     
-    # Consolidate net position changes per ticker (handles same-day buy+sell)
+    # Consolidate net position changes per ticker (handles same-day buy+sell pairs).
+    # This is the source of truth: a SELL followed by a BUY in the same day may still
+    # be a net exit or net top-up.
     net_changes = {}
     for t in day_trades:
         sym = t.get("symbol", "")
         qty = t.get("quantity", t.get("qty", 0))
         net_changes[sym] = net_changes.get(sym, 0) + (qty if t.get("action") == "BUY" else -qty)
     
-    text_lower = text.lower()
+    # Re-classify using net changes (more accurate than trade-by-trade for same-day reversals)
+    exits = []
+    trims = []
+    entries = []
+    topups = []
+    for sym, net in net_changes.items():
+        held_before = pre.get(sym, 0)
+        if net < -0.01:
+            held_after = held_before + net
+            if abs(held_after) < 0.01:
+                exits.append(sym)
+            else:
+                trims.append(sym)
+        elif net > 0.01:
+            if held_before > 0.01:
+                topups.append(sym)
+            else:
+                entries.append(sym)
     
     # Find all phrases like "exited A, B, C" or "sold A, B, C" or "new name A, B"
     # by extracting the words immediately following these action verbs
@@ -133,7 +152,7 @@ def verify_digest(et_date: str, text: str, trades: list[dict]) -> list[str]:
     out_went_tickers = extract_tickers_after_phrase(text, "out went")
     
     # "exited" / "out went" with a trim = error
-    for sym in classify["trims"]:
+    for sym in trims:
         if sym in exited_tickers:
             errors.append(f"'{sym}' was trimmed, not exited")
         if sym in out_went_tickers:
@@ -143,7 +162,7 @@ def verify_digest(et_date: str, text: str, trades: list[dict]) -> list[str]:
             errors.append(f"'{sym}' was trimmed, not sold")
     
     # "new" with a top-up = error
-    for sym in classify["topups"]:
+    for sym in topups:
         if sym in new_tickers or (sym in text and re.search(rf"new name[s]?\s+.*\b{sym}\b", text, re.IGNORECASE)):
             errors.append(f"'{sym}' was already held, not a new entry")
     

@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-26T08:17:18.205152+00:00",
-  "generated_at": "2026-12-26T08:17:18.205152+00:00",
-  "generated_at_ts": 1798273038,
+  "timestamp": "2026-12-26T09:32:06.273363+00:00",
+  "generated_at": "2026-12-26T09:32:06.273363+00:00",
+  "generated_at_ts": 1798277526,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
@@ -48,7 +48,7 @@
       "ts": "2026-12-24T02:17:10.425625+00:00",
       "et_date": "2026-12-23",
       "type": "digest",
-      "text": "We topped up eight existing positions today \u2014 FTNT, PANW, MU, MRNA, DELL, BE, AMCR, and DD \u2014 and opened one new name, OKTA, after it climbed into the top 8 of our momentum rankings. We also trimmed AMD as part of routine portfolio balancing. The book is now 26% stocks, 24% short-term Treasuries, and 50% cash. The strategy stays cautious, with new stock buys gated until macro conditions improve.",
+      "text": "We topped up eight existing positions today \u2014 FTNT, PANW, MU, MRNA, DELL, BE, AMCR, and DD \u2014 and opened one new name, OKTA, after it climbed into the top 8 of our momentum rankings. We also exited AMD as a thesis exit for a +4.5% gain. The book is now 26% stocks, 24% short-term Treasuries, and 50% cash. The strategy stays cautious, with new stock buys gated until macro conditions improve.",
       "rule_text": "Dec 23 close: Here's what we did today, and why: added to AMD (0.8312 shares for $392) and then exited the full position (9.3414 shares for $4,468) at +4.5% \u2014 a same-day reversal, not two separate decisions. We also bought FTNT (ranked #7) (2.5757 shares for $509) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #5) (1.0676 shares for $528) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MU (ranked #6) (0.7039 shares for $538) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (2.2282 shares for $553) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DELL (ranked #4) (4.3156 shares for $1,508) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (7.2861 shares for $1,506) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $11,645 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought AMCR (ranked #2) (37.0966 shares for $1,518) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DD (ranked #3) (3.6792 shares for $556) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought OKTA (ranked #8) (2.4294 shares for $561) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 26% in stocks, 24% in short-term Treasuries (SHY), and 50% in cash. The strategy stays defensive until conditions improve.",
       "headline": "Bought nine names on momentum; reversed AMD for 4.5% gain",
       "stock_pct": 0.35,
@@ -77,7 +77,7 @@
       "ts": "2026-12-23T14:57:41.923795+00:00",
       "et_date": "2026-12-22",
       "type": "digest",
-      "text": "Dec 22 close: Here's what we did today, and why: exited LITE, MRVL, and WDC \u2014 full position closes as they fell past the exit line. Trimmed MRNA, FTNT, AMD, PANW, and MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. Added AMCR, BE, DELL, and DD to the book.",
+      "text": "Dec 22 close: Here's what we did today, and why: exited LITE, MRVL, and WDC \u2014 full position closes as they fell past the exit line. Trimmed MRNA, FTNT, AMD, PANW, and MU \u2014 small position-size adjustments to keep the book balanced and limit single-stock risk while conditions stay defensive. Added AMCR, BE, DELL, DD, and SHY to the book.",
       "headline": "Added 4 names, topped up 1; exited amd/ftnt/lite/mrna/mrvl/mu/panw/wdc \u2014 defensive posture held",
       "stock_pct": 0.5,
       "cash_pct": 51.25,
@@ -126,7 +126,7 @@
       "ts": "2026-12-22T03:37:54.676973+00:00",
       "et_date": "2026-12-21",
       "type": "digest",
-      "text": "We made several moves today. Added FTNT, LITE, MRNA, WDC, and PANW as new positions. Trimmed TXN, AMD, MRVL, and MU as part of routine portfolio balancing. Sold all of our short-term Treasuries to fund these purchases. The portfolio is now 50% stocks, 0% Treasuries, and 50.1% cash.",
+      "text": "We made several moves today. Added FTNT, LITE, MRNA, WDC, and PANW as new positions. Exited TXN and SHY; trimmed AMD, MRVL, and MU as part of routine portfolio balancing. The portfolio is now 50% stocks, 0% Treasuries, and 50.1% cash.",
       "rule_text": "Dec 21 close: Here's what we did today, and why: sold and re-entered AMD, MRVL, MU during the same session \u2014 a same-day position reset, not a change of view. We also exited TXN (21.9797 shares for $6,495) \u2014 the position is closed out entirely, and that capital moves to stronger candidates; sold all of our SHY (370.2925 shares for $30,012) \u2014 the short-term Treasury parking spot \u2014 to fund the new purchases, leaving the defensive sleeve empty for now. We also bought FTNT (ranked #8) (26.8722 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought LITE (ranked #16) (7.6693 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (21.393 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought WDC (ranked #13) (14.4327 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #6) (10.6637 shares for $5,236) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell LITE, MRVL, WDC and buy AMCR, BE, DD, DELL, per the latest after-close review. The book holds 8 names: about 50% in stocks, 0% in short-term Treasuries (SHY), and 50% in cash. The strategy stays defensive until conditions improve.",
       "headline": "Bought five stocks on momentum; cleared Treasuries for cash",
       "stock_pct": 0.35,
