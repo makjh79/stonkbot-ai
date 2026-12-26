@@ -953,7 +953,7 @@
             const vixLine = `VIX ${v.vix_value != null ? fmt(v.vix_value,1) : '-'}`;
             const realized = v.spy_realized_annual_pct;
             const realizedLine = realized != null ? `SPY realized vol ${fmt(realized,1)}%` : null;
-            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : null;
+            const creditLine = credit.ratio != null ? `HYG/IEF ${fmt(credit.ratio,2)}` : (credit.spread_bp != null ? `HY OAS ${fmt(credit.spread_bp,0)}bp` : null);
             return [vixLine, realizedLine, creditLine].filter(Boolean).join(' · ');
         }
         function optionsDetail(score, regime) {
@@ -1339,7 +1339,7 @@
                         stat('VIX', vc.vix_value != null ? fmt(vc.vix_value,1) : '-', 'implied volatility') +
                         stat('SPY realized vol', vc.spy_realized_annual_pct != null ? fmt(vc.spy_realized_annual_pct,1)+'%' : '-', '20-day annualized') +
                         stat('VIX term ratio', vc.vix_term_ratio != null ? fmt(vc.vix_term_ratio,2) : '-', vc.vix_term_source || 'VIX/VIX3M proxy') +
-                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : '-', 'high-yield vs IG credit') +
+                        stat('HYG/IEF proxy', vc.credit?.ratio != null ? fmt(vc.credit.ratio,4) : (vc.credit?.spread_bp != null ? fmt(vc.credit.spread_bp,0)+' bp' : '-'), vc.credit?.source === 'fred_hy_oas' ? 'HY OAS from FRED' : 'high-yield vs IG credit') +
                         `</div>`;
                 }
                 case 'options_sentiment': {
@@ -1357,7 +1357,7 @@
                     return `<div class="lens-expanded-grid">` +
                         stat('EPS growth', fb.eps_growth != null ? fmt(fb.eps_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
                         stat('Revenue growth', fb.revenue_growth != null ? fmt(fb.revenue_growth,0)+'%' : '-', 'S&amp;P 500 YoY median') +
-                        stat('FCF positive', fb.fcf_positive_pct != null ? fmt(fb.fcf_positive_pct,0)+'%' : '-', 'of S&amp;P 500') +
+                        stat('FCF positive', fb.fcf_positive != null ? fmt(fb.fcf_positive,0)+'%' : '-', 'of S&amp;P 500') +
                         stat('EPS revisions', em.eps_revision_score != null ? Math.round(em.eps_revision_score) : '-', 'estimate-upgrade mix') +
                         stat('Revenue revisions', em.revenue_revision_score != null ? Math.round(em.revenue_revision_score) : '-', 'revenue-upgrade mix') +
                         stat('Median D/E', cq.debt_equity != null ? fmt(cq.debt_equity,2) : '-', 'credit quality') +
