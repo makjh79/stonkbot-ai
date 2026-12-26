@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261225-grok-audit-fixes-v128';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261226-all-fixes-v138';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4012,8 +4012,12 @@
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
                 .bulletin-card{margin-top:0.2rem;}
-                .bulletin-row{display:flex;align-items:flex-start;gap:0.85rem;padding:0.85rem 0.25rem;text-decoration:none;transition:background .2s ease;border-bottom:none;}
-                .bulletin-row:hover{background:rgba(255,255,255,0.03);border-radius:10px;}
+                .bulletin-row{display:flex;align-items:flex-start;gap:0.85rem;padding:0.85rem 0.25rem;text-decoration:none;transition:background .2s ease,border-radius .2s ease,transform .15s ease;border-bottom:none;}
+                .bulletin-row:hover{background:rgba(255,255,255,0.05);border-radius:10px;}
+                .bulletin-row:hover .bulletin-hint{opacity:1 !important;}
+                @media (hover:hover){
+                    .bulletin-row:hover{transform:translateX(2px);}
+                }
                 .bulletin-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.10);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);margin-top:0.05rem;}
                 .bulletin-icon svg{width:14px;height:14px;}
                 .bulletin-text{flex:1;min-width:0;text-align:left;}
@@ -4031,7 +4035,7 @@
             <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
                 <!-- 1. Today's Activity (live trades) -->
-                <div class="bulletin-row" id="bot-voice-link" style="display:none;">
+                <a href="./thinking.html" class="bulletin-row" id="bot-voice-link" style="display:none;text-decoration:none;color:inherit;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
                     </div>
@@ -4039,11 +4043,12 @@
                         <div class="bulletin-title" id="trade-bulletin-title">Today's activity</div>
                         <div class="bulletin-subtitle" id="trade-bulletin-subtitle">--</div>
                         <div class="bulletin-line" id="trade-bulletin-body">--</div>
+                        <div class="bulletin-hint" style="margin-top:4px;font-size:10px;color:var(--text-muted, #777);opacity:0">Click to view details ›</div>
                     </div>
-                </div>
+                </a>
 
                 <!-- 2. Holdings movers (top/worst since entry) -->
-                <div class="bulletin-row" id="movers-link" style="display:none;">
+                <a href="#tab-holdings" onclick="switchTab('holdings', false);return false;" class="bulletin-row" id="movers-link" style="display:none;text-decoration:none;color:inherit;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
                     </div>
@@ -4051,11 +4056,12 @@
                         <div class="bulletin-title">Holdings movers &middot; since entry</div>
                         <div class="bulletin-subtitle">Best and worst positions in the book</div>
                         <div class="bulletin-line" id="movers-line"></div>
+                        <div class="bulletin-hint" style="margin-top:4px;font-size:10px;color:var(--text-muted, #777);opacity:0">Click to view details ›</div>
                     </div>
-                </div>
+                </a>
 
                 <!-- 4. Market Radar -->
-                <div class="bulletin-row">
+                <a href="./market-analyzer.html" class="bulletin-row" style="text-decoration:none;color:inherit;">
                     <div class="bulletin-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                     </div>
@@ -4063,8 +4069,9 @@
                         <div class="bulletin-title">Market Radar</div>
                         <div class="bulletin-subtitle">What is the market sentiment</div>
                         <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
+                        <div class="bulletin-hint" style="margin-top:4px;font-size:10px;color:var(--text-muted, #777);opacity:0">Click to view details ›</div>
                     </div>
-                </div>
+                </a>
 
             </div>
 
@@ -7604,12 +7611,9 @@ function updateDashboard(data, marketStatus) {
             const totalReturn = ((portfolioValue - STARTING_VALUE) / STARTING_VALUE) * 100;
 
             // Get day change from Alpaca (calculated from last_equity vs current equity).
-            // If Alpaca reports 0 on a closed-market day, it means last_equity == equity,
-            // so prefer the history-based prior-close calculation instead.
+            // dayChange=0 when market is closed is valid — preserve it.
+            // Only use history fallback (below) when day_change is actually missing/null.
             let dayChange = data.day_change !== undefined && data.day_change !== null ? data.day_change : null;
-            if (dayChange === 0 && data.account?.last_equity && Math.abs(data.account.equity - data.account.last_equity) < 0.01) {
-                dayChange = null; // force history fallback when Alpaca has no real prior close
-            }
 
             // Calculate day change from history if not provided by API.
             // Use the most recent two historical checks as the baseline (last close-to-close
