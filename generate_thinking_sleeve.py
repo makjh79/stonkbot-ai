@@ -208,19 +208,45 @@ def _trade_ctx(rec: dict) -> str:
     return f"{q} {sh} for ${rec['total']:,.0f}"
 
 
+def _pre_day_holdings(et_date: str, trades: list[dict]) -> dict[str, float]:
+    """Compute symbol->qty held immediately BEFORE et_date, using trades_log.
+    Returns fractional share counts.
+    """
+    holdings: dict[str, float] = {}
+    for t in trades:
+        ts = t.get("timestamp") or t.get("ts") or ""
+        if not ts:
+            continue
+        if ts[:10] >= et_date:
+            continue
+        sym = str(t.get("symbol", ""))
+        if not sym:
+            continue
+        qty = float(t.get("qty") or 0)
+        act = str(t.get("action", "")).upper()
+        if act == "BUY":
+            holdings[sym] = holdings.get(sym, 0) + qty
+        elif act == "SELL":
+            holdings[sym] = holdings.get(sym, 0) - qty
+    return {k: v for k, v in holdings.items() if abs(v) > 0.001}
+
+
 def _classify_round_trips(
     day_trades: dict,
-    current_holdings: dict,
+    pre_holdings: dict[str, float],
     qty_threshold: float = 0.05,
 ) -> tuple[set[str], set[str]]:
     """Split same-day BUY+SELL symbols into (reversals, refreshes).
 
-    A reversal = the bot added to a name and then liquidated the whole position
-    (or sold materially more than it bought) later the same day. These should be
-    narrated as one decision: a same-day flip from adding to exiting.
+    A reversal = the bot opened a NEW position today and then liquidated it
+    entirely later the same day (sell > buy, and NO pre-existing position).
 
-    A refresh = roughly equal-sized sell and repurchase, typically a monthly
-    rebalancing bookkeeping reset. These are narrated once as a reset.
+    A refresh = roughly equal-sized sell and repurchase of an EXISTING holding,
+    typically a monthly rebalancing bookkeeping reset.
+
+    If the symbol had a pre-existing position, a same-day sell>buy is NOT a
+    reversal — it's a top-up followed by a partial/full exit, which should be
+    narrated separately (counts as a top-up + exit/trim).
     """
     reversal_syms = set()
     refresh_syms = set()
@@ -230,12 +256,16 @@ def _classify_round_trips(
             continue
         buy_qty = float(buy_rec.get("qty") or 0)
         sell_qty = float(sell_rec.get("qty") or 0)
-        # If the sell is bigger than the buy OR the symbol is no longer held,
-        # it's an add-then-exit reversal, not a refresh.
-        if sell_qty > buy_qty * (1 + qty_threshold) or not current_holdings.get(sym):
-            reversal_syms.add(sym)
-        else:
+        had_position = abs(pre_holdings.get(sym, 0)) > 0.001
+        # Refresh: roughly equal sell+repurchase of an existing holding.
+        if sell_qty <= buy_qty * (1 + qty_threshold) and had_position:
             refresh_syms.add(sym)
+            continue
+        # Reversal: NEW position opened and fully closed same-day (no prior holding).
+        # If there WAS a prior holding, this is NOT a reversal — it's a top-up
+        # then exit, which the caller should narrate as two separate actions.
+        if sell_qty > buy_qty * (1 + qty_threshold) and not had_position:
+            reversal_syms.add(sym)
     return reversal_syms, refresh_syms
 
 
@@ -324,6 +354,10 @@ def main() -> None:
 
     def add(entry_id: str, type_: str, text: str, symbol=None, ts=None):
         if entry_id in existing_ids:
+            # If an existing entry has manual_override=True, preserve it regardless.
+            existing = next((e for e in entries if e.get("id") == entry_id), None)
+            if existing and existing.get("manual_override"):
+                return
             return
         new_entries.append({
             "id": entry_id,
@@ -442,6 +476,11 @@ def main() -> None:
                    else "New buys pause; the book de-risks at the next execution."))
         meta["last_gate"] = gate
 
+    # Pre-compute holdings before each trade day once, for net-change classification.
+    _all_pre_holdings: dict[str, dict[str, float]] = {}
+    for d in by_day:
+        _all_pre_holdings[d] = _pre_day_holdings(d, trades)
+
     # ---- day note -------------------------------------------------------------
     popup_payload = load_json(POPUP_OUT, default={})
     todays_trade_summary = popup_payload.get("todaysTradesSummary", "")
@@ -474,7 +513,12 @@ def main() -> None:
         out_set = set(signal.get("outgoing") or [])
         inc_set = set(signal.get("incoming") or [])
         _cur_holdings = state.get("holdings", {})
-        reversal_today, refresh_today_raw = _classify_round_trips(trades_today, _cur_holdings)
+        reversal_today, refresh_today_raw = _classify_round_trips(trades_today, _all_pre_holdings.get(today, {}))
+        # Post-classification: same-day buy+sell of an existing holding is NOT a reversal.
+        # Mark it back as a regular top-up + exit so the headline counts correctly.
+        for sym in list(reversal_today):
+            if abs(_all_pre_holdings.get(today, {}).get(sym, 0)) > 0.001:
+                reversal_today.remove(sym)
         reversal_today = sorted(reversal_today)
         refresh_today = sorted(refresh_today_raw)
         if reversal_today:
@@ -614,7 +658,18 @@ def main() -> None:
     posture_word = "defensive" if stock_pct < 0.55 else ("balanced" if stock_pct < 0.70 else "accumulate")
     if trades_today and (trades_today["SELL"] or trades_today["BUY"]):
         _bits = []
-        _exits = sorted(set(trades_today["SELL"]) - set(refresh_today) - set(reversal_today))
+        # Use net-change classification for headline accuracy (exit vs trim).
+        _exits = []
+        _trims_head = []
+        for sym in set(trades_today["SELL"]) - set(refresh_today) - set(reversal_today):
+            net = (trades_today["BUY"].get(sym, {}).get("qty", 0)
+                   - trades_today["SELL"].get(sym, {}).get("qty", 0))
+            held_before = _all_pre_holdings.get(today, {}).get(sym, 0)
+            held_after = held_before + net
+            if abs(held_after) < 0.01:
+                _exits.append(sym)
+            else:
+                _trims_head.append(sym)
         if new_entries_today and adds_today:
             _bits.append(f"added {len(new_entries_today)} names, topped up {len(adds_today)}")
         elif new_entries_today:
@@ -627,12 +682,19 @@ def main() -> None:
             _bits.append("reset " + "/".join(refresh_today))
         if _exits:
             _bits.append("exited " + "/".join(_exits))
+        # Merge trim count into headline if any (truncated to avoid long lines).
+        if _trims_head:
+            trim_label = f"trimmed {len(_trims_head)}" if len(_trims_head) > 2 else "trimmed " + "/".join(_trims_head)
+            _bits.insert(max(0, len(_bits) - (_exits and 1 or 0)), trim_label)
         det_headline = ("; ".join(_bits)).capitalize() + f" — {posture_word} posture held"
     else:
         det_headline = f"Quiet day, no trades — {posture_word} posture held"
     existing_digest = next((e for e in entries if e.get("id") == f"digest-{today}"), None)
     digest_stale = False
-    if existing_digest:
+    if existing_digest and existing_digest.get("manual_override"):
+        # Pinned entries are never stale — they override auto-regeneration.
+        print("[thinking-sleeve] digest is pinned (manual_override); skipping stale checks")
+    elif existing_digest:
         old_stock_pct = existing_digest.get("stock_pct")
         old_gate = existing_digest.get("gate")
         old_cash_pct = existing_digest.get("cash_pct")
