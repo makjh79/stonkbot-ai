@@ -222,18 +222,31 @@ def source_freshness_hours(path: str | Path) -> float | None:
     return _age_hours(data.get("timestamp") or data.get("last_date") or data.get("date"))
 
 
+def _file_hash(path: Path) -> str:
+    import hashlib
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def ensure_data_mirror(web_path: str | Path, repo_path: str | Path) -> str | None:
-    """Return reason if web-root data file is missing its repo mirror."""
+    """Return reason if web-root file content differs from repo source of truth.
+
+    Compares MD5 hashes instead of mtimes because cp updates the destination
+    mtime even when content hasn't changed, causing false alarms every sync.
+    """
     web_path = Path(web_path)
     repo_path = Path(repo_path)
     if not web_path.exists():
         return f"{web_path} missing"
     if not repo_path.exists():
         return f"{repo_path} mirror missing"
-    web_mtime = web_path.stat().st_mtime
-    repo_mtime = repo_path.stat().st_mtime
-    if web_mtime - repo_mtime > 300:
-        return f"{repo_path} mirror is {(web_mtime - repo_mtime)/60:.0f} min older than web root"
+    web_hash = _file_hash(web_path)
+    repo_hash = _file_hash(repo_path)
+    if web_hash != repo_hash:
+        return f"{repo_path} content differs from web root"
     return None
 
 
@@ -468,17 +481,17 @@ def _market_regime_component_schema(mr: dict) -> list[str]:
 # Static asset mirror guard (HTML files can drift between repo and web root)
 # ---------------------------------------------------------------------------
 def ensure_html_mirror(web_path: str | Path, repo_path: str | Path) -> str | None:
-    """Return reason if web-root HTML file is missing its repo mirror or out of sync."""
+    """Return reason if web-root HTML file content differs from repo source of truth."""
     web_path = Path(web_path)
     repo_path = Path(repo_path)
     if not web_path.exists():
         return f"{web_path} missing"
     if not repo_path.exists():
         return f"{repo_path} mirror missing"
-    web_mtime = web_path.stat().st_mtime
-    repo_mtime = repo_path.stat().st_mtime
-    if web_mtime - repo_mtime > 300:
-        return f"{repo_path} mirror is {(web_mtime - repo_mtime)/60:.0f} min older than web root"
+    web_hash = _file_hash(web_path)
+    repo_hash = _file_hash(repo_path)
+    if web_hash != repo_hash:
+        return f"{repo_path} content differs from web root"
     return None
 
 
