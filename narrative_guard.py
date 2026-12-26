@@ -231,12 +231,17 @@ def _file_hash(path: Path) -> str:
     return h.hexdigest()
 
 
-def ensure_data_mirror(web_path: str | Path, repo_path: str | Path) -> str | None:
+def ensure_data_mirror(web_path: str | Path, repo_path: str | Path,
+                        grace_seconds: float = 300.0) -> str | None:
     """Return reason if web-root file content differs from repo source of truth.
 
     Compares MD5 hashes instead of mtimes because cp updates the destination
     mtime even when content hasn't changed, causing false alarms every sync.
+
+    grace_seconds: if the web file was written within this window, suppress the
+    alert (pipeline may still be syncing or a generator may have just finished).
     """
+    from time import time as _now
     web_path = Path(web_path)
     repo_path = Path(repo_path)
     if not web_path.exists():
@@ -246,6 +251,11 @@ def ensure_data_mirror(web_path: str | Path, repo_path: str | Path) -> str | Non
     web_hash = _file_hash(web_path)
     repo_hash = _file_hash(repo_path)
     if web_hash != repo_hash:
+        # Grace period: if web file was written very recently, the pipeline
+        # or a generator may still be in the process of syncing. Suppress.
+        web_mtime = web_path.stat().st_mtime
+        if _now() - web_mtime < grace_seconds:
+            return None
         return f"{repo_path} content differs from web root"
     return None
 

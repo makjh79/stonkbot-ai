@@ -46,7 +46,7 @@ SIGNAL = DATA / "dm_paper" / "sleeve_rebalance_signal.json"
 TRADES = WEB / "trades_log.json"
 POPUP_OUT = WEB / "popup_content.json"
 OUT_REPO = BASE / "website" / "thinking_stream.json"
-OUT_WEB = WEB / "thinking_stream.json"
+OUT_WEB = WEB / "website" / "thinking_stream.json"
 DIARY_REPO = BASE / "website" / "diary.json"
 DIARY_WEB = WEB / "diary.json"
 

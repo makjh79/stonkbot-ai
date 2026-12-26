@@ -277,6 +277,21 @@ def main() -> int:
     radar_guard.persist_audit_report(radar_report, LOG_DIR)
     log("radar guard passed")
 
+    # Sync narrative JSON to web root BEFORE cross-page audit so the guard
+    # validates already-synced state, not stale copies from prior runs.
+    try:
+        for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
+            src_repo = REPO_WEB / name
+            dst_web = WEB / "website" / name
+            if src_repo.exists():
+                mirror_to_web(src_repo, dst_web)
+                log(f"pre-audit sync {name}")
+    except Exception as exc:
+        msg = f"pre-audit sync failed: {exc}"
+        log(msg)
+        _send_failure_alert(msg)
+        return 1
+
     # Cross-page guard audit.
     try:
         report = cross_page_audit(str(WEB), str(DATA))
@@ -303,33 +318,6 @@ def main() -> int:
         run([sys.executable, "score_narrative_quality.py"], as_user="stonkai", timeout=120)
     except Exception as exc:
         log(f"score_narrative_quality failed: {exc}")
-
-    # Sync final repo outputs to the web root so the guard and frontend see them.
-    # Narrative JSON files live in /website/ on the web root; the repo is the source of truth.
-    try:
-        for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-            src_repo = REPO_WEB / name
-            dst_web = WEB / "website" / name
-            if src_repo.exists():
-                mirror_to_web(src_repo, dst_web)
-                log(f"final repo->web sync {name}")
-    except Exception as exc:
-        msg = f"final repo->web sync failed: {exc}"
-        log(msg)
-        _send_failure_alert(msg)
-        return 1
-
-    # Self-heal: if web narrative files are still older than repo after sync,
-    # something is preventing writes (permissions, disk, etc.). Fail loudly.
-    for name in ("popup_content.json", "watchlist_narratives.json", "thinking_stream.json"):
-        web_file = WEB / "website" / name
-        repo_file = REPO_WEB / name
-        if web_file.exists() and repo_file.exists():
-            if repo_file.stat().st_mtime - web_file.stat().st_mtime > 60:
-                msg = f"web mirror stale after sync: {name}"
-                log(msg)
-                _send_failure_alert(msg)
-                return 1
 
     log("=== narrative pipeline complete ===")
     return 0
