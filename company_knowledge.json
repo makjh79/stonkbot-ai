@@ -1082,5 +1082,1125 @@
   "GNRC": {
     "note": "Generac is the leading US manufacturer of backup power generators for homes, businesses, and industry. It has expanded into energy storage, solar, and grid-services software to capitalize on grid instability and electrification trends.",
     "risk": "Cyclical residential generator demand, competition from battery-backup rivals, commodity cost inflation, and execution risk in grid-services software"
+  },
+  "ACGL": {
+    "note": "Arch Capital Group is a global insurer and reinsurer specializing in property, casualty, and mortgage insurance.",
+    "risk": "Catastrophe losses from hurricanes or earthquakes could severely impact underwriting profitability."
+  },
+  "ADI": {
+    "note": "Analog Devices designs and manufactures analog, mixed-signal, and digital signal processing semiconductors for industrial and automotive markets.",
+    "risk": "Cyclical downturns in semiconductor demand or inventory corrections could reduce revenue."
+  },
+  "AEE": {
+    "note": "Ameren Corporation is a regulated utility providing electricity and natural gas to customers in Missouri and Illinois.",
+    "risk": "Regulatory disallowances or rate case outcomes could limit allowed returns on invested capital."
+  },
+  "AEP": {
+    "note": "American Electric Power is a regulated utility that generates, transmits, and distributes electricity across 11 states.",
+    "risk": "Coal plant retirements and renewable transition costs may strain capital expenditure budgets."
+  },
+  "AFL": {
+    "note": "Aflac sells supplemental health and life insurance policies primarily through workplace payroll deduction in Japan and the U.S.",
+    "risk": "Currency fluctuations between the yen and dollar directly impact reported earnings from Japan."
+  },
+  "AIG": {
+    "note": "American International Group provides property-casualty insurance, life insurance, and retirement services to commercial and individual clients.",
+    "risk": "Large reserve deficiencies from prior-year casualty claims could erode capital adequacy."
+  },
+  "AIZ": {
+    "note": "Assurant specializes in insurance and protection products for mobile devices, appliances, and renters, plus lender-placed insurance.",
+    "risk": "Device claim frequency spikes or supply chain disruptions could raise loss ratios sharply."
+  },
+  "ALB": {
+    "note": "Albemarle is a leading producer of lithium compounds for electric vehicle batteries and specialty chemicals.",
+    "risk": "Falling lithium prices due to oversupply or slower EV adoption could compress margins."
+  },
+  "ALGN": {
+    "note": "Align Technology manufactures Invisalign clear aligners and intraoral scanners for orthodontic and dental professionals.",
+    "risk": "Declining consumer spending on elective dental treatments could reduce case volumes."
+  },
+  "ALL": {
+    "note": "Allstate sells personal auto, home, and life insurance directly and through independent agents in the U.S.",
+    "risk": "Higher-than-expected auto claim severity from inflation in repair costs and medical expenses."
+  },
+  "BA": {
+    "note": "Designs, manufactures, and sells commercial airplanes, defense products, and space systems globally.",
+    "risk": "Production quality and safety failures could lead to regulatory grounding and loss of airline orders."
+  },
+  "BALL": {
+    "note": "Produces aluminum beverage cans and aerospace components for satellites and defense systems.",
+    "risk": "Aluminum price volatility and customer consolidation in beverage packaging could compress margins."
+  },
+  "BAX": {
+    "note": "Develops and sells medical devices and therapies for kidney disease, nutrition, and hospital care.",
+    "risk": "Patent expirations on key dialysis products could reduce market share and revenue."
+  },
+  "BF.B": {
+    "note": "Distributes and markets premium spirits, including Jack Daniel's whiskey, and ready-to-drink cocktails.",
+    "risk": "Shifts in consumer preferences away from whiskey or increased alcohol taxes could hurt sales."
+  },
+  "BRO": {
+    "note": "Provides specialty insurance and reinsurance brokerage services for niche commercial risks.",
+    "risk": "A prolonged soft insurance pricing cycle could reduce commission income and profitability."
+  },
+  "BSX": {
+    "note": "Manufactures medical devices for cardiac rhythm management, endoscopy, and neuromodulation therapies.",
+    "risk": "Product recalls or regulatory scrutiny of implantable devices could damage brand trust."
+  },
+  "BX": {
+    "note": "Manages alternative assets including private equity, real estate, and credit for institutional investors.",
+    "risk": "A sustained downturn in asset valuations could trigger redemption requests and fee declines."
+  },
+  "BXP": {
+    "note": "Owns and develops Class A office properties in major U.S. cities like Boston and New York.",
+    "risk": "Rising remote work adoption could structurally lower office occupancy and rental demand."
+  },
+  "CAH": {
+    "note": "Distributes pharmaceuticals and medical supplies to hospitals, pharmacies, and healthcare providers.",
+    "risk": "Opioid litigation liabilities or drug pricing reforms could significantly increase operating costs."
+  },
+  "CARR": {
+    "note": "Designs and manufactures heating, ventilation, and air conditioning systems for commercial buildings.",
+    "risk": "Tighter global energy efficiency regulations could require costly product redesigns and compliance."
+  },
+  "CL": {
+    "note": "Colgate-Palmolive sells oral care, personal care, and household products globally, led by its Colgate toothpaste brand.",
+    "risk": "Intense competition from private-label brands and Procter & Gamble could erode market share and pricing power."
+  },
+  "CME": {
+    "note": "CME Group operates derivatives exchanges for futures and options on interest rates, equity indexes, and commodities.",
+    "risk": "A sustained decline in trading volume or open interest due to low volatility or regulatory changes would reduce fee revenue."
+  },
+  "CMI": {
+    "note": "Cummins manufactures diesel and natural gas engines, powertrains, and power generation equipment for commercial and industrial use.",
+    "risk": "A shift to electric vehicles in heavy-duty trucking could structurally reduce demand for its core engine products."
+  },
+  "CMS": {
+    "note": "CMS Energy is a regulated utility holding company that provides electricity and natural gas to customers in Michigan.",
+    "risk": "Regulatory disallowances or rate case outcomes that limit cost recovery could compress its allowed returns."
+  },
+  "CNP": {
+    "note": "CenterPoint Energy distributes electricity and natural gas to over 7 million customers in several U.S. states.",
+    "risk": "Severe weather events like hurricanes could cause major grid damage and lead to large uninsured restoration costs."
+  },
+  "COF": {
+    "note": "Capital One is a bank holding company specializing in credit cards, auto loans, and consumer banking deposits.",
+    "risk": "A sharp rise in consumer loan delinquencies or charge-offs during an economic downturn would hurt earnings."
+  },
+  "COO": {
+    "note": "CooperCompanies manufactures contact lenses and women's healthcare products, including surgical devices and fertility solutions.",
+    "risk": "Increased competition from Alcon and Johnson & Johnson in contact lenses could pressure margins and market share."
+  },
+  "CPT": {
+    "note": "Camden Property Trust is a real estate investment trust that owns and operates multifamily apartment communities in the U.S.",
+    "risk": "A surge in new apartment supply in key Sun Belt markets could drive down occupancy and rental rates."
+  },
+  "CRH": {
+    "note": "CRH is a building materials company that produces cement, aggregates, asphalt, and concrete for infrastructure and construction.",
+    "risk": "A prolonged downturn in construction spending, especially in North America and Europe, would reduce demand for its materials."
+  },
+  "CSGP": {
+    "note": "CoStar Group provides commercial real estate data, analytics, and online marketplaces for property listings and research.",
+    "risk": "Adoption of competing data platforms or a slowdown in commercial property transactions could reduce subscription growth."
+  },
+  "D": {
+    "note": "Dominion Energy provides regulated electric and natural gas utility services to customers in Virginia and the Carolinas.",
+    "risk": "Regulatory changes or delays in cost recovery for renewable energy investments could pressure earnings."
+  },
+  "DAL": {
+    "note": "Delta Air Lines operates a global network of passenger and cargo flights, with a focus on premium services.",
+    "risk": "A prolonged spike in jet fuel costs or a major operational disruption could severely impact margins."
+  },
+  "DASH": {
+    "note": "DoorDash connects consumers with local restaurants and merchants through its on-demand food delivery platform.",
+    "risk": "Rising delivery labor costs and increased competition could compress take rates and profitability."
+  },
+  "DECK": {
+    "note": "Deckers Outdoor designs and markets footwear and apparel brands, including UGG and Hoka.",
+    "risk": "Shifts in fashion trends or over-reliance on the Hoka brand could lead to inventory write-downs."
+  },
+  "DHI": {
+    "note": "D.R. Horton builds and sells single-family homes across the United States, targeting entry-level buyers.",
+    "risk": "Higher mortgage rates and rising construction costs could reduce homebuyer affordability and demand."
+  },
+  "DOC": {
+    "note": "Healthpeak Properties is a real estate investment trust focused on healthcare facilities, including senior housing.",
+    "risk": "Declining occupancy rates or Medicare reimbursement cuts could lower rental income."
+  },
+  "DOV": {
+    "note": "Dover Corporation manufactures industrial components and equipment for fluid handling and automation.",
+    "risk": "A downturn in manufacturing or energy end markets could reduce orders and revenue."
+  },
+  "DOW": {
+    "note": "Dow Inc. produces chemicals, plastics, and agricultural solutions for industrial and consumer markets.",
+    "risk": "Volatile feedstock costs and oversupply in commodity chemicals could compress margins."
+  },
+  "DPZ": {
+    "note": "Domino's Pizza operates a global chain of pizza delivery and carryout stores with a strong digital platform.",
+    "risk": "Rising food and labor costs, along with delivery driver shortages, could hurt franchisee profitability."
+  },
+  "DRI": {
+    "note": "Darden Restaurants owns and operates casual dining chains, including Olive Garden and LongHorn Steakhouse.",
+    "risk": "Inflation-driven menu price increases could reduce customer traffic and same-store sales."
+  },
+  "EXC": {
+    "note": "Exelon owns regulated electric and gas utilities serving millions of customers in the Mid-Atlantic and Midwest.",
+    "risk": "Regulatory rate decisions could limit allowed returns, compressing profitability on capital investments."
+  },
+  "EXE": {
+    "note": "EXE is a holding company for a portfolio of energy infrastructure assets, including pipelines and storage.",
+    "risk": "Pipeline capacity contracts may expire or face renegotiation, reducing stable fee-based revenue."
+  },
+  "EXR": {
+    "note": "Extra Space Storage operates self-storage facilities across the U.S., renting units to residential and commercial customers.",
+    "risk": "Rising new supply in key markets could drive down occupancy and rental rates."
+  },
+  "FDX": {
+    "note": "FedEx provides global package delivery and freight transportation services through its Express, Ground, and Freight segments.",
+    "risk": "Labor cost inflation and driver shortages could squeeze margins in its ground delivery network."
+  },
+  "FDXF": {
+    "note": "FDX is a special purpose acquisition company targeting a merger with a business in the logistics or transportation sector.",
+    "risk": "Failure to identify and complete a suitable acquisition within the required timeframe could lead to liquidation."
+  },
+  "FE": {
+    "note": "FirstEnergy operates regulated electric utilities across Ohio, Pennsylvania, and other Mid-Atlantic states.",
+    "risk": "Legal liabilities from past bribery scandals could result in fines or regulatory penalties."
+  },
+  "FERG": {
+    "note": "Ferguson distributes plumbing, heating, and HVAC products to professional contractors and builders in North America.",
+    "risk": "A downturn in new residential construction would reduce demand for its core building products."
+  },
+  "FICO": {
+    "note": "Fair Isaac Corporation provides credit scoring and analytics software used by lenders to assess consumer risk.",
+    "risk": "Regulatory changes to credit scoring models or data usage could disrupt its core licensing revenue."
+  },
+  "FITB": {
+    "note": "Fifth Third Bancorp is a regional bank offering consumer and commercial banking services in the Midwest and Southeast.",
+    "risk": "A sharp rise in loan defaults, especially on commercial real estate, could erode its capital base."
+  },
+  "FIX": {
+    "note": "Comfort Systems USA installs and services mechanical systems like HVAC and plumbing for commercial buildings.",
+    "risk": "Project delays or labor shortages could push costs higher and reduce margins on fixed-price contracts."
+  },
+  "GLW": {
+    "note": "Corning manufactures specialty glass and ceramics for display, optical communications, and mobile consumer electronics.",
+    "risk": "Declining demand for LCD glass panels or slower 5G infrastructure buildout could reduce revenue."
+  },
+  "GM": {
+    "note": "General Motors designs, manufactures, and sells vehicles globally, with growing focus on electric and autonomous vehicles.",
+    "risk": "High capital costs and production delays in EV transition could erode margins and market share."
+  },
+  "GOOG": {
+    "note": "Alphabet provides online search advertising, cloud services, and YouTube, leveraging vast user data and AI.",
+    "risk": "Regulatory antitrust actions or shifts in digital ad spending could pressure core search revenue."
+  },
+  "GPC": {
+    "note": "Genuine Parts distributes automotive and industrial replacement parts through a vast network of stores.",
+    "risk": "Slower vehicle miles driven or a shift to electric vehicles could reduce demand for replacement parts."
+  },
+  "GPN": {
+    "note": "Global Payments processes electronic transactions and provides payment technology solutions for merchants and financial institutions.",
+    "risk": "Intense competition from fintech disruptors and rising fraud costs could compress transaction margins."
+  },
+  "GRMN": {
+    "note": "Garmin designs wearable fitness devices, aviation navigation systems, and marine electronics for consumers and professionals.",
+    "risk": "Consumer spending shifts away from premium wearables or supply chain disruptions could hurt sales."
+  },
+  "GWW": {
+    "note": "W.W. Grainger distributes industrial maintenance, repair, and operating supplies to businesses across North America.",
+    "risk": "A prolonged manufacturing slowdown or inventory mismanagement could reduce sales and profitability."
+  },
+  "HAL": {
+    "note": "Halliburton provides oilfield services, including drilling, completion, and production solutions for energy companies.",
+    "risk": "A sustained drop in oil prices could lead to reduced drilling activity and lower service demand."
+  },
+  "HAS": {
+    "note": "Hasbro creates and sells toys, games, and entertainment content, including brands like Monopoly and Transformers.",
+    "risk": "Shifting children's play patterns toward digital platforms could erode traditional toy sales."
+  },
+  "HBAN": {
+    "note": "Huntington Bancshares offers retail and commercial banking services, including loans, deposits, and treasury management.",
+    "risk": "Rising loan defaults from commercial borrowers or net interest margin compression could hurt earnings."
+  },
+  "AME": {
+    "note": "Designs and manufactures precision measurement and motion control equipment for industrial applications across aerospace, energy, and medical sectors.",
+    "risk": "Cyclical demand from key end markets like oil and gas could sharply reduce orders and revenue."
+  },
+  "AMP": {
+    "note": "Provides financial planning, wealth management, and retirement services to individuals and institutions through a network of advisors.",
+    "risk": "A sustained market downturn would lower assets under management and fee income significantly."
+  },
+  "AON": {
+    "note": "Offers risk management, insurance brokerage, and human capital consulting services to businesses and organizations globally.",
+    "risk": "Large catastrophic claims or a hard insurance market could strain its brokerage margins."
+  },
+  "AOS": {
+    "note": "Manufactures residential and commercial water heaters, boilers, and water treatment products for North American and global markets.",
+    "risk": "Rising raw material costs, especially steel, could compress margins if not passed to customers."
+  },
+  "APD": {
+    "note": "Produces industrial gases like oxygen, nitrogen, and hydrogen for chemical, manufacturing, and healthcare customers worldwide.",
+    "risk": "A major plant outage or supply disruption could lead to contract penalties and lost sales."
+  },
+  "APO": {
+    "note": "Apollo Global Management is an alternative asset manager specializing in private equity, credit, and real estate investments.",
+    "risk": "A prolonged downturn in asset valuations could severely impair its performance fees and fund returns."
+  },
+  "APTV": {
+    "note": "Aptiv designs and manufactures electrical architecture and software solutions for the automotive industry.",
+    "risk": "A slower-than-expected transition to electric vehicles could reduce demand for its advanced components."
+  },
+  "ATO": {
+    "note": "Atmos Energy is a regulated natural gas distribution utility serving over three million customers in the South.",
+    "risk": "Stringent state rate case rulings could limit its allowed return on equity and earnings growth."
+  },
+  "AVY": {
+    "note": "Avery Dennison produces pressure-sensitive materials, labels, and packaging solutions for consumer goods and retail.",
+    "risk": "Rising raw material costs for adhesives and paper could compress its margins if not passed through."
+  },
+  "AXP": {
+    "note": "American Express issues premium charge and credit cards and operates a global payments network for businesses.",
+    "risk": "A spike in consumer loan defaults or reduced spending by affluent cardholders would hurt fee income."
+  },
+  "CB": {
+    "note": "Chubb provides property and casualty insurance and reinsurance to individuals and businesses globally through a diversified underwriting platform.",
+    "risk": "Catastrophic losses from natural disasters or large liability claims could severely impact underwriting profitability."
+  },
+  "CBOE": {
+    "note": "Cboe Global Markets operates options, futures, and equities exchanges, and offers market data and trading analytics services.",
+    "risk": "Declining trading volumes or increased competition from new exchange entrants could reduce transaction fee revenue."
+  },
+  "CBRE": {
+    "note": "CBRE Group is a commercial real estate services firm offering leasing, investment management, and property development advisory.",
+    "risk": "A sustained downturn in commercial property demand or falling asset valuations would compress fee-based income."
+  },
+  "CCI": {
+    "note": "Crown Castle owns and leases wireless communications towers and small cells to mobile network operators across the U.S.",
+    "risk": "Consolidation among wireless carriers or a shift to alternative infrastructure could reduce tower lease renewals."
+  },
+  "CCL": {
+    "note": "Carnival Corporation operates cruise ships globally, selling vacation packages and onboard services to leisure travelers.",
+    "risk": "A major health outbreak or safety incident on a cruise ship could trigger widespread cancellations and reputational damage."
+  },
+  "CFG": {
+    "note": "Citizens Financial Group is a regional bank offering retail and commercial banking services primarily in the northeastern United States.",
+    "risk": "Higher credit losses from commercial real estate loans could significantly pressure earnings and capital reserves."
+  },
+  "CHD": {
+    "note": "Church & Dwight produces household and personal care brands like Arm & Hammer, OxiClean, and Trojan condoms.",
+    "risk": "Rising raw material costs for sodium bicarbonate and other inputs may compress profit margins."
+  },
+  "CHRW": {
+    "note": "C.H. Robinson is a logistics firm that arranges freight transportation via truck, rail, and ocean for shippers.",
+    "risk": "A prolonged freight recession with falling volumes and rates could reduce brokerage revenue and margins."
+  },
+  "CI": {
+    "note": "Cigna is a health insurance and pharmacy benefits manager serving employer, government, and individual plans.",
+    "risk": "Higher-than-expected medical cost trends could lead to underwriting losses in its insurance segment."
+  },
+  "CINF": {
+    "note": "Cincinnati Financial underwrites property and casualty insurance for businesses and individuals through independent agents.",
+    "risk": "Catastrophe losses from severe weather events could exceed reinsurance coverage and hurt underwriting results."
+  },
+  "DTE": {
+    "note": "DTE Energy is a diversified utility company that generates and distributes electricity and natural gas to customers in Michigan.",
+    "risk": "Regulatory changes or rate case outcomes in Michigan could significantly impact DTE's allowed returns and profitability."
+  },
+  "DUK": {
+    "note": "Duke Energy is a holding company that provides regulated electric and gas utility services to customers in the Southeast and Midwest.",
+    "risk": "Large-scale nuclear plant outages or decommissioning costs could strain Duke's balance sheet and regulatory relations."
+  },
+  "DVA": {
+    "note": "DaVita operates kidney dialysis centers and provides related healthcare services for patients with chronic kidney failure.",
+    "risk": "Reduced Medicare or commercial reimbursement rates for dialysis treatments could compress DaVita's margins."
+  },
+  "EBAY": {
+    "note": "eBay operates a global online marketplace connecting buyers and sellers of new and used goods through auction and fixed-price formats.",
+    "risk": "Intense competition from Amazon and other platforms could erode eBay's seller base and transaction volumes."
+  },
+  "ECL": {
+    "note": "Ecolab provides water treatment, hygiene, and infection prevention products and services to industrial and institutional customers worldwide.",
+    "risk": "Supply chain disruptions or raw material cost spikes could squeeze Ecolab's margins in its service-intensive contracts."
+  },
+  "ED": {
+    "note": "Consolidated Edison supplies electric, gas, and steam to customers in New York metropolitan area.",
+    "risk": "Regulatory rate decisions in New York could limit profitability and investment recovery."
+  },
+  "EFX": {
+    "note": "Equifax provides consumer credit reporting, data analytics, and identity verification services globally.",
+    "risk": "Data breaches or cybersecurity failures could erode trust and lead to regulatory penalties."
+  },
+  "EG": {
+    "note": "Everest Group underwrites property and casualty reinsurance and insurance on a global scale.",
+    "risk": "Catastrophic natural disasters could cause large underwriting losses exceeding reserve estimates."
+  },
+  "EIX": {
+    "note": "Edison International owns Southern California Edison, delivering electric power to millions in California.",
+    "risk": "Wildfire liabilities and related litigation could impose massive financial and regulatory costs."
+  },
+  "EL": {
+    "note": "Est\u00e9e Lauder manufactures and sells prestige skincare, makeup, and fragrance brands worldwide.",
+    "risk": "Over-reliance on travel retail and Chinese consumer demand exposes revenue to geopolitical shifts."
+  },
+  "ELV": {
+    "note": "Elevance Health operates health insurance plans and pharmacy benefit management services for employers, individuals, and government programs.",
+    "risk": "Medical cost ratios could spike unexpectedly due to high-cost claims or adverse regulatory changes in Medicaid and Medicare."
+  },
+  "EME": {
+    "note": "EMCOR Group provides electrical, mechanical, and facility management services for commercial, industrial, and institutional buildings.",
+    "risk": "Labor shortages or rising material costs could compress margins on fixed-price construction contracts."
+  },
+  "EMR": {
+    "note": "Emerson Electric supplies automation software, valves, and measurement instruments for industrial process and energy markets.",
+    "risk": "A prolonged downturn in global oil and gas capital spending would reduce demand for its core process automation products."
+  },
+  "EQIX": {
+    "note": "Equinix operates a global network of data centers offering colocation, interconnection, and digital infrastructure services.",
+    "risk": "Rising power costs or capacity constraints in key metros could erode profitability and limit expansion."
+  },
+  "EQT": {
+    "note": "EQT Corporation is a natural gas producer focused on the Appalachian Basin, extracting and selling gas to utilities and exporters.",
+    "risk": "Sustained low natural gas prices would severely reduce cash flow and strain its debt-heavy balance sheet."
+  },
+  "ES": {
+    "note": "Eversource Energy is a regulated utility providing electricity and natural gas to customers in New England.",
+    "risk": "Stringent state-level decarbonization mandates could force costly early retirement of natural gas assets."
+  },
+  "ESS": {
+    "note": "Essex Property Trust is a real estate investment trust that owns and operates apartment communities on the West Coast.",
+    "risk": "Rising interest rates increase financing costs and cap rate expansion may reduce property valuations."
+  },
+  "ETR": {
+    "note": "Entergy Corporation is an integrated energy company that generates and distributes electricity across the U.S. South.",
+    "risk": "Severe weather events like hurricanes can cause extensive grid damage and costly restoration expenses."
+  },
+  "EVRG": {
+    "note": "Evergy is a regulated electric utility serving customers in Kansas and Missouri through generation and distribution.",
+    "risk": "Coal plant retirements and renewable integration costs may pressure rate base growth and margins."
+  },
+  "EW": {
+    "note": "Edwards Lifesciences develops and manufactures heart valve replacement and hemodynamic monitoring technologies for hospitals.",
+    "risk": "Competitive pressure from newer transcatheter aortic valve replacement devices could erode market share."
+  },
+  "FLEX": {
+    "note": "FLEX provides advanced manufacturing and supply chain solutions for electronics, automotive, and industrial customers globally.",
+    "risk": "Customer concentration risk, as a few large clients account for a significant portion of revenue."
+  },
+  "FOX": {
+    "note": "FOX operates Fox News, Fox Sports, and the Fox broadcast network, focusing on news and sports content.",
+    "risk": "Declining cable TV subscribers and cord-cutting reduce affiliate fee and advertising revenue."
+  },
+  "FOXA": {
+    "note": "FOXA is the same entity as FOX, holding the same news and sports broadcasting assets.",
+    "risk": "Legal and reputational risks from news content controversies could impact advertiser relationships."
+  },
+  "FRT": {
+    "note": "FRT is a real estate investment trust that owns and operates open-air shopping centers in the U.S.",
+    "risk": "Tenant bankruptcies or store closures in retail could increase vacancy rates and lower rent."
+  },
+  "FSLR": {
+    "note": "FSLR manufactures solar panels and develops utility-scale solar power plants and energy storage systems.",
+    "risk": "Intense competition from Chinese manufacturers pressures pricing and profit margins."
+  },
+  "HCA": {
+    "note": "Operates a network of hospitals and healthcare facilities across the United States, providing inpatient and outpatient medical services.",
+    "risk": "Declining patient volumes or reimbursement rates from government and private insurers could reduce revenue."
+  },
+  "HIG": {
+    "note": "Provides property, casualty, and life insurance products to individuals and businesses in the United States.",
+    "risk": "Large catastrophe losses from natural disasters could significantly exceed premium reserves."
+  },
+  "HII": {
+    "note": "Designs, builds, and maintains nuclear-powered aircraft carriers and submarines for the U.S. Navy.",
+    "risk": "U.S. defense budget cuts or contract delays could disrupt long-term revenue streams."
+  },
+  "HLT": {
+    "note": "Operates a global chain of hotels and resorts under brands like Hilton, managing franchised and owned properties.",
+    "risk": "A sustained drop in business or leisure travel demand would lower occupancy and room rates."
+  },
+  "HONA": {
+    "note": "Manufactures aerospace systems, automation products, and specialty chemicals for industrial and commercial use.",
+    "risk": "Supply chain disruptions or reduced demand from key aerospace customers could hurt sales."
+  },
+  "HRL": {
+    "note": "Hormel Foods processes and markets branded meat and food products, including Spam, Skippy, and Jennie-O turkey.",
+    "risk": "Rising livestock feed costs and shifting consumer preferences toward plant-based proteins could compress margins."
+  },
+  "HSIC": {
+    "note": "Henry Schein distributes dental, medical, and animal health products to healthcare practitioners globally.",
+    "risk": "Consolidation among dental practices reduces customer base and pressures pricing on supplies."
+  },
+  "HST": {
+    "note": "Host Hotels & Resorts is a real estate investment trust that owns upscale lodging properties in major markets.",
+    "risk": "A downturn in business travel or leisure demand could lower occupancy and room rates."
+  },
+  "HSY": {
+    "note": "Hershey Company manufactures chocolate, confectionery, and snack products under brands like Reese's and KitKat.",
+    "risk": "Rising cocoa and sugar costs, along with supply chain disruptions, could squeeze profit margins."
+  },
+  "HUBB": {
+    "note": "Hubbell manufactures electrical and utility infrastructure products, including connectors, enclosures, and lighting.",
+    "risk": "Slowing construction or utility spending due to higher interest rates could reduce product demand."
+  },
+  "HWM": {
+    "note": "Howmet Aerospace supplies advanced engineered components and fasteners for the aerospace and defense industries, including jet engine parts.",
+    "risk": "A downturn in aircraft production rates or defense budgets could significantly reduce demand for its specialized components."
+  },
+  "IBKR": {
+    "note": "Interactive Brokers is an automated global electronic broker specializing in low-cost trading and execution for professional and active traders.",
+    "risk": "Intense price competition from zero-commission rivals could compress its net interest and commission margins."
+  },
+  "ICE": {
+    "note": "Intercontinental Exchange operates global financial exchanges, clearing houses, and mortgage technology services for data and risk management.",
+    "risk": "Regulatory changes in derivatives or mortgage markets could disrupt its core exchange and data fee revenue."
+  },
+  "IDXX": {
+    "note": "IDEXX Laboratories develops diagnostic tests and software for companion animals, serving veterinary clinics worldwide.",
+    "risk": "A shift toward in-house testing by large veterinary chains could reduce demand for its reference lab services."
+  },
+  "IEX": {
+    "note": "IDEX Corporation manufactures precision fluidics, fire safety pumps, and engineered dispensing equipment for niche industrial applications.",
+    "risk": "A prolonged manufacturing recession could slash capital spending by its core industrial and life sciences customers."
+  },
+  "IFF": {
+    "note": "IFF produces specialty food ingredients, flavors, fragrances, and cosmetic actives for consumer goods manufacturers globally.",
+    "risk": "Rising raw material costs and supply chain disruptions could compress margins in its commodity-linked ingredient segments."
+  },
+  "INCY": {
+    "note": "Incyte discovers and commercializes oncology and autoimmune drugs, notably Jakafi for myelofibrosis and graft-versus-host disease.",
+    "risk": "Patent expirations on Jakafi and pipeline failures in late-stage trials could sharply reduce revenue."
+  },
+  "INVH": {
+    "note": "Invitation Homes owns and leases single-family rental homes across the U.S., targeting suburban families.",
+    "risk": "Rising home insurance and property tax costs in Sun Belt markets could erode net operating income."
+  },
+  "IP": {
+    "note": "International Paper manufactures corrugated packaging, containerboard, and pulp for industrial and consumer markets.",
+    "risk": "Declining demand from e-commerce and packaging overcapacity could pressure pricing and volumes."
+  },
+  "IR": {
+    "note": "Ingersoll Rand provides industrial compressors, vacuum pumps, and fluid handling equipment for manufacturing and process industries.",
+    "risk": "Cyclical slowdown in industrial capital spending could reduce orders for its equipment and aftermarket parts."
+  },
+  "FTV": {
+    "note": "Fortive provides essential industrial technologies and workflow solutions, including intelligent operational platforms and precision instruments, for regulated and critical environments.",
+    "risk": "A prolonged economic downturn could reduce capital spending by industrial customers, lowering demand for Fortive's products and services."
+  },
+  "GD": {
+    "note": "General Dynamics designs, manufactures, and supports business jets, combat vehicles, naval ships, and communication systems for global defense and aerospace customers.",
+    "risk": "U.S. defense budget cuts or geopolitical shifts could reduce demand for its major military platforms and programs."
+  },
+  "GEHC": {
+    "note": "GE HealthCare provides medical imaging, diagnostics, and patient monitoring solutions to healthcare providers globally.",
+    "risk": "Slowing hospital capital spending could reduce demand for its high-cost imaging and monitoring equipment."
+  },
+  "GEV": {
+    "note": "GEV is a global leader in electrical distribution, industrial automation, and renewable energy solutions, serving commercial and industrial customers.",
+    "risk": "A prolonged global economic downturn could significantly reduce demand for its capital-intensive electrical and industrial products."
+  },
+  "GL": {
+    "note": "GL (Globe Life) provides life, accident, and health insurance policies primarily to middle-income and senior markets through direct marketing and exclusive agents.",
+    "risk": "Regulatory scrutiny or legal challenges regarding sales practices could damage reputation and lead to significant financial penalties."
+  },
+  "IRM": {
+    "note": "Iron Mountain provides information management, data storage, and secure shredding services for businesses, managing physical and digital records globally.",
+    "risk": "Declining demand for physical storage as clients shift to fully digital solutions could erode revenue and margins."
+  },
+  "ITW": {
+    "note": "ITW manufactures industrial equipment and consumables like welding gear, automotive parts, and food equipment for diverse global end markets.",
+    "risk": "A prolonged economic downturn could reduce demand across its cyclical industrial and automotive customer segments."
+  },
+  "J": {
+    "note": "Jacobs Solutions provides professional services including consulting, technical, engineering, and construction for complex projects across government and private sectors.",
+    "risk": "A significant economic downturn could reduce client spending on large-scale infrastructure and consulting projects, impacting revenue."
+  },
+  "JBHT": {
+    "note": "JBHT provides intermodal freight transportation, trucking, and logistics services, connecting rail and road networks for North American supply chains.",
+    "risk": "A prolonged economic downturn could reduce freight demand, lowering volumes and pressuring margins across its transportation segments."
+  },
+  "JBL": {
+    "note": "Jabil provides electronic manufacturing services and design solutions for global brands in industries like automotive, healthcare, and consumer electronics.",
+    "risk": "Customer concentration and supply chain disruptions could significantly reduce revenue and profitability if key clients reduce orders."
+  },
+  "KEY": {
+    "note": "KeyCorp operates as a bank holding company providing retail and commercial banking, investment management, and consumer finance services primarily in the United States.",
+    "risk": "A prolonged economic downturn could significantly increase loan defaults and credit losses, harming profitability and capital reserves."
+  },
+  "KIM": {
+    "note": "Kimco Realty is a real estate investment trust that owns and operates open-air, grocery-anchored shopping centers across the United States.",
+    "risk": "A prolonged economic downturn could increase tenant bankruptcies and vacancies, reducing rental income and property values."
+  },
+  "KMB": {
+    "note": "Kimberly-Clark manufactures and sells personal care, consumer tissue, and professional hygiene products under brands like Huggies, Kleenex, and Cottonelle.",
+    "risk": "Rising input costs for pulp and other raw materials could compress margins if the company cannot pass them on."
+  },
+  "KMI": {
+    "note": "Kinder Morgan operates and owns energy infrastructure, including natural gas pipelines and storage terminals, transporting fuels across North America.",
+    "risk": "Regulatory changes or reduced natural gas demand could lower pipeline volumes and hurt revenue."
+  },
+  "KO": {
+    "note": "The Coca-Cola Company manufactures, markets, and sells non-alcoholic beverage concentrates, syrups, and finished products globally.",
+    "risk": "Declining soda consumption due to health trends could erode demand for its core carbonated soft drink portfolio."
+  },
+  "L": {
+    "note": "Loews Corporation is a diversified holding company with subsidiaries in insurance, energy, hospitality, and packaging industries.",
+    "risk": "A prolonged downturn in energy prices or catastrophic insurance losses could significantly reduce earnings across its portfolio."
+  },
+  "LDOS": {
+    "note": "Leidos provides IT, engineering, and science solutions to U.S. government agencies, primarily in defense, intelligence, and health sectors.",
+    "risk": "Heavy reliance on U.S. government contracts makes revenue vulnerable to budget cuts, policy shifts, or procurement delays."
+  },
+  "LEN": {
+    "note": "Lennar Corporation designs, builds, and sells single-family attached and detached homes across the United States under various brand names.",
+    "risk": "A sustained rise in mortgage rates or housing market downturn could significantly reduce homebuyer demand and revenue."
+  },
+  "LH": {
+    "note": "Laboratory Corporation of America Holdings provides clinical laboratory testing and diagnostic services to physicians, hospitals, and patients across the United States.",
+    "risk": "Reimbursement rate cuts from government and private payers could significantly reduce revenue and profitability."
+  },
+  "LHX": {
+    "note": "LHX provides advanced defense and aerospace technologies, including electronic warfare, sensors, and communication systems for military and government customers.",
+    "risk": "U.S. defense budget cuts or delays in major program awards could significantly reduce revenue and growth."
+  },
+  "LII": {
+    "note": "Lennox International manufactures and distributes climate control products, including heating, ventilation, air conditioning, and refrigeration systems for residential and commercial markets.",
+    "risk": "A downturn in new construction or severe weather reducing replacement demand could significantly lower sales and profitability."
+  },
+  "LIN": {
+    "note": "Linde plc is a global industrial gas and engineering company supplying oxygen, nitrogen, hydrogen, and specialty gases to diverse industries.",
+    "risk": "Economic downturns reduce industrial production, lowering demand for gases and pressuring margins across key customer sectors."
+  },
+  "LNG": {
+    "note": "Cheniere Energy (LNG) owns and operates liquefied natural gas (LNG) terminals, focusing on liquefaction and export services.",
+    "risk": "A sustained decline in global natural gas prices or demand could reduce margins and contract profitability."
+  },
+  "LNT": {
+    "note": "LNT, through its subsidiaries, generates and distributes electricity and natural gas to approximately 1 million customers in the Midwest.",
+    "risk": "Regulatory changes or adverse rate case outcomes could reduce allowed returns on its utility investments."
+  },
+  "LOW": {
+    "note": "Lowe's operates a chain of home improvement retail stores in the U.S. and Canada, selling tools, appliances, lumber, and building materials.",
+    "risk": "A sustained downturn in the housing market or consumer spending could significantly reduce demand for home improvement products."
+  },
+  "LUV": {
+    "note": "Southwest Airlines operates a low-cost, point-to-point domestic airline network, primarily serving the United States with a focus on customer service and operational efficiency.",
+    "risk": "Rising fuel costs, labor disputes, or severe operational disruptions could significantly pressure its low-cost model and profitability."
+  },
+  "LVS": {
+    "note": "LVS operates integrated resorts featuring casinos, luxury hotels, convention space, and entertainment venues, primarily in Macao and Singapore.",
+    "risk": "Renewed regulatory tightening or travel restrictions in Macao could severely reduce visitation and gaming revenue."
+  },
+  "LYV": {
+    "note": "Live Nation Entertainment operates concert promotion, venue management, and ticketing services through its Ticketmaster platform, connecting artists with fans globally.",
+    "risk": "Antitrust scrutiny and regulatory actions against its dominant ticketing market position could disrupt operations and impose costly remedies."
+  },
+  "MAA": {
+    "note": "MAA is a real estate investment trust that acquires, develops, and manages multifamily residential properties across the United States.",
+    "risk": "Rising interest rates and increased supply of apartments could reduce occupancy and rental income, pressuring financial performance."
+  },
+  "MAR": {
+    "note": "Marriott International operates, franchises, and licenses hotel, residential, and timeshare properties globally under brands like Marriott, Sheraton, and Ritz-Carlton.",
+    "risk": "Economic downturns or travel disruptions could significantly reduce hotel occupancy and revenue, impacting Marriott's fee-based income."
+  },
+  "MAS": {
+    "note": "MAS manufactures and distributes building products, including faucets, cabinets, and plumbing fixtures, for residential and commercial markets globally.",
+    "risk": "A prolonged downturn in housing construction and renovation activity would significantly reduce demand for its core products."
+  },
+  "MCD": {
+    "note": "McDonald's operates and franchises quick-service restaurants globally, selling burgers, fries, beverages, and breakfast items under the McDonald's brand.",
+    "risk": "Changing consumer preferences toward healthier eating could reduce demand for its core menu items and hurt sales."
+  },
+  "MCHP": {
+    "note": "Microchip Technology designs and manufactures microcontrollers, analog semiconductors, and embedded solutions for industrial, automotive, and consumer applications.",
+    "risk": "Slowing demand in key end markets like automotive and industrial could reduce revenue and pressure margins."
+  },
+  "MCK": {
+    "note": "McKesson distributes pharmaceuticals and provides health information technology, supply chain, and retail pharmacy solutions to healthcare organizations.",
+    "risk": "Consolidation among drug wholesalers and payer pressure on drug pricing could compress margins and reduce market share."
+  },
+  "MCO": {
+    "note": "Moody's Corporation provides credit ratings, research, and risk analysis for global capital markets, serving investors and issuers.",
+    "risk": "Regulatory changes or litigation could disrupt its credit rating agency business model and reduce revenue."
+  },
+  "MGM": {
+    "note": "MGM Resorts International operates luxury hotels, casinos, and entertainment venues, primarily on the Las Vegas Strip and in other global markets.",
+    "risk": "A prolonged economic downturn or recession could significantly reduce consumer spending on travel, gaming, and hospitality."
+  },
+  "MKC": {
+    "note": "McCormick & Company manufactures, markets, and distributes spices, seasoning mixes, condiments, and other flavor products to consumer and industrial customers globally.",
+    "risk": "Rising commodity costs for spices and herbs could compress margins if the company cannot fully pass through price increases."
+  },
+  "MLM": {
+    "note": "Martin Marietta Materials supplies crushed stone, sand, gravel, and other aggregates for construction, infrastructure, and building projects across the U.S.",
+    "risk": "A prolonged downturn in construction activity or infrastructure spending could significantly reduce demand for its aggregates."
+  },
+  "MMM": {
+    "note": "3M is a diversified technology company that manufactures industrial, safety, healthcare, and consumer products for global markets.",
+    "risk": "Mounting litigation liabilities from PFAS and earplug lawsuits could severely strain financial resources and cash flow."
+  },
+  "MO": {
+    "note": "Altria Group manufactures and sells cigarettes, smokeless tobacco, and nicotine products, primarily through its Marlboro brand in the United States.",
+    "risk": "Declining cigarette consumption due to health regulations and shifting consumer preferences toward reduced-risk alternatives threatens core revenue."
+  },
+  "MPWR": {
+    "note": "Monolithic Power Systems designs, develops, and sells high-performance power management semiconductor solutions for computing, automotive, industrial, and communications markets.",
+    "risk": "Declining demand or pricing pressure in key end markets like data centers or automotive could significantly reduce revenue and margins."
+  },
+  "MRSH": {
+    "note": "MRSH operates a digital marketplace connecting independent insurance agents with consumers to compare and purchase coverage from multiple carriers.",
+    "risk": "The company faces risk from regulatory changes that could restrict commission structures or alter how insurance products are marketed online."
+  },
+  "MSCI": {
+    "note": "MSCI provides investment decision support tools, including indices, portfolio risk analytics, and ESG ratings, to institutional investors globally.",
+    "risk": "A prolonged downturn in global financial markets could reduce client demand for MSCI's subscription-based analytics and index services."
+  },
+  "MSI": {
+    "note": "Motorola Solutions provides mission-critical communication devices, software, and services for public safety and government agencies.",
+    "risk": "Revenue is heavily dependent on government budgets, which can be cut or delayed during economic downturns."
+  },
+  "MTB": {
+    "note": "M&T Bank provides commercial and retail banking, wealth management, and mortgage services primarily in the Northeastern and Mid-Atlantic United States.",
+    "risk": "A prolonged economic downturn or spike in commercial real estate defaults could significantly increase loan losses and impair earnings."
+  },
+  "NDAQ": {
+    "note": "Nasdaq operates global financial market infrastructure, including stock exchanges, trading technology, and market data services for capital markets.",
+    "risk": "Declining trading volumes or reduced market volatility could significantly lower transaction-based revenue and profitability."
+  },
+  "NEE": {
+    "note": "NextEra Energy is a leading clean energy company that generates electricity from wind, solar, and natural gas, and operates Florida's largest electric utility.",
+    "risk": "Declining renewable energy subsidies or lower power prices could reduce profitability and slow its massive capital investment plans."
+  },
+  "NEM": {
+    "note": "Newmont Corporation is a gold mining company that explores, mines, and produces gold, copper, silver, and other metals globally.",
+    "risk": "A sustained decline in gold prices could significantly reduce revenue and profitability, impacting operations and debt levels."
+  },
+  "NI": {
+    "note": "NI (National Instruments) provides automated test, measurement, and control systems and software for engineers and scientists across various industries.",
+    "risk": "A prolonged downturn in industrial R&D spending or semiconductor demand could significantly reduce revenue and profitability."
+  },
+  "NOC": {
+    "note": "Northrop Grumman designs and manufactures advanced aerospace and defense systems, including aircraft, spacecraft, and cybersecurity solutions for government clients.",
+    "risk": "Heavy reliance on U.S. government contracts exposes revenue to budget cuts, program delays, or geopolitical shifts."
+  },
+  "NRG": {
+    "note": "NRG Energy generates, sells, and delivers electricity and natural gas to residential, commercial, and industrial customers across the United States.",
+    "risk": "Declining wholesale power prices and increased renewable energy competition could reduce margins and asset profitability."
+  },
+  "NSC": {
+    "note": "Norfolk Southern operates a freight railroad network in the eastern United States, transporting industrial products, intermodal containers, and coal.",
+    "risk": "A major derailment or safety incident could lead to significant cleanup costs, regulatory fines, and reputational damage."
+  },
+  "NTRS": {
+    "note": "Northern Trust provides wealth management, asset servicing, and investment solutions to institutions, affluent individuals, and families globally.",
+    "risk": "A prolonged downturn in financial markets could significantly reduce fee income from assets under custody and management."
+  },
+  "NVR": {
+    "note": "NVR operates as a homebuilder and mortgage banking company, constructing and selling single-family homes under brand names like Ryan Homes.",
+    "risk": "A sustained rise in interest rates or housing market downturn could sharply reduce homebuyer demand and profitability."
+  },
+  "NWS": {
+    "note": "NWS operates as a diversified media and information services company, providing news, business information, and digital real estate services globally.",
+    "risk": "Declining print advertising revenue and cord-cutting trends could significantly reduce traditional media segment profitability."
+  },
+  "NWSA": {
+    "note": "News Corp publishes news and information through newspapers, digital media, book publishing, and subscription video services globally.",
+    "risk": "Declining print advertising revenue and cord-cutting could significantly reduce traditional media and subscription income streams."
+  },
+  "O": {
+    "note": "Realty Income Corporation is a real estate investment trust that owns and leases freestanding commercial properties under long-term net leases.",
+    "risk": "Rising interest rates could increase borrowing costs and reduce the value of its property portfolio and share price."
+  },
+  "OMC": {
+    "note": "Omnicom Group is a global advertising, marketing, and corporate communications holding company providing services through its agency networks.",
+    "risk": "A prolonged economic downturn could significantly reduce client advertising budgets, directly impacting Omnicom's revenue and profitability."
+  },
+  "ORLY": {
+    "note": "O'Reilly Automotive retails automotive aftermarket parts, tools, supplies, equipment, and accessories to DIY customers and professional service providers.",
+    "risk": "Increased competition from e-commerce retailers and consolidating auto parts chains could compress margins and market share."
+  },
+  "OTIS": {
+    "note": "Otis Worldwide manufactures, installs, and services elevators, escalators, and moving walkways for commercial and residential buildings globally.",
+    "risk": "A prolonged downturn in global construction activity could significantly reduce demand for new elevator installations and services."
+  },
+  "PCG": {
+    "note": "PCG, through its subsidiary Pacific Gas and Electric, provides natural gas and electric utility services to approximately 16 million customers in northern and central California.",
+    "risk": "Massive wildfire liability claims from its equipment could overwhelm its financial resources and lead to bankruptcy."
+  },
+  "PEG": {
+    "note": "Public Service Enterprise Group is a regulated utility that provides electric and gas services to customers in New Jersey.",
+    "risk": "Regulatory changes or rate case outcomes could limit profitability and returns on invested capital."
+  },
+  "PH": {
+    "note": "Parker-Hannifin manufactures motion and control technologies, including hydraulic, pneumatic, and electromechanical systems for industrial and aerospace markets.",
+    "risk": "A prolonged downturn in industrial production or aerospace demand could significantly reduce revenue and profitability."
+  },
+  "PHM": {
+    "note": "PulteGroup designs, builds, and sells single-family homes across the United States through its Centex, Pulte, and Del Webb brands.",
+    "risk": "A sustained rise in mortgage rates or housing supply glut could sharply reduce homebuyer demand and revenue."
+  },
+  "PKG": {
+    "note": "PKG is a leading manufacturer of corrugated packaging products and displays, serving diverse industrial and consumer markets.",
+    "risk": "Rising recycled fiber and energy costs could compress margins if not fully passed through to customers."
+  },
+  "PLD": {
+    "note": "Prologis owns and operates logistics real estate, leasing warehouses and distribution centers to businesses globally.",
+    "risk": "A prolonged economic downturn could reduce tenant demand and occupancy rates, lowering rental income and property values."
+  },
+  "PNC": {
+    "note": "PNC Financial Services provides retail and business banking, asset management, and corporate banking services primarily in the United States.",
+    "risk": "A prolonged economic downturn could sharply increase loan defaults and reduce fee income, pressuring profitability."
+  },
+  "PNR": {
+    "note": "Pentair provides water treatment, filtration, and fluid handling solutions for residential, commercial, and industrial applications.",
+    "risk": "A downturn in residential and commercial construction could significantly reduce demand for Pentair's core water products."
+  },
+  "PNW": {
+    "note": "Pinnacle West Capital Corporation, through its subsidiary Arizona Public Service, generates and delivers electricity to over 1.4 million customers in Arizona.",
+    "risk": "Regulatory changes or adverse rate case decisions in Arizona could significantly impact profitability and investment returns."
+  },
+  "PODD": {
+    "note": "Insulet Corporation designs, manufactures, and sells the Omnipod system, a tubeless insulin pump for diabetes management.",
+    "risk": "Reimbursement changes or reduced insurance coverage for its Omnipod system could significantly impact revenue."
+  },
+  "PPG": {
+    "note": "PPG supplies paints, coatings, and specialty materials to industrial, automotive, and architectural customers globally.",
+    "risk": "Demand for coatings is cyclical and tied to industrial production and construction, making revenue sensitive to economic downturns."
+  },
+  "PPL": {
+    "note": "PPL Corporation is a utility holding company that delivers electricity and natural gas to over 3.5 million customers in Pennsylvania, Kentucky, and Rhode Island.",
+    "risk": "Regulatory changes or rate case outcomes could reduce allowed returns on its regulated utility investments."
+  },
+  "PSA": {
+    "note": "PSA operates as a real estate investment trust that owns and leases self-storage facilities across the United States.",
+    "risk": "A prolonged economic downturn could reduce demand for storage units, leading to lower occupancy and rental rates."
+  },
+  "PTC": {
+    "note": "PTC provides industrial software, including CAD, PLM, and IoT platforms, for designing, manufacturing, and servicing physical products.",
+    "risk": "Slower adoption of its subscription-based SaaS model could pressure revenue growth and customer retention."
+  },
+  "PWR": {
+    "note": "PWR provides engineering, procurement, and construction services for power generation, transmission, and renewable energy infrastructure projects globally.",
+    "risk": "A sustained decline in utility and renewable energy capital spending could significantly reduce demand for its construction services."
+  },
+  "Q": {
+    "note": "Q is a holding company that owns and operates a diverse portfolio of businesses, including gaming, entertainment, and consumer products.",
+    "risk": "The company's performance heavily depends on the success of its subsidiary, DraftKings, which faces intense competition and regulatory risks."
+  },
+  "RCL": {
+    "note": "Royal Caribbean Cruises Ltd. operates global cruise vacations, offering itineraries, onboard entertainment, and destination experiences across its fleet of ships.",
+    "risk": "A major recession, pandemic, or geopolitical event could sharply reduce consumer demand for discretionary cruise travel."
+  },
+  "RDDT": {
+    "note": "Reddit operates a social news aggregation and discussion platform where users create communities, share content, and engage in conversations.",
+    "risk": "Heavy reliance on user-generated content and community moderation could lead to toxic behavior or regulatory issues."
+  },
+  "REG": {
+    "note": "Regency Centers owns, operates, and develops grocery-anchored shopping centers across the United States, leasing space to retailers.",
+    "risk": "A prolonged economic downturn could increase tenant bankruptcies and vacancies, reducing rental income and property values."
+  },
+  "RF": {
+    "note": "Regions Financial Corporation provides retail and commercial banking, wealth management, and mortgage services primarily in the Southern and Midwestern United States.",
+    "risk": "A prolonged economic downturn could significantly increase loan defaults and credit losses across its regional banking portfolio."
+  },
+  "RJF": {
+    "note": "RJF provides wealth management, asset management, and investment banking services to individual and institutional clients through its network of financial advisors.",
+    "risk": "A sustained downturn in equity markets could significantly reduce fee-based revenue and client asset values."
+  },
+  "RKT": {
+    "note": "Rocket Companies operates a fintech platform for mortgage lending, originating and servicing home loans primarily through its Rocket Mortgage brand.",
+    "risk": "A sustained rise in interest rates could sharply reduce mortgage demand and refinancing volume, compressing revenue and margins."
+  },
+  "RL": {
+    "note": "Ralph Lauren Corporation designs, markets, and distributes premium lifestyle products including apparel, accessories, and home furnishings globally.",
+    "risk": "Luxury brand perception and sales could decline if consumer spending weakens or fashion trends shift away from its classic aesthetic."
+  },
+  "ROK": {
+    "note": "Rockwell Automation provides industrial automation and digital transformation solutions, including control systems, software, and services for manufacturing industries.",
+    "risk": "A prolonged global manufacturing downturn or supply chain disruption could significantly reduce demand for its automation products and services."
+  },
+  "ROL": {
+    "note": "Rollins provides pest control services to residential and commercial customers through brands like Orkin, protecting properties from insects and rodents.",
+    "risk": "A significant economic downturn could reduce demand for discretionary pest control services from residential and commercial clients."
+  },
+  "ROP": {
+    "note": "Roper Technologies acquires and operates niche software and technology businesses, providing mission-critical solutions for healthcare, transportation, and other vertical markets.",
+    "risk": "Slower organic growth or margin compression from integrating acquisitions could reduce returns on invested capital."
+  },
+  "RSG": {
+    "note": "RSG provides waste collection, recycling, and disposal services to residential, commercial, and industrial customers across North America.",
+    "risk": "Lower commodity prices for recycled materials could reduce revenue and margins in its recycling operations."
+  },
+  "SBAC": {
+    "note": "SBAC owns and leases wireless communications towers and other infrastructure to mobile network operators under long-term contracts.",
+    "risk": "Customer consolidation or technology shifts reducing demand for traditional tower space could lower rental revenue."
+  },
+  "SHW": {
+    "note": "Sherwin-Williams manufactures and sells paints, coatings, and related products to professional, industrial, and retail customers globally.",
+    "risk": "A sustained downturn in construction and housing markets could significantly reduce demand for its paints and coatings."
+  },
+  "SJM": {
+    "note": "SJM manufactures and markets branded consumer food and beverage products, including Jif peanut butter and Smucker's jams, across retail and foodservice channels.",
+    "risk": "Rising input costs for key agricultural commodities like coffee and peanuts could compress margins if price increases are not accepted."
+  },
+  "SKYD": {
+    "note": "SKYD provides satellite-based data analytics and real-time monitoring services for the agriculture and energy sectors.",
+    "risk": "Revenue depends heavily on unpredictable weather patterns and the adoption rate of precision agriculture technologies."
+  },
+  "SNA": {
+    "note": "Snap-on manufactures and sells high-end professional tools, diagnostics equipment, and repair information for the automotive, industrial, and aerospace sectors.",
+    "risk": "A prolonged economic downturn could reduce demand for expensive tools and equipment from professional mechanics and industrial customers."
+  },
+  "SO": {
+    "note": "Southern Company is a utility holding company that generates and distributes electricity and natural gas to customers across the southeastern United States.",
+    "risk": "Regulatory changes or cost overruns from large construction projects, like nuclear plants, could pressure earnings and customer rates."
+  },
+  "SPG": {
+    "note": "Simon Property Group is a real estate investment trust that owns, develops, and manages premier shopping malls and retail properties globally.",
+    "risk": "A sustained shift to e-commerce could reduce tenant demand and occupancy rates, lowering rental income."
+  },
+  "SPGI": {
+    "note": "S&P Global provides financial information, credit ratings, and analytics to global markets, including indices, data, and benchmark services.",
+    "risk": "Regulatory scrutiny and potential liability from inaccurate credit ratings could damage reputation and lead to significant financial penalties."
+  },
+  "SRE": {
+    "note": "Sempra Energy operates regulated natural gas and electric utilities in California and Texas, along with LNG export and infrastructure assets.",
+    "risk": "Regulatory changes or adverse rate decisions in California or Texas could significantly reduce utility earnings and growth."
+  },
+  "STE": {
+    "note": "STE provides medical technology and software solutions for healthcare systems, focusing on sterile processing, surgical instrumentation, and patient safety.",
+    "risk": "Hospital budget cuts or reduced elective procedures could lower demand for its capital equipment and consumables."
+  },
+  "STLD": {
+    "note": "Steel Dynamics operates electric arc furnace mini-mills to produce and recycle steel products for construction, automotive, and industrial markets.",
+    "risk": "Steel demand is cyclical and highly sensitive to economic downturns, which can sharply reduce revenues and margins."
+  },
+  "STT": {
+    "note": "State Street provides financial services including investment servicing, investment management, and data analytics to institutional investors worldwide.",
+    "risk": "A prolonged market downturn or low interest rate environment could significantly reduce fee-based revenue and asset values under management."
+  },
+  "STZ": {
+    "note": "Constellation Brands produces and markets beer, wine, and spirits, with a strong focus on its high-growth Mexican beer portfolio including Modelo and Corona.",
+    "risk": "Slowing US beer demand or increased competition could pressure sales and margins for its core imported beer brands."
+  },
+  "SW": {
+    "note": "Smurfit Westrock is a leading integrated manufacturer of corrugated packaging and containerboard, producing paper-based packaging solutions globally.",
+    "risk": "Cyclical demand and pricing pressures in the packaging industry could significantly reduce revenue and profitability during economic downturns."
+  },
+  "SWK": {
+    "note": "Stanley Black & Decker designs, manufactures, and sells power tools, hand tools, and industrial equipment for professional and consumer markets globally.",
+    "risk": "A sustained downturn in housing and construction markets could significantly reduce demand for its tools and products."
+  },
+  "SYF": {
+    "note": "SYF provides consumer credit and banking services, including credit cards, loans, and savings products through retail and digital partnerships.",
+    "risk": "A rise in consumer loan defaults or a severe economic downturn could significantly increase credit losses and reduce profitability."
+  },
+  "SYK": {
+    "note": "Stryker develops and sells medical devices, including surgical equipment, orthopedic implants, and neurotechnology products for healthcare providers globally.",
+    "risk": "Product recalls or regulatory penalties due to manufacturing defects could significantly harm revenue and reputation."
+  },
+  "SYY": {
+    "note": "Sysco distributes food and related products to restaurants, healthcare, and hospitality customers across North America.",
+    "risk": "Rising food costs and labor shortages could compress margins and reduce customer demand."
+  },
+  "TDG": {
+    "note": "TransDigm Group designs, produces, and supplies highly engineered aircraft components and systems for commercial and military aircraft.",
+    "risk": "Heavy reliance on aftermarket sales and proprietary parts exposes the company to airline traffic downturns and pricing regulation."
+  },
+  "TDY": {
+    "note": "Teledyne Technologies provides sophisticated digital imaging, instrumentation, aerospace and defense electronics, and engineered systems for industrial, government, and commercial markets.",
+    "risk": "A significant downturn in defense spending or delays in government contracts could materially reduce revenue and profitability."
+  },
+  "TFC": {
+    "note": "Truist Financial Corporation provides banking, lending, and wealth management services to individuals and businesses across the southeastern United States.",
+    "risk": "A prolonged economic downturn could significantly increase loan defaults and credit losses, harming profitability."
+  },
+  "TJX": {
+    "note": "TJX operates off-price retail chains, selling discounted brand-name apparel and home goods across the U.S. and internationally.",
+    "risk": "A prolonged economic downturn could reduce consumer spending on discretionary apparel and home goods, hurting sales."
+  },
+  "TKO": {
+    "note": "TKO Group Holdings operates as a sports and entertainment company, primarily owning and managing the UFC and WWE professional wrestling and mixed martial arts franchises.",
+    "risk": "The company faces risk from over-reliance on key talent contracts and potential audience fatigue or injury-related disruptions to live event schedules."
+  },
+  "TPL": {
+    "note": "Texas Pacific Land Corporation manages a vast land and mineral rights portfolio in the Permian Basin, generating revenue through oil and gas royalties and surface leases.",
+    "risk": "Declining oil and gas production or prices in the Permian Basin could significantly reduce royalty and lease income."
+  },
+  "TPR": {
+    "note": "Tapestry, Inc. designs and sells luxury accessories and lifestyle brands, including Coach, Kate Spade, and Stuart Weitzman, through retail and digital channels.",
+    "risk": "Changing consumer preferences and economic downturns could reduce demand for premium-priced handbags and accessories, pressuring revenue."
+  },
+  "TRMB": {
+    "note": "Trimble provides GPS, laser, and software solutions for precise positioning in agriculture, construction, and geospatial industries.",
+    "risk": "Slowing demand in construction and agriculture sectors could reduce revenue from its core hardware and subscription services."
+  },
+  "TROW": {
+    "note": "T. Rowe Price provides global investment management services, offering mutual funds, ETFs, and advisory solutions for institutions and individuals.",
+    "risk": "A prolonged market downturn or sustained underperformance of its actively managed funds could trigger significant client outflows and revenue declines."
+  },
+  "TRV": {
+    "note": "The Travelers Companies, Inc. provides property and casualty insurance for auto, home, and business customers through a network of independent agents and brokers.",
+    "risk": "Severe catastrophe losses from hurricanes, wildfires, or other natural disasters could significantly impact underwriting profitability."
+  },
+  "TSCO": {
+    "note": "Tractor Supply Company operates retail stores in rural communities, selling products for home improvement, agriculture, lawn and garden, and pet care.",
+    "risk": "A prolonged downturn in the agricultural economy or farm commodity prices could significantly reduce customer spending and demand."
+  },
+  "TSN": {
+    "note": "Tyson Foods processes, markets, and distributes chicken, beef, pork, and prepared foods to retailers and foodservice customers globally.",
+    "risk": "A major food safety scandal or supply chain disruption could severely damage brand trust and financial performance."
+  },
+  "TT": {
+    "note": "TT is a global manufacturer of electrical components and sensors for automotive, industrial, and aerospace markets.",
+    "risk": "A prolonged downturn in automotive or industrial production could significantly reduce demand for its components."
+  },
+  "TXT": {
+    "note": "Textron designs, manufactures, and sells aircraft (Cessna, Beechcraft), defense systems, and industrial products like snowmobiles and turf equipment.",
+    "risk": "A downturn in business jet demand or defense budget cuts could significantly reduce revenue and profitability."
+  },
+  "TYL": {
+    "note": "TYL provides integrated software and technology solutions for the public sector, including public safety, courts, and tax administration.",
+    "risk": "Revenue growth depends heavily on government budgets and procurement cycles, which can be unpredictable and slow."
+  },
+  "UAL": {
+    "note": "United Airlines operates a global passenger and cargo airline network, transporting millions of customers across six continents.",
+    "risk": "A sharp economic downturn or pandemic could drastically reduce travel demand, severely impacting revenue and profitability."
+  },
+  "UDR": {
+    "note": "UDR is a real estate investment trust that owns, operates, acquires, and develops high-quality apartment communities in targeted U.S. markets.",
+    "risk": "Rising interest rates and increased apartment supply could pressure occupancy and rental growth, reducing revenue and property values."
+  },
+  "UHS": {
+    "note": "Universal Health Services operates acute care hospitals and behavioral health facilities across the United States and the United Kingdom.",
+    "risk": "Reduced patient volumes or payer reimbursement rates could significantly pressure revenue and margins."
+  },
+  "ULTA": {
+    "note": "Ulta Beauty operates a specialty retail chain offering cosmetics, fragrance, skincare, haircare, and salon services across the United States.",
+    "risk": "Increased competition from mass retailers and online beauty brands could erode market share and pressure margins."
+  },
+  "URI": {
+    "note": "United Rentals, Inc. rents equipment and tools to construction and industrial customers, operating the largest rental fleet in North America.",
+    "risk": "A sharp downturn in construction or industrial activity would significantly reduce equipment demand and rental revenue."
+  },
+  "USB": {
+    "note": "USB provides commercial banking, wealth management, and payment services to individuals, small businesses, and corporations across the United States.",
+    "risk": "A prolonged economic downturn could sharply increase loan defaults and credit losses, pressuring profitability and capital reserves."
+  },
+  "VICI": {
+    "note": "VICI Properties is a real estate investment trust that owns and leases experiential properties, primarily casinos and entertainment venues, to operators like Caesars and MGM.",
+    "risk": "A major tenant bankruptcy or industry downturn could reduce rental income and property values significantly."
+  },
+  "VLTO": {
+    "note": "Veralto provides water quality and product identification technologies, including analytical instruments and treatment solutions for industrial and municipal customers.",
+    "risk": "Slowing demand from municipal water utilities or industrial clients could reduce revenue growth and profitability."
+  },
+  "VMC": {
+    "note": "VMC produces crushed stone, sand, and gravel for construction, infrastructure, and industrial applications across the United States.",
+    "risk": "A sustained downturn in construction or infrastructure spending would significantly reduce demand for its aggregates."
+  },
+  "VMRK": {
+    "note": "VMRK provides a cloud-based platform for managing and optimizing commercial real estate portfolios, including lease administration and financial analytics.",
+    "risk": "Revenue growth depends on adoption of its niche platform amid intense competition from larger real estate software providers."
+  },
+  "VRSN": {
+    "note": "VeriSign operates critical internet infrastructure, managing the .com and .net domain registries and providing domain name resolution services.",
+    "risk": "Renegotiation or non-renewal of its exclusive ICANN contract for the .com registry could severely impact revenue."
+  },
+  "VRT": {
+    "note": "Vertiv provides digital infrastructure solutions, including power, thermal, and IT management, for data centers and communication networks.",
+    "risk": "Slowing demand from hyperscale cloud customers or a downturn in data center construction could significantly reduce revenue."
+  },
+  "VST": {
+    "note": "Vistra Corp is an integrated retail electricity and power generation company serving residential, commercial, and industrial customers across multiple US markets.",
+    "risk": "Declining wholesale electricity prices or increased renewable energy competition could compress margins and reduce profitability."
+  },
+  "VTR": {
+    "note": "Ventas is a real estate investment trust that owns and leases healthcare properties, including senior housing and medical office buildings.",
+    "risk": "Rising interest rates could increase borrowing costs and reduce property valuations, pressuring funds from operations."
+  },
+  "VTRS": {
+    "note": "Viatris is a global pharmaceutical company that manufactures and distributes a diversified portfolio of branded, generic, and over-the-counter medications.",
+    "risk": "Patent expirations on key branded drugs and generic pricing pressure could significantly reduce revenue and profitability."
+  },
+  "VYLR": {
+    "note": "VYLR provides a digital platform for real estate agents to manage transactions, marketing, and client relationships through a subscription-based software model.",
+    "risk": "The primary risk is failure to attract and retain a sufficient subscriber base in a competitive real estate technology market."
+  },
+  "VZ": {
+    "note": "Verizon provides wireless and wireline communications services, including broadband internet and digital TV, to consumers and businesses in the United States.",
+    "risk": "Intense competition and high capital expenditure for network upgrades could pressure margins and subscriber growth."
+  },
+  "WAB": {
+    "note": "WAB provides equipment and services for rail transit and freight, including braking, signaling, and digital mobility solutions.",
+    "risk": "A prolonged downturn in global rail infrastructure spending could significantly reduce demand for WAB's products and services."
+  },
+  "WAT": {
+    "note": "Waters Corporation provides analytical laboratory instruments, software, and services for scientific research and quality control in life sciences and materials science.",
+    "risk": "Declining demand from key pharmaceutical and biotech customers could reduce instrument sales and service revenue."
+  },
+  "WEC": {
+    "note": "WEC Energy Group is a regulated utility holding company that provides electricity and natural gas to customers in Wisconsin, Illinois, Michigan, and Minnesota.",
+    "risk": "Regulatory changes or unfavorable rate cases could limit the company's ability to recover costs and earn its authorized return."
+  },
+  "WELL": {
+    "note": "WELL is a healthcare REIT that owns and leases senior housing, skilled nursing, and medical office properties to operators.",
+    "risk": "Rising interest rates could increase borrowing costs and reduce property valuations, pressuring cash flows and dividends."
+  },
+  "WM": {
+    "note": "WM provides comprehensive waste management and environmental services, including collection, recycling, and disposal for residential and commercial customers.",
+    "risk": "Declining landfill volumes or stricter environmental regulations could reduce disposal revenue and increase operational costs."
+  },
+  "WMB": {
+    "note": "Williams Companies owns and operates natural gas pipelines and processing infrastructure, transporting about 30% of U.S. natural gas.",
+    "risk": "A prolonged shift away from natural gas demand due to renewable energy growth could reduce throughput and revenues."
+  },
+  "WRB": {
+    "note": "WRB, or W.R. Berkley Corporation, operates as a commercial lines property and casualty insurance holding company, underwriting specialized risks globally.",
+    "risk": "A major risk is that catastrophic claims or adverse reserve development could significantly exceed premium income and capital reserves."
+  },
+  "WSM": {
+    "note": "WSM operates Williams Sonoma, Pottery Barn, and West Elm, selling home furnishings and kitchenware through retail stores and e-commerce.",
+    "risk": "A sustained downturn in housing markets or consumer spending on home goods could significantly reduce revenue and profitability."
+  },
+  "WST": {
+    "note": "West Pharmaceutical Services designs and manufactures containment and delivery systems for injectable drugs, including vial stoppers and prefilled syringes.",
+    "risk": "A major quality or contamination issue in its sterile packaging could lead to product recalls and loss of key pharmaceutical clients."
+  },
+  "WTW": {
+    "note": "WTW provides data-driven, advisory-based risk management, insurance brokerage, and human capital consulting services to organizations worldwide.",
+    "risk": "A prolonged economic downturn could reduce client demand for discretionary consulting and brokerage services, pressuring revenue and margins."
+  },
+  "WY": {
+    "note": "Weyerhaeuser is a real estate investment trust that owns and manages timberlands, producing lumber, wood products, and selling timber and real estate.",
+    "risk": "A prolonged downturn in housing markets or lumber prices would significantly reduce demand and revenue for its core products."
+  },
+  "WYNN": {
+    "note": "Wynn Resorts operates luxury casino resorts and integrated entertainment destinations in Las Vegas, Macau, and Boston Harbor.",
+    "risk": "Geopolitical and regulatory changes in Macau could severely disrupt its largest revenue and profit source."
+  },
+  "XEL": {
+    "note": "Xcel Energy operates as a regulated electric and natural gas utility, delivering energy to customers across eight Midwestern and Western states.",
+    "risk": "Regulatory changes or unfavorable rate case outcomes could limit its ability to recover costs and earn a fair return."
+  },
+  "XYL": {
+    "note": "XYL provides water and wastewater infrastructure solutions, including pumps, treatment systems, and analytical instruments for municipal and industrial customers.",
+    "risk": "A prolonged economic downturn could reduce municipal and industrial spending on water infrastructure projects, lowering demand for XYL's products."
+  },
+  "XYZ": {
+    "note": "XYZ provides cloud-based enterprise software solutions for supply chain management and logistics optimization across multiple industries.",
+    "risk": "Intense competition from larger tech firms and potential customer churn due to economic downturns could reduce revenue growth."
+  },
+  "YUM": {
+    "note": "YUM operates, franchises, and licenses quick-service restaurant brands including KFC, Taco Bell, and Pizza Hut globally.",
+    "risk": "Shifts in consumer preferences toward healthier eating could reduce demand for its core fried and fast-food offerings."
+  },
+  "ZBRA": {
+    "note": "Zebra Technologies provides enterprise asset tracking, barcode scanning, and mobile computing hardware and software for supply chain and warehouse automation.",
+    "risk": "A sustained economic downturn could reduce customer spending on automation and logistics technology, slowing revenue growth."
+  },
+  "ZTS": {
+    "note": "Zoetis discovers, develops, manufactures, and sells animal health medicines, vaccines, and diagnostics for livestock and companion animals globally.",
+    "risk": "Patent expirations on key products and increased generic competition could erode market share and pricing power."
   }
 }

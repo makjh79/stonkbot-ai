@@ -2039,6 +2039,12 @@ def main() -> None:
     sleeve_watchlist = load_json(SLEEVE_WATCHLIST_FILE)
     rebalance_signal = load_json(SLEEVE_REBALANCE_SIGNAL_FILE)
     knowledge = load_json(KNOWLEDGE_FILE)
+    # Guard: warn if company_knowledge.json is missing any universe ticker
+    universe = load_json(DATA_DIR / "dm_paper" / "ndx_universe.json") or []
+    missing_knowledge = [s for s in universe if s not in knowledge]
+    if missing_knowledge:
+        print(f"[!] company_knowledge.json missing {len(missing_knowledge)} universe tickers: {missing_knowledge[:10]}...", file=sys.stderr)
+        print(f"    Run: python3 prefill_company_knowledge.py", file=sys.stderr)
     trades_by_symbol = load_trades_by_symbol()
 
     holdings = list(sleeve_state.get("holdings", {}).keys())
