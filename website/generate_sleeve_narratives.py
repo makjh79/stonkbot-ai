@@ -680,29 +680,13 @@ def _headline_is_real_event(headline: str) -> bool:
     return any(a in h for a in _WATCHLIST_NEWS_ALLOWED)
 
 
-def _note_to_catalyst(note: str) -> str:
-    """Turn company_knowledge note into a business-catalyst sentence."""
-    if not note:
-        return ""
-    # Clean and shorten: drop "company" fluff, keep the active business driver
-    n = note.strip()
-    # If the note already frames a driver naturally, use it as-is (or truncated)
-    if len(n) > 140:
-        # Truncate at first sentence boundary after ~120 chars
-        cutoff = n.rfind(".", 0, 140)
-        if cutoff == -1:
-            cutoff = n.rfind(" ", 0, 140)
-        if cutoff > 0:
-            n = n[:cutoff + 1].strip()
-    return n
 
-
-def _watchlist_catalyst(symbol: str, data: dict, knowledge_note: str | None, htext: str) -> str:
-    """Build a business-catalyst sentence: knowledge driver + real news events only."""
+def _watchlist_catalyst(symbol: str, data: dict, knowledge_catalyst: str | None, htext: str) -> str:
+    """Build a business-catalyst sentence: value driver from knowledge + real news events only."""
     parts: list[str] = []
 
-    # 1. Business driver from company_knowledge.json
-    driver = _note_to_catalyst(knowledge_note or "")
+    # 1. Value driver from company_knowledge.json (pre-generated catalyst field)
+    driver = (knowledge_catalyst or "").strip()
     if driver:
         parts.append(driver)
     else:
@@ -1155,7 +1139,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
     above_ema200 = (price or 0) > (ind.get("ema_200") or 0)
     conf = data.get("confirmations", {}) or {}
 
-    catalyst = _watchlist_catalyst(symbol, data, note, htext)
+    catalyst = _watchlist_catalyst(symbol, data, info.get("catalyst"), htext)
 
     why = _watchlist_why_text(symbol, data)
     trigger = _watchlist_trigger_text(symbol, data, watchlist or [], state)
