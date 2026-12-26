@@ -541,14 +541,16 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
         if _age_hours(mr.get("timestamp")) is not None and _age_hours(mr.get("timestamp")) > 2:
             warnings.append("market_regime.json is >2h old")
 
-    # Data-mirror guard: web root must have a fresh repo mirror for files
-    # that both the site and git/audit consumers read.
+    # Data-mirror guard: web root must match the repo source of truth.
+    # For HTML files, the canonical source is /opt/stonk-ai/*.html (repo root),
+    # NOT the /opt/stonk-ai/website/ mirror which is a build artifact.
+    # The sync script copies repo root → web root directly.
     for web_file, repo_file in [
         (web / "portfolio_data.json", Path("/opt/stonk-ai/portfolio_data.json")),
         (web / "popup_content.json", Path("/opt/stonk-ai/website/popup_content.json")),
         (web / "watchlist_narratives.json", Path("/opt/stonk-ai/website/watchlist_narratives.json")),
         (web / "thinking_stream.json", Path("/opt/stonk-ai/website/thinking_stream.json")),
-        (web / "market-analyzer.html", Path("/opt/stonk-ai/website/market-analyzer.html")),
+        (web / "market-analyzer.html", Path("/opt/stonk-ai/market-analyzer.html")),  # repo root is source
     ]:
         reason = ensure_data_mirror(web_file, repo_file)
         if reason:
