@@ -649,20 +649,78 @@ def _confirmation_delta_text(conf: dict, rank: int | None = None) -> str:
 
 
 
-def _technical_catalyst(symbol: str, data: dict) -> str:
-    """What is driving the watchlist name — plain English: recent tone, investor attention, real news."""
+# ── Headline event filters ─────────────────────────────────────────
+_WATCHLIST_NEWS_BLOCKED = {
+    "price target", "pt to", "raises", "lowers", "maintains",
+    "upgraded to", "downgraded to", "analyst sees", "analyst says",
+    "analyst upgrades", "analyst downgrades", "initiates coverage",
+    "to participate in", "conference", "investor day", "presentation at",
+    "earnings preview", "earnings to be released", "earnings expected",
+    "annual meeting", "shareholder meeting", "board meeting",
+    "interview with", "speaks at", " keynote", "webinar",
+}
+_WATCHLIST_NEWS_ALLOWED = {
+    "partnership", "agreement", "deal with", "collaboration", "strategic",
+    "adopts", "deploys", "selects", "chooses", "installs",
+    "fda approval", "fda grants", "fda clears", "regulatory approval",
+    "clinical trial", "phase ", "study results", "data readout", "positive data",
+    "product launch", "introduces", "rolls out", "unveils", "releases",
+    "earnings beat", "earnings miss", "quarterly revenue", "reported revenue",
+    "raises guidanc", "lowers guidanc", "guidance update",
+    "acquire", "merger", "combines with", "takeover", "buyout", "stockholder vote",
+    "sec filing", "form 8-k", "discloses",
+}
+
+def _headline_is_real_event(headline: str) -> bool:
+    """Return True if the headline names a real business event (not analyst noise)."""
+    h = headline.lower()
+    # Blocked patterns override everything — even if a positive keyword appears
+    if any(b in h for b in _WATCHLIST_NEWS_BLOCKED):
+        return False
+    return any(a in h for a in _WATCHLIST_NEWS_ALLOWED)
+
+
+def _note_to_catalyst(note: str) -> str:
+    """Turn company_knowledge note into a business-catalyst sentence."""
+    if not note:
+        return ""
+    # Clean and shorten: drop "company" fluff, keep the active business driver
+    n = note.strip()
+    # If the note already frames a driver naturally, use it as-is (or truncated)
+    if len(n) > 140:
+        # Truncate at first sentence boundary after ~120 chars
+        cutoff = n.rfind(".", 0, 140)
+        if cutoff == -1:
+            cutoff = n.rfind(" ", 0, 140)
+        if cutoff > 0:
+            n = n[:cutoff + 1].strip()
+    return n
+
+
+def _watchlist_catalyst(symbol: str, data: dict, knowledge_note: str | None, htext: str) -> str:
+    """Build a business-catalyst sentence: knowledge driver + real news events only."""
+    parts: list[str] = []
+
+    # 1. Business driver from company_knowledge.json
+    driver = _note_to_catalyst(knowledge_note or "")
+    if driver:
+        parts.append(driver)
+    else:
+        parts.append(f"The core business and near-term catalysts for {symbol} are not in the latest local company data.")
+
+    # 2. Append headline ONLY if it's a real business event (not analyst noise)
+    clean = (htext or "").strip()
+    if clean and _headline_is_relevant(symbol, clean) and _headline_is_real_event(clean) and not any(b in clean.lower() for b in ["$100 invested", "10 years ago", "would be worth", "whale activity", "stocks to watch", "market today"]):
+        parts.append(f"In the latest news: {clean}")
+
+    # 3. Volume amplitude (secondary indicator, not a catalyst)
     ind = data.get("indicators", {}) or {}
-    macd_hist = (data.get("macd") or {}).get("histogram") or ind.get("macd_histogram") or 0.0
     relvol = data.get("relative_volume") or ind.get("relative_volume") or 1.0
-    parts = []
-    if macd_hist > 0.01:
-        parts.append("The recent tone is positive — the stock has been making steady progress over the past few weeks.")
-    elif macd_hist < -0.01:
-        parts.append("The recent tone has cooled a little over the past few weeks — worth watching, not worrying.")
     if relvol > 1.3:
-        parts.append("Trading volume has been heavier than usual — big investors are paying attention.")
+        parts.append("Trading volume is running above average — smart money is active.")
     elif relvol < 0.7:
-        parts.append("Trading has been quiet, so there is no big-money urgency in either direction.")
+        parts.append("Trading volume is light, so institutions are not yet moving size.")
+
     return " ".join(parts)
 
 
@@ -1097,12 +1155,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
     above_ema200 = (price or 0) > (ind.get("ema_200") or 0)
     conf = data.get("confirmations", {}) or {}
 
-    catalyst = _technical_catalyst(symbol, data)
-
-    # Only append a headline if it looks like a real, non-generic market recap.
-    clean_headline = htext.strip()
-    if clean_headline and _headline_is_relevant(symbol, clean_headline) and not any(b in clean_headline.lower() for b in ["$100 invested", "10 years ago", "would be worth", "whale activity", "stocks to watch", "market today"]):
-        catalyst += f" In the news: {clean_headline}"
+    catalyst = _watchlist_catalyst(symbol, data, note, htext)
 
     why = _watchlist_why_text(symbol, data)
     trigger = _watchlist_trigger_text(symbol, data, watchlist or [], state)
