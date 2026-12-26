@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261226-bulletin-links-v136'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261226-daychange-fix-v137';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -7611,12 +7611,9 @@ function updateDashboard(data, marketStatus) {
             const totalReturn = ((portfolioValue - STARTING_VALUE) / STARTING_VALUE) * 100;
 
             // Get day change from Alpaca (calculated from last_equity vs current equity).
-            // If Alpaca reports 0 on a closed-market day, it means last_equity == equity,
-            // so prefer the history-based prior-close calculation instead.
+            // dayChange=0 when market is closed is valid — preserve it.
+            // Only use history fallback (below) when day_change is actually missing/null.
             let dayChange = data.day_change !== undefined && data.day_change !== null ? data.day_change : null;
-            if (dayChange === 0 && data.account?.last_equity && Math.abs(data.account.equity - data.account.last_equity) < 0.01) {
-                dayChange = null; // force history fallback when Alpaca has no real prior close
-            }
 
             // Calculate day change from history if not provided by API.
             // Use the most recent two historical checks as the baseline (last close-to-close
