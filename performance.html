@@ -149,7 +149,7 @@
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
-        .chart-wrap { position: relative; width: 100%; overflow: hidden; }
+        .chart-wrap { position: relative; width: 100%; overflow: visible; }
         .chart-wrap::before { content: ''; display: block; padding-top: 35%; }
         .chart-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
         .chart-tooltip {
@@ -441,9 +441,12 @@
                 var hist = etfHistory[sym] || [];
                 var rows = hist.filter(function(r) { return r.d >= startDate; });
                 if (!rows.length) return;
-                // Use hardcoded Dec 6 baseline (from market_indices.json) so all lines start Dec 6 together.
+                // For 5D, rebase to the ETF's own Dec 14 close so the line starts at 0%.
+                // For Era, keep using the Dec 6 start_price so all lines start together.
                 var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
-                var base = baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c;
+                var base = range === '5d'
+                    ? rows[0].c
+                    : (baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c);
                 var pts = [];
                 if (baselineEntry && baselineEntry.start_price && rows.length && rows[0].d !== startDate) {
                     pts.push({ date: startDate, pct: 0.0 });
@@ -506,6 +509,11 @@
             function sx(i) { return pad.left + (i / (allDates.length - 1)) * w; }
             function sy(pct) { return pad.top + h - ((pct - minY) / (maxY - minY)) * h; }
 
+            // On narrow screens, use larger SVG font-size so labels render ~11 px
+            var isMobile = window.innerWidth <= 600;
+            var axisFS = isMobile ? '22' : '10';
+            var xAxisFS = isMobile ? '20' : '10';
+
             var svgParts = [];
 
             // Grid lines
@@ -514,7 +522,7 @@
                 var yPos = sy(yVal);
                 var sign = yVal >= 0 ? '+' : '';
                 svgParts.push('<line x1="' + pad.left + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + yPos.toFixed(1) + '" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2,2"/>');
-                svgParts.push('<text x="' + (pad.left - 6) + '" y="' + (yPos + 3).toFixed(1) + '" fill="#9ca3af" font-size="10" text-anchor="end" font-family="monospace">' + sign + yVal.toFixed(1) + '%</text>');
+                svgParts.push('<text x="' + (pad.left - 6) + '" y="' + (yPos + 3).toFixed(1) + '" fill="#9ca3af" font-size="' + axisFS + '" text-anchor="end" font-family="monospace">' + sign + yVal.toFixed(1) + '%</text>');
             }
 
             // Zero line
@@ -551,7 +559,7 @@
                 var isFirst = (xi === 0);
                 var anchor = isLast ? 'end' : (isFirst ? 'start' : 'middle');
                 var xPos = isLast ? Math.min(xp, W - pad.right - 2) : (isFirst ? Math.max(xp, pad.left + 2) : xp);
-                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="10" text-anchor="' + anchor + '">' + label + '</text>');
+                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="' + xAxisFS + '" text-anchor="' + anchor + '">' + label + '</text>');
                 svgParts.push('<line x1="' + xp.toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + xp.toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
             }
 
@@ -603,10 +611,16 @@
                 var rows = [];
                 SERIES_META.forEach(function(m) {
                     var s = seriesMap[m.key];
-                    if (!s) return;
+                    if (!s || !s.length) return;
                     var pt = null;
                     for (var i = 0; i < s.length; i++) {
                         if (s[i].date === date) { pt = s[i]; break; }
+                    }
+                    // Weekend fallback: use previous trading day's close
+                    if (!pt) {
+                        for (var i = s.length - 1; i >= 0; i--) {
+                            if (s[i].date < date) { pt = s[i]; break; }
+                        }
                     }
                     if (pt) {
                         var color = pt.pct >= 0 ? '#10b981' : '#ef4444';
@@ -645,8 +659,10 @@
             // Touch support — distinguish tap from drag so a tap leaves values on screen
             var touchStartTime = 0;
             var touchMoved = false;
+            var tooltipWasVisible = false;
             wrap.addEventListener('touchstart', function(e) {
                 if (e.touches.length !== 1) return;
+                tooltipWasVisible = tooltip.classList.contains('visible');
                 touchStartTime = Date.now();
                 touchMoved = false;
                 e.preventDefault();
@@ -661,10 +677,21 @@
                 updateTooltip(t.clientX, t.clientY);
             }, { passive: false });
             wrap.addEventListener('touchend', function(e) {
-                var duration = Date.now() - touchStartTime;
-                if (touchMoved || duration > 300) { hideTooltip(); }
+                e.preventDefault();
+                // After a drag, keep tooltip visible.
+                // After a tap on an already-visible tooltip, toggle it off.
+                if (!touchMoved && tooltipWasVisible) {
+                    hideTooltip();
+                }
             });
             wrap.addEventListener('touchcancel', hideTooltip);
+
+            // Hide tooltip when tapping outside the chart
+            document.addEventListener('touchend', function(e) {
+                if (tooltip.classList.contains('visible') && !wrap.contains(e.target)) {
+                    hideTooltip();
+                }
+            });
         }
 
         // Range pill toggle
