@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261227-performance-chart-v35';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-performance-chart-v36';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -149,8 +149,9 @@
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
-        .chart-wrap { position: relative; width: 100%; }
-        .chart-svg { width: 100%; height: 280px; display: block; }
+        .chart-wrap { position: relative; width: 100%; overflow: hidden; }
+        .chart-wrap::before { content: ''; display: block; padding-top: 35%; }
+        .chart-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
         .chart-tooltip {
             position: absolute; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12);
             border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.65rem;
@@ -412,6 +413,15 @@
         ];
 
         function renderPerfChart() {
+            // Hide any lingering tooltip / cursor before rebuilding
+            var tooltip = document.getElementById('chartTooltip');
+            if (tooltip) tooltip.classList.remove('visible');
+            var svg = document.getElementById('perfChartSvg');
+            if (svg) {
+                var oldCursors = svg.querySelectorAll('line[stroke="rgba(255,255,255,0.2)"]');
+                oldCursors.forEach(function(c) { c.remove(); });
+            }
+
             var range = perfChartRange || 'era';
             var startDate = range === '5d' ? '2026-12-14' : '2026-12-06';
 
@@ -530,7 +540,11 @@
                 var dp = d.split('-');
                 var label = 'Dec ' + parseInt(dp[2], 10);
                 var xp = sx(xi);
-                svgParts.push('<text x="' + xp.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="10" text-anchor="middle">' + label + '</text>');
+                var isLast = (xi + step >= allDates.length);
+                var isFirst = (xi === 0);
+                var anchor = isLast ? 'end' : (isFirst ? 'start' : 'middle');
+                var xPos = isLast ? Math.min(xp, W - pad.right - 2) : (isFirst ? Math.max(xp, pad.left + 2) : xp);
+                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="10" text-anchor="' + anchor + '">' + label + '</text>');
                 svgParts.push('<line x1="' + xp.toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + xp.toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
             }
 
@@ -599,6 +613,8 @@
                 var tipW = 170;
                 var tipLeft = x + 12;
                 if (tipLeft + tipW > cssWidth) tipLeft = x - tipW - 8;
+                tipLeft = Math.max(8, tipLeft);
+                tipLeft = Math.min(tipLeft, cssWidth - tipW - 8);
                 tooltip.style.left = tipLeft + 'px';
                 tooltip.style.top = (clientY - rect.top + 12) + 'px';
                 tooltip.classList.add('visible');
@@ -619,20 +635,29 @@
             });
             wrap.addEventListener('mouseleave', hideTooltip);
 
-            // Touch support
+            // Touch support — distinguish tap from drag so a tap leaves values on screen
+            var touchStartTime = 0;
+            var touchMoved = false;
             wrap.addEventListener('touchstart', function(e) {
                 if (e.touches.length !== 1) return;
+                touchStartTime = Date.now();
+                touchMoved = false;
                 e.preventDefault();
                 var t = e.touches[0];
                 updateTooltip(t.clientX, t.clientY);
             }, { passive: false });
             wrap.addEventListener('touchmove', function(e) {
                 if (e.touches.length !== 1) return;
+                touchMoved = true;
                 e.preventDefault();
                 var t = e.touches[0];
                 updateTooltip(t.clientX, t.clientY);
             }, { passive: false });
-            wrap.addEventListener('touchend', hideTooltip);
+            wrap.addEventListener('touchend', function(e) {
+                var duration = Date.now() - touchStartTime;
+                if (touchMoved || duration > 300) { hideTooltip(); }
+            });
+            wrap.addEventListener('touchcancel', hideTooltip);
         }
 
         // Range pill toggle
