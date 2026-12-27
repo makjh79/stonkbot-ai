@@ -3361,7 +3361,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
         "components.primary_trend.composite_score (Primary Trend), "
         "components.internal_breadth.overall_score (Internal Breadth), "
         "components.vol_credit.score (Volatility & Credit), "
-        "components.options_fear.score (Options Sentiment), and "
+        "lenses.options_sentiment.score (Options Sentiment), and "
         "components.fundamentals_score (Fundamentals). "
         "DO NOT refer to old legacy lenses such as 'Trend & Stress' or 'Market Breadth'."
     )
@@ -3729,6 +3729,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "signal": signal_label,
             "trend_regime": trend_regime,
             "components": components_dict,
+            "lenses": lenses,
             "rule_based_brief": market_brief,
         },
         default=str,

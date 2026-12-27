@@ -441,9 +441,12 @@
                 var hist = etfHistory[sym] || [];
                 var rows = hist.filter(function(r) { return r.d >= startDate; });
                 if (!rows.length) return;
-                // Use hardcoded Dec 6 baseline (from market_indices.json) so all lines start Dec 6 together.
+                // For 5D, rebase to the ETF's own Dec 14 close so the line starts at 0%.
+                // For Era, keep using the Dec 6 start_price so all lines start together.
                 var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
-                var base = baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c;
+                var base = range === '5d'
+                    ? rows[0].c
+                    : (baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c);
                 var pts = [];
                 if (baselineEntry && baselineEntry.start_price && rows.length && rows[0].d !== startDate) {
                     pts.push({ date: startDate, pct: 0.0 });
