@@ -683,6 +683,14 @@
                 tooltip.style.top = (clientY - rect.top + 12) + 'px';
                 tooltip.classList.add('visible');
 
+                // Keep tooltip bottom inside the chart card on mobile
+                var tipRect = tooltip.getBoundingClientRect();
+                var wrapRect = wrap.getBoundingClientRect();
+                if (tipRect.height && tipRect.bottom > wrapRect.bottom - 6) {
+                    var overflow = tipRect.bottom - (wrapRect.bottom - 6);
+                    tooltip.style.top = (parseFloat(tooltip.style.top) - overflow) + 'px';
+                }
+
                 var xp = sxFn(idx);
                 cursor.setAttribute('x1', xp.toFixed(1));
                 cursor.setAttribute('x2', xp.toFixed(1));
