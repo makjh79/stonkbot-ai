@@ -7166,6 +7166,14 @@ function updateDashboard(data, marketStatus) {
             }
             container.innerHTML = cardsHtml;
             console.log('Holdings cards updated successfully');
+
+            // Check if we should open a specific holding detail (from holdings-performance.html)
+            const openSym = sessionStorage.getItem('openHoldingDetail');
+            if (openSym) {
+                sessionStorage.removeItem('openHoldingDetail');
+                // Small delay to ensure DOM is ready
+                setTimeout(() => showTradeDetails(openSym), 100);
+            }
         }
 
         // Legacy mini chart generator kept for any code that may still reference it.

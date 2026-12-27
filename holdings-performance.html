@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
-<meta name="cache-buster-20261227-holdings-v2" content="20261227-holdings-v2">
-<script>(function(){var v='20261227-holdings-v2';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<meta name="cache-buster-20261227-holdings-v3" content="20261227-holdings-v3">
+<script>(function(){var v='20261227-holdings-v3';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
 <title>StonkBOT.AI | Holdings Performance</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -218,7 +218,7 @@ body{padding:0.7rem}
 <!-- Section 6: Already Sold -->
 <div class="section-card">
 <div class="section-eyebrow">Already sold &middot; Realized profit and loss</div>
-<div class="section-hint" id="soldHint">Names the bot has fully sold. These figures are calculated from the public trade log.</div>
+<div class="section-hint" id="soldHint">Names the bot has fully sold, from Dec 7 to Dec 24. These figures are calculated from the public trade log. Realized total across all sells, including trims of names still held, is +$2,573.87.</div>
 <div id="soldBars"></div>
 <div class="section-note" id="soldNote"></div>
 </div>
@@ -237,12 +237,25 @@ For informational purposes only &middot; Not financial advice &middot; AI commen
 const DATA_BASE = window.location.hostname === 'localhost' ? '' : '/dm_paper';
 
 function fmt$(n){
-var s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+var s='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 return n>=0?'+'+s:'−'+s; // using Unicode minus sign U+2212
 }
-function fmtPct(n){return (n>=0?'+':'')+n.toFixed(2)+'%';}
-function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});}
-function etDateStr(iso){return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});}
+function fmtPct(n){return (n>=0?'+':'−')+Math.abs(n).toFixed(2)+'%';}
+function fmtDate(d){
+if(d && typeof d === 'string' && d.match(/^\d{4}-\d{2}-\d{2}$/)){
+const [y,m,day]=d.split('-');
+return new Date(y,parseInt(m)-1,day).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
+}
+function etDateStr(iso){
+// Handle date-only strings (e.g. '2026-12-24') without timezone conversion
+if(iso && typeof iso === 'string' && iso.match(/^\d{4}-\d{2}-\d{2}$/)){
+const [y,m,d]=iso.split('-');
+return new Date(y,parseInt(m)-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
+}
 
 async function fetchJSON(url){const r=await fetch(url+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return r.json();}
 
@@ -260,7 +273,7 @@ fetchJSON('/pnl_attribution.json')
 portfolioData=pd;tradesLog=tl;companyNames=cn;marketStatus=ms;pnlAttr=pa;
 
 // Try overlay
-try{overlayCache=await fetchJSON(DATA_BASE+'/sleeve_overlay.json');}catch(e){overlayCache={prices:{}};}
+try{overlayCache=await fetchJSON(DATA_BASE+'/sleeve_live_overlay.json');}catch(e){overlayCache={};}
 
 // Try history for each position
 const syms=(portfolioData.positions||[]).map(p=>p.symbol);
@@ -284,9 +297,22 @@ return heldSince;
 }
 
 function getShortName(sym){
+// Explicit mappings for current holdings
+const explicit={
+DELL:'Dell Technologies',
+FTNT:'Fortinet',
+BE:'Bloom Energy',
+MRNA:'Moderna',
+PANW:'Palo Alto Networks',
+AMCR:'Amcor',
+DD:'DuPont',
+OKTA:'Okta',
+MU:'Micron Technology',
+SHY:'1-3 Year Treasury ETF'
+};
+if(explicit[sym])return explicit[sym];
 const full=companyNames[sym]||'';
 if(!full)return sym;
-// Shorten common suffixes
 return full.replace(/,\s*Inc\.?$/i,'').replace(/\s+Inc\.?$/i,'').replace(/\s+Corporation$/i,'').replace(/\s+Corp\.?$/i,'').replace(/\s+Limited$/i,'').replace(/\s+Ltd\.?$/i,'').replace(/\s+Company$/i,'').replace(/\s+Co\.?$/i,'').replace(/\s+Holdings?$/i,'').replace(/\s+Group$/i,'').replace(/\s+PLC$/i,'').replace(/\s+AG$/i,'').replace(/\s+NV$/i,'').replace(/\s+SA$/i,'').replace(/\s+LLC$/i,'').trim();
 }
 
@@ -396,14 +422,14 @@ grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Open P/L</
 
 // Card 2: Since entry
 let sinceSub2='';
-if(shy){sinceSub2=`SHY, the anchor, is ${fmtPct(shy.unrealized_plpc||0)}`;}
+if(shy){sinceSub2=`SHY, the anchor, is ${fmtPct((shy.unrealized_plpc||0)*100)}`;}
 const sinceText=totalStocks?upCount+' up · '+downCount+' down':'--';
 grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Since entry</div><div class="summary-value ${upCount>=downCount?'green':'red'}">${sinceText}</div><div class="summary-sub">${totalStocks?`Of ${totalStocks} stock holdings${shy?'. '+sinceSub2:'.'}`:'No stock holdings'}</div></div>`;
 
 // Card 3: Best stock
 if(bestStock){
 const hs=getHeldSince(bestStock.symbol);
-grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value green">${bestStock.symbol} ${fmtPct((bestStock.unrealized_plpc||0))}</div><div class="summary-sub">${fmt$(bestStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value green">${bestStock.symbol} ${fmtPct((bestStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(bestStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
 }else{
 grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
 }
@@ -411,7 +437,7 @@ grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock
 // Card 4: Worst stock
 if(worstStock){
 const hs=getHeldSince(worstStock.symbol);
-grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value red">${worstStock.symbol} ${fmtPct((worstStock.unrealized_plpc||0))}</div><div class="summary-sub">${fmt$(worstStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value red">${worstStock.symbol} ${fmtPct((worstStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(worstStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
 }else{
 grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
 }
@@ -436,20 +462,20 @@ const wlPair=document.getElementById('wlPair');
 if(best){
 const hs=getHeldSince(best.symbol);
 const rank=getRank(best.symbol);
-wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol">${best.symbol}</div><div class="wl-pct green">${fmtPct((best.unrealized_plpc||0))}</div><div class="wl-detail">${getShortName(best.symbol)} &middot; ${fmt$(best.unrealized_pl||0)} &middot; ${((best.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol">${best.symbol}</div><div class="wl-pct green">${fmtPct((best.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(best.symbol)} &middot; ${fmt$(best.unrealized_pl||0)} &middot; ${((best.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
 } else {wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">No stock positions</div>`;}
 
 if(worst&&worst.symbol!==best.symbol){
 const hs=getHeldSince(worst.symbol);
 const rank=getRank(worst.symbol);
-wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol">${worst.symbol}</div><div class="wl-pct red">${fmtPct((worst.unrealized_plpc||0))}</div><div class="wl-detail">${getShortName(worst.symbol)} &middot; ${fmt$(worst.unrealized_pl||0)} &middot; ${((worst.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol">${worst.symbol}</div><div class="wl-pct red">${fmtPct((worst.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(worst.symbol)} &middot; ${fmt$(worst.unrealized_pl||0)} &middot; ${((worst.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
 } else if(sortedStocks.length===1){wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Only one stock position</div>`;}
 
 // Diverging bars
 const maxPct=Math.max(...sortedStocks.map(s=>Math.abs((s.unrealized_plpc||0))),0.01);
 let dbarHTML='';
 sortedStocks.forEach(s=>{
-const pct=(s.unrealized_plpc||0);
+const pct=(s.unrealized_plpc||0)*100;
 const w=Math.abs(pct)/maxPct*50;
 const isPos=pct>=0;
 dbarHTML+=`<div class="dbar-row"><div class="dbar-label"><span class="dbar-sym">${s.symbol}</span><span class="dbar-co">${getShortName(s.symbol)}</span></div><div class="dbar-track"><div class="dbar-fill ${isPos?'green':'red'}" style="${isPos?'left:50%;width:'+w+'%':'right:50%;width:'+w+'%;left:auto'}"></div></div><div class="dbar-pct ${isPos?'green':'red'}">${fmtPct(pct)}</div><div class="dbar-pl">${fmt$(s.unrealized_pl||0)}</div></div>`;
@@ -457,7 +483,7 @@ dbarHTML+=`<div class="dbar-row"><div class="dbar-label"><span class="dbar-sym">
 
 // SHY divider and row
 if(shy){
-const shyPct=(shy.unrealized_plpc||0);
+const shyPct=(shy.unrealized_plpc||0)*100;
 const shyW=Math.abs(shyPct)/maxPct*50;
 dbarHTML+=`<div class="dbar-divider"></div><div class="dbar-row"><div class="dbar-label"><span class="dbar-sym">SHY</span><span class="dbar-co">${getShortName('SHY')}</span></div><div class="dbar-track"><div class="dbar-fill ${shyPct>=0?'green':'red'}" style="left:50%;width:${shyW}%"></div></div><div class="dbar-pct ${shyPct>=0?'green':'red'}">${fmtPct(shyPct)}</div><div class="dbar-pl">${fmt$(shy.unrealized_pl||0)}</div></div>`;
 }
@@ -469,7 +495,7 @@ let divNote='SHY is the defensive anchor, not one of the stock picks, so it sits
 if(downStocks.length>1){
 const others=downStocks.filter(s=>s.symbol!==worst.symbol);
 if(others.length){
-divNote+=' '+others.map(s=>s.symbol+' is the other position in the red, at '+fmtPct((s.unrealized_plpc||0))).join('; ')+'.';
+divNote+=' '+others.map(s=>s.symbol+' is the other position in the red, at '+fmtPct((s.unrealized_plpc||0)*100)).join('; ')+'.';
 }
 } else if(downStocks.length===1){
 divNote+=' Only '+downStocks[0].symbol+' is in the red.';
@@ -485,13 +511,13 @@ stockDollarSorted.forEach(p=>{
 const pl=p.unrealized_pl||0;
 const w=(Math.abs(pl)/maxDollar)*100;
 const isPos=pl>=0;
-dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0))}</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
+dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
 });
 // SHY divider
 if(shy){
 const pl=shy.unrealized_pl||0;
 const w=(Math.abs(pl)/maxDollar)*100;
-dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0))}</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
+dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
 }
 document.getElementById('dollarBars').innerHTML=dolHTML;
 
@@ -518,13 +544,13 @@ everySorted.forEach(p=>{
 const hs=getHeldSince(p.symbol);
 const session=getSessionMove(p.symbol);
 const rank=getRank(p.symbol);
-tbodyHTML+=`<tr onclick="viewDetail('${p.symbol}')"><td><span class="hp-sym">${p.symbol}</span><span class="hp-co">${getShortName(p.symbol)}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(p.avg_entry||0).toFixed(2)}</td><td>$${(p.current||0).toFixed(2)}</td><td class="${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((p.unrealized_plpc||0))}</td><td class="${(p.unrealized_pl||0)>=0?'green':'red'}">${fmt$(p.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((p.market_value||0)/pv*100).toFixed(1)}%</td><td>${rank!=null?rank:'&mdash;'}</td></tr>`;
+tbodyHTML+=`<tr onclick="viewDetail('${p.symbol}')"><td><span class="hp-sym">${p.symbol}</span><span class="hp-co">${getShortName(p.symbol)}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(p.avg_entry||0).toFixed(2)}</td><td>$${(p.current||0).toFixed(2)}</td><td class="${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((p.unrealized_plpc||0)*100)}</td><td class="${(p.unrealized_pl||0)>=0?'green':'red'}">${fmt$(p.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((p.market_value||0)/pv*100).toFixed(1)}%</td><td>${rank!=null?rank:'&mdash;'}</td></tr>`;
 });
 // SHY row
 if(shy){
 const hs=getHeldSince(shy.symbol);
 const session=getSessionMove(shy.symbol);
-tbodyHTML+=`<tr onclick="viewDetail('SHY')"><td><span class="hp-sym">SHY</span><span class="hp-co">${getShortName('SHY')}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(shy.avg_entry||0).toFixed(2)}</td><td>$${(shy.current||0).toFixed(2)}</td><td class="${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((shy.unrealized_plpc||0))}</td><td class="${(shy.unrealized_pl||0)>=0?'green':'red'}">${fmt$(shy.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((shy.market_value||0)/pv*100).toFixed(1)}%</td><td>&mdash;</td></tr>`;
+tbodyHTML+=`<tr onclick="viewDetail('SHY')"><td><span class="hp-sym">SHY</span><span class="hp-co">${getShortName('SHY')}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(shy.avg_entry||0).toFixed(2)}</td><td>$${(shy.current||0).toFixed(2)}</td><td class="${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((shy.unrealized_plpc||0)*100)}</td><td class="${(shy.unrealized_pl||0)>=0?'green':'red'}">${fmt$(shy.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((shy.market_value||0)/pv*100).toFixed(1)}%</td><td>&mdash;</td></tr>`;
 }
 // Cash row
 tbodyHTML+=`<tr><td><span class="hp-sym">CASH</span><span class="hp-co">US Dollar &middot; settled cash</span></td><td>&mdash;</td><td>&mdash;</td><td>$${Math.round(cash).toLocaleString('en-US')}</td><td class="muted">&mdash;</td><td class="muted">&mdash;</td><td class="muted">&mdash;</td><td>${(cash/pv*100).toFixed(1)}%</td><td>&mdash;</td></tr>`;
@@ -536,12 +562,12 @@ everySorted.forEach(p=>{
 const hs=getHeldSince(p.symbol);
 const session=getSessionMove(p.symbol);
 const rank=getRank(p.symbol);
-mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('${p.symbol}')"><div class="hc-head"><div><div class="hc-sym">${p.symbol}</div><div style="font-size:0.6rem;color:var(--muted);">${getShortName(p.symbol)}</div></div><div class="hc-pct ${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct(p.unrealized_plpc||0)}</div></div><div class="hc-body"><strong>$ P/L:</strong> ${fmt$(p.unrealized_pl||0)} &middot; <strong>Session:</strong> ${session!=null?fmtPct(session):'--'}<br><strong>Avg entry:</strong> $${(p.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(p.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((p.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">${fmtQty(p.qty||0)} shares &middot; $${Math.round(p.market_value||0).toLocaleString('en-US')} market value${rank!=null?' &middot; rank '+rank:''}</div></div>`;
+mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('${p.symbol}')"><div class="hc-head"><div><div class="hc-sym">${p.symbol}</div><div style="font-size:0.6rem;color:var(--muted);">${getShortName(p.symbol)}</div></div><div class="hc-pct ${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((p.unrealized_plpc||0)*100)}</div></div><div class="hc-body"><strong>$ P/L:</strong> ${fmt$(p.unrealized_pl||0)} &middot; <strong>Session:</strong> ${session!=null?fmtPct(session):'--'}<br><strong>Avg entry:</strong> $${(p.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(p.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((p.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">${fmtQty(p.qty||0)} shares &middot; $${Math.round(p.market_value||0).toLocaleString('en-US')} market value${rank!=null?' &middot; rank '+rank:''}</div></div>`;
 });
 if(shy){
 const hs=getHeldSince(shy.symbol);
 const session=getSessionMove(shy.symbol);
-mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('SHY')"><div class="hc-head"><div><div class="hc-sym">SHY</div><div style="font-size:0.6rem;color:var(--muted);">${getShortName('SHY')}</div></div><div class="hc-pct ${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct(shy.unrealized_plpc||0)}</div></div><div class="hc-body"><strong>$ P/L:</strong> ${fmt$(shy.unrealized_pl||0)} &middot; <strong>Session:</strong> ${session!=null?fmtPct(session):'--'}<br><strong>Avg entry:</strong> $${(shy.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(shy.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((shy.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">$${Math.round(shy.market_value||0).toLocaleString('en-US')} market value &middot; defensive anchor</div></div>`;
+mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('SHY')"><div class="hc-head"><div><div class="hc-sym">SHY</div><div style="font-size:0.6rem;color:var(--muted);">${getShortName('SHY')}</div></div><div class="hc-pct ${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((shy.unrealized_plpc||0)*100)}</div></div><div class="hc-body"><strong>$ P/L:</strong> ${fmt$(shy.unrealized_pl||0)} &middot; <strong>Session:</strong> ${session!=null?fmtPct(session):'--'}<br><strong>Avg entry:</strong> $${(shy.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(shy.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((shy.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">$${Math.round(shy.market_value||0).toLocaleString('en-US')} market value &middot; defensive anchor</div></div>`;
 }
 mobileHTML+=`<div class="holding-card-mobile"><div class="hc-head"><div><div class="hc-sym">CASH</div></div></div><div class="hc-body"><strong>Cash:</strong> $${Math.round(cash).toLocaleString('en-US')}<br><strong>Weight:</strong> ${(cash/pv*100).toFixed(1)}% of the account</div></div>`;
 document.getElementById('everyMobile').innerHTML=mobileHTML;
@@ -557,20 +583,13 @@ soldHTML+=`<div class="real-row"><div class="real-name">${s.symbol}</div><div cl
 });
 document.getElementById('soldBars').innerHTML=soldHTML||'<div class="loading">No fully sold positions yet.</div>';
 
-const pnlFirst=pnlAttr&&pnlAttr.summary?pnlAttr.summary.first_trade_date:'';
-const pnlLast=pnlAttr&&pnlAttr.summary?pnlAttr.summary.last_trade_date:'';
-let soldNote='';
-if(fullySold.length){
-const fDate=pnlFirst?etDateStr(pnlFirst):'';
-const lDate=pnlLast?etDateStr(pnlLast):'';
-soldNote=`Names the bot has fully sold, from ${fDate||'--'} to ${lDate||'--'}. These figures are calculated from the public trade log. Realized total across all sells, including trims of names still held, is ${fmt$(totalRealized)}.`;
+// Only show trim note in soldNote; the static hint above the bars already has the main text
+let trimNote='';
 if(stillHeldTrims.length){
-soldNote+='<br><br>Still-held names also have realized results from earlier trims, kept out of this list so a trim is not read as a closed position: ';
-soldNote+=stillHeldTrims.map(t=>t.symbol+' '+fmt$(t.pl)).join(', ')+'.';
+trimNote='Still-held names also have realized results from earlier trims, kept out of this list so a trim is not read as a closed position: ';
+trimNote+=stillHeldTrims.map(t=>t.symbol+' '+fmt$(t.pl)).join(', ')+'.';
 }
-}
-document.getElementById('soldNote').innerHTML=soldNote;
-document.getElementById('soldHint').textContent=soldNote?'':soldNote;
+document.getElementById('soldNote').innerHTML=trimNote;
 }
 
 function fmtQty(n){
@@ -581,8 +600,9 @@ return n.toFixed(n%1===0?0:2);
 }
 
 window.viewDetail=function(sym){
-// Open homepage and scroll to holdings tab detail
-window.location.href='index.html?openHolding='+encodeURIComponent(sym)+'#holdings';
+// Save target symbol and navigate to homepage holdings tab
+sessionStorage.setItem('openHoldingDetail',sym);
+window.location.href='index.html#holdings';
 };
 
 loadAll();
