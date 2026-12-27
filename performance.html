@@ -552,20 +552,39 @@
                 }
             });
 
-            // X labels
+            // X labels — two-pass: collect candidates, ensure last date, avoid overlap
             var step = Math.max(1, Math.floor(allDates.length / labelDivisor));
+            var labels = [];
             for (var xi = 0; xi < allDates.length; xi += step) {
                 var d = allDates[xi];
                 var dp = d.split('-');
                 var label = 'Dec ' + parseInt(dp[2], 10);
                 var xp = sx(xi);
-                var isLast = (xi + step >= allDates.length);
                 var isFirst = (xi === 0);
-                var anchor = isLast ? 'end' : (isFirst ? 'start' : 'middle');
-                var xPos = isLast ? Math.min(xp, W - pad.right - 2) : (isFirst ? Math.max(xp, pad.left + 2) : xp);
-                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="' + xAxisFS + '" text-anchor="' + anchor + '">' + label + '</text>');
-                svgParts.push('<line x1="' + xp.toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + xp.toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
+                var anchor = isFirst ? 'start' : 'middle';
+                var xPos = isFirst ? Math.max(xp, pad.left + 2) : xp;
+                labels.push({ idx: xi, label: label, x: xPos, anchor: anchor });
             }
+            // Always include the last date; if it overlaps the rightmost candidate, drop that candidate
+            var lastIdx = allDates.length - 1;
+            var hasLast = labels.some(function(l) { return l.idx === lastIdx; });
+            if (!hasLast) {
+                var d = allDates[lastIdx];
+                var dp = d.split('-');
+                var label = 'Dec ' + parseInt(dp[2], 10);
+                var xp = sx(lastIdx);
+                var xPos = Math.min(xp, W - pad.right - 2);
+                if (labels.length) {
+                    var prev = labels[labels.length - 1];
+                    var minGap = isMobile ? 55 : 40; // SVG-coordinate gap threshold
+                    if (xPos - prev.x < minGap) { labels.pop(); }
+                }
+                labels.push({ idx: lastIdx, label: label, x: xPos, anchor: 'end' });
+            }
+            labels.forEach(function(lbl) {
+                svgParts.push('<text x="' + lbl.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="' + xAxisFS + '" text-anchor="' + lbl.anchor + '">' + lbl.label + '</text>');
+                svgParts.push('<line x1="' + sx(lbl.idx).toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + sx(lbl.idx).toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
+            });
 
             svg.innerHTML = svgParts.join('');
 
