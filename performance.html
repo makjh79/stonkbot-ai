@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261227-performance-chart-v36';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-performance-chart-v37';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -441,13 +441,20 @@
                 var hist = etfHistory[sym] || [];
                 var rows = hist.filter(function(r) { return r.d >= startDate; });
                 if (!rows.length) return;
-                var base = rows[0].c;
-                seriesMap[sym] = rows.map(function(r) {
-                    return { date: r.d, pct: ((r.c / base) - 1) * 100 };
-                });
-                // Merge dates
+                // Use hardcoded Dec 6 baseline (from market_indices.json) so all lines start Dec 6 together.
+                var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
+                var base = baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c;
+                var pts = [];
+                if (baselineEntry && baselineEntry.start_price && rows.length && rows[0].d !== startDate) {
+                    pts.push({ date: startDate, pct: 0.0 });
+                }
                 rows.forEach(function(r) {
-                    if (allDates.indexOf(r.d) === -1) allDates.push(r.d);
+                    pts.push({ date: r.d, pct: ((r.c / base) - 1) * 100 });
+                });
+                seriesMap[sym] = pts;
+                // Merge dates
+                pts.forEach(function(p) {
+                    if (allDates.indexOf(p.date) === -1) allDates.push(p.date);
                 });
             });
 
