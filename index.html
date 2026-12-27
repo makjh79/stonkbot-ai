@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261227-hero-chart-v140';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-hero-chart-v141';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4536,6 +4536,7 @@ async function loadSleevePerformance() {
     const fmtRet = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
     const setColor = (id, v) => { const el = document.getElementById(id); if (el) el.style.color = v >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'; };
     try {
+        let equity, botRet, spRet = null;
         const [stateRes, sigRes, eqRes, idxHistRes, miRes, execRes] = await Promise.all([
             fetch('dm_paper/sleeve_state.json?v=' + Date.now()).catch(() => null),
             fetch('dm_paper/sleeve_rebalance_signal.json?v=' + Date.now()).catch(() => null),
@@ -4546,7 +4547,7 @@ async function loadSleevePerformance() {
         ]);
         if (stateRes && stateRes.ok) {
             const s = await stateRes.json();
-            let equity = s.equity || 0;
+            equity = s.equity || 0;
             try {
                 const lqRes = await fetch('live_quotes.json?t=' + Date.now());
                 if (lqRes.ok) {
@@ -4556,7 +4557,7 @@ async function loadSleevePerformance() {
                 }
             } catch (e) {}
             const start = s.era_baseline || SLEEVE_ERA_BASELINE;
-            const botRet = ((equity - start) / start) * 100;
+            botRet = ((equity - start) / start) * 100;
             setT('sleeve-ret', fmtRet(botRet));
             setColor('sleeve-ret', botRet);
             const last = s.last_date || '—';
@@ -4636,7 +4637,7 @@ async function loadSleevePerformance() {
             }
         }
 
-        let spRet = null;
+        spRet = null;
         try {
             const lqRes = await fetch('live_quotes.json?t=' + Date.now());
             if (lqRes.ok) {
