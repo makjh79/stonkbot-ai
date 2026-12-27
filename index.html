@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261227-highlights-cards-v147';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-grok-larger-text-v148';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4016,7 +4016,7 @@
                 @media (max-width:640px){.bulletin-card{grid-template-columns:1fr;}}
 
                 /* Card */
-                .bulletin-row{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.85rem;text-decoration:none;transition:background .15s ease,border-color .15s ease;color:inherit;display:flex;flex-direction:column;}
+                .bulletin-row{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.85rem;text-decoration:none;transition:background .15s ease,border-color .15s ease;color:inherit;display:flex;flex-direction:column;text-align:left;}
                 .bulletin-row:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.10);}
                 .bulletin-row:hover .bulletin-hint{opacity:1 !important;}
 
@@ -4030,22 +4030,22 @@
                 .bulletin-icon-purple{background:rgba(167,139,250,0.15);color:#a78bfa;}
 
                 .bulletin-title-row{flex:1;display:flex;align-items:center;justify-content:space-between;}
-                .bulletin-title{font-size:0.72rem;font-weight:600;color:var(--text-primary);letter-spacing:0.01em;line-height:1.3;}
+                .bulletin-title{font-size:0.85rem;font-weight:700;color:var(--text-primary);letter-spacing:0.01em;line-height:1.3;}
                 .bulletin-arrow{font-size:0.75rem;color:var(--text-muted);flex-shrink:0;margin-left:0.3rem;}
 
-                .bulletin-subtitle{font-size:0.66rem;font-weight:500;color:#9aa3b8;margin-bottom:0.3rem;line-height:1.3;}
+                .bulletin-subtitle{font-size:0.75rem;font-weight:500;color:#8b92a8;margin-bottom:0.35rem;line-height:1.3;}
 
                 /* Big figure */
-                .bulletin-figure{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;line-height:1.25;margin-bottom:0.3rem;letter-spacing:-0.02em;min-height:1.5rem;}
-                .bulletin-figure .up-num{color:var(--accent-green);font-weight:700;}
-                .bulletin-figure .down-num{color:var(--accent-red);font-weight:700;}
+                .bulletin-figure{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:800;line-height:1.25;margin-bottom:0.35rem;letter-spacing:-0.02em;min-height:1.5rem;}
+                .bulletin-figure .up-num{color:var(--accent-green);font-weight:800;}
+                .bulletin-figure .down-num{color:var(--accent-red);font-weight:800;}
                 .bulletin-figure .dim{color:var(--text-muted);font-weight:500;}
                 .bulletin-figure .amber{color:#f59e0b;}
                 .bulletin-figure .purple{color:#a78bfa;}
                 .bulletin-figure .cyan{color:#06b6d4;}
 
                 /* Supporting line */
-                .bulletin-line{font-size:0.72rem;color:var(--text-secondary);line-height:1.5;}
+                .bulletin-line{font-size:0.90rem;color:var(--text-secondary);line-height:1.55;letter-spacing:-0.01em;margin:0;}
                 .bulletin-line b{color:var(--text-primary);font-weight:500;}
                 .bulletin-line .up-num{color:var(--accent-green);font-weight:600;}
                 .bulletin-line .down-num{color:var(--accent-red);font-weight:600;}
@@ -4058,8 +4058,8 @@
                 .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.5rem;margin-top:0.9rem;}
 
                 @media (max-width:480px){
-                    .bulletin-figure{font-size:1.05rem;}
-                    .bulletin-line{font-size:0.68rem;}
+                    .bulletin-figure{font-size:1.20rem;}
+                    .bulletin-line{font-size:0.82rem;}
                 }
             </style>
             <div class="highlights-wrap">
@@ -5943,7 +5943,7 @@ async function loadPnlAttribution() {
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
                     document.getElementById('trade-bulletin-subtitle').textContent = subtitle;
                     document.getElementById('trade-bulletin-body').textContent = body;
-                    document.getElementById('trade-bulletin-figure').innerHTML = '<span style="color:var(--text-muted)">No trades yet</span>';
+                    document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
                     link.style.display = 'flex';
                     return;
                 }
