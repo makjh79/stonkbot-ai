@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="-1">
+<meta name="cache-buster-20261227-holdings-v1" content="20261227-holdings-v1">
+<script>(function(){var v='20261227-holdings-v1';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<title>StonkBOT.AI | Holdings Performance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0a0a0a; --card:#141414; --border:rgba(255,255,255,0.08); --text:#f5f5f5; --muted:#9ca3af; --green:#10b981; --red:#ef4444; --cyan:#06b6d4; --cyan-bright:#00d9ff; --anchor:#8b92a8; --cash:#2c3144; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);padding:1rem;min-height:100vh;line-height:1.5}
+.container{max-width:900px;margin:0 auto;position:relative}
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1200px 600px at 20% -5%,rgba(0,217,255,.10),transparent 60%),radial-gradient(1200px 600px at 90% 5%,rgba(181,107,255,.07),transparent 60%),radial-gradient(1000px 500px at 70% 110%,rgba(34,212,124,.07),transparent 60%);opacity:.7}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.35}
+.hero{text-align:center;margin:0 0 0.75rem;position:relative}
+.hero-glow{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(120%,680px);height:220px;background:radial-gradient(ellipse at 50% 0%,rgba(0,217,255,.12),transparent 70%);pointer-events:none;z-index:-1}
+.hero-kicker{color:var(--cyan);font-size:0.58rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:0.7rem}
+.hero-title{font-size:clamp(1.55rem,5.5vw,2.2rem);font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin-bottom:0.35rem}
+.hero-subtitle{font-size:0.72rem;color:var(--muted);line-height:1.5;max-width:520px;margin:0 auto}
+.site-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem}
+.logo{font-size:1.15rem;font-weight:800;letter-spacing:-0.02em;color:#fff;cursor:pointer}
+.logo span{color:#00d1ff}
+.back-link{color:var(--muted);text-decoration:none;font-size:0.7rem;font-weight:600;padding:0.35rem 0.65rem;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);border-radius:8px}
+.back-link:hover{color:#fff;border-color:rgba(255,255,255,0.22)}
+.status-line{font-size:0.65rem;color:var(--muted);text-align:center;margin-bottom:1rem}
+
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.65rem;margin-bottom:1rem}
+.summary-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0.85rem 0.75rem;text-align:left}
+.summary-label{font-size:0.58rem;color:#9ca3af;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:0.3rem;font-weight:700}
+.summary-value{font-size:1.25rem;font-weight:800;margin-bottom:0.2rem;font-family:'JetBrains Mono',monospace}
+.summary-sub{font-size:0.62rem;color:var(--muted);line-height:1.4}
+
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;margin-bottom:0.8rem}
+.section-eyebrow{font-size:0.58rem;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem;font-weight:700}
+.section-title{font-size:0.95rem;font-weight:700;margin-bottom:0.15rem}
+.section-hint{font-size:0.62rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.4}
+.section-note{font-size:0.62rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;padding-top:0.5rem;border-top:1px dashed var(--border)}
+
+.green{color:var(--green)} .red{color:var(--red)} .muted{color:var(--muted)}
+
+/* Allocation bar */
+.alloc-bar{height:28px;border-radius:6px;overflow:hidden;display:flex;width:100%;margin:0.5rem 0 0.4rem;background:var(--border)}
+.alloc-seg{height:100%;transition:width .4s ease}
+.alloc-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.3rem}
+.alloc-item{display:flex;align-items:center;gap:0.3rem;font-size:0.62rem;color:var(--muted)}
+.alloc-dot{width:7px;height:7px;border-radius:2px}
+
+/* Winner / Loser highlight cards */
+.wl-pair{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:0.75rem}
+.wl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0.85rem;text-align:left}
+.wl-label{font-size:0.58rem;color:#9ca3af;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:0.3rem;font-weight:700}
+.wl-symbol{font-size:1.1rem;font-weight:800;margin-bottom:0.15rem}
+.wl-pct{font-size:0.9rem;font-weight:700;margin-bottom:0.2rem;font-family:'JetBrains Mono',monospace}
+.wl-detail{font-size:0.6rem;color:var(--muted);line-height:1.5}
+
+/* Diverging bar chart */
+.dbar-row{display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0;font-size:0.72rem;border-bottom:1px solid var(--border)}
+.dbar-row:last-child{border-bottom:none}
+.dbar-label{min-width:110px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar-label .dbar-sym{font-weight:700;display:block;font-size:0.72rem}
+.dbar-label .dbar-co{font-size:0.58rem;color:var(--muted);display:block}
+.dbar-track{flex:1;height:18px;position:relative;background:rgba(255,255,255,0.03);border-radius:3px}
+.dbar-fill{position:absolute;top:0;height:100%;border-radius:3px;transition:all .4s ease}
+.dbar-fill.green{background:var(--green)}
+.dbar-fill.red{background:var(--red)}
+.dbar-pct{width:50px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.72rem}
+.dbar-pl{width:55px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted)}
+.dbar-divider{border-top:1px dashed var(--border);margin:0.3rem 0;padding-top:0.3rem}
+.dbar-note{font-size:0.6rem;color:var(--muted);margin-top:0.3rem;line-height:1.4}
+
+/* Dollar bars */
+.dolbar-row{display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;font-size:0.72rem;border-bottom:1px solid var(--border)}
+.dolbar-row:last-child{border-bottom:none}
+.dolbar-info{min-width:80px;max-width:80px}
+.dolbar-sym{font-weight:700;font-size:0.72rem;display:block}
+.dolbar-pct{font-size:0.58rem;color:var(--muted);display:block}
+.dolbar-track{flex:1;height:18px;background:rgba(255,255,255,0.03);border-radius:3px;position:relative}
+.dolbar-fill{height:100%;border-radius:3px;transition:all .4s ease}
+.dolbar-fill.green{background:var(--green)} .dolbar-fill.red{background:var(--red)}
+.dolbar-val{width:65px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.72rem}
+
+/* Table */
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap::-webkit-scrollbar{height:4px}
+.table-wrap::-webkit-scrollbar-track{background:transparent}
+.table-wrap::-webkit-scrollbar-thumb{background:#2a2d36;border-radius:2px}
+.hp-table{width:100%;border-collapse:collapse;min-width:600px}
+.hp-table th{text-align:right;font-size:0.6rem;color:#9ca3af;padding:0.45rem 0.3rem;border-bottom:1px solid var(--border);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.hp-table th:first-child{text-align:left}
+.hp-table td{text-align:right;padding:0.45rem 0.3rem;font-size:0.78rem;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace}
+.hp-table td:first-child{text-align:left;font-family:inherit}
+.hp-table td:first-child .hp-sym{font-weight:700;font-size:0.78rem;display:block}
+.hp-table td:first-child .hp-co{font-size:0.58rem;color:var(--muted);display:block}
+.hp-table tr:nth-child(even){background:rgba(255,255,255,0.02)}
+.hp-table tr:last-child td{border-bottom:none}
+.hp-table tr{cursor:pointer}
+.hp-table tr:hover{background:rgba(255,255,255,0.04)}
+
+/* Mobile cards */
+.holding-card-mobile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0.85rem;margin-bottom:0.55rem}
+.hc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.4rem}
+.hc-sym{font-weight:700;font-size:0.95rem}
+.hc-pct{font-weight:800;font-size:1rem;font-family:'JetBrains Mono',monospace}
+.hc-body{font-size:0.65rem;color:var(--muted);line-height:1.6}
+.hc-body strong{color:var(--text);font-weight:600}
+.hc-footer{font-size:0.58rem;color:var(--muted);margin-top:0.4rem;padding-top:0.4rem;border-top:1px solid var(--border)}
+
+/* Realized bars */
+.real-row{display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;font-size:0.72rem;border-bottom:1px solid var(--border)}
+.real-row:last-child{border-bottom:none}
+.real-name{min-width:90px;max-width:90px;font-weight:700;font-size:0.72rem}
+.real-track{flex:1;height:18px;background:rgba(255,255,255,0.03);border-radius:3px;position:relative}
+.real-fill{height:100%;border-radius:3px;transition:all .4s ease}
+.real-val{width:70px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.72rem}
+
+footer{max-width:680px;margin:1.5rem auto 0;padding:0.75rem 0.5rem 0;border-top:1px solid var(--border);text-align:center;color:#9ca3af;font-size:0.65rem;line-height:1.5}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.14)}
+
+.loading{font-size:0.7rem;color:var(--muted);padding:2rem 1rem;text-align:center}
+.error-msg{font-size:0.65rem;color:var(--red);padding:1rem;text-align:center;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px}
+
+@media (max-width:720px){
+body{padding:0.7rem}
+.site-header{margin-bottom:0.9rem}
+.summary-grid{grid-template-columns:1fr 1fr;gap:0.5rem}
+.summary-card{padding:0.7rem}
+.summary-value{font-size:1.05rem}
+.wl-pair{grid-template-columns:1fr;gap:0.5rem}
+.dbar-label .dbar-co{display:none}
+.dbar-label{min-width:60px;max-width:60px}
+.dbar-pct{width:40px;font-size:0.65rem}
+.dbar-pl{width:45px;font-size:0.58rem}
+.dolbar-info{min-width:55px;max-width:55px}
+.dolbar-pct{font-size:0.55rem}
+.dolbar-val{width:55px;font-size:0.65rem}
+.real-name{min-width:55px;max-width:55px;font-size:0.65rem}
+.real-val{width:60px;font-size:0.65rem}
+.hp-table{display:none}
+}
+@media (min-width:721px){
+.mobile-only{display:none}
+}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="grain"></div>
+<div class="container">
+<header class="site-header">
+<div class="logo" onclick="window.location.href='index.html'">Stonk<span>BOT.AI</span></div>
+<a class="back-link" href="index.html">&larr; Dashboard</a>
+</header>
+
+<div class="hero" style="position:relative;">
+<div class="hero-glow"></div>
+<div class="hero-kicker">Holdings</div>
+<h1 class="hero-title">Holdings performance</h1>
+<div class="hero-subtitle">Who is winning and who is losing since the bot bought, and how many dollars each holding has added.</div>
+</div>
+
+<div class="status-line" id="statusLine">Loading data&hellip;</div>
+
+<!-- Section 1: Summary cards -->
+<div class="summary-grid" id="summaryGrid">
+<div class="summary-card"><div class="summary-label">Open P/L</div><div class="summary-value muted">--</div><div class="summary-sub">Loading&hellip;</div></div>
+<div class="summary-card"><div class="summary-label">Since entry</div><div class="summary-value muted">--</div><div class="summary-sub">Loading&hellip;</div></div>
+<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value muted">--</div><div class="summary-sub">Loading&hellip;</div></div>
+<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value muted">--</div><div class="summary-sub">Loading&hellip;</div></div>
+</div>
+
+<!-- Section 2: Allocation -->
+<div class="section-card">
+<div class="section-eyebrow" id="allocTitle">Where the $ sits</div>
+<div class="section-hint">Weights are share of the whole account, including cash, same as the Holdings cards.</div>
+<div class="alloc-bar" id="allocBar"><div class="alloc-seg" style="width:0;background:var(--cyan-bright)"></div><div class="alloc-seg" style="width:0;background:var(--anchor)"></div><div class="alloc-seg" style="width:0;background:var(--cash)"></div></div>
+<div class="alloc-legend" id="allocLegend"></div>
+</div>
+
+<!-- Section 3: Winners and Losers -->
+<div class="section-card">
+<div class="section-eyebrow">Winners and losers &middot; Since entry</div>
+<div class="section-hint">Sorted by return since the average entry price. The dollar figure is the unrealized gain or loss on the shares still held.</div>
+<div class="wl-pair" id="wlPair">
+<div class="wl-card"><div class="wl-label">Top winner</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Loading&hellip;</div></div>
+<div class="wl-card"><div class="wl-label">Biggest loser</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Loading&hellip;</div></div>
+</div>
+<div id="divergingBars"></div>
+<div class="dbar-note" id="divergingNote"></div>
+</div>
+
+<!-- Section 4: Dollar Contribution -->
+<div class="section-card">
+<div class="section-eyebrow">Dollar contribution &middot; Open positions</div>
+<div class="section-hint">A large percentage on a small position can move the account less than a smaller percentage on a bigger one. Ranked by dollars, not by percent.</div>
+<div id="dollarBars"></div>
+<div class="section-note" id="dollarNote"></div>
+</div>
+
+<!-- Section 5: Every Holding -->
+<div class="section-card">
+<div class="section-eyebrow">Every holding</div>
+<div class="section-hint" id="everyHint">Since entry is versus average cost. Select a row to open the holding detail.</div>
+<div class="table-wrap">
+<table class="hp-table" id="everyTable">
+<thead><tr><th>Holding</th><th>Held since</th><th>Avg entry</th><th>Price</th><th>Since entry</th><th>$ P/L</th><th id="sessionTh">Session</th><th>Weight</th><th>Rank</th></tr></thead>
+<tbody id="everyTbody"><tr><td colspan="9" class="loading">Loading&hellip;</td></tr></tbody>
+</table>
+</div>
+<div class="mobile-only" id="everyMobile"></div>
+</div>
+
+<!-- Section 6: Already Sold -->
+<div class="section-card">
+<div class="section-eyebrow">Already sold &middot; Realized profit and loss</div>
+<div class="section-hint" id="soldHint">Names the bot has fully sold. These figures are calculated from the public trade log.</div>
+<div id="soldBars"></div>
+<div class="section-note" id="soldNote"></div>
+</div>
+
+<footer>
+For informational purposes only &middot; Not financial advice &middot; AI commentary may be incorrect &middot; Trading involves risk &middot;
+<a href="#" onclick="event.preventDefault();var d=document.getElementById('full-disclaimer');var open=d.style.display==='block';d.style.display=open?'none':'block';this.textContent=open?'Full disclaimer':'Hide disclaimer';return false;">Full disclaimer</a>
+<div id="full-disclaimer" style="display:none;max-width:680px;margin:0.3rem auto 0;">For informational and educational purposes only. Nothing on this site constitutes financial, investment, trading, legal, or tax advice, or a recommendation to buy or sell any security. AI-generated commentary may be incomplete, outdated, or incorrect &mdash; verify independently. Trading involves risk, including possible loss of principal. Past performance is not indicative of future results.</div>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const DATA_BASE = window.location.hostname === 'localhost' ? '' : '/dm_paper';
+
+function fmt$(n){return n>=0?'+'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtPct(n){return (n>=0?'+':'')+n.toFixed(2)+'%';}
+function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});}
+function etDateStr(iso){return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});}
+
+async function fetchJSON(url){const r=await fetch(url+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return r.json();}
+
+let portfolioData=null,tradesLog=null,companyNames={},marketStatus=null,historyCache={},overlayCache={},pnlAttr=null;
+
+async function loadAll(){
+try{
+const [pd,tl,cn,ms,pa]=await Promise.all([
+fetchJSON('/portfolio_data.json'),
+fetchJSON('/trades_log.json'),
+fetchJSON('/company_names.json'),
+fetchJSON('/market_status.json'),
+fetchJSON('/pnl_attribution.json')
+]);
+portfolioData=pd;tradesLog=tl;companyNames=cn;marketStatus=ms;pnlAttr=pa;
+
+// Try overlay
+try{overlayCache=await fetchJSON(DATA_BASE+'/sleeve_overlay.json');}catch(e){overlayCache={prices:{}};}
+
+// Try history for each position
+const syms=(portfolioData.positions||[]).map(p=>p.symbol);
+await Promise.all(syms.map(async s=>{
+try{historyCache[s]=await fetchJSON('/history/'+s+'.json');}catch(e){historyCache[s]=[];}
+}));
+
+render();
+}catch(e){console.error(e);document.getElementById('statusLine').textContent='Error loading data. Refresh to retry.';}
+}
+
+function getHeldSince(symbol){
+const trades=(tradesLog.trades||[]).filter(t=>t.symbol===symbol).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+let qty=0,heldSince=null;
+for(const t of trades){
+const q=t.qty||0;
+if(t.action==='BUY'){if(qty<=0&&q>0)heldSince=t.timestamp;qty+=q;}
+else if(t.action==='SELL'){qty-=q;if(qty<=0){qty=0;heldSince=null;}}
+}
+return heldSince;
+}
+
+function getShortName(sym){
+const full=companyNames[sym]||'';
+if(!full)return sym;
+// Shorten common suffixes
+return full.replace(/,\s*Inc\.?$/i,'').replace(/\s+Inc\.?$/i,'').replace(/\s+Corporation$/i,'').replace(/\s+Corp\.?$/i,'').replace(/\s+Limited$/i,'').replace(/\s+Ltd\.?$/i,'').replace(/\s+Company$/i,'').replace(/\s+Co\.?$/i,'').replace(/\s+Holdings?$/i,'').replace(/\s+Group$/i,'').replace(/\s+PLC$/i,'').replace(/\s+AG$/i,'').replace(/\s+NV$/i,'').replace(/\s+SA$/i,'').replace(/\s+LLC$/i,'').trim();
+}
+
+function getSessionMove(sym){
+const h=historyCache[sym]||[];
+if(h.length<2)return null;
+const latest=h[h.length-1],prev=h[h.length-2];
+if(!latest||!prev||!latest.c||!prev.c)return null;
+return ((latest.c/prev.c)-1)*100;
+}
+
+function getRank(sym){
+if(sym==='SHY')return null;
+const ov=overlayCache||{};
+const prices=ov.prices||{};
+const p=prices[sym];
+if(p&&p.rank!=null)return p.rank;
+return null;
+}
+
+function computeRealized(){
+const trades=(tradesLog.trades||[]).filter(t=>t.symbol&&t.timestamp).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+const state={}; // symbol -> {qty, cost}
+const realized={}; // symbol -> total realized
+const allSells=[];
+for(const t of trades){
+const s=t.symbol;
+if(!state[s])state[s]={qty:0,cost:0};
+const q=t.qty||0;
+const p=t.price||0;
+if(t.action==='BUY'){
+state[s].qty+=q;
+state[s].cost+=q*p;
+}else if(t.action==='SELL'&&q>0){
+const avgCost=state[s].qty>0?state[s].cost/state[s].qty:0;
+const realizedQty=Math.min(q,state[s].qty);
+const pl=realizedQty*(p-avgCost);
+if(!realized[s])realized[s]=0;
+realized[s]+=pl;
+allSells.push({symbol:s,qty:realizedQty,price:p,avgCost:avgCost,pl:pl,timestamp:t.timestamp});
+state[s].qty-=q;
+state[s].cost-=realizedQty*avgCost;
+if(state[s].qty<=0){state[s].qty=0;state[s].cost=0;}
+}
+}
+// Current positions
+const currentSyms=new Set((portfolioData.positions||[]).map(p=>p.symbol));
+const fullySold=[];
+const stillHeldTrims=[];
+for(const s in realized){
+if(!realized[s])continue;
+if(currentSyms.has(s))stillHeldTrims.push({symbol:s,pl:realized[s]});
+else fullySold.push({symbol:s,pl:realized[s]});
+}
+fullySold.sort((a,b)=>b.pl-a.pl);
+stillHeldTrims.sort((a,b)=>b.pl-a.pl);
+const totalRealized=Object.values(realized).reduce((a,b)=>a+b,0);
+return{fullySold,stillHeldTrims,totalRealized};
+}
+
+function render(){
+const positions=portfolioData.positions||[];
+const pv=portfolioData.portfolio_value||0;
+const cash=portfolioData.cash||0;
+const openPl=portfolioData.open_total_pl||0;
+const openPlPct=portfolioData.open_total_pl_pct||0;
+
+const stocks=positions.filter(p=>p.symbol!=='SHY');
+const shy=positions.find(p=>p.symbol==='SHY');
+
+// --- Status line ---
+const isOpen=marketStatus&&marketStatus.is_open;
+const nextOpen=marketStatus&&marketStatus.next_open;
+let statusText='';
+if(isOpen){
+statusText='Market is open &middot; figures are live';
+}else{
+const nextLabel=nextOpen?etDateStr(nextOpen).replace(/\s+/g,' '):'soon';
+const dayName=nextOpen?new Date(nextOpen).toLocaleDateString('en-US',{weekday:'short',timeZone:'America/New_York'}):'Mon';
+statusText='Market closed &middot; reopens '+dayName+' 9:30 AM ET';
+// Add date of figures
+const lastDate=portfolioData.timestamp?etDateStr(portfolioData.timestamp):'';
+if(lastDate)statusText+=' &middot; figures are the '+lastDate+' close';
+}
+document.getElementById('statusLine').innerHTML=statusText;
+
+// --- Section 1: Summary cards ---
+const upCount=stocks.filter(s=>(s.unrealized_plpc||0)>=0).length;
+const downCount=stocks.filter(s=>(s.unrealized_plpc||0)<0).length;
+const totalStocks=stocks.length;
+
+const bestStock=[...stocks].sort((a,b)=>(b.unrealized_plpc||0)-(a.unrealized_plpc||0))[0];
+const worstStock=[...stocks].sort((a,b)=>(a.unrealized_plpc||0)-(b.unrealized_plpc||0))[0];
+
+const grid=document.getElementById('summaryGrid');
+grid.innerHTML='';
+
+// Card 1: Open P/L
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Open P/L</div><div class="summary-value ${openPl>=0?'green':'red'}">${fmt$(openPl)}</div><div class="summary-sub">${fmtPct(openPlPct*100)} on the cost of positions still held</div></div>`;
+
+// Card 2: Since entry
+let sinceSub=totalStocks?`${upCount} up &middot; ${downCount} down`:'--';
+let sinceSub2='';
+if(shy){sinceSub2=`SHY, the anchor, is ${fmtPct((shy.unrealized_plpc||0)*100)}`;}
+if(totalStocks)sinceSub+=`<br>Of ${totalStocks} stock holdings.${shy?` ${sinceSub2}`:''}`;
+else sinceSub='No stock holdings';
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Since entry</div><div class="summary-value ${upCount>=downCount?'green':'red'}">${totalStocks?upCount+' up &middot; '+downCount+' down':'--'}</div><div class="summary-sub">${totalStocks?`Of ${totalStocks} stock holdings${shy?'. '+sinceSub2:'.'}`:'No stock holdings'}</div></div>`;
+
+// Card 3: Best stock
+if(bestStock){
+const hs=getHeldSince(bestStock.symbol);
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value green">${bestStock.symbol} ${fmtPct((bestStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(bestStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+}else{
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
+}
+
+// Card 4: Worst stock
+if(worstStock){
+const hs=getHeldSince(worstStock.symbol);
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value red">${worstStock.symbol} ${fmtPct((worstStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(worstStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+}else{
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
+}
+
+// --- Section 2: Allocation ---
+document.getElementById('allocTitle').textContent=`Where the $${Math.round(pv).toLocaleString('en-US')} sits`;
+const stockAlloc=stocks.reduce((s,p)=>s+(p.market_value||0),0);
+const shyAlloc=shy?(shy.market_value||0):0;
+const cashAlloc=cash;
+const totalAlloc=stockAlloc+shyAlloc+cashAlloc;
+const stockPct=totalAlloc?(stockAlloc/totalAlloc)*100:0;
+const shyPct=totalAlloc?(shyAlloc/totalAlloc)*100:0;
+const cashPct=totalAlloc?(cashAlloc/totalAlloc)*100:0;
+document.getElementById('allocBar').innerHTML=`<div class="alloc-seg" style="width:${stockPct.toFixed(1)}%;background:var(--cyan-bright)"></div><div class="alloc-seg" style="width:${shyPct.toFixed(1)}%;background:var(--anchor)"></div><div class="alloc-seg" style="width:${cashPct.toFixed(1)}%;background:var(--cash)"></div>`;
+document.getElementById('allocLegend').innerHTML=`<div class="alloc-item"><div class="alloc-dot" style="background:var(--cyan-bright)"></div>Stocks ${stockPct.toFixed(1)}% &middot; $${Math.round(stockAlloc).toLocaleString('en-US')}</div><div class="alloc-item"><div class="alloc-dot" style="background:var(--anchor)"></div>SHY anchor ${shyPct.toFixed(1)}% &middot; $${Math.round(shyAlloc).toLocaleString('en-US')}</div><div class="alloc-item"><div class="alloc-dot" style="background:var(--cash)"></div>Cash ${cashPct.toFixed(1)}% &middot; $${Math.round(cashAlloc).toLocaleString('en-US')}</div>`;
+
+// --- Section 3: Winners and Losers ---
+const sortedStocks=[...stocks].sort((a,b)=>(b.unrealized_plpc||0)-(a.unrealized_plpc||0));
+const best=sortedStocks[0];
+const worst=sortedStocks[sortedStocks.length-1];
+const wlPair=document.getElementById('wlPair');
+if(best){
+const hs=getHeldSince(best.symbol);
+const rank=getRank(best.symbol);
+wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol">${best.symbol}</div><div class="wl-pct green">${fmtPct((best.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(best.symbol)} &middot; ${fmt$(best.unrealized_pl||0)} &middot; ${((best.market_value||0)/pv*100).toFixed(1)}% of account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+} else {wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">No stock positions</div>`;}
+
+if(worst&&worst.symbol!==best.symbol){
+const hs=getHeldSince(worst.symbol);
+const rank=getRank(worst.symbol);
+wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol">${worst.symbol}</div><div class="wl-pct red">${fmtPct((worst.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(worst.symbol)} &middot; ${fmt$(worst.unrealized_pl||0)} &middot; ${((worst.market_value||0)/pv*100).toFixed(1)}% of account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+} else if(sortedStocks.length===1){wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Only one stock position</div>`;}
+
+// Diverging bars
+const maxPct=Math.max(...sortedStocks.map(s=>Math.abs((s.unrealized_plpc||0)*100)),0.01);
+let dbarHTML='';
+sortedStocks.forEach(s=>{
+const pct=(s.unrealized_plpc||0)*100;
+const w=Math.abs(pct)/maxPct*50;
+const isPos=pct>=0;
+dbarHTML+=`<div class="dbar-row"><div class="dbar-label"><span class="dbar-sym">${s.symbol}</span><span class="dbar-co">${getShortName(s.symbol)}</span></div><div class="dbar-track"><div class="dbar-fill ${isPos?'green':'red'}" style="${isPos?'left:50%;width:'+w+'%':'right:50%;width:'+w+'%;left:auto'}"></div></div><div class="dbar-pct ${isPos?'green':'red'}">${fmtPct(pct)}</div><div class="dbar-pl">${fmt$(s.unrealized_pl||0)}</div></div>`;
+});
+
+// SHY divider and row
+if(shy){
+const shyPct=(shy.unrealized_plpc||0)*100;
+dbarHTML+=`<div class="dbar-divider"></div><div class="dbar-row"><div class="dbar-label"><span class="dbar-sym">SHY</span><span class="dbar-co">${getShortName('SHY')}</span></div><div class="dbar-track"><div class="dbar-fill green" style="left:0;width:${Math.abs(shyPct)/Math.max(maxPct,Math.abs(shyPct))*100}%"></div></div><div class="dbar-pct ${shyPct>=0?'green':'red'}">${fmtPct(shyPct)}</div><div class="dbar-pl">${fmt$(shy.unrealized_pl||0)}</div></div>`;
+}
+document.getElementById('divergingBars').innerHTML=dbarHTML;
+
+// Diverging note
+const downStocks=sortedStocks.filter(s=>(s.unrealized_plpc||0)<0);
+let divNote='SHY is the defensive anchor, not one of the stock picks, so it sits under the stock list.';
+if(downStocks.length>1){
+const others=downStocks.filter(s=>s.symbol!==worst.symbol);
+if(others.length){
+divNote+=' '+others.map(s=>s.symbol+' is the other position in the red, at '+fmtPct((s.unrealized_plpc||0)*100)).join('; ')+'.';
+}
+} else if(downStocks.length===1){
+divNote+=' Only '+downStocks[0].symbol+' is in the red.';
+}
+document.getElementById('divergingNote').textContent=divNote;
+
+// --- Section 4: Dollar bars ---
+const dollarSorted=[...positions].sort((a,b)=>(b.unrealized_pl||0)-(a.unrealized_pl||0));
+const maxDollar=Math.max(...dollarSorted.map(p=>Math.abs(p.unrealized_pl||0)),0.01);
+let dolHTML='';
+const stockDollarSorted=dollarSorted.filter(p=>p.symbol!=='SHY');
+stockDollarSorted.forEach(p=>{
+const pl=p.unrealized_pl||0;
+const w=(Math.abs(pl)/maxDollar)*100;
+const isPos=pl>=0;
+dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
+});
+// SHY divider
+if(shy){
+const pl=shy.unrealized_pl||0;
+const w=(Math.abs(pl)/maxDollar)*100;
+dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
+}
+document.getElementById('dollarBars').innerHTML=dolHTML;
+
+// Dollar note
+const stockPlSum=stocks.reduce((s,p)=>s+(p.unrealized_pl||0),0);
+const shyPl=shy?(shy.unrealized_pl||0):0;
+document.getElementById('dollarNote').innerHTML=`Stock positions together are ${fmt$(stockPlSum)}. ${shy?'SHY adds '+fmt$(shyPl)+'. ':''}Open P/L on everything still held is ${fmt$(openPl)}.`;
+
+// --- Section 5: Every Holding ---
+// Get latest session date from history or overlay
+let sessionDate='';
+for(const sym in historyCache){const h=historyCache[sym];if(h&&h.length){sessionDate=etDateStr(h[h.length-1].d);break;}}
+document.getElementById('sessionTh').textContent=sessionDate?sessionDate+' session':'Session';
+
+// Desktop table
+const everySorted=[...stocks].sort((a,b)=>(b.unrealized_plpc||0)-(a.unrealized_plpc||0));
+let tbodyHTML='';
+everySorted.forEach(p=>{
+const hs=getHeldSince(p.symbol);
+const session=getSessionMove(p.symbol);
+const rank=getRank(p.symbol);
+tbodyHTML+=`<tr onclick="viewDetail('${p.symbol}')"><td><span class="hp-sym">${p.symbol}</span><span class="hp-co">${getShortName(p.symbol)}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(p.avg_entry||0).toFixed(2)}</td><td>$${(p.current||0).toFixed(2)}</td><td class="${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((p.unrealized_plpc||0)*100)}</td><td class="${(p.unrealized_pl||0)>=0?'green':'red'}">${fmt$(p.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((p.market_value||0)/pv*100).toFixed(1)}%</td><td>${rank!=null?rank:'&mdash;'}</td></tr>`;
+});
+// SHY row
+if(shy){
+const hs=getHeldSince(shy.symbol);
+const session=getSessionMove(shy.symbol);
+tbodyHTML+=`<tr onclick="viewDetail('SHY')"><td><span class="hp-sym">SHY</span><span class="hp-co">${getShortName('SHY')}</span></td><td>${hs?etDateStr(hs):'--'}</td><td>$${(shy.avg_entry||0).toFixed(2)}</td><td>$${(shy.current||0).toFixed(2)}</td><td class="${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((shy.unrealized_plpc||0)*100)}</td><td class="${(shy.unrealized_pl||0)>=0?'green':'red'}">${fmt$(shy.unrealized_pl||0)}</td><td class="${session!=null?(session>=0?'green':'red'):'muted'}">${session!=null?fmtPct(session):'--'}</td><td>${((shy.market_value||0)/pv*100).toFixed(1)}%</td><td>&mdash;</td></tr>`;
+}
+// Cash row
+tbodyHTML+=`<tr><td><span class="hp-sym">CASH</span><span class="hp-co">US Dollar &middot; settled cash</span></td><td>&mdash;</td><td>&mdash;</td><td>$${Math.round(cash).toLocaleString('en-US')}</td><td class="muted">&mdash;</td><td class="muted">&mdash;</td><td class="muted">&mdash;</td><td>${(cash/pv*100).toFixed(1)}%</td><td>&mdash;</td></tr>`;
+document.getElementById('everyTbody').innerHTML=tbodyHTML;
+
+// Mobile cards
+let mobileHTML='';
+everySorted.forEach(p=>{
+const hs=getHeldSince(p.symbol);
+const session=getSessionMove(p.symbol);
+const rank=getRank(p.symbol);
+mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('${p.symbol}')"><div class="hc-head"><div><div class="hc-sym">${p.symbol}</div></div><div class="hc-pct ${(p.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((p.unrealized_plpc||0)*100)}</div></div><div class="hc-body"><strong>Since entry:</strong> ${fmtPct((p.unrealized_plpc||0)*100)} &middot; <strong>$ P/L:</strong> ${fmt$(p.unrealized_pl||0)}<br><strong>Session:</strong> ${session!=null?fmtPct(session):'--'} &middot; <strong>Avg entry:</strong> $${(p.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(p.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((p.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">${fmtQty(p.qty||0)} shares &middot; $${Math.round(p.market_value||0).toLocaleString('en-US')} market value${rank!=null?' &middot; rank '+rank:''}</div></div>`;
+});
+if(shy){
+const hs=getHeldSince(shy.symbol);
+const session=getSessionMove(shy.symbol);
+mobileHTML+=`<div class="holding-card-mobile" onclick="viewDetail('SHY')"><div class="hc-head"><div><div class="hc-sym">SHY</div></div><div class="hc-pct ${(shy.unrealized_plpc||0)>=0?'green':'red'}">${fmtPct((shy.unrealized_plpc||0)*100)}</div></div><div class="hc-body"><strong>Since entry:</strong> ${fmtPct((shy.unrealized_plpc||0)*100)} &middot; <strong>$ P/L:</strong> ${fmt$(shy.unrealized_pl||0)}<br><strong>Session:</strong> ${session!=null?fmtPct(session):'--'} &middot; <strong>Avg entry:</strong> $${(shy.avg_entry||0).toFixed(2)} &middot; <strong>Price:</strong> $${(shy.current||0).toFixed(2)}<br><strong>Weight:</strong> ${((shy.market_value||0)/pv*100).toFixed(1)}% &middot; <strong>Held since:</strong> ${hs?etDateStr(hs):'--'}</div><div class="hc-footer">$${Math.round(shy.market_value||0).toLocaleString('en-US')} market value &middot; defensive anchor</div></div>`;
+}
+mobileHTML+=`<div class="holding-card-mobile"><div class="hc-head"><div><div class="hc-sym">CASH</div></div></div><div class="hc-body"><strong>Cash:</strong> $${Math.round(cash).toLocaleString('en-US')}<br><strong>Weight:</strong> ${(cash/pv*100).toFixed(1)}% of account</div></div>`;
+document.getElementById('everyMobile').innerHTML=mobileHTML;
+
+// --- Section 6: Already Sold ---
+const {fullySold,stillHeldTrims,totalRealized}=computeRealized();
+const maxRealized=Math.max(...fullySold.map(s=>Math.abs(s.pl)),0.01);
+let soldHTML='';
+fullySold.forEach(s=>{
+const w=(Math.abs(s.pl)/maxRealized)*100;
+const isPos=s.pl>=0;
+soldHTML+=`<div class="real-row"><div class="real-name">${s.symbol}</div><div class="real-track"><div class="real-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="real-val ${isPos?'green':'red'}">${fmt$(s.pl)}</div></div>`;
+});
+document.getElementById('soldBars').innerHTML=soldHTML||'<div class="loading">No fully sold positions yet.</div>';
+
+const pnlFirst=pnlAttr&&pnlAttr.summary?pnlAttr.summary.first_trade_date:'';
+const pnlLast=pnlAttr&&pnlAttr.summary?pnlAttr.summary.last_trade_date:'';
+let soldNote='';
+if(fullySold.length){
+const fDate=pnlFirst?etDateStr(pnlFirst):'';
+const lDate=pnlLast?etDateStr(pnlLast):'';
+soldNote=`Names the bot has fully sold, from ${fDate||'--'} to ${lDate||'--'}. These figures are calculated from the public trade log. Realized total across all sells, including trims of names still held, is ${fmt$(totalRealized)}.`;
+if(stillHeldTrims.length){
+soldNote+='<br><br>Still-held names also have realized results from earlier trims, kept out of this list so a trim is not read as a closed position: ';
+soldNote+=stillHeldTrims.map(t=>t.symbol+' '+fmt$(t.pl)).join(', ')+'.';
+}
+}
+document.getElementById('soldNote').innerHTML=soldNote;
+document.getElementById('soldHint').textContent=soldNote?'':soldNote;
+}
+
+function fmtQty(n){
+if(n>=1000000)return(n/1000000).toFixed(1)+'M';
+if(n>=1000)return(n/1000).toFixed(1)+'K';
+return n.toFixed(n%1===0?0:2);
+}
+
+window.viewDetail=function(sym){
+// Link back to homepage holdings tab with symbol
+window.location.href='index.html#holdings?symbol='+encodeURIComponent(sym);
+};
+
+loadAll();
+})();
+</script>
+</body>
+</html>
