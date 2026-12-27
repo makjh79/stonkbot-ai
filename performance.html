@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261227-performance-chart-v33" content="20261227-performance-chart-v33">
-    <script>(function(){var v='20261227-performance-chart-v33';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
+    <script>(function(){var v='20261227-performance-chart-v35';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -198,7 +198,6 @@
             .legend { flex-direction: column; gap: 0.25rem; }
             .legend-item { font-size: 0.62rem; }
             .card-title { margin-bottom: 0.5rem; }
-            .chart-svg { height: 220px; }
             .chart-tooltip { font-size: 0.6rem; min-width: 150px; padding: 0.4rem 0.6rem; }
         }
     </style>
@@ -228,7 +227,7 @@
             </div>
             <div class="legend" id="chartLegend"></div>
             <div class="chart-wrap" id="chartWrap">
-                <svg class="chart-svg" id="perfChartSvg" viewBox="0 0 800 280" preserveAspectRatio="none"></svg>
+                <svg class="chart-svg" id="perfChartSvg" viewBox="0 0 800 280"></svg>
                 <div class="chart-tooltip" id="chartTooltip"></div>
             </div>
         </div>
@@ -383,7 +382,7 @@
                 portfolioHistory = ph;
             }
             etfHistory = {};
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+            ['MTUM', 'SPMO', 'PDP', 'SPY'].forEach(function(sym) {
                 etfHistory[sym] = (idxHist && idxHist.series && idxHist.series[sym]) || [];
                 var liveEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
                 var price = liveEntry && liveEntry.current_price != null ? liveEntry.current_price
@@ -408,7 +407,7 @@
             {key:'BOT', name:'BOT', color:'#06b6d4'},
             {key:'MTUM', name:'MTUM', color:'#f59e0b'},
             {key:'SPMO', name:'SPMO', color:'#a78bfa'},
-            {key:'PDP', name:'PDP', color:'#38bdf8'},
+            {key:'PDP', name:'PDP', color:'#f472b6'},
             {key:'SPY', name:'S&P 500', color:'#9ca3af'}
         ];
 
@@ -442,19 +441,31 @@
                 });
             });
 
-            // SPY with Dec 6 baseline
+            // SPY — rebase to 0% at the start of the selected range
             var spyHist = etfHistory['SPY'] || [];
             var spyRows = spyHist.filter(function(r) { return r.d >= startDate; });
             if (spyRows.length) {
-                var spyData = [{ date: '2026-12-06', pct: 0.0 }];
+                var spyBase = range === '5d'
+                    ? spyRows[0].c  // Dec 14 close
+                    : spyBaseline;  // Dec 6 close
+                var spyData = [{ date: startDate, pct: 0.0 }];
                 spyRows.forEach(function(r) {
-                    spyData.push({ date: r.d, pct: ((r.c / spyBaseline) - 1) * 100 });
+                    spyData.push({ date: r.d, pct: ((r.c / spyBase) - 1) * 100 });
                     if (allDates.indexOf(r.d) === -1) allDates.push(r.d);
                 });
                 seriesMap['SPY'] = spyData;
             }
 
             allDates = allDates.slice().sort();
+
+            // Clamp dates to where all series have data — prevents live ETF quotes from
+            // extending the chart beyond BOT's last date
+            var botLastDate = botSeries[botSeries.length - 1].date;
+            allDates = allDates.filter(function(d) { return d <= botLastDate; });
+            // Also clamp each series' data points
+            Object.keys(seriesMap).forEach(function(k) {
+                seriesMap[k] = seriesMap[k].filter(function(p) { return p.date <= botLastDate; });
+            });
 
             // Collect all pct values for Y scaling
             var allPcts = [];
@@ -538,10 +549,10 @@
             }
 
             // Hover tooltip
-            setupChartHover(svg, seriesMap, allDates, sx, sy, pad, w, h);
+            setupChartHover(svg, seriesMap, allDates, sx);
         }
 
-        function setupChartHover(svg, seriesMap, allDates, sxFn, syFn, pad, w, h) {
+        function setupChartHover(svg, seriesMap, allDates, sxFn) {
             var wrap = document.getElementById('chartWrap');
             var tooltip = document.getElementById('chartTooltip');
             if (!wrap || !tooltip) return;
@@ -550,15 +561,20 @@
             var cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             cursor.setAttribute('stroke', 'rgba(255,255,255,0.2)');
             cursor.setAttribute('stroke-width', '1');
-            cursor.setAttribute('y1', pad.top);
-            cursor.setAttribute('y2', 280 - pad.bottom);
+            cursor.setAttribute('y1', '10');
+            cursor.setAttribute('y2', '250');
             cursor.setAttribute('visibility', 'hidden');
             svg.appendChild(cursor);
 
-            wrap.onmousemove = function(e) {
+            function updateTooltip(clientX, clientY) {
                 var rect = svg.getBoundingClientRect();
-                var x = e.clientX - rect.left;
-                var chartX = (x - pad.left) / w;
+                var cssWidth = rect.width;
+                var cssLeft = rect.left;
+                var x = clientX - cssLeft;
+                var chartLeft = 44 * (cssWidth / 800);  // scale pad.left
+                var chartRight = (800 - 10) * (cssWidth / 800);  // scale pad.right
+                var chartW = chartRight - chartLeft;
+                var chartX = (x - chartLeft) / chartW;
                 var idx = Math.round(chartX * (allDates.length - 1));
                 idx = Math.max(0, Math.min(allDates.length - 1, idx));
 
@@ -572,27 +588,51 @@
                         if (s[i].date === date) { pt = s[i]; break; }
                     }
                     if (pt) {
-                        var sign = pt.pct >= 0 ? '+' : '−';
                         var color = pt.pct >= 0 ? '#10b981' : '#ef4444';
                         rows.push('<div class="chart-tooltip-row"><span class="chart-tooltip-name"><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</span><span class="chart-tooltip-pct" style="color:' + color + '">' + fmtPct(pt.pct) + '</span></div>');
                     }
                 });
 
                 tooltip.innerHTML = '<div class="chart-tooltip-date">' + date + '</div>' + rows.join('');
-                tooltip.style.left = (x + 12) + 'px';
-                tooltip.style.top = (e.clientY - rect.top - 10) + 'px';
+
+                // Keep tooltip inside the card
+                var tipW = 170;
+                var tipLeft = x + 12;
+                if (tipLeft + tipW > cssWidth) tipLeft = x - tipW - 8;
+                tooltip.style.left = tipLeft + 'px';
+                tooltip.style.top = (clientY - rect.top + 12) + 'px';
                 tooltip.classList.add('visible');
 
                 var xp = sxFn(idx);
                 cursor.setAttribute('x1', xp.toFixed(1));
                 cursor.setAttribute('x2', xp.toFixed(1));
                 cursor.setAttribute('visibility', 'visible');
-            };
+            }
 
-            wrap.onmouseleave = function() {
+            function hideTooltip() {
                 tooltip.classList.remove('visible');
                 cursor.setAttribute('visibility', 'hidden');
-            };
+            }
+
+            wrap.addEventListener('mousemove', function(e) {
+                updateTooltip(e.clientX, e.clientY);
+            });
+            wrap.addEventListener('mouseleave', hideTooltip);
+
+            // Touch support
+            wrap.addEventListener('touchstart', function(e) {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                var t = e.touches[0];
+                updateTooltip(t.clientX, t.clientY);
+            }, { passive: false });
+            wrap.addEventListener('touchmove', function(e) {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                var t = e.touches[0];
+                updateTooltip(t.clientX, t.clientY);
+            }, { passive: false });
+            wrap.addEventListener('touchend', hideTooltip);
         }
 
         // Range pill toggle
