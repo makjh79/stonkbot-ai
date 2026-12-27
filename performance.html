@@ -552,7 +552,7 @@
                 }
             });
 
-            // X labels — two-pass: collect candidates, ensure last date, avoid overlap
+            // X labels — collect candidates, force last date right-aligned, drop overlaps
             var step = Math.max(1, Math.floor(allDates.length / labelDivisor));
             var labels = [];
             for (var xi = 0; xi < allDates.length; xi += step) {
@@ -565,22 +565,42 @@
                 var xPos = isFirst ? Math.max(xp, pad.left + 2) : xp;
                 labels.push({ idx: xi, label: label, x: xPos, anchor: anchor });
             }
-            // Always include the last date; if it overlaps the rightmost candidate, drop that candidate
+
+            // Always force last date to right-aligned inside SVG
             var lastIdx = allDates.length - 1;
-            var hasLast = labels.some(function(l) { return l.idx === lastIdx; });
-            if (!hasLast) {
+            var lastInList = -1;
+            for (var i = 0; i < labels.length; i++) {
+                if (labels[i].idx === lastIdx) {
+                    labels[i].anchor = 'end';
+                    labels[i].x = W - pad.right - 2;
+                    lastInList = i;
+                    break;
+                }
+            }
+            if (lastInList === -1) {
                 var d = allDates[lastIdx];
                 var dp = d.split('-');
                 var label = 'Dec ' + parseInt(dp[2], 10);
-                var xp = sx(lastIdx);
-                var xPos = Math.min(xp, W - pad.right - 2);
-                if (labels.length) {
-                    var prev = labels[labels.length - 1];
-                    var minGap = isMobile ? 55 : 40; // SVG-coordinate gap threshold
-                    if (xPos - prev.x < minGap) { labels.pop(); }
-                }
-                labels.push({ idx: lastIdx, label: label, x: xPos, anchor: 'end' });
+                labels.push({ idx: lastIdx, label: label, x: W - pad.right - 2, anchor: 'end' });
+                lastInList = labels.length - 1;
             }
+
+            // Overlap check: remove penultimate if its text collides with last label's text
+            if (lastInList > 0) {
+                var prevIdx = lastInList - 1;
+                var prev = labels[prevIdx];
+                var last = labels[lastInList];
+                var fs = parseFloat(xAxisFS);
+                var charW = fs * 0.58; // rough monospace character width in SVG units
+                var lastW = last.label.length * charW;
+                var prevW = prev.label.length * charW;
+                // right-aligned last label: text spans [x - width, x]
+                var lastLeft = last.x - lastW;
+                // middle-aligned prev label: text spans [x - width/2, x + width/2]
+                var prevRight = prev.x + prevW / 2;
+                if (lastLeft - prevRight < 6) { labels.splice(prevIdx, 1); }
+            }
+
             labels.forEach(function(lbl) {
                 svgParts.push('<text x="' + lbl.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="' + xAxisFS + '" text-anchor="' + lbl.anchor + '">' + lbl.label + '</text>');
                 svgParts.push('<line x1="' + sx(lbl.idx).toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + sx(lbl.idx).toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
