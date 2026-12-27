@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261227-factor-bulletin-v143';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-factor-bulletin-v144';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -6466,6 +6466,7 @@ function updateDashboard(data, marketStatus) {
                 fetchMarketIndices().then(indices => {
                     const spReturn = indices?.['S&P 500']?.return_pct ?? 0;
                     updateStonkMeter(totalReturn, spReturn);
+                    populateFactorBenchmarksBulletin(totalReturn);
                 });
             }
 
@@ -7666,44 +7667,7 @@ function updateDashboard(data, marketStatus) {
             const dowNum = dowData.return_pct ?? null;
             const nasdaqNum = nasdaqData.return_pct ?? null;
 
-            // Factor Benchmarks bulletin (BOT vs MTUM/SPMO/PDP)
-            (function() {
-                var mib = document.getElementById('factor-benchmarks-body');
-                var mil = document.getElementById('factor-benchmarks-link');
-                if (!mib || !marketIndices) return;
-                var idx = marketIndices;
-                var vals = [
-                    { sym: 'BOT', ret: totalReturn, label: 'Bot' },
-                    { sym: 'MTUM', ret: idx['MTUM']?.return_pct, label: 'MTUM' },
-                    { sym: 'SPMO', ret: idx['SPMO']?.return_pct, label: 'SPMO' },
-                    { sym: 'PDP', ret: idx['PDP']?.return_pct, label: 'PDP' }
-                ].filter(function(v) { return typeof v.ret === 'number' && !isNaN(v.ret); });
-                if (vals.length < 2) return;
-                vals.sort(function(a, b) { return b.ret - a.ret; });
-                var botRank = vals.findIndex(function(v) { return v.sym === 'BOT'; }) + 1;
-                var totalPeers = vals.length;
-                var botRet = vals.find(function(v) { return v.sym === 'BOT'; });
-                if (!botRet) return;
-                var parts = ['Bot sits <b>' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</b>'];
-                var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
-                var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
-                if (ahead.length === 1) {
-                    parts.push('trailing ' + ahead[0].label + ' by <span class="up-num">' + (ahead[0].ret - botRet.ret).toFixed(2) + 'pp</span>');
-                } else if (ahead.length > 1) {
-                    var gap = (ahead[0].ret - botRet.ret).toFixed(2);
-                    parts.push('trailing ' + ahead[0].label + ' by <span class="up-num">' + gap + 'pp</span>');
-                }
-                if (behind.length) {
-                    var aheadTxt = ahead.length ? ' but' : '';
-                    if (behind.length === 1) {
-                        parts.push(aheadTxt + ' ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
-                    } else {
-                        parts.push(aheadTxt + ' ahead of ' + behind[behind.length - 1].label + ' by <span class="up-num">' + (botRet.ret - behind[behind.length - 1].ret).toFixed(2) + 'pp</span>');
-                    }
-                }
-                mib.innerHTML = parts.join(' — ') + '.';
-                if (mil) mil.style.display = 'flex';
-            })();
+            populateFactorBenchmarksBulletin(totalReturn);
 
                 // Update all detail elements
                 const portfolioValueEl = document.getElementById('detail-portfolio-value');
@@ -8791,6 +8755,45 @@ function updateDashboard(data, marketStatus) {
 
         // Global market indices data
         let marketIndicesData = null;
+
+        // Populate Factor Benchmarks bulletin (BOT vs MTUM/SPMO/PDP) — called from initial load + modal
+        function populateFactorBenchmarksBulletin(totalReturn) {
+            var mib = document.getElementById('factor-benchmarks-body');
+            var mil = document.getElementById('factor-benchmarks-link');
+            if (!mib || !marketIndicesData) return;
+            var idx = marketIndicesData;
+            var vals = [
+                { sym: 'BOT', ret: totalReturn, label: 'Bot' },
+                { sym: 'MTUM', ret: idx['MTUM']?.return_pct, label: 'MTUM' },
+                { sym: 'SPMO', ret: idx['SPMO']?.return_pct, label: 'SPMO' },
+                { sym: 'PDP', ret: idx['PDP']?.return_pct, label: 'PDP' }
+            ].filter(function(v) { return typeof v.ret === 'number' && !isNaN(v.ret); });
+            if (vals.length < 2) return;
+            vals.sort(function(a, b) { return b.ret - a.ret; });
+            var botRank = vals.findIndex(function(v) { return v.sym === 'BOT'; }) + 1;
+            var totalPeers = vals.length;
+            var botRet = vals.find(function(v) { return v.sym === 'BOT'; });
+            if (!botRet) return;
+            var parts = ['Bot sits <b>' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</b>'];
+            var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
+            var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
+            if (ahead.length === 1) {
+                parts.push('trailing ' + ahead[0].label + ' by <span class="up-num">' + (ahead[0].ret - botRet.ret).toFixed(2) + 'pp</span>');
+            } else if (ahead.length > 1) {
+                var gap = (ahead[0].ret - botRet.ret).toFixed(2);
+                parts.push('trailing ' + ahead[0].label + ' by <span class="up-num">' + gap + 'pp</span>');
+            }
+            if (behind.length) {
+                var aheadTxt = ahead.length ? ' but' : '';
+                if (behind.length === 1) {
+                    parts.push(aheadTxt + ' ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
+                } else {
+                    parts.push(aheadTxt + ' ahead of ' + behind[behind.length - 1].label + ' by <span class="up-num">' + (botRet.ret - behind[behind.length - 1].ret).toFixed(2) + 'pp</span>');
+                }
+            }
+            mib.innerHTML = parts.join(' — ') + '.';
+            if (mil) mil.style.display = 'flex';
+        }
 
         // Fetch live market indices from backend
         async function fetchMarketIndices() {
