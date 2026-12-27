@@ -164,6 +164,25 @@
         .chart-tooltip-name { display: flex; align-items: center; gap: 0.25rem; }
         .chart-tooltip-pct { font-family: 'JetBrains Mono', monospace; }
 
+        /* Phone readout (below chart on mobile) */
+        .chart-phone-readout { display: none; }
+        .chart-phone-readout .readout-date {
+            font-size: 0.7rem; color: #9ca3af; margin-bottom: 0.35rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.3rem;
+            font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;
+        }
+        .chart-phone-readout .readout-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.18rem 0; gap: 0.75rem;
+        }
+        .chart-phone-readout .readout-name {
+            display: flex; align-items: center; gap: 0.35rem;
+            color: var(--text-primary); font-weight: 500;
+        }
+        .chart-phone-readout .readout-pct { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+        .chart-phone-readout .readout-up { color: #10b981; }
+        .chart-phone-readout .readout-down { color: #ef4444; }
+
         footer { max-width: 680px; margin: 1.5rem auto 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); text-align: center; color: #9ca3af; font-size: 0.65rem; line-height: 1.5; }
         footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.14); }
 
@@ -200,6 +219,13 @@
             .legend-item { font-size: 0.62rem; }
             .card-title { margin-bottom: 0.5rem; }
             .chart-tooltip { font-size: 0.6rem; min-width: 150px; padding: 0.4rem 0.6rem; }
+            #chartTooltip { display: none !important; }
+            .chart-phone-readout {
+                display: block; margin-top: 0.4rem;
+                padding: 0.6rem 0.8rem; border-radius: 8px;
+                background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+                font-size: 0.78rem; line-height: 1.5; color: var(--text-secondary);
+            }
         }
     </style>
 </head>
@@ -231,6 +257,7 @@
                 <svg class="chart-svg" id="perfChartSvg" viewBox="0 0 800 280"></svg>
                 <div class="chart-tooltip" id="chartTooltip"></div>
             </div>
+            <div class="chart-phone-readout" id="chartPhoneReadout"></div>
         </div>
 
         <div class="section-card">
@@ -627,7 +654,9 @@
         function setupChartHover(svg, seriesMap, allDates, sxFn) {
             var wrap = document.getElementById('chartWrap');
             var tooltip = document.getElementById('chartTooltip');
+            var readout = document.getElementById('chartPhoneReadout');
             if (!wrap || !tooltip) return;
+            var isMobile = window.innerWidth <= 600;
 
             // Cursor line
             var cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -637,6 +666,35 @@
             cursor.setAttribute('y2', '250');
             cursor.setAttribute('visibility', 'hidden');
             svg.appendChild(cursor);
+
+            // Build HTML rows for a given date
+            function buildRows(date) {
+                var rows = [];
+                SERIES_META.forEach(function(m) {
+                    var s = seriesMap[m.key];
+                    if (!s || !s.length) return;
+                    var pt = null;
+                    for (var i = 0; i < s.length; i++) {
+                        if (s[i].date === date) { pt = s[i]; break; }
+                    }
+                    if (!pt) {
+                        for (var i = s.length - 1; i >= 0; i--) {
+                            if (s[i].date < date) { pt = s[i]; break; }
+                        }
+                    }
+                    if (pt) {
+                        var cls = pt.pct >= 0 ? 'readout-up' : 'readout-down';
+                        rows.push('<div class="readout-row"><span class="readout-name"><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</span><span class="readout-pct ' + cls + '">' + fmtPct(pt.pct) + '</span></div>');
+                    }
+                });
+                return rows;
+            }
+
+            // Populate readout with latest date by default
+            if (readout && allDates.length) {
+                var latestDate = allDates[allDates.length - 1];
+                readout.innerHTML = '<div class="readout-date">' + latestDate + '</div>' + buildRows(latestDate).join('');
+            }
 
             function updateTooltip(clientX, clientY) {
                 var rect = svg.getBoundingClientRect();
@@ -673,6 +731,11 @@
 
                 tooltip.innerHTML = '<div class="chart-tooltip-date">' + date + '</div>' + rows.join('');
 
+                // Update mobile readout
+                if (readout) {
+                    readout.innerHTML = '<div class="readout-date">' + date + '</div>' + buildRows(date).join('');
+                }
+
                 // Keep tooltip inside the card
                 var tipW = 170;
                 var tipLeft = x + 12;
@@ -684,11 +747,13 @@
                 tooltip.classList.add('visible');
 
                 // Keep tooltip bottom inside the chart card on mobile
-                var tipRect = tooltip.getBoundingClientRect();
-                var wrapRect = wrap.getBoundingClientRect();
-                if (tipRect.height && tipRect.bottom > wrapRect.bottom - 6) {
-                    var overflow = tipRect.bottom - (wrapRect.bottom - 6);
-                    tooltip.style.top = (parseFloat(tooltip.style.top) - overflow) + 'px';
+                if (!isMobile) {
+                    var tipRect = tooltip.getBoundingClientRect();
+                    var wrapRect = wrap.getBoundingClientRect();
+                    if (tipRect.height && tipRect.bottom > wrapRect.bottom - 6) {
+                        var overflow = tipRect.bottom - (wrapRect.bottom - 6);
+                        tooltip.style.top = (parseFloat(tooltip.style.top) - overflow) + 'px';
+                    }
                 }
 
                 var xp = sxFn(idx);
