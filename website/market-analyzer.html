@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <script>
         (function(){try{
-            window.__RADAR_VERSION='20261224-methodology-footnote-v131';
+            window.__RADAR_VERSION='20261227-grok-audit-fixes-v132';
             var v=window.__RADAR_VERSION,k='stonkbot_radar_v';var s=localStorage.getItem(k);
             if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var h=window.location.hash||'';var u=base+'?v='+v+'&_='+Date.now()+h;if(window.location.href!==u){window.location.replace(u);}}
         }catch(e){}})();
@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261224-methodology-footnote-v131">
+    <meta name="stonkbot-cache-buster" content="20261227-grok-audit-fixes-v132">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -706,7 +706,7 @@
         </section>
 
         <div class="section-title fade">Sector Rotation</div>
-        <p class="section-subtitle fade">Green sectors are leading the S&amp;P 500 over 20 days. Red sectors are lagging.</p>
+        <p class="section-subtitle fade">Green sectors show strongest relative-strength conviction (blend of 20/60/120-day RS + momentum). Red sectors are lagging.</p>
         <section class="sector-chart fade" id="sectors"></section>
 
         <div class="section-title fade">The Story Ahead</div>
@@ -1122,7 +1122,8 @@
                 }).join('');
                 const total = ec.total_count ?? rows.length;
                 const sp500Count = ec.sp500_count ?? rows.length;
-                earningsFoot.textContent = `${sp500Count} S&P 500 reporters through ${fmtDateShort(ec.week_range?.end)}${ec.sp500_marketcap_billions ? ` · ~$${ec.sp500_marketcap_billions}B market cap` : ''}. Live feed where available; gap-filled by weekly seed.`;
+                const lastDate = rows.length ? rows.map(r => r.date).filter(Boolean).sort().pop() : ec.week_range?.end;
+                earningsFoot.textContent = `${sp500Count} S&P 500 reporters through ${fmtDateShort(lastDate)}${ec.sp500_marketcap_billions ? ` · ~$${ec.sp500_marketcap_billions}B market cap` : ''}. Live feed where available; gap-filled by weekly seed.`;
             }
         }
 

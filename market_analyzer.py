@@ -3697,6 +3697,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         "internal_breadth": internal_breadth,
         "vol_credit": vol_credit,
         "fundamentals_score": fundamentals_score,
+        "options_sentiment": {"score": options_sentiment_score, "label": lens_label(options_sentiment_score)},
         "macro_snapshot": macro_snapshot,
         "macro_contradictions": macro_contradictions,
         "earnings_calendar": earnings_calendar,
