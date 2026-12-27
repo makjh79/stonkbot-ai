@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
-<meta name="cache-buster-20261227-holdings-v3" content="20261227-holdings-v3">
-<script>(function(){var v='20261227-holdings-v3';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<meta name="cache-buster-20261228-holdings-v4" content="20261228-holdings-v4">
+<script>(function(){var v='20261228-holdings-v4';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
 <title>StonkBOT.AI | Holdings Performance</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .dbar-label{min-width:110px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbar-label .dbar-sym{font-weight:700;display:block;font-size:0.72rem}
 .dbar-label .dbar-co{font-size:0.58rem;color:var(--muted);display:block}
-.dbar-track{flex:1;height:18px;position:relative;background:rgba(255,255,255,0.03);border-radius:3px}
+.dbar-track{flex:1;height:18px;position:relative;background:rgba(255,255,255,0.03);border-radius:3px;overflow:hidden}
 .dbar-fill{position:absolute;top:0;height:100%;border-radius:3px;transition:all .4s ease}
 .dbar-fill.green{background:var(--green)}
 .dbar-fill.red{background:var(--red)}
@@ -116,7 +116,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .real-row:last-child{border-bottom:none}
 .real-name{min-width:90px;max-width:90px;font-weight:700;font-size:0.72rem}
 .real-track{flex:1;height:18px;background:rgba(255,255,255,0.03);border-radius:3px;position:relative}
-.real-fill{height:100%;border-radius:3px;transition:all .4s ease}
+.real-fill{height:100%;border-radius:3px;transition:all .4s ease}.real-fill.green{background:var(--green)}.real-fill.red{background:var(--red)}
 .real-val{width:70px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.72rem}
 
 footer{max-width:680px;margin:1.5rem auto 0;padding:0.75rem 0.5rem 0;border-top:1px solid var(--border);text-align:center;color:#9ca3af;font-size:0.65rem;line-height:1.5}
@@ -472,7 +472,7 @@ wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div clas
 } else if(sortedStocks.length===1){wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Only one stock position</div>`;}
 
 // Diverging bars
-const maxPct=Math.max(...sortedStocks.map(s=>Math.abs((s.unrealized_plpc||0))),0.01);
+const maxPct=Math.max(...sortedStocks.map(s=>Math.abs((s.unrealized_plpc||0)*100)),0.01);
 let dbarHTML='';
 sortedStocks.forEach(s=>{
 const pct=(s.unrealized_plpc||0)*100;
@@ -511,13 +511,13 @@ stockDollarSorted.forEach(p=>{
 const pl=p.unrealized_pl||0;
 const w=(Math.abs(pl)/maxDollar)*100;
 const isPos=pl>=0;
-dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
+dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0)*100)} since entry</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
 });
 // SHY divider
 if(shy){
 const pl=shy.unrealized_pl||0;
 const w=(Math.abs(pl)/maxDollar)*100;
-dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0)*100)}</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
+dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0)*100)} since entry</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
 }
 document.getElementById('dollarBars').innerHTML=dolHTML;
 
