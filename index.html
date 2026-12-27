@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261227-hero-chart-v141';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261226-all-fixes-v138';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4030,19 +4030,6 @@
                 .bulletin-chev{flex-shrink:0;color:var(--text-muted);margin-top:0.1rem;}
                 .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin:0;padding-top:0.5rem;}
                 .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.15rem;margin-top:0.9rem;}
-                /* C2 hero chart styles (2026-12-27) */
-                .hero-chart-legend{display:flex;justify-content:center;gap:1.5rem;margin:0 0 0.6rem;flex-wrap:wrap;}
-                .hero-chart-legend-item{display:flex;align-items:center;gap:0.35rem;font-size:0.72rem;color:var(--text-muted, #9ca3af);}
-                .hero-chart-dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
-                .hero-chart-legend-item b{color:var(--text-primary, #f5f5f5);font-family:'JetBrains Mono', monospace;font-size:0.78rem;margin-left:0.15rem;}
-                .hero-chart-svg{width:100%;height:auto;display:block;}
-                #hero-chart{position:relative;margin:0.1rem auto 0.3rem;min-height:56px;}
-                .hero-chart-tooltip{position:absolute;background:rgba(20,20,24,0.95);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.55rem 0.85rem;font-size:0.72rem;color:#f5f5f5;pointer-events:none;opacity:0;transition:opacity .12s;z-index:20;min-width:140px;backdrop-filter:blur(12px);}
-                .hero-chart-tooltip.visible{opacity:1;}
-                .hero-chart-tip-date{color:#9ca3af;margin-bottom:0.2rem;font-size:0.64rem;}
-                .hero-chart-tip-row{display:flex;justify-content:space-between;gap:0.9rem;margin:0.12rem 0;}
-                .hero-chart-tip-label{display:flex;align-items:center;gap:0.2rem;}
-                @media (max-width:480px){.hero-chart-legend{gap:0.8rem;}.hero-chart-legend-item{font-size:0.65rem;}.hero-chart-legend-item b{font-size:0.7rem;}}
             </style>
             <div class="highlights-wrap">
             <div class="bulletin-section-title">Highlights</div>
@@ -4536,18 +4523,16 @@ async function loadSleevePerformance() {
     const fmtRet = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
     const setColor = (id, v) => { const el = document.getElementById(id); if (el) el.style.color = v >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'; };
     try {
-        let equity, botRet, spRet = null;
-        const [stateRes, sigRes, eqRes, idxHistRes, miRes, execRes] = await Promise.all([
+        const [stateRes, sigRes, eqRes, miRes, execRes] = await Promise.all([
             fetch('dm_paper/sleeve_state.json?v=' + Date.now()).catch(() => null),
             fetch('dm_paper/sleeve_rebalance_signal.json?v=' + Date.now()).catch(() => null),
             fetch('dm_paper/sleeve_equity.csv?v=' + Date.now()).catch(() => null),
-            fetch('index_history.json?v=' + Date.now()).catch(() => null),
             fetch('market_indices.json?v=' + Date.now()).catch(() => null),
             fetch('dm_paper/rebalance_executions.json?v=' + Date.now()).catch(() => null)
         ]);
         if (stateRes && stateRes.ok) {
             const s = await stateRes.json();
-            equity = s.equity || 0;
+            let equity = s.equity || 0;
             try {
                 const lqRes = await fetch('live_quotes.json?t=' + Date.now());
                 if (lqRes.ok) {
@@ -4557,7 +4542,7 @@ async function loadSleevePerformance() {
                 }
             } catch (e) {}
             const start = s.era_baseline || SLEEVE_ERA_BASELINE;
-            botRet = ((equity - start) / start) * 100;
+            const botRet = ((equity - start) / start) * 100;
             setT('sleeve-ret', fmtRet(botRet));
             setColor('sleeve-ret', botRet);
             const last = s.last_date || '—';
@@ -4637,7 +4622,7 @@ async function loadSleevePerformance() {
             }
         }
 
-        spRet = null;
+        let spRet = null;
         try {
             const lqRes = await fetch('live_quotes.json?t=' + Date.now());
             if (lqRes.ok) {
@@ -4690,37 +4675,6 @@ async function loadSleevePerformance() {
                 if (capEl) capEl.textContent = 'Now $' + Math.round(lastV).toLocaleString('en-US') + ' · dashed line = Dec 6 era baseline';
                 setT('sleeve-meta', '');
             }
-        }
-
-        // Hero chart data stores (2026-12-27): align BOT + SPY daily for dates/legend/hover.
-        // sleeve_equity.csv: date,equity[,breakdown]
-        // index_history.json: {series:{SPY:[{d,c}],...}}
-        const botRows = [];
-        if (eqRes && eqRes.ok) {
-            const csv = await eqRes.clone().text();
-            const lines = csv.trim().split(/\r?\n/).filter(Boolean);
-            lines.slice(1).forEach(l => {
-                const parts = l.split(',');
-                const d = parts[0], v = parseFloat(parts[1]);
-                if (d && !isNaN(v)) botRows.push({ d, v });
-            });
-        }
-        const spyMap = {};
-        if (idxHistRes && idxHistRes.ok) {
-            try {
-                const ih = await idxHistRes.json();
-                const spySeries = (ih.series && ih.series.SPY) || ih.SPY || [];
-                spySeries.forEach(p => { if (p.d) spyMap[p.d] = p.c; });
-            } catch(e) {}
-        }
-        // Prepend Dec 6 baselines (not in files — known constants)
-        if (!botRows.find(r => r.d === '2026-12-06')) botRows.unshift({ d: '2026-12-06', v: SLEEVE_ERA_BASELINE });
-        if (!spyMap['2026-12-06']) spyMap['2026-12-06'] = 728.08;
-        window._heroBotRows = botRows;
-        window._heroSpyMap  = spyMap;
-        // Draw C2 hero chart now that aligned daily data is ready.
-        if (typeof buildHeroChart === 'function') {
-            buildHeroChart(equity, botRet, spRet);
         }
     } catch (e) { console.error('Sleeve performance load failed:', e); }
 }
@@ -5810,118 +5764,37 @@ async function loadPnlAttribution() {
         // SVG, dollar domain, shared $100k baseline (dashed), end labels carry
         // the era returns, caption names the subject: BOT LEADS/TRAILS BY x.xx%.
         // viewBox = measured CSS pixels so text never distorts at any width.
-        // ---- C2 hero chart (2026-12-27) ----------------------------------------
-        // Dates, legend, hover/tap from daily-aligned sleeve_equity.csv +
-        // index_history.json SPY. Baseline = Dec 6 ($100k / 728.08).
-        // Functions: heroChartSVG, buildHeroChart, setupHeroChartHover.
-        function heroChartSVG(botRows, spyMap, currentBotPct, currentSpyPct, W, H) {
-            const PAD = { top: 8, bottom: 20, left: 8, right: 8 };
-            const plotW = W - PAD.left - PAD.right;
-            const plotH = H - PAD.top - PAD.bottom;
-            const BASE = SLEEVE_ERA_BASELINE;
-            const SPY_BASE = spyMap['2026-12-06'] || 728.08;
-            const spyKeys = Object.keys(spyMap).sort();
-
-            // Build aligned BOT points in dollar space
-            const botPts = botRows.map((r) => {
-                const idx = spyKeys.indexOf(r.d);
-                const x = idx !== -1
-                    ? PAD.left + (idx / Math.max(1, spyKeys.length - 1)) * plotW
-                    : PAD.left + (spyKeys.length / Math.max(1, spyKeys.length)) * plotW;
-                return { x, usd: r.v, d: r.d };
-            });
-
-            // Build SPY equivalent-dollar series
-            const spyPts = spyKeys.map((d, i) => {
-                const c = spyMap[d];
-                return { x: PAD.left + (i / Math.max(1, spyKeys.length - 1)) * plotW, usd: BASE * (c / SPY_BASE), d };
-            });
-
-            // Y scale in USD space
-            const allUsd = botPts.map(p => p.usd).concat(spyPts.map(p => p.usd));
-            let lo = Math.min.apply(null, allUsd), hi = Math.max.apply(null, allUsd);
-            const span = Math.max(hi - lo, 2000);
+        function heroChartSVG(botUsd, spyUsd, botPct, spyPct, W, H) {
+            const PAD = 6, PLOT_W = W - 78;
+            const all = botUsd.concat(spyUsd);
+            let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+            const span = Math.max(hi - lo, 600);
             const mid = (hi + lo) / 2;
-            const yHi = mid + span / 2;
-            const yLo = mid - span / 2;
-            const Y = v => PAD.top + (yHi - v) * plotH / (yHi - yLo || 1);
-            const baseY = Y(BASE);
-
-            // BOT path in SVG coordinates
-            const botSVG = botPts.map(p => ({ x: p.x, y: Y(p.usd), d: p.d }));
-            // SPY path
-            const spySVG = spyPts.map(p => ({ x: p.x, y: Y(p.usd), d: p.d }));
-
-            const lastBot = botSVG[botSVG.length - 1];
-            const lastSpy = spySVG[spySVG.length - 1];
-            let lby = lastBot.y + 4, lsy = lastSpy.y + 4;
+            hi = mid + span / 2; lo = mid - span / 2;
+            const X = i => PAD + i * (PLOT_W - 2 * PAD) / (botUsd.length - 1);
+            const Y = v => PAD + (hi - v) * (H - 2 * PAD) / (hi - lo);
+            const baseY = Y(SLEEVE_ERA_BASELINE);
+            const pts = arr => arr.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+            const bx = X(botUsd.length - 1), by = Y(botUsd[botUsd.length - 1]);
+            const sx = X(spyUsd.length - 1), sy = Y(spyUsd[spyUsd.length - 1]);
+            const fmt = p => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+            let lby = by + 4, lsy = sy + 4;
             if (Math.abs(lby - lsy) < 15) {
-                if (lby <= lsy) { lby -= 8; lsy = lby + 20; }
-                else { lsy -= 8; lby = lsy + 20; }
+                if (lby <= lsy) { lby = lby - 8; lsy = lby + 20; } else { lsy = lsy - 8; lby = lsy + 20; }
             }
             lby = Math.max(10, Math.min(H - 2, lby));
             lsy = Math.max(10, Math.min(H - 2, lsy));
-
-            const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
-
-            // Build tooltip JSON blob
-            const tipData = botRows.map(r => {
-                const sp = spyMap[r.d];
-                return { d: r.d, bot: ((r.v / BASE) - 1) * 100, spy: sp ? ((sp / SPY_BASE) - 1) * 100 : null };
-            }).filter(t => t.spy != null);
-
-            // Legend
-            let legend = '<div class="hero-chart-legend">'
-                + '<div class="hero-chart-legend-item"><span class="hero-chart-dot" style="background:#00d9ff;box-shadow:0 0 6px rgba(0,217,255,0.35)"></span>BOT <b>' + fmtPct(currentBotPct) + '</b></div>'
-                + '<div class="hero-chart-legend-item"><span class="hero-chart-dot" style="background:#8b95a7;box-shadow:0 0 6px rgba(139,149,167,0.2)"></span>S&amp;P 500 <b>' + fmtPct(currentSpyPct) + '</b></div>'
-                + '</div>';
-
-            // SVG
-            let svg = '<svg class="hero-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">'
-                + '<defs><linearGradient id="hero-bot-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d9ff" stop-opacity="0.12"/><stop offset="100%" stop-color="#00d9ff" stop-opacity="0"/></linearGradient></defs>';
-
-            // baseline
-            svg += '<line x1="' + PAD.left + '" y1="' + baseY.toFixed(1) + '" x2="' + (W - PAD.right) + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="4,3"/>';
-            svg += '<text x="' + (PAD.left + 4) + '" y="' + (baseY - 6).toFixed(1) + '" font-size="10" fill="#7a8098">$100k</text>';
-            svg += '<circle cx="' + PAD.left + '" cy="' + baseY.toFixed(1) + '" r="2" fill="#7a8098"/>';
-
-            // Area under BOT
-            const areaPts = botSVG.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
-            svg += '<polygon points="' + botSVG[0].x.toFixed(1) + ',' + baseY.toFixed(1) + ' ' + areaPts + ' ' + botSVG[botSVG.length - 1].x.toFixed(1) + ',' + baseY.toFixed(1) + '" fill="url(#hero-bot-fill)"/>';
-
-            // SPY line
-            svg += '<polyline points="' + spySVG.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '" fill="none" stroke="#8b95a7" stroke-opacity="0.5" stroke-width="1.5"/>';
-
-            // BOT line
-            svg += '<polyline points="' + botSVG.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '" fill="none" stroke="#00d9ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-
-            // End dots
-            svg += '<circle cx="' + lastBot.x.toFixed(1) + '" cy="' + lastBot.y.toFixed(1) + '" r="3.5" fill="#00d9ff"/>';
-            svg += '<circle cx="' + lastSpy.x.toFixed(1) + '" cy="' + lastSpy.y.toFixed(1) + '" r="2.5" fill="#8b95a7"/>';
-
-            // End labels
-            svg += '<text x="' + (lastBot.x + 8).toFixed(0) + '" y="' + lby.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#00d9ff">' + fmtPct(currentBotPct) + '</text>';
-            svg += '<text x="' + (lastSpy.x + 8).toFixed(0) + '" y="' + lsy.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8b95a7">' + fmtPct(currentSpyPct) + '</text>';
-
-            // Dates
-            const dateStep = W < 480 ? 999 : Math.max(1, Math.floor(spyKeys.length / 5));
-            spyKeys.forEach((d, i) => {
-                if (i === 0 || i === spyKeys.length - 1 || (i % dateStep === 0 && dateStep < 999)) {
-                    const p = spySVG[i];
-                    const lbl = 'Dec ' + parseInt(d.split('-')[2], 10);
-                    svg += '<text x="' + p.x.toFixed(1) + '" y="' + (H - 4) + '" font-size="11" fill="#8b95a7" text-anchor="middle" font-family="Inter,sans-serif">' + lbl + '</text>';
-                }
-            });
-
-            // Hover overlay + guide
-            svg += '<rect id="heroHoverOverlay" x="' + PAD.left + '" y="' + PAD.top + '" width="' + plotW + '" height="' + plotH + '" fill="transparent" style="cursor:crosshair"/>';
-            svg += '<line id="heroGuideLine" x1="0" y1="' + PAD.top + '" x2="0" y2="' + (H - PAD.bottom) + '" stroke="rgba(255,255,255,0.15)" stroke-width="1" visibility="hidden"/>';
-            svg += '</svg>';
-
-            // Tooltip data script
-            const dataScript = '<script type="application/json" id="heroChartData">' + JSON.stringify(tipData) + '<\/script>';
-
-            return legend + svg + '<div class="hero-chart-tooltip" id="heroChartTooltip"></div>' + dataScript;
+            return '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="display:block;">'
+                + '<line x1="0" y1="' + baseY.toFixed(1) + '" x2="' + PLOT_W + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4,3"/>'
+                + '<text x="' + (PAD + 1) + '" y="' + (baseY - 6).toFixed(1) + '" font-family="Inter, sans-serif" font-size="9" fill="#7a8098">$100k</text>'
+                + '<circle cx="' + X(0).toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="2" fill="#7a8098"/>'
+                + '<polyline points="' + pts(spyUsd) + '" fill="none" stroke="#8b95a7" stroke-opacity="0.5" stroke-width="1.5"/>'
+                + '<polyline points="' + pts(botUsd) + '" fill="none" stroke="#00d9ff" stroke-width="2"/>'
+                + '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="3" fill="#00d9ff"/>'
+                + '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="2.5" fill="#8b95a7"/>'
+                + '<text x="' + (bx + 9).toFixed(0) + '" y="' + lby.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#00d9ff">' + fmt(botPct) + '</text>'
+                + '<text x="' + (sx + 9).toFixed(0) + '" y="' + lsy.toFixed(1) + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#8b95a7">' + fmt(spyPct) + '</text>'
+                + '</svg>';
         }
 
         function heroChartHeight(w) { return w > 640 ? 130 : (w > 460 ? 112 : 100); }
@@ -5938,93 +5811,27 @@ async function loadPnlAttribution() {
             }
             const wrap = document.getElementById('hero-chart');
             if (!wrap || currentBotUsd == null) return;
-            const botRows = window._heroBotRows;
-            const spyMap = window._heroSpyMap;
-            if (!botRows || !botRows.length || !spyMap || !Object.keys(spyMap).length) {
-                // Fallback: try to load via old path or just skip chart
-                try {
-                    const r = await fetch('portfolio_history.json?t=' + Date.now(), { cache: 'no-store' });
-                    if (!r.ok) return;
-                    const h = await r.json();
-                    const hist = (h.checks || [])
-                        .filter(c => isFinite(c.portfolio_value) && isFinite(c.benchmark_value))
-                        .map(c => ({ b: c.portfolio_value, s: c.benchmark_value }));
-                    if (!hist.length) return;
-                    const spyNow = currentSpyPct != null
-                        ? SLEEVE_ERA_BASELINE * (1 + currentSpyPct / 100)
-                        : hist[hist.length - 1].s;
-                    const spyPctForLabel = currentSpyPct != null
-                        ? currentSpyPct
-                        : (hist[hist.length - 1].s / SLEEVE_ERA_BASELINE - 1) * 100;
-                    const botUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.b), [currentBotUsd]);
-                    const spyUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.s), [spyNow]);
-                    const W = Math.max(320, Math.round(wrap.clientWidth || 336));
-                    wrap.dataset.chartW = String(W);
-                    window._heroChartState = [botUsd, spyUsd, currentBotPct, spyPctForLabel];
-                    let s = '<svg width="100%" height="130" viewBox="0 0 ' + W + ' 130" xmlns="http://www.w3.org/2000/svg" style="display:block;">';
-                    s += '<line x1="0" y1="65" x2="' + (W - 78) + '" y2="65" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4,3"/>';
-                    s += '<text x="7" y="59" font-size="9" fill="#7a8098">$100k</text>';
-                    const pts = arr => arr.map((v,i) => (6 + i * ((W-78-12)/(arr.length-1))).toFixed(1) + ',' + (65 + (130-12) * (100000-v)/4000).toFixed(1)).join(' ');
-                    s += '<polyline points="' + pts(spyUsd) + '" fill="none" stroke="#8b95a7" stroke-opacity="0.5" stroke-width="1.5"/>';
-                    s += '<polyline points="' + pts(botUsd) + '" fill="none" stroke="#00d9ff" stroke-width="2"/>';
-                    s += '</svg>';
-                    wrap.innerHTML = s;
-                } catch (e) {}
-                return;
-            }
-            const W = Math.max(320, Math.round(wrap.clientWidth || 336));
-            wrap.dataset.chartW = String(W);
-            const H = heroChartHeight(W);
-            window._heroChartState = { botRows, spyMap, currentBotPct, currentSpyPct };
-            wrap.innerHTML = heroChartSVG(botRows, spyMap, currentBotPct, currentSpyPct, W, H);
-            setupHeroChartHover(wrap, botRows, spyMap, W);
-        }
-
-        function setupHeroChartHover(wrap, botRows, spyMap, W) {
             try {
-                const data = JSON.parse(wrap.querySelector('#heroChartData').textContent);
-                const tooltip = wrap.querySelector('#heroChartTooltip');
-                const guide = wrap.querySelector('#heroGuideLine');
-                const overlay = wrap.querySelector('#heroHoverOverlay');
-                if (!overlay || !tooltip || !guide) return;
-                const PAD = { left: 8, top: 8, bottom: 20 };
-                const plotW = W - PAD.left - 8;
-                const fmt = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
-                const fmtD = d => 'Dec ' + parseInt(d.split('-')[2], 10);
-                function update(clientX) {
-                    const svg = wrap.querySelector('svg');
-                    const rect = svg.getBoundingClientRect();
-                    const scale = rect.width / W;
-                    const x = clientX - rect.left;
-                    const chartX = (x - PAD.left * scale) / (plotW * scale);
-                    let idx = Math.round(chartX * (data.length - 1));
-                    idx = Math.max(0, Math.min(data.length - 1, idx));
-                    const pt = data[idx];
-                    tooltip.innerHTML = '<div class="hero-chart-tip-date">' + fmtD(pt.d) + ' · ' + pt.d + '</div>'
-                        + '<div class="hero-chart-tip-row"><span class="hero-chart-tip-label"><span style="display:inline-block;width:6px;height:6px;background:#00d9ff;border-radius:50%;margin-right:6px;"></span>BOT</span><span style="font-family:JetBrains Mono,monospace;color:#00d9ff">' + fmt(pt.bot) + '</span></div>'
-                        + '<div class="hero-chart-tip-row"><span class="hero-chart-tip-label"><span style="display:inline-block;width:6px;height:6px;background:#8b95a7;border-radius:50%;margin-right:6px;"></span>S&amp;P 500</span><span style="font-family:JetBrains Mono,monospace;color:#8b95a7">' + fmt(pt.spy) + '</span></div>';
-                    const tipW = 160;
-                    let tipLeft = x + 12;
-                    if (tipLeft + tipW > rect.width) tipLeft = x - tipW - 8;
-                    tooltip.style.left = tipLeft + 'px';
-                    tooltip.style.top = '10px';
-                    tooltip.classList.add('visible');
-                    const idxX = PAD.left + (idx / (data.length - 1)) * plotW;
-                    guide.setAttribute('x1', idxX);
-                    guide.setAttribute('x2', idxX);
-                    guide.setAttribute('visibility', 'visible');
-                }
-                overlay.addEventListener('mousemove', function(e) { update(e.clientX); });
-                overlay.addEventListener('mouseleave', function() {
-                    tooltip.classList.remove('visible');
-                    guide.setAttribute('visibility', 'hidden');
-                });
-                overlay.addEventListener('touchstart', function(e) { if (e.touches.length === 1) { e.preventDefault(); update(e.touches[0].clientX); } }, { passive: false });
-                overlay.addEventListener('touchend', function() {
-                    tooltip.classList.remove('visible');
-                    guide.setAttribute('visibility', 'hidden');
-                });
-            } catch (e) { console.error('Hero chart hover init failed:', e); }
+                const r = await fetch('portfolio_history.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) return;
+                const h = await r.json();
+                const hist = (h.checks || [])
+                    .filter(c => isFinite(c.portfolio_value) && isFinite(c.benchmark_value))
+                    .map(c => ({ b: c.portfolio_value, s: c.benchmark_value }));
+                if (!hist.length) return;
+                const spyNow = currentSpyPct != null
+                    ? SLEEVE_ERA_BASELINE * (1 + currentSpyPct / 100)
+                    : hist[hist.length - 1].s;
+                const spyPctForLabel = currentSpyPct != null
+                    ? currentSpyPct
+                    : (hist[hist.length - 1].s / SLEEVE_ERA_BASELINE - 1) * 100;
+                const botUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.b), [currentBotUsd]);
+                const spyUsd = [SLEEVE_ERA_BASELINE].concat(hist.map(x => x.s), [spyNow]);
+                const W = Math.max(320, Math.round(wrap.clientWidth || 336));
+                wrap.dataset.chartW = String(W);
+                window._heroChartState = [botUsd, spyUsd, currentBotPct, spyPctForLabel];
+                wrap.innerHTML = heroChartSVG(botUsd, spyUsd, currentBotPct, spyPctForLabel, W, heroChartHeight(W));
+            } catch (e) { /* chart decorative; caption already set */ }
         }
 
         // Re-render the hero chart when the card width changes (desktop / rotate).
@@ -6038,22 +5845,7 @@ async function loadPnlAttribution() {
                 const W = Math.max(320, Math.round(wrap.clientWidth || 336));
                 if (wrap.dataset.chartW === String(W)) return;
                 wrap.dataset.chartW = String(W);
-                const H = heroChartHeight(W);
-                if (st.botRows) {
-                    wrap.innerHTML = heroChartSVG(st.botRows, st.spyMap, st.currentBotPct, st.currentSpyPct, W, H);
-                    setupHeroChartHover(wrap, st.botRows, st.spyMap, W);
-                } else {
-                    // v1 resize fallback
-                    const [botUsd, spyUsd, currentBotPct, spyPct] = st;
-                    let s = '<svg width="100%" height="130" viewBox="0 0 ' + W + ' 130" xmlns="http://www.w3.org/2000/svg" style="display:block;">';
-                    s += '<line x1="0" y1="65" x2="' + (W - 78) + '" y2="65" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4,3"/>';
-                    s += '<text x="7" y="59" font-size="9" fill="#7a8098">$100k</text>';
-                    const pts = arr => arr.map((v,i) => (6 + i * ((W-78-12)/(arr.length-1))).toFixed(1) + ',' + (65 + (130-12) * (100000-v)/4000).toFixed(1)).join(' ');
-                    s += '<polyline points="' + pts(spyUsd) + '" fill="none" stroke="#8b95a7" stroke-opacity="0.5" stroke-width="1.5"/>';
-                    s += '<polyline points="' + pts(botUsd) + '" fill="none" stroke="#00d9ff" stroke-width="2"/>';
-                    s += '</svg>';
-                    wrap.innerHTML = s;
-                }
+                wrap.innerHTML = heroChartSVG(st[0], st[1], st[2], st[3], W, heroChartHeight(W));
             }, 150);
         });
 
