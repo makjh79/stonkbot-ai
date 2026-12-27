@@ -149,7 +149,7 @@
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
-        .chart-wrap { position: relative; width: 100%; overflow: visible; }
+        .chart-wrap { position: relative; width: 100%; overflow: hidden; }
         .chart-wrap::before { content: ''; display: block; padding-top: 35%; }
         .chart-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
         .chart-tooltip {
@@ -163,25 +163,6 @@
         .chart-tooltip-row { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0.15rem 0; }
         .chart-tooltip-name { display: flex; align-items: center; gap: 0.25rem; }
         .chart-tooltip-pct { font-family: 'JetBrains Mono', monospace; }
-
-        /* Phone readout (below chart on mobile) */
-        .chart-phone-readout { display: none; }
-        .chart-phone-readout .readout-date {
-            font-size: 0.7rem; color: #9ca3af; margin-bottom: 0.35rem;
-            border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.3rem;
-            font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;
-        }
-        .chart-phone-readout .readout-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0.18rem 0; gap: 0.75rem;
-        }
-        .chart-phone-readout .readout-name {
-            display: flex; align-items: center; gap: 0.35rem;
-            color: var(--text-primary); font-weight: 500;
-        }
-        .chart-phone-readout .readout-pct { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-        .chart-phone-readout .readout-up { color: #10b981; }
-        .chart-phone-readout .readout-down { color: #ef4444; }
 
         footer { max-width: 680px; margin: 1.5rem auto 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); text-align: center; color: #9ca3af; font-size: 0.65rem; line-height: 1.5; }
         footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.14); }
@@ -219,13 +200,6 @@
             .legend-item { font-size: 0.62rem; }
             .card-title { margin-bottom: 0.5rem; }
             .chart-tooltip { font-size: 0.6rem; min-width: 150px; padding: 0.4rem 0.6rem; }
-            #chartTooltip { display: none !important; }
-            .chart-phone-readout {
-                display: block; margin-top: 0.4rem;
-                padding: 0.6rem 0.8rem; border-radius: 8px;
-                background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-                font-size: 0.78rem; line-height: 1.5; color: var(--text-secondary);
-            }
         }
     </style>
 </head>
@@ -257,7 +231,6 @@
                 <svg class="chart-svg" id="perfChartSvg" viewBox="0 0 800 280"></svg>
                 <div class="chart-tooltip" id="chartTooltip"></div>
             </div>
-            <div class="chart-phone-readout" id="chartPhoneReadout"></div>
         </div>
 
         <div class="section-card">
@@ -468,12 +441,9 @@
                 var hist = etfHistory[sym] || [];
                 var rows = hist.filter(function(r) { return r.d >= startDate; });
                 if (!rows.length) return;
-                // For 5D, rebase to the ETF's own Dec 14 close so the line starts at 0%.
-                // For Era, keep using the Dec 6 start_price so all lines start together.
+                // Use hardcoded Dec 6 baseline (from market_indices.json) so all lines start Dec 6 together.
                 var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
-                var base = range === '5d'
-                    ? rows[0].c
-                    : (baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c);
+                var base = baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c;
                 var pts = [];
                 if (baselineEntry && baselineEntry.start_price && rows.length && rows[0].d !== startDate) {
                     pts.push({ date: startDate, pct: 0.0 });
@@ -529,21 +499,12 @@
 
             var svg = document.getElementById('perfChartSvg');
             if (!svg) return;
-            var W = 800, H = 280;
-            var isMobile = window.innerWidth <= 600;
-            var pad = isMobile
-                ? {top: 10, right: 10, bottom: 34, left: 72}
-                : {top: 10, right: 10, bottom: 30, left: 44};
+            var W = 800, H = 280, pad = {top: 10, right: 10, bottom: 30, left: 44};
             var w = W - pad.left - pad.right;
             var h = H - pad.top - pad.bottom;
 
             function sx(i) { return pad.left + (i / (allDates.length - 1)) * w; }
             function sy(pct) { return pad.top + h - ((pct - minY) / (maxY - minY)) * h; }
-
-            // On narrow screens, use larger SVG font-size so labels render ~11 px
-            var axisFS = isMobile ? '22' : '10';
-            var xAxisFS = isMobile ? '20' : '10';
-            var labelDivisor = isMobile ? 4 : 6;
 
             var svgParts = [];
 
@@ -553,7 +514,7 @@
                 var yPos = sy(yVal);
                 var sign = yVal >= 0 ? '+' : '';
                 svgParts.push('<line x1="' + pad.left + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + yPos.toFixed(1) + '" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2,2"/>');
-                svgParts.push('<text x="' + (pad.left - 6) + '" y="' + (yPos + 3).toFixed(1) + '" fill="#9ca3af" font-size="' + axisFS + '" text-anchor="end" font-family="monospace">' + sign + yVal.toFixed(1) + '%</text>');
+                svgParts.push('<text x="' + (pad.left - 6) + '" y="' + (yPos + 3).toFixed(1) + '" fill="#9ca3af" font-size="10" text-anchor="end" font-family="monospace">' + sign + yVal.toFixed(1) + '%</text>');
             }
 
             // Zero line
@@ -579,59 +540,20 @@
                 }
             });
 
-            // X labels — collect candidates, force last date right-aligned, drop overlaps
-            var step = Math.max(1, Math.floor(allDates.length / labelDivisor));
-            var labels = [];
+            // X labels
+            var step = Math.max(1, Math.floor(allDates.length / 6));
             for (var xi = 0; xi < allDates.length; xi += step) {
                 var d = allDates[xi];
                 var dp = d.split('-');
                 var label = 'Dec ' + parseInt(dp[2], 10);
                 var xp = sx(xi);
+                var isLast = (xi + step >= allDates.length);
                 var isFirst = (xi === 0);
-                var anchor = isFirst ? 'start' : 'middle';
-                var xPos = isFirst ? Math.max(xp, pad.left + 2) : xp;
-                labels.push({ idx: xi, label: label, x: xPos, anchor: anchor });
+                var anchor = isLast ? 'end' : (isFirst ? 'start' : 'middle');
+                var xPos = isLast ? Math.min(xp, W - pad.right - 2) : (isFirst ? Math.max(xp, pad.left + 2) : xp);
+                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="10" text-anchor="' + anchor + '">' + label + '</text>');
+                svgParts.push('<line x1="' + xp.toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + xp.toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
             }
-
-            // Always force last date to right-aligned inside SVG
-            var lastIdx = allDates.length - 1;
-            var lastInList = -1;
-            for (var i = 0; i < labels.length; i++) {
-                if (labels[i].idx === lastIdx) {
-                    labels[i].anchor = 'end';
-                    labels[i].x = W - pad.right - 2;
-                    lastInList = i;
-                    break;
-                }
-            }
-            if (lastInList === -1) {
-                var d = allDates[lastIdx];
-                var dp = d.split('-');
-                var label = 'Dec ' + parseInt(dp[2], 10);
-                labels.push({ idx: lastIdx, label: label, x: W - pad.right - 2, anchor: 'end' });
-                lastInList = labels.length - 1;
-            }
-
-            // Overlap check: remove penultimate if its text collides with last label's text
-            if (lastInList > 0) {
-                var prevIdx = lastInList - 1;
-                var prev = labels[prevIdx];
-                var last = labels[lastInList];
-                var fs = parseFloat(xAxisFS);
-                var charW = fs * 0.58; // rough monospace character width in SVG units
-                var lastW = last.label.length * charW;
-                var prevW = prev.label.length * charW;
-                // right-aligned last label: text spans [x - width, x]
-                var lastLeft = last.x - lastW;
-                // middle-aligned prev label: text spans [x - width/2, x + width/2]
-                var prevRight = prev.x + prevW / 2;
-                if (lastLeft - prevRight < 6) { labels.splice(prevIdx, 1); }
-            }
-
-            labels.forEach(function(lbl) {
-                svgParts.push('<text x="' + lbl.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="' + xAxisFS + '" text-anchor="' + lbl.anchor + '">' + lbl.label + '</text>');
-                svgParts.push('<line x1="' + sx(lbl.idx).toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + sx(lbl.idx).toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
-            });
 
             svg.innerHTML = svgParts.join('');
 
@@ -654,9 +576,7 @@
         function setupChartHover(svg, seriesMap, allDates, sxFn) {
             var wrap = document.getElementById('chartWrap');
             var tooltip = document.getElementById('chartTooltip');
-            var readout = document.getElementById('chartPhoneReadout');
             if (!wrap || !tooltip) return;
-            var isMobile = window.innerWidth <= 600;
 
             // Cursor line
             var cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -666,35 +586,6 @@
             cursor.setAttribute('y2', '250');
             cursor.setAttribute('visibility', 'hidden');
             svg.appendChild(cursor);
-
-            // Build HTML rows for a given date
-            function buildRows(date) {
-                var rows = [];
-                SERIES_META.forEach(function(m) {
-                    var s = seriesMap[m.key];
-                    if (!s || !s.length) return;
-                    var pt = null;
-                    for (var i = 0; i < s.length; i++) {
-                        if (s[i].date === date) { pt = s[i]; break; }
-                    }
-                    if (!pt) {
-                        for (var i = s.length - 1; i >= 0; i--) {
-                            if (s[i].date < date) { pt = s[i]; break; }
-                        }
-                    }
-                    if (pt) {
-                        var cls = pt.pct >= 0 ? 'readout-up' : 'readout-down';
-                        rows.push('<div class="readout-row"><span class="readout-name"><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</span><span class="readout-pct ' + cls + '">' + fmtPct(pt.pct) + '</span></div>');
-                    }
-                });
-                return rows;
-            }
-
-            // Populate readout with latest date by default
-            if (readout && allDates.length) {
-                var latestDate = allDates[allDates.length - 1];
-                readout.innerHTML = '<div class="readout-date">' + latestDate + '</div>' + buildRows(latestDate).join('');
-            }
 
             function updateTooltip(clientX, clientY) {
                 var rect = svg.getBoundingClientRect();
@@ -712,16 +603,10 @@
                 var rows = [];
                 SERIES_META.forEach(function(m) {
                     var s = seriesMap[m.key];
-                    if (!s || !s.length) return;
+                    if (!s) return;
                     var pt = null;
                     for (var i = 0; i < s.length; i++) {
                         if (s[i].date === date) { pt = s[i]; break; }
-                    }
-                    // Weekend fallback: use previous trading day's close
-                    if (!pt) {
-                        for (var i = s.length - 1; i >= 0; i--) {
-                            if (s[i].date < date) { pt = s[i]; break; }
-                        }
                     }
                     if (pt) {
                         var color = pt.pct >= 0 ? '#10b981' : '#ef4444';
@@ -730,11 +615,6 @@
                 });
 
                 tooltip.innerHTML = '<div class="chart-tooltip-date">' + date + '</div>' + rows.join('');
-
-                // Update mobile readout
-                if (readout) {
-                    readout.innerHTML = '<div class="readout-date">' + date + '</div>' + buildRows(date).join('');
-                }
 
                 // Keep tooltip inside the card
                 var tipW = 170;
@@ -745,16 +625,6 @@
                 tooltip.style.left = tipLeft + 'px';
                 tooltip.style.top = (clientY - rect.top + 12) + 'px';
                 tooltip.classList.add('visible');
-
-                // Keep tooltip bottom inside the chart card on mobile
-                if (!isMobile) {
-                    var tipRect = tooltip.getBoundingClientRect();
-                    var wrapRect = wrap.getBoundingClientRect();
-                    if (tipRect.height && tipRect.bottom > wrapRect.bottom - 6) {
-                        var overflow = tipRect.bottom - (wrapRect.bottom - 6);
-                        tooltip.style.top = (parseFloat(tooltip.style.top) - overflow) + 'px';
-                    }
-                }
 
                 var xp = sxFn(idx);
                 cursor.setAttribute('x1', xp.toFixed(1));
@@ -775,10 +645,8 @@
             // Touch support — distinguish tap from drag so a tap leaves values on screen
             var touchStartTime = 0;
             var touchMoved = false;
-            var tooltipWasVisible = false;
             wrap.addEventListener('touchstart', function(e) {
                 if (e.touches.length !== 1) return;
-                tooltipWasVisible = tooltip.classList.contains('visible');
                 touchStartTime = Date.now();
                 touchMoved = false;
                 e.preventDefault();
@@ -793,21 +661,10 @@
                 updateTooltip(t.clientX, t.clientY);
             }, { passive: false });
             wrap.addEventListener('touchend', function(e) {
-                e.preventDefault();
-                // After a drag, keep tooltip visible.
-                // After a tap on an already-visible tooltip, toggle it off.
-                if (!touchMoved && tooltipWasVisible) {
-                    hideTooltip();
-                }
+                var duration = Date.now() - touchStartTime;
+                if (touchMoved || duration > 300) { hideTooltip(); }
             });
             wrap.addEventListener('touchcancel', hideTooltip);
-
-            // Hide tooltip when tapping outside the chart
-            document.addEventListener('touchend', function(e) {
-                if (tooltip.classList.contains('visible') && !wrap.contains(e.target)) {
-                    hideTooltip();
-                }
-            });
         }
 
         // Range pill toggle
