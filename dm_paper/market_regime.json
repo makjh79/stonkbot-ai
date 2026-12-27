@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-26T10:48:32.783446+00:00",
-  "fgi": 69.63,
+  "timestamp": "2026-12-27T12:33:45.519866+00:00",
+  "fgi": 69.61,
   "regime": "Trim",
   "regime_label": "Trim",
   "fear_greed_label": "Greed",
-  "fear_greed_index": 69.63,
-  "risk_appetite_index": 69.63,
+  "fear_greed_index": 69.61,
+  "risk_appetite_index": 69.61,
   "confidence": "Medium",
   "confidence_value": 71.26,
   "signal": "sell",
@@ -13,9 +13,9 @@
   "signal_strength": "high",
   "trend_regime": "neutral",
   "narrative": "Fear & Greed reads Greed (70). Bot regime: Trim. Signal: Sell (sell).",
-  "market_brief": "The Fear & Greed Index is 69.63, firmly in 'Greed' territory, a level that historically precedes periods of mean reversion. The primary trend composite score of 52.42 reflects a market that has recovered its footing but lacks the conviction of a sustained advance, with the S&P 500 perched only modestly above its 200-day moving average. Beneath the surface, internal breadth tells a more encouraging story, with our custom 503-name universe showing a composite score of 73.94, driven by a remarkable 383 reading on the McClellan oscillator and the complete absence of new lows.\n\nThis divergence between price trend and underlying participation is a classic setup for disciplined investors. The volatility and credit composite of 72.8, supported by a VIX near 15 and high-yield spreads at 355 basis points, suggests the market is pricing in a benign macro environment rather than complacency. Options sentiment, with a put-call ratio score of 85.0, indicates a persistent bid from call buyers, yet the fundamentals score of 70.6 provides a rational anchor for this optimism, with earnings revision momentum remaining robust.\n\nThe disciplined investor should watch how the market digests the upcoming earnings calendar, which features major financial institutions beginning January 14, and the FOMC minutes due January 7. The narrowing of equal-weight breadth relative to the cap-weighted index, now at a negative 2.3% spread, bears close monitoring as it often precedes a rotation or a corrective phase. For now, the architecture of the advance remains intact, but the premium on selectivity has never been higher.",
+  "market_brief": "The Fear & Greed Index is 69.61, firmly in 'Greed' territory, a level that historically precedes periods of heightened volatility and diminished forward returns. The market's advance has been driven by a narrow cohort of mega-cap growth names, as evidenced by the equal-weight spread against the SPY contracting by 2.26% on our custom 503-name universe. Breadth metrics, however, tell a more nuanced story: the internal breadth composite score of 73.86 reflects a healthy 443 advances against just 60 declines, yet the percentage of stocks above their 50-day moving average sits at a modest 54.87%, suggesting the rally lacks the broad participation required for sustainability.\n\nThe primary trend composite score of 52.42 indicates a neutral posture, with the SPY hovering just 0.51% above its 50-day moving average while the QQQ remains below its 200-day benchmark. Volatility and credit conditions remain accommodative, with the VIX at 14.82 and high-yield spreads compressing to 355 basis points, contributing to a vol-credit composite score of 72.8. Options sentiment, however, has reached a level of complacency that warrants scrutiny: the put-call ratio of 0.53 has driven the Options Sentiment score to 86, a reading that has historically coincided with tactical inflection points.\n\nFor the disciplined investor, the current regime signal is a Sell, and the appropriate posture is to trim exposure into strength. The upcoming earnings calendar features major financial institutions beginning January 14, which will serve as a critical test of fundamental momentum. Watch for whether the fundamentals score of 70.6 can sustain itself against the narrowing breadth and elevated sentiment, as the convergence of these forces often precedes the market's next decisive move.",
   "market_brief_llm": true,
-  "brief": "The Fear & Greed Index is 69.63, firmly in 'Greed' territory, a level that historically precedes periods of mean reversion. The primary trend composite score of 52.42 reflects a market that has recovered its footing but lacks the conviction of a sustained advance, with the S&P 500 perched only modestly above its 200-day moving average. Beneath the surface, internal breadth tells a more encouraging story, with our custom 503-name universe showing a composite score of 73.94, driven by a remarkable 383 reading on the McClellan oscillator and the complete absence of new lows.\n\nThis divergence between price trend and underlying participation is a classic setup for disciplined investors. The volatility and credit composite of 72.8, supported by a VIX near 15 and high-yield spreads at 355 basis points, suggests the market is pricing in a benign macro environment rather than complacency. Options sentiment, with a put-call ratio score of 85.0, indicates a persistent bid from call buyers, yet the fundamentals score of 70.6 provides a rational anchor for this optimism, with earnings revision momentum remaining robust.\n\nThe disciplined investor should watch how the market digests the upcoming earnings calendar, which features major financial institutions beginning January 14, and the FOMC minutes due January 7. The narrowing of equal-weight breadth relative to the cap-weighted index, now at a negative 2.3% spread, bears close monitoring as it often precedes a rotation or a corrective phase. For now, the architecture of the advance remains intact, but the premium on selectivity has never been higher.",
+  "brief": "The Fear & Greed Index is 69.61, firmly in 'Greed' territory, a level that historically precedes periods of heightened volatility and diminished forward returns. The market's advance has been driven by a narrow cohort of mega-cap growth names, as evidenced by the equal-weight spread against the SPY contracting by 2.26% on our custom 503-name universe. Breadth metrics, however, tell a more nuanced story: the internal breadth composite score of 73.86 reflects a healthy 443 advances against just 60 declines, yet the percentage of stocks above their 50-day moving average sits at a modest 54.87%, suggesting the rally lacks the broad participation required for sustainability.\n\nThe primary trend composite score of 52.42 indicates a neutral posture, with the SPY hovering just 0.51% above its 50-day moving average while the QQQ remains below its 200-day benchmark. Volatility and credit conditions remain accommodative, with the VIX at 14.82 and high-yield spreads compressing to 355 basis points, contributing to a vol-credit composite score of 72.8. Options sentiment, however, has reached a level of complacency that warrants scrutiny: the put-call ratio of 0.53 has driven the options fear score to 85.0, a reading that has historically coincided with tactical inflection points.\n\nFor the disciplined investor, the current regime signal is a Sell, and the appropriate posture is to trim exposure into strength. The upcoming earnings calendar features major financial institutions beginning January 14, which will serve as a critical test of fundamental momentum. Watch for whether the fundamentals score of 70.6 can sustain itself against the narrowing breadth and elevated sentiment, as the convergence of these forces often precedes the market's next decisive move.",
   "lenses": {
     "trend_stress": {
       "score": 77.03,
@@ -50,7 +50,7 @@
   },
   "fgi_breakdown": {
     "primary_trend": 52.42,
-    "internal_breadth": 73.94,
+    "internal_breadth": 73.86,
     "volatility_credit": 72.8,
     "options_sentiment": 85.96,
     "fundamentals": 70.6
@@ -159,7 +159,7 @@
       "vix_stress_score": 80.0
     },
     "options_fear": {
-      "ratio": 0.6318,
+      "ratio": 0.5306,
       "put_volume": 639215,
       "call_volume": 1247390,
       "symbols": {
@@ -248,13 +248,13 @@
         "total": 503,
         "pct": 60.24,
         "score": 60.24,
-        "change_5d": 16.1
+        "change_5d": 14.71
       },
       "ema200": {
-        "above": 303,
+        "above": 301,
         "total": 500,
-        "pct": 60.6,
-        "score": 60.6
+        "pct": 60.2,
+        "score": 60.2
       },
       "advances": 443,
       "declines": 60,
@@ -263,9 +263,9 @@
       "new_lows": 0,
       "new_highs_pct": 4.57,
       "new_lows_pct": 0.0,
-      "overall_score": 73.94,
+      "overall_score": 73.86,
       "sub_scores": {
-        "ema": 60.38,
+        "ema": 60.22,
         "mcClellan": 75.0,
         "new_highs_lows": 100.0
       },
@@ -288,8 +288,12 @@
       "score": 72.8
     },
     "fundamentals_score": 70.6,
+    "options_sentiment": {
+      "score": 85.96,
+      "label": "Greedy"
+    },
     "macro_snapshot": {
-      "advance_decline_line": 2472.0,
+      "advance_decline_line": 2156.0,
       "mcClellan_oscillator": 53.33,
       "new_highs": 23,
       "new_lows": 0,
@@ -315,13 +319,13 @@
     "macro_contradictions": [],
     "earnings_calendar": {
       "week_range": {
-        "start": "2026-12-26",
-        "end": "2027-01-01",
+        "start": "2026-12-27",
+        "end": "2027-01-02",
         "days": 7
       },
-      "total_count": 28,
-      "sp500_count": 28,
-      "sp500_marketcap_billions": 3681.0,
+      "total_count": 37,
+      "sp500_count": 37,
+      "sp500_marketcap_billions": 5216.9,
       "watchlist": [],
       "by_date": [
         {
@@ -353,6 +357,16 @@
           "date": "2027-01-20",
           "total": 7,
           "sp500": 7
+        },
+        {
+          "date": "2027-01-21",
+          "total": 6,
+          "sp500": 6
+        },
+        {
+          "date": "2027-01-22",
+          "total": 3,
+          "sp500": 3
         }
       ],
       "top_sp500": [
@@ -363,9 +377,33 @@
           "time": "",
           "epsForecast": 5.82,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 814.4,
+          "marketCapBillions": 827.2,
           "is_sp500": true,
           "revenueEstimate": 51018090000,
+          "in_watchlist": false
+        },
+        {
+          "symbol": "PG",
+          "name": "Procter & Gamble Company",
+          "date": "2027-01-22",
+          "time": "",
+          "epsForecast": 1.81,
+          "fiscalQuarterEnding": "",
+          "marketCapBillions": 409.1,
+          "is_sp500": true,
+          "revenueEstimate": 22882110000,
+          "in_watchlist": false
+        },
+        {
+          "symbol": "GE",
+          "name": "GE Aerospace",
+          "date": "2027-01-21",
+          "time": "",
+          "epsForecast": 2.03,
+          "fiscalQuarterEnding": "",
+          "marketCapBillions": 372.1,
+          "is_sp500": true,
+          "revenueEstimate": 13226270000,
           "in_watchlist": false
         },
         {
@@ -375,7 +413,7 @@
           "time": "",
           "epsForecast": 1.09,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 324.4,
+          "marketCapBillions": 327.4,
           "is_sp500": true,
           "revenueEstimate": 30264810000,
           "in_watchlist": false
@@ -387,9 +425,21 @@
           "time": "",
           "epsForecast": 2.42,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 312.0,
+          "marketCapBillions": 313.9,
           "is_sp500": true,
           "revenueEstimate": 112829500000,
+          "in_watchlist": false
+        },
+        {
+          "symbol": "NFLX",
+          "name": "Netflix, Inc. Common Stock",
+          "date": "2027-01-21",
+          "time": "",
+          "epsForecast": 0.676,
+          "fiscalQuarterEnding": "",
+          "marketCapBillions": 269.3,
+          "is_sp500": true,
+          "revenueEstimate": 13444420000,
           "in_watchlist": false
         },
         {
@@ -399,21 +449,9 @@
           "time": "",
           "epsForecast": 2.84,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 265.3,
+          "marketCapBillions": 266.0,
           "is_sp500": true,
           "revenueEstimate": 19941670000,
-          "in_watchlist": false
-        },
-        {
-          "symbol": "GS",
-          "name": "Goldman Sachs Group Inc.",
-          "date": "2027-01-19",
-          "time": "",
-          "epsForecast": 15.37,
-          "fiscalQuarterEnding": "",
-          "marketCapBillions": 236.9,
-          "is_sp500": true,
-          "revenueEstimate": 17428990000,
           "in_watchlist": false
         },
         {
@@ -423,9 +461,21 @@
           "time": "",
           "epsForecast": 1.85,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 235.6,
+          "marketCapBillions": 239.7,
           "is_sp500": true,
           "revenueEstimate": 22379750000,
+          "in_watchlist": false
+        },
+        {
+          "symbol": "GS",
+          "name": "Goldman Sachs Group Inc.",
+          "date": "2027-01-19",
+          "time": "",
+          "epsForecast": 15.37,
+          "fiscalQuarterEnding": "",
+          "marketCapBillions": 236.3,
+          "is_sp500": true,
+          "revenueEstimate": 17428990000,
           "in_watchlist": false
         },
         {
@@ -435,9 +485,21 @@
           "time": "",
           "epsForecast": 2.25,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 183.2,
+          "marketCapBillions": 185.7,
           "is_sp500": true,
           "revenueEstimate": 22666680000,
+          "in_watchlist": false
+        },
+        {
+          "symbol": "BLK",
+          "name": "Blackrock, Inc.",
+          "date": "2027-01-21",
+          "time": "",
+          "epsForecast": 15.28,
+          "fiscalQuarterEnding": "",
+          "marketCapBillions": 176.4,
+          "is_sp500": true,
+          "revenueEstimate": 7968591000,
           "in_watchlist": false
         },
         {
@@ -447,57 +509,9 @@
           "time": "",
           "epsForecast": 1.7,
           "fiscalQuarterEnding": "",
-          "marketCapBillions": 162.6,
+          "marketCapBillions": 164.9,
           "is_sp500": true,
           "revenueEstimate": 7378004000,
-          "in_watchlist": false
-        },
-        {
-          "symbol": "IBKR",
-          "name": "Interactive Brokers Group, Inc. Class A Common Stock",
-          "date": "2027-01-19",
-          "time": "",
-          "epsForecast": 0.73,
-          "fiscalQuarterEnding": "",
-          "marketCapBillions": 141.4,
-          "is_sp500": true,
-          "revenueEstimate": 1975248000,
-          "in_watchlist": false
-        },
-        {
-          "symbol": "MMM",
-          "name": "3M Company",
-          "date": "2027-01-19",
-          "time": "",
-          "epsForecast": 2.05,
-          "fiscalQuarterEnding": "",
-          "marketCapBillions": 95.8,
-          "is_sp500": true,
-          "revenueEstimate": 6338362000,
-          "in_watchlist": false
-        },
-        {
-          "symbol": "BNY",
-          "name": "Bank of New York Mellon Corporation",
-          "date": "2027-01-15",
-          "time": "",
-          "epsForecast": 2.33,
-          "fiscalQuarterEnding": "",
-          "marketCapBillions": 94.3,
-          "is_sp500": true,
-          "revenueEstimate": 5710068000,
-          "in_watchlist": false
-        },
-        {
-          "symbol": "USB",
-          "name": "U.S. Bancorp",
-          "date": "2027-01-15",
-          "time": "",
-          "epsForecast": 1.41,
-          "fiscalQuarterEnding": "",
-          "marketCapBillions": 81.8,
-          "is_sp500": true,
-          "revenueEstimate": 8070157000,
           "in_watchlist": false
         }
       ]
@@ -725,15 +739,15 @@
     "regime": "Trim",
     "exposure_target": 0.35,
     "confirmed": true,
-    "persistence_days": 6,
+    "persistence_days": 7,
     "persistence_required": 2,
-    "reason": "FGI 69.6 in greed; confirmed 6 day(s) \u2192 Trim",
+    "reason": "FGI 69.6 in greed; confirmed 7 day(s) \u2192 Trim",
     "details": {
       "confirmed": true,
-      "persistence_days": 6,
+      "persistence_days": 7,
       "persistence_required": 2,
       "zone": "greed",
-      "reason": "FGI 69.6 in greed; confirmed 6 day(s) \u2192 Trim",
+      "reason": "FGI 69.6 in greed; confirmed 7 day(s) \u2192 Trim",
       "target_regime": "Trim",
       "target_exposure": 0.35,
       "crash_override": false
