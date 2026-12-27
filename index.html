@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261227-factor-bulletin-v144';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261227-factor-bulletin-v145';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -8788,7 +8788,10 @@ function updateDashboard(data, marketStatus) {
                 if (behind.length === 1) {
                     parts.push(aheadTxt + ' ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
                 } else {
-                    parts.push(aheadTxt + ' ahead of ' + behind[behind.length - 1].label + ' by <span class="up-num">' + (botRet.ret - behind[behind.length - 1].ret).toFixed(2) + 'pp</span>');
+                    var behindLabels = behind.map(function(v) {
+                        return v.label + ' by <span class="up-num">' + (botRet.ret - v.ret).toFixed(2) + 'pp</span>';
+                    }).join(' and ');
+                    parts.push(aheadTxt + ' ahead of ' + behindLabels);
                 }
             }
             mib.innerHTML = parts.join(' — ') + '.';
