@@ -502,7 +502,11 @@
 
             var svg = document.getElementById('perfChartSvg');
             if (!svg) return;
-            var W = 800, H = 280, pad = {top: 10, right: 10, bottom: 30, left: 44};
+            var W = 800, H = 280;
+            var isMobile = window.innerWidth <= 600;
+            var pad = isMobile
+                ? {top: 10, right: 10, bottom: 34, left: 72}
+                : {top: 10, right: 10, bottom: 30, left: 44};
             var w = W - pad.left - pad.right;
             var h = H - pad.top - pad.bottom;
 
@@ -510,9 +514,9 @@
             function sy(pct) { return pad.top + h - ((pct - minY) / (maxY - minY)) * h; }
 
             // On narrow screens, use larger SVG font-size so labels render ~11 px
-            var isMobile = window.innerWidth <= 600;
             var axisFS = isMobile ? '22' : '10';
             var xAxisFS = isMobile ? '20' : '10';
+            var labelDivisor = isMobile ? 4 : 6;
 
             var svgParts = [];
 
@@ -549,7 +553,7 @@
             });
 
             // X labels
-            var step = Math.max(1, Math.floor(allDates.length / 6));
+            var step = Math.max(1, Math.floor(allDates.length / labelDivisor));
             for (var xi = 0; xi < allDates.length; xi += step) {
                 var d = allDates[xi];
                 var dp = d.split('-');
