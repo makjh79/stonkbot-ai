@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-spec-v166';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-grok-v168';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4055,7 +4055,7 @@
                 /* Mobile: compact rows inside one panel, not separate cards */
                 @media (max-width:640px){
                     .bulletin-card{display:flex !important;flex-direction:column !important;gap:0 !important;}
-                    .bulletin-row[style*="flex"] {
+                    .bulletin-row:not([style*="display:none"]):not([style*="display: none"]) {
                         display: grid !important;
                         grid-template-columns: 22px minmax(0, 1fr) auto auto;
                         column-gap: 0.45rem;
@@ -4067,7 +4067,7 @@
                         padding: 0.55rem 0 !important;
                         text-align: left !important;
                     }
-                    .bulletin-row[style*="flex"]:not(:last-child) {
+                    .bulletin-row:not([style*="display:none"]):not([style*="display: none"]):not(:last-child) {
                         border-bottom: 1px solid rgba(255,255,255,0.08) !important;
                     }
                     .bulletin-card-header,
@@ -6012,7 +6012,7 @@ async function loadPnlAttribution() {
 
                 if (!todayTrades.length) {
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
-                    document.getElementById('trade-bulletin-body').textContent = 'Resting until the next rebalance window.';
+                    document.getElementById('trade-bulletin-body').textContent = 'The bot has not traded yet today.';
                     document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
                     link.classList.remove('figure-below');
                     link.style.display = 'flex';
@@ -6186,6 +6186,16 @@ async function loadPnlAttribution() {
                     body += ' Cash now sits at roughly ' + cashPct + '% of the book.';
                 }
 
+                // Append realized/deployed amounts to body if not already present
+                const cashTag = (cashPct > 0) ? ' Cash now sits at roughly ' + cashPct + '% of the book.' : '';
+                const realTag = (sellTotal > 0 && body.indexOf('realized') === -1 && body.indexOf('$') === -1)
+                    ? ' Roughly $' + Math.round(sellTotal / 1000) + 'K realized.'
+                    : '';
+                const deployTag = (buyTotal > 0 && body.indexOf('deployed') === -1 && body.indexOf('$') === -1)
+                    ? ' Roughly $' + Math.round(buyTotal / 1000) + 'K deployed.'
+                    : '';
+                body += realTag + deployTag + cashTag;
+
                 document.getElementById('trade-bulletin-title').textContent = "Today's activity";
                 document.getElementById('trade-bulletin-body').textContent = body;
                 document.getElementById('trade-bulletin-figure').textContent = title;
@@ -6252,12 +6262,12 @@ async function loadPnlAttribution() {
                         ? '<span class="down-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>'
                         : '<span class="up-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>');
                 document.getElementById('movers-figure').innerHTML = figHtml;
-                let html = 'Since entry · <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + ' · ';
+                let html = 'Best and worst stocks held, since the bot bought them. <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + '. ';
                 const negCount = rows.filter(r => r.plpc < 0).length;
                 if (worst.plpc < 0) {
-                    html += '<b>' + worst.symbol + '</b> ' + (negCount === 1 ? 'the only position in the red' : 'weakest of ' + negCount + ' in the red') + '.';
+                    html += '<b>' + worst.symbol + '</b> is ' + (negCount === 1 ? 'the only stock currently down' : 'the weaker of the ' + negCount + ' stocks currently down') + '.';
                 } else {
-                    html += 'even the laggard, <b>' + worst.symbol + '</b>, is up.';
+                    html += 'Even the weakest, <b>' + worst.symbol + '</b>, is up.';
                 }
                 document.getElementById('movers-line').innerHTML = html;
                 link.classList.add('figure-below');
@@ -8907,26 +8917,55 @@ function updateDashboard(data, marketStatus) {
             var botRet = vals.find(function(v) { return v.sym === 'BOT'; });
             if (!botRet) return;
             // Big figure: rank (neutral color — only green/red for gain/loss numbers)
-            if (mif) mif.textContent = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
-            var parts = ['<b>' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</b>'];
+            var rankTxt = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
+            if (mif) mif.textContent = rankTxt;
+            var peerCount = vals.length - 1;
             var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
             var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
-            if (ahead.length >= 1) {
-                parts.push('trailing ' + ahead[0].label + ' by <span class="trail-num">' + (ahead[0].ret - botRet.ret).toFixed(2) + 'pp</span>');
+
+            function gapWord(v, sign) {
+                var g = Math.abs(v.ret - botRet.ret).toFixed(2);
+                return v.label + ' by ' + g + ' percentage points';
             }
-            if (behind.length) {
-                var aheadTxt = ahead.length ? ' · ' : '';
-                if (behind.length === 1) {
-                    parts.push(aheadTxt + 'ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
-                } else {
-                    var behindLabels = behind.slice(0, 2).map(function(v) {
-                        return v.label + ' by <span class="up-num">' + (botRet.ret - v.ret).toFixed(2) + 'pp</span>';
-                    }).join(' and ');
-                    var moreBehind = behind.length > 2 ? ' and ' + (behind.length - 2) + ' other' + (behind.length > 3 ? 's' : '') : '';
-                    parts.push(aheadTxt + 'ahead of ' + behindLabels + moreBehind);
+
+            var parts = ['The bot ranks ' + rankTxt + ' by return, against ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's')];
+            if (botRank === 1) {
+                // Ahead of everyone; list every fund behind BOT.
+                var behindClauses = behind.map(function(v) { return gapWord(v, +1); });
+                if (behindClauses.length === 1) {
+                    parts.push('It is ' + behindClauses[0] + '.');
+                } else if (behindClauses.length === 2) {
+                    parts.push('It is ' + behindClauses.join(' and ') + '.');
+                } else if (behindClauses.length > 2) {
+                    var last = behindClauses.pop();
+                    parts.push('It is ' + behindClauses.join(', ') + ', and ' + last + '.');
+                }
+            } else {
+                // Not first: trailing gap first, then any ahead gaps.
+                var aheadClauses = ahead.map(function(v) { return gapWord(v, -1); });
+                var behindClauses = behind.map(function(v) { return gapWord(v, +1); });
+                if (aheadClauses.length) {
+                    if (aheadClauses.length === 1) {
+                        parts.push('It trails ' + aheadClauses[0] + '.');
+                    } else if (aheadClauses.length === 2) {
+                        parts.push('It trails ' + aheadClauses.join(' and ') + '.');
+                    } else {
+                        var lastA = aheadClauses.pop();
+                        parts.push('It trails ' + aheadClauses.join(', ') + ', and ' + lastA + '.');
+                    }
+                }
+                if (behindClauses.length) {
+                    if (behindClauses.length === 1) {
+                        parts.push('It is ahead of ' + behindClauses[0] + '.');
+                    } else if (behindClauses.length === 2) {
+                        parts.push('It is ahead of ' + behindClauses.join(' and ') + '.');
+                    } else {
+                        var lastB = behindClauses.pop();
+                        parts.push('It is ahead of ' + behindClauses.join(', ') + ', and ' + lastB + '.');
+                    }
                 }
             }
-            mib.innerHTML = parts.join(' · ') + '.';
+            mib.innerHTML = parts.join(' ');
             if (mil) mil.style.display = 'flex';
         }
 
@@ -9795,7 +9834,7 @@ function updateDashboard(data, marketStatus) {
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
                 if (figEl) figEl.textContent = Math.round(fgi) + ' · ' + mood;
-                teaser.innerHTML = `About <b>${stockPctNum}% is in stocks</b>, with the rest in cash and safer holdings.`;
+                teaser.innerHTML = `Market mood is <b>${Math.round(fgi)} out of 100</b>, which counts as <b>${mood}</b>. About <b>${stockPctNum}% is in stocks</b>, and the rest is in cash and safer holdings.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
