@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-tidy-v153';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-tidy-v154';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4055,25 +4055,25 @@
 
                 /* Mobile: compact rows inside one panel, not separate cards */
                 @media (max-width:640px){
-                    .bulletin-card{display:flex;flex-direction:column;gap:0;}
-                    .bulletin-row{border:none;border-radius:0;background:transparent;padding:0.55rem 0;text-align:left;}
-                    .bulletin-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.08);}
-                    .bulletin-card-header{margin-bottom:0;}
-                    .bulletin-title-row{align-items:flex-start;}
-                    .bulletin-icon{width:22px;height:22px;border-radius:5px;}
-                    .bulletin-icon svg{width:12px;height:12px;}
-                    .bulletin-title{font-size:0.80rem;}
-                    .bulletin-arrow{margin-left:auto;}
-                    .bulletin-figure{font-size:1.05rem;line-height:1.2;margin-bottom:0.15rem;margin-top:0.05rem;}
-                    .bulletin-figure.under-title{display:block;width:100%;font-size:1.15rem;margin-top:0.15rem;}
-                    .bulletin-line{font-size:0.78rem;color:#8b92a8;line-height:1.45;}
-                    .bulletin-subtitle{display:none;}
+                    .bulletin-card{display:flex !important;flex-direction:column !important;gap:0;}
+                    .bulletin-row{border:none !important;border-radius:0 !important;background:transparent !important;padding:0.55rem 0 !important;text-align:left !important;}
+                    .bulletin-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.08) !important;}
+                    .bulletin-card-header{margin-bottom:0 !important;}
+                    .bulletin-title-row{align-items:flex-start !important;}
+                    .bulletin-icon{width:22px !important;height:22px !important;border-radius:5px !important;}
+                    .bulletin-icon svg{width:12px !important;height:12px !important;}
+                    .bulletin-title{font-size:0.80rem !important;}
+                    .bulletin-arrow{margin-left:auto !important;}
+                    .bulletin-figure{font-size:1.05rem !important;line-height:1.2 !important;margin-bottom:0.15rem !important;margin-top:0.05rem !important;}
+                    .bulletin-figure.under-title{display:block !important;width:100% !important;font-size:1.15rem !important;margin-top:0.15rem !important;}
+                    .bulletin-line{font-size:0.78rem !important;color:#8b92a8 !important;line-height:1.45 !important;}
+                    .bulletin-subtitle{display:none !important;}
                 }
 
                 @media (max-width:480px){
-                    .bulletin-figure{font-size:1.05rem;}
-                    .bulletin-figure.under-title{font-size:1.15rem;}
-                    .bulletin-line{font-size:0.78rem;}
+                    .bulletin-figure{font-size:1.05rem !important;}
+                    .bulletin-figure.under-title{font-size:1.15rem !important;}
+                    .bulletin-line{font-size:0.78rem !important;}
                 }
             </style>
             <div class="highlights-wrap">
@@ -4106,7 +4106,7 @@
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
-                    <div class="bulletin-subtitle">Best and worst since entry</div>
+                    <div class="bulletin-subtitle" style="display:none;">Best and worst since entry</div>
                     <div class="bulletin-figure under-title" id="movers-figure">--</div>
                     <div class="bulletin-line" id="movers-line"></div>
                 </a>
@@ -4122,7 +4122,7 @@
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
-                    <div class="bulletin-subtitle">BOT vs momentum ETFs</div>
+                    <div class="bulletin-subtitle" style="display:none;">BOT vs momentum ETFs</div>
                     <div class="bulletin-figure" id="factor-benchmarks-figure">--</div>
                     <div class="bulletin-line" id="factor-benchmarks-body">--</div>
                 </a>
@@ -4138,7 +4138,7 @@
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
-                    <div class="bulletin-subtitle">What is the market sentiment</div>
+                    <div class="bulletin-subtitle" style="display:none;">What is the market sentiment</div>
                     <div class="bulletin-figure" id="radar-figure">--</div>
                     <div class="bulletin-line" id="radar-teaser-regime">Loading Market Radar...</div>
                 </a>
@@ -5987,10 +5987,9 @@ async function loadPnlAttribution() {
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
                     document.getElementById('trade-bulletin-subtitle').textContent = '';
                     document.getElementById('trade-bulletin-body').textContent = body;
-                    document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
-                    if (window.innerWidth <= 640) {
-                        document.getElementById('trade-bulletin-figure').classList.add('under-title');
-                    }
+                    const fig = document.getElementById('trade-bulletin-figure');
+                    fig.textContent = 'No trades yet';
+                    fig.classList.add('under-title');
                     link.style.display = 'flex';
                     return;
                 }
