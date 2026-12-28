@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-more-menu-v149';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-spec-v166';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4009,9 +4009,8 @@
             <style>
                 /* Highlights cards grid */
                 .bulletin-card{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.35rem;}
-                @media (max-width:640px){.bulletin-card{grid-template-columns:1fr;}}
 
-                /* Card */
+                /* Card (desktop) */
                 .bulletin-row{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.85rem;text-decoration:none;transition:background .15s ease,border-color .15s ease;color:inherit;display:flex;flex-direction:column;text-align:left;}
                 .bulletin-row:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.10);}
                 .bulletin-row:hover .bulletin-hint{opacity:1 !important;}
@@ -4021,24 +4020,19 @@
                 .bulletin-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
                 .bulletin-icon svg{width:14px;height:14px;}
                 .bulletin-icon-cyan{background:rgba(6,182,212,0.15);color:#06b6d4;}
-                .bulletin-icon-red{background:rgba(239,68,68,0.15);color:#ef4444;}
-                .bulletin-icon-amber{background:rgba(245,158,11,0.15);color:#f59e0b;}
-                .bulletin-icon-purple{background:rgba(167,139,250,0.15);color:#a78bfa;}
 
                 .bulletin-title-row{flex:1;display:flex;align-items:center;justify-content:space-between;}
                 .bulletin-title{font-size:0.85rem;font-weight:700;color:var(--text-primary);letter-spacing:0.01em;line-height:1.3;}
                 .bulletin-arrow{font-size:0.75rem;color:var(--text-muted);flex-shrink:0;margin-left:0.3rem;}
 
-                .bulletin-subtitle{font-size:0.75rem;font-weight:500;color:#8b92a8;margin-bottom:0.35rem;line-height:1.3;}
+                /* Subtitles are hidden everywhere */
+                .bulletin-subtitle{display:none !important;}
 
                 /* Big figure */
-                .bulletin-figure{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:800;line-height:1.25;margin-bottom:0.35rem;letter-spacing:-0.02em;min-height:1.5rem;}
+                .bulletin-figure{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:800;line-height:1.25;margin-bottom:0.35rem;letter-spacing:-0.02em;min-height:1.5rem;color:var(--text-primary);}
                 .bulletin-figure .up-num{color:var(--accent-green);font-weight:800;}
                 .bulletin-figure .down-num{color:var(--accent-red);font-weight:800;}
                 .bulletin-figure .dim{color:var(--text-muted);font-weight:500;}
-                .bulletin-figure .amber{color:#f59e0b;}
-                .bulletin-figure .purple{color:#a78bfa;}
-                .bulletin-figure .cyan{color:#06b6d4;}
 
                 /* Supporting line */
                 .bulletin-line{font-size:0.90rem;color:var(--text-secondary);line-height:1.55;letter-spacing:-0.01em;margin:0;}
@@ -4056,6 +4050,58 @@
                 @media (max-width:480px){
                     .bulletin-figure{font-size:1.20rem;}
                     .bulletin-line{font-size:0.82rem;}
+                }
+
+                /* Mobile: compact rows inside one panel, not separate cards */
+                @media (max-width:640px){
+                    .bulletin-card{display:flex !important;flex-direction:column !important;gap:0 !important;}
+                    .bulletin-row[style*="flex"] {
+                        display: grid !important;
+                        grid-template-columns: 22px minmax(0, 1fr) auto auto;
+                        column-gap: 0.45rem;
+                        row-gap: 0.15rem;
+                        align-items: center;
+                        border: none !important;
+                        border-radius: 0 !important;
+                        background: transparent !important;
+                        padding: 0.55rem 0 !important;
+                        text-align: left !important;
+                    }
+                    .bulletin-row[style*="flex"]:not(:last-child) {
+                        border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+                    }
+                    .bulletin-card-header,
+                    .bulletin-title-row { display: contents; }
+                    .bulletin-icon { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 22px; height: 22px; }
+                    .bulletin-title { grid-column: 2; grid-row: 1; font-size: 0.80rem; }
+                    .bulletin-figure {
+                        grid-column: 3;
+                        grid-row: 1;
+                        justify-self: end;
+                        white-space: nowrap;
+                        font-size: 1.05rem;
+                        margin: 0;
+                    }
+                    .bulletin-arrow { grid-column: 4; grid-row: 1; margin-left: 0.2rem; }
+                    .bulletin-line { grid-column: 2 / 5; grid-row: 2; font-size: 0.78rem; color: #8b92a8; }
+                    #movers-link .bulletin-figure {
+                        grid-column: 2 / 4;
+                        grid-row: 2;
+                        justify-self: start;
+                        font-size: 1.15rem;
+                        white-space: normal;
+                    }
+                    #movers-link .bulletin-line { grid-row: 3; }
+                    #movers-link .bulletin-icon { grid-row: 1 / span 3; }
+                    .bulletin-row.figure-below .bulletin-figure {
+                        grid-column: 2 / 4;
+                        grid-row: 2;
+                        justify-self: start;
+                        white-space: normal;
+                        font-size: 1.15rem;
+                    }
+                    .bulletin-row.figure-below .bulletin-line { grid-row: 3; }
+                    .bulletin-row.figure-below .bulletin-icon { grid-row: 1 / span 3; }
                 }
             </style>
             <div class="highlights-wrap">
@@ -4080,7 +4126,7 @@
                 <!-- 2. Holdings movers (top/worst since entry) -->
                 <a href="holdings-performance.html" class="bulletin-row" id="movers-link" style="display:none;">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-red">
+                        <div class="bulletin-icon bulletin-icon-cyan">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
                         </div>
                         <div class="bulletin-title-row">
@@ -4096,7 +4142,7 @@
                 <!-- 3. Factor Benchmarks (BOT vs momentum ETFs) -->
                 <a href="./performance.html" class="bulletin-row" id="factor-benchmarks-link" style="display:none;">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-amber">
+                        <div class="bulletin-icon bulletin-icon-cyan">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         </div>
                         <div class="bulletin-title-row">
@@ -4112,7 +4158,7 @@
                 <!-- 4. Market Radar -->
                 <a href="./market-analyzer.html" class="bulletin-row">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-purple">
+                        <div class="bulletin-icon bulletin-icon-cyan">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                         </div>
                         <div class="bulletin-title-row">
@@ -5965,12 +6011,10 @@ async function loadPnlAttribution() {
                 });
 
                 if (!todayTrades.length) {
-                    const subtitle = 'No trades yet today';
-                    const body = 'The book is resting until the next rebalance window.';
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
-                    document.getElementById('trade-bulletin-subtitle').textContent = subtitle;
-                    document.getElementById('trade-bulletin-body').textContent = body;
+                    document.getElementById('trade-bulletin-body').textContent = 'Resting until the next rebalance window.';
                     document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
+                    link.classList.remove('figure-below');
                     link.style.display = 'flex';
                     return;
                 }
@@ -6143,9 +6187,9 @@ async function loadPnlAttribution() {
                 }
 
                 document.getElementById('trade-bulletin-title').textContent = "Today's activity";
-                document.getElementById('trade-bulletin-subtitle').textContent = subtitle;
                 document.getElementById('trade-bulletin-body').textContent = body;
                 document.getElementById('trade-bulletin-figure').textContent = title;
+                link.classList.add('figure-below');
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
@@ -6208,15 +6252,15 @@ async function loadPnlAttribution() {
                         ? '<span class="down-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>'
                         : '<span class="up-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>');
                 document.getElementById('movers-figure').innerHTML = figHtml;
-                let html = '<b>' + top.symbol + '</b> leads at <span class="up-num">' + fmtPct(top.plpc) + '</span> since the bot bought it' + (topDate ? ' ' + topDate : '');
+                let html = 'Since entry · <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + ' · ';
                 const negCount = rows.filter(r => r.plpc < 0).length;
                 if (worst.plpc < 0) {
-                    html += '; <b>' + worst.symbol + '</b> trails at <span class="down-num">' + fmtPct(worst.plpc) + '</span>' +
-                        (negCount === 1 ? ', the only position in the red.' : ', the weakest of ' + negCount + ' positions in the red.');
+                    html += '<b>' + worst.symbol + '</b> ' + (negCount === 1 ? 'the only position in the red' : 'weakest of ' + negCount + ' in the red') + '.';
                 } else {
-                    html += '; even the laggard, <b>' + worst.symbol + '</b>, is up <span class="up-num">' + fmtPct(worst.plpc) + '</span>.';
+                    html += 'even the laggard, <b>' + worst.symbol + '</b>, is up.';
                 }
                 document.getElementById('movers-line').innerHTML = html;
+                link.classList.add('figure-below');
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
@@ -8862,29 +8906,27 @@ function updateDashboard(data, marketStatus) {
             var totalPeers = vals.length;
             var botRet = vals.find(function(v) { return v.sym === 'BOT'; });
             if (!botRet) return;
-            // Big figure: rank
-            if (mif) mif.innerHTML = '<span class="amber">' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</span>';
-            var parts = ['Bot sits <b>' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</b>'];
+            // Big figure: rank (neutral color — only green/red for gain/loss numbers)
+            if (mif) mif.textContent = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
+            var parts = ['<b>' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</b>'];
             var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
             var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
-            if (ahead.length === 1) {
+            if (ahead.length >= 1) {
                 parts.push('trailing ' + ahead[0].label + ' by <span class="trail-num">' + (ahead[0].ret - botRet.ret).toFixed(2) + 'pp</span>');
-            } else if (ahead.length > 1) {
-                var gap = (ahead[0].ret - botRet.ret).toFixed(2);
-                parts.push('trailing ' + ahead[0].label + ' by <span class="trail-num">' + gap + 'pp</span>');
             }
             if (behind.length) {
-                var aheadTxt = ahead.length ? ' but' : '';
+                var aheadTxt = ahead.length ? ' · ' : '';
                 if (behind.length === 1) {
-                    parts.push(aheadTxt + ' ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
+                    parts.push(aheadTxt + 'ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
                 } else {
-                    var behindLabels = behind.map(function(v) {
+                    var behindLabels = behind.slice(0, 2).map(function(v) {
                         return v.label + ' by <span class="up-num">' + (botRet.ret - v.ret).toFixed(2) + 'pp</span>';
                     }).join(' and ');
-                    parts.push(aheadTxt + ' ahead of ' + behindLabels);
+                    var moreBehind = behind.length > 2 ? ' and ' + (behind.length - 2) + ' other' + (behind.length > 3 ? 's' : '') : '';
+                    parts.push(aheadTxt + 'ahead of ' + behindLabels + moreBehind);
                 }
             }
-            mib.innerHTML = parts.join(' — ') + '.';
+            mib.innerHTML = parts.join(' · ') + '.';
             if (mil) mil.style.display = 'flex';
         }
 
@@ -9752,8 +9794,8 @@ function updateDashboard(data, marketStatus) {
                 }
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
-                if (figEl) figEl.innerHTML = '<span class="purple">' + Math.round(fgi) + ' · ' + mood + '</span>';
-                teaser.innerHTML = `Fear &amp; Greed reads <b>${Math.round(fgi)} · ${mood}</b>. The bot holds about <b>${stockPctNum}% in stocks</b>, with the rest in safer assets.`;
+                if (figEl) figEl.textContent = Math.round(fgi) + ' · ' + mood;
+                teaser.innerHTML = `About <b>${stockPctNum}% is in stocks</b>, with the rest in cash and safer holdings.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
