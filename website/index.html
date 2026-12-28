@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-dark-v178';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bot-vs-momentum-v179';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4154,7 +4154,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         </div>
                         <div class="bulletin-title-row">
-                            <div class="bulletin-title">Vs momentum funds</div>
+                            <div class="bulletin-title">Bot vs momentum funds</div>
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
@@ -8906,15 +8906,32 @@ function updateDashboard(data, marketStatus) {
                 rankTxt = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
             }
             if (mif) mif.textContent = rankTxt;
-            var peerCount = vals.length - 1;
 
+            var fundReturns = vals
+                .filter(function(v) { return v.sym !== 'BOT'; })
+                .map(function(v) { return v.ret; })
+                .sort(function(a, b) { return b - a; });
+            if (fundReturns.length === 0) return;
+
+            function fmt(n) { return Math.abs(n).toFixed(2); }
+            function signWord(n) {
+                if (n > 0) return 'up ' + fmt(n) + '%';
+                if (n < 0) return 'down ' + fmt(n) + '%';
+                return 'at 0.00%';
+            }
+
+            var bestFund = fundReturns[0];
+            var nextFund = fundReturns[0];
             var explanation;
-            if (botRank === vals.length) {
-                explanation = 'By return, the bot is behind all ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
-            } else if (botRank === 1) {
-                explanation = 'By return, the bot is ahead of all ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
+            if (botRank === 1) {
+                nextFund = fundReturns[0]; // best fund behind the bot
+                var gap = botRet - nextFund;
+                explanation = 'Since the bot started, it is ' + signWord(botRet) + ', ' + fmt(gap) + '% ahead of the next momentum fund.';
+            } else if (Math.abs(botRet - bestFund) < 0.0001) {
+                explanation = 'Since the bot started, it is ' + signWord(botRet) + ', tied with the best momentum fund.';
             } else {
-                explanation = 'By return, compared with ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
+                var gap = bestFund - botRet;
+                explanation = 'Since the bot started, it is ' + signWord(botRet) + ', ' + fmt(gap) + '% behind the best momentum fund.';
             }
             mib.innerHTML = explanation;
             if (mil) mil.style.display = 'flex';
