@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-final-v163';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-movers-v164';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -6251,12 +6251,12 @@ async function loadPnlAttribution() {
                         ? '<span class="down-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>'
                         : '<span class="up-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>');
                 document.getElementById('movers-figure').innerHTML = figHtml;
-                let html = 'Best and worst stocks held, since the bot bought them. <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + '. ';
+                let html = 'Since entry · <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + ' · ';
                 const negCount = rows.filter(r => r.plpc < 0).length;
                 if (worst.plpc < 0) {
-                    html += '<b>' + worst.symbol + '</b> is ' + (negCount === 1 ? 'the only stock currently down.' : 'the weaker of the ' + negCount + ' stocks currently down.');
+                    html += '<b>' + worst.symbol + '</b> ' + (negCount === 1 ? 'the only position in the red' : 'weakest of ' + negCount + ' in the red') + '.';
                 } else {
-                    html += 'Even the weakest, <b>' + worst.symbol + '</b>, is up.';
+                    html += 'even the laggard, <b>' + worst.symbol + '</b>, is up.';
                 }
                 document.getElementById('movers-line').innerHTML = html;
                 link.style.display = 'flex';
