@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-28T10:01:47.493251+00:00",
+  "timestamp": "2026-12-28T11:01:53.690019+00:00",
   "fgi": 68.55,
   "regime": "Trim",
   "regime_label": "Trim",
@@ -13,9 +13,9 @@
   "signal_strength": "high",
   "trend_regime": "neutral",
   "narrative": "Fear & Greed reads Greed (69). Bot regime: Trim. Signal: Sell (sell).",
-  "market_brief": "The Fear & Greed Index is 68.55 in Greed territory, and euphoria rarely ends cleanly. This is the time to raise cash and protect gains, not swing for more.\n\nTighten stops and watch for the first cracks in high-beta leadership. Rotation favors Communication Services, Real Estate. Equal-weight breadth is narrowing (-2.3% vs SPY).",
-  "market_brief_llm": false,
-  "brief": "The Fear & Greed Index is 68.55 in Greed territory, and euphoria rarely ends cleanly. This is the time to raise cash and protect gains, not swing for more.\n\nTighten stops and watch for the first cracks in high-beta leadership. Rotation favors Communication Services, Real Estate. Equal-weight breadth is narrowing (-2.3% vs SPY).",
+  "market_brief": "The Fear & Greed Index is 68.55, firmly in 'Greed' territory, and the market's recent advance has been both swift and selective. SPY has climbed 3.6% over the past twenty sessions to 740.23, reclaiming its 200-day moving average, yet the composite Primary Trend score of 52.42 reflects a neutral posture beneath the surface. Breadth within our custom 503-name universe tells a more nuanced story: while 443 stocks advanced yesterday and the McClellan oscillator surged to 383, the Internal Breadth overall score of 73.94 is tempered by an equal-weight spread of negative 2.26%, indicating that cap-weighted indices are masking deteriorating participation among smaller constituents.\n\nOptions sentiment remains exuberant, with the put-call ratio compressing to 0.50 and the Options Sentiment lens registering a Favorable score of 85.96. This bullish conviction is supported by a Fundamentals score of 70.6, underpinned by robust earnings revision momentum and revenue revision breadth that both sit above 93. Meanwhile, the Volatility & Credit composite of 67.4 reflects a VIX at 17.11 and high-yield spreads near 355 basis points\u2014levels that suggest complacency rather than alarm, but also leave little margin for error. The risk-rotation pairs continue to favor cyclicals over defensives and growth over equal-weight, a configuration that historically rewards discipline but punishes late-cycle chasing.\n\nWhat bears watching in the sessions ahead is whether the narrowing breadth we observe resolves through broadening participation or through a corrective unwind. The upcoming calendar includes FOMC minutes on January 7 and nonfarm payrolls on January 8, followed by CPI inflation on January 13\u2014catalysts that could either validate the current risk-on posture or expose its fragility. For the disciplined investor, the signal is not to abandon equities but to measure position sizing against the widening gap between headline indices and their internal support.",
+  "market_brief_llm": true,
+  "brief": "The Fear & Greed Index is 68.55, firmly in 'Greed' territory, and the market's recent advance has been both swift and selective. SPY has climbed 3.6% over the past twenty sessions to 740.23, reclaiming its 200-day moving average, yet the composite Primary Trend score of 52.42 reflects a neutral posture beneath the surface. Breadth within our custom 503-name universe tells a more nuanced story: while 443 stocks advanced yesterday and the McClellan oscillator surged to 383, the Internal Breadth overall score of 73.94 is tempered by an equal-weight spread of negative 2.26%, indicating that cap-weighted indices are masking deteriorating participation among smaller constituents.\n\nOptions sentiment remains exuberant, with the put-call ratio compressing to 0.50 and the Options Sentiment lens registering a Favorable score of 85.96. This bullish conviction is supported by a Fundamentals score of 70.6, underpinned by robust earnings revision momentum and revenue revision breadth that both sit above 93. Meanwhile, the Volatility & Credit composite of 67.4 reflects a VIX at 17.11 and high-yield spreads near 355 basis points\u2014levels that suggest complacency rather than alarm, but also leave little margin for error. The risk-rotation pairs continue to favor cyclicals over defensives and growth over equal-weight, a configuration that historically rewards discipline but punishes late-cycle chasing.\n\nWhat bears watching in the sessions ahead is whether the narrowing breadth we observe resolves through broadening participation or through a corrective unwind. The upcoming calendar includes FOMC minutes on January 7 and nonfarm payrolls on January 8, followed by CPI inflation on January 13\u2014catalysts that could either validate the current risk-on posture or expose its fragility. For the disciplined investor, the signal is not to abandon equities but to measure position sizing against the widening gap between headline indices and their internal support.",
   "lenses": {
     "trend_stress": {
       "score": 72.91,
@@ -136,7 +136,7 @@
       }
     },
     "volatility": {
-      "vix_value": 17.12,
+      "vix_value": 17.11,
       "vix_source": "cboe_live",
       "vixy_price": 17.51,
       "spy_realized_annual_pct": 20.89,
@@ -207,11 +207,11 @@
       "score": 100
     },
     "bot_positioning": {
-      "equity": 102735.07,
+      "equity": 102769.62,
       "cash": 53737.19,
-      "cash_pct": 52.31,
+      "cash_pct": 52.29,
       "position_count": 10,
-      "score": 47.69,
+      "score": 47.71,
       "mode": "paper",
       "source": "alpaca",
       "last_rebalance_at": "2026-12-24T14:35:18Z"
@@ -272,7 +272,7 @@
       "universe_size": 503
     },
     "vol_credit": {
-      "vix_value": 17.12,
+      "vix_value": 17.11,
       "vix_source": "cboe_live",
       "spy_realized_annual_pct": 20.89,
       "vix_term_ratio": 0.8184,
