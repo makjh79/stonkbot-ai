@@ -58,6 +58,19 @@ EXIT_LINE = 12
 TOP_N = 10
 MAX_ENTRIES = 400
 
+
+NUM2WORDS = {
+    0: "zero", 1: "one", 2: "two", 3: "three", 4: "four",
+    5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
+    10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen",
+    14: "fourteen", 15: "fifteen", 16: "sixteen",
+}
+
+
+def num2words(n: int) -> str:
+    """Convert small integers to words for narrative flow."""
+    return NUM2WORDS.get(n, str(n))
+
 MODEL = os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
 LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "https://api.deepinfra.com/v1/openai")
 BANNED_TOKENS = [
@@ -102,6 +115,7 @@ Today's facts ({facts['label']} close):
 - Trades executed today, with reasons and ranks: {facts['trades'] or 'none'} (a symbol listed as both sold and bought today falls into one of two cases: if the sell is much larger than the buy or the symbol is no longer held, it is a SAME-DAY REVERSAL — the bot added then fully exited in one session, so narrate it once and explain the reversal; if the sell and buy are roughly equal, it is a bookkeeping refresh — narrate it once as a same-day reset, never as two separate decisions; and never say new buys are on hold or paused when buys appear in this list)
 - Trade rationale recap (deterministic, already published to the site): {facts['trade_recap'] or 'no recap available'}
 - Exact trade classification (use these counts and lists VERBATIM — never call an add a 'new name', and never write a count that disagrees with these lists): {facts['trade_counts']}
+- Stock buys today (non-SHY symbols bought and not sold, counted by symbol, not by fill): {facts['n_stock_buys']} stock(s): {', '.join(facts['stock_buys']) if facts['stock_buys'] else 'none'}. SHY bought today: {'yes' if facts['shy_bought'] else 'no'}. Total fills today: {facts['n_fills']}. NEVER say SHY is a stock or that it ranked on the momentum screen. If stocks and SHY were both bought, say the stock count and name SHY separately (e.g., "We added to N existing stocks today — ... — and added to SHY, the short-term Treasury holding."). Only say a stock "ranked inside the top 8" when its recorded rank is 1 through 8. If a stock's recorded rank is 9 or higher, state the actual rank (e.g., "BE ranked #9").
 - Next trading session: {facts['next_session']}. Never say 'tomorrow' when you mean the next session — markets may be closed for weekends/holidays. Say 'at the next session' or name the day ('{facts['next_session']}').
 - Decision-boundary events affecting future trades: {facts['boundaries'] or 'none'}
 
@@ -173,6 +187,72 @@ def atomic_write(path: Path, payload: dict) -> None:
         pass
 
 
+def _correct_digest_text(note_text: str, headline: str, day_counts: dict,
+                          rank_context: dict[str, dict], et_date: str) -> tuple[str, str]:
+    """Post-generation correction: enforce consistent counts and rank claims.
+
+    - Replace any count-of-positions that mixes SHY with stocks.
+    - Ensure stock count matches day_counts['stock_buys'].
+    - Ensure any 'ranked inside the top 8' claim only applies to symbols whose
+      recorded rank is 1-8; for rank 9+ replace with actual rank; for missing
+      rank remove the claim.
+    - Ensure SHY is never described as ranked on the momentum screen.
+    """
+    n_stocks = len(day_counts["stock_buys"])
+    stock_list = day_counts["stock_buys"]
+    shy = day_counts["shy_bought"]
+
+    # Correct common SHY-as-stock phrases.
+    # e.g. "We added to ten existing positions today — DD, ... and SHY"
+    if shy and stock_list:
+        # If the note contains a list that ends with ", and SHY", rewrite it.
+        note_text = re.sub(
+            r"We added to (?:ten|\d+|ten existing|\d+ existing) (?:positions|names|stocks) today — ([^—.]+)(?:,)?\s+and SHY — because",
+            f"We added to {num2words(n_stocks)} existing stocks today — {', '.join(stock_list)} — and added to SHY, the short-term Treasury holding;",
+            note_text,
+            flags=re.IGNORECASE,
+        )
+        note_text = re.sub(
+            r"We added to (?:ten|\d+|ten existing|\d+ existing) (?:positions|names|stocks) today — ([^—.]+)(?:,)?\s+and SHY",
+            f"We added to {num2words(n_stocks)} existing stocks today — {', '.join(stock_list)} — and added to SHY, the short-term Treasury holding",
+            note_text,
+            flags=re.IGNORECASE,
+        )
+        # Correct "because each one ranked inside the top 8 of our momentum screen"
+        top8 = [s for s in stock_list if rank_context.get(s, {}).get("rank") in range(1, 9)]
+        not_top8 = [s for s in stock_list if rank_context.get(s, {}).get("rank") not in range(1, 9)]
+        if not_top8:
+            rank_lines = []
+            if top8:
+                rank_lines.append(f"{', '.join(top8)} ranked inside the top 8 of the momentum screen")
+            for s in not_top8:
+                r = rank_context.get(s, {}).get("rank")
+                rank_lines.append(f"{s} ranked #{r}" if r is not None else f"{s} ranked outside the top 8")
+            note_text = re.sub(
+                r"because each one ranked inside the top 8 of our momentum screen",
+                ". ".join(rank_lines),
+                note_text,
+                flags=re.IGNORECASE,
+            )
+        # Never say SHY ranked on the momentum screen.
+        note_text = re.sub(
+            r"SHY[^.]*ranked[^.]*momentum screen\.?",
+            "SHY is the short-term Treasury holding.",
+            note_text,
+            flags=re.IGNORECASE,
+        )
+
+    # Correct headline count if it mentions a position count that includes SHY.
+    if shy and stock_list:
+        headline = re.sub(
+            r"Added to (\d+) positions",
+            f"Added to {n_stocks} stocks and SHY",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    return note_text, headline
+
+
 def write_diary(note_text: str, today: str, now_iso: str, n_trades: int,
                 equity: float, cash_pct: float) -> None:
     """The Bot Diary card on thinking.html — same analyst note as the stream
@@ -229,6 +309,38 @@ def _pre_day_holdings(et_date: str, trades: list[dict]) -> dict[str, float]:
         elif act == "SELL":
             holdings[sym] = holdings.get(sym, 0) - qty
     return {k: v for k, v in holdings.items() if abs(v) > 0.001}
+
+
+def _day_trade_counts(day_trades: dict, pre_holdings: dict[str, float] | None = None) -> dict:
+    """Count fills, stock buys, SHY buys, and reversals for one ET day.
+
+    Definitions:
+    - fill = one execution row (one trade rec).
+    - stock bought = non-SHY symbol bought today and not sold today, counted once.
+    - SHY bought = SHY bought today and not sold today.
+    - reversal = same-day buy+sell where the sell liquidates a new position (no prior holding).
+    """
+    pre = pre_holdings or {}
+    reversal_syms, refresh_syms = _classify_round_trips(day_trades, pre)
+    n_fills = len(day_trades.get("BUY", {})) + len(day_trades.get("SELL", {}))
+    stock_buys = set()
+    shy_bought = False
+    for sym, rec in day_trades.get("BUY", {}).items():
+        if sym in reversal_syms or sym in refresh_syms:
+            continue
+        if day_trades.get("SELL", {}).get(sym):
+            continue
+        if sym == "SHY":
+            shy_bought = True
+        else:
+            stock_buys.add(sym)
+    return {
+        "n_fills": n_fills,
+        "stock_buys": sorted(stock_buys),
+        "shy_bought": shy_bought,
+        "reversal_syms": sorted(reversal_syms),
+        "refresh_syms": sorted(refresh_syms),
+    }
 
 
 def _classify_round_trips(
@@ -300,6 +412,15 @@ def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | No
             f"balanced and limit single-stock risk while conditions stay defensive")
 
 
+def _rank_clause(rank: int | None) -> str:
+    """Safe rank clause. Only claim top-8 when rank is 1-8."""
+    if rank is None:
+        return ""
+    if 1 <= rank <= 8:
+        return f" (ranked #{rank})"
+    return f" (ranked #{rank})"
+
+
 def advisor_buy(sym: str, rec: dict, incoming_set: set, rank_context: dict | None = None) -> str:
     """Plain-English, advisor-voice reason for a buy. No internal jargon."""
     ctx = _trade_ctx(rec)
@@ -309,9 +430,10 @@ def advisor_buy(sym: str, rec: dict, incoming_set: set, rank_context: dict | Non
         return (f"parked ${rec['total']:,.0f} in SHY, a short-term Treasury ETF — "
                 f"the defensive holding while market conditions stay fragile")
     if sym in incoming_set or re.match(r"buy\s+\d", rs.strip()):
-        rank_clause = f" (ranked #{rank})" if rank else ""
-        return (f"bought {sym}{rank_clause} ({ctx}) — it climbed into the top 8 in the latest momentum "
-                f"rankings, which is exactly the strategy's entry rule")
+        rc = _rank_clause(rank)
+        top8 = "it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule"
+        outside = "momentum keeps building, so the position grew" if rank is None else f"it ranked #{rank} in the latest momentum screen"
+        return f"bought {sym}{rc} ({ctx}) — {top8 if rank is not None and 1 <= rank <= 8 else outside}"
     if rec["qty"] < 5 or rec["total"] < 500:
         return f"added a small slice to {sym} ({ctx}) to bring the position up to its target weight"
     return f"added to {sym} ({ctx}) — momentum keeps building, so the position grew"
@@ -740,6 +862,11 @@ def main() -> None:
             _counts.append(f"{len(trims_today)} trims ({', '.join(trims_today)})")
         if exits_today:
             _counts.append(f"{len(exits_today)} full exits ({', '.join(exits_today)})")
+        # Grok audit: count stocks and SHY separately so the day note cannot mix them.
+        _day_counts = _day_trade_counts(trades_today, _all_pre_holdings.get(today, {}))
+        _stock_buy_list = _day_counts["stock_buys"]
+        _shy_buy_flag = _day_counts["shy_bought"]
+        _n_fills = _day_counts["n_fills"]
         try:
             _next_sess = market_calendar.next_trading_day(today)
             _next_sess_lbl = _next_sess.strftime('%a %b %-d')
@@ -751,6 +878,10 @@ def main() -> None:
             "equity_k": f"{equity/1000:.1f}K" if equity else "—", "gate_txt": gate_txt,
             "stock_pct": f"{stock_pct*100:.0f}%", "posture": stance,
             "trade_counts": "; ".join(_counts) or "no trades today",
+            "stock_buys": _stock_buy_list,
+            "n_stock_buys": len(_stock_buy_list),
+            "shy_bought": _shy_buy_flag,
+            "n_fills": _n_fills,
             "next_session": _next_sess_lbl,
             # Grok audit: the old line said "new buys are blocked" unconditionally,
             # so the note listed eight buys and then claimed buys were on hold.
@@ -766,14 +897,16 @@ def main() -> None:
         llm_text = (llm_res or {}).get("note")
         note_text = llm_text or det_text
         headline = ((llm_res or {}).get("headline") or "").strip() or det_headline
+        # Grok audit: deterministic post-generation correction for counts/ranks.
+        note_text, headline = _correct_digest_text(note_text, headline, _day_counts, by_sym, today)
         if llm_text:
-            add(f"digest-{today}", "digest", llm_text)
+            add(f"digest-{today}", "digest", note_text)
             for e in new_entries:
                 if e["id"] == f"digest-{today}":
                     e["rule_text"] = det_text  # audit: keep the deterministic version
             print("[thinking-sleeve] day note: LLM voice")
         else:
-            add(f"digest-{today}", "digest", det_text)
+            add(f"digest-{today}", "digest", note_text)
             print("[thinking-sleeve] day note: deterministic fallback")
         for e in new_entries:
             if e.get("id") == f"digest-{today}":

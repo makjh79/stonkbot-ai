@@ -341,14 +341,18 @@
             if (day.kind === 'quiet') return [['quiet', 'quiet']];
             const chips = [];
             const bySym = daySymMap(day.tds);
-            let buys = 0, exits = 0, trims = 0, revs = 0;
+            let stocks = 0, shy = false, exits = 0, trims = 0, revs = 0;
             for (const [sym, o] of Object.entries(bySym)) {
                 if (o.b > 0 && o.s > 0) { revs++; continue; }
                 if (o.s > 0) { if (/exit|stop/i.test(o.rat)) exits++; else trims++; }
-                else if (o.b > 0 && sym !== 'SHY') buys++;
+                else if (o.b > 0) {
+                    if (sym === 'SHY') shy = true;
+                    else stocks++;
+                }
             }
             if (exits) chips.push(['exit', exits + ' exit' + (exits > 1 ? 's' : '')]);
-            if (buys) chips.push(['buy', buys + ' buy' + (buys > 1 ? 's' : '')]);
+            if (stocks) chips.push(['buy', stocks + ' stock' + (stocks > 1 ? 's' : '')]);
+            if (shy) chips.push(['buy', 'SHY']);
             if (trims) chips.push(['trim', trims + ' trim' + (trims > 1 ? 's' : '')]);
             if (revs) chips.push(['rev', 'reversal']);
             if (day.bounds.length) chips.push(['sig', day.bounds.length + ' signal' + (day.bounds.length > 1 ? 's' : '')]);

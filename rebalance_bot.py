@@ -810,7 +810,7 @@ def main():
     # Sync state immediately after any order execution so downstream consumers
     # (trades log, portfolio data, site sync, narrative pipeline) don't wait
     # for the next cron tick to see the new activity.
-    if executed and filled_n > 0 and not dry_run:
+    if filled_n > 0 and not args.dry_run:
         print("\nSyncing bot state and trades immediately...")
         try:
             import subprocess

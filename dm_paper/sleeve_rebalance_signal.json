@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-28",
+  "signal": true,
+  "gate": "SHY",
+  "reason": "outgoing: SHY; DM-6 gate SHY | Trim target set to 50%",
+  "incoming": [],
+  "outgoing": [
+    "SHY"
+  ],
+  "forced_exits": [],
+  "current": [
+    "AMCR",
+    "BE",
+    "DD",
+    "DELL",
+    "FTNT",
+    "MRNA",
+    "MU",
+    "OKTA",
+    "PANW",
+    "SHY"
+  ],
+  "target": [
+    "AMCR",
+    "BE",
+    "DD",
+    "DELL",
+    "FTNT",
+    "MRNA",
+    "MU",
+    "OKTA",
+    "PANW"
+  ],
+  "weights": {
+    "AMCR": 0.055556,
+    "BE": 0.055556,
+    "DD": 0.055556,
+    "DELL": 0.055556,
+    "FTNT": 0.055556,
+    "MRNA": 0.055556,
+    "MU": 0.055556,
+    "OKTA": 0.055556,
+    "PANW": 0.055556,
+    "SHY": 0.499998
+  },
+  "stock_pct": 0.5,
+  "defensive_pct": 0.5,
+  "radar": {
+    "regime": "Trim",
+    "signal": "sell",
+    "trend_regime": "neutral",
+    "fgi": 69.63,
+    "fgi_label": "Greed",
+    "drawdown_pct": 0.02,
+    "circuit_breaker": false,
+    "market_regime_timestamp": "2026-12-28T17:18:25.527584+00:00",
+    "source": "market_regime.json"
+  }
+}

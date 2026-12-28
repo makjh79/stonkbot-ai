@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-aurora-v32" content="20261225-aurora-v32">
-    <script>(function(){var v='20261225-aurora-v32';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
+    <script>(function(){var v='20261227-performance-chart-v37';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -149,7 +149,20 @@
         .winner { color: var(--green); font-weight: 700; }
         .loser { color: var(--red); }
 
-
+        .chart-wrap { position: relative; width: 100%; overflow: hidden; }
+        .chart-wrap::before { content: ''; display: block; padding-top: 35%; }
+        .chart-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+        .chart-tooltip {
+            position: absolute; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.65rem;
+            color: var(--text); pointer-events: none; opacity: 0; transition: opacity 0.15s;
+            z-index: 10; min-width: 170px; line-height: 1.4;
+        }
+        .chart-tooltip.visible { opacity: 1; }
+        .chart-tooltip-date { color: var(--muted); margin-bottom: 0.3rem; font-size: 0.6rem; }
+        .chart-tooltip-row { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0.15rem 0; }
+        .chart-tooltip-name { display: flex; align-items: center; gap: 0.25rem; }
+        .chart-tooltip-pct { font-family: 'JetBrains Mono', monospace; }
 
         footer { max-width: 680px; margin: 1.5rem auto 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); text-align: center; color: #9ca3af; font-size: 0.65rem; line-height: 1.5; }
         footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.14); }
@@ -186,6 +199,7 @@
             .legend { flex-direction: column; gap: 0.25rem; }
             .legend-item { font-size: 0.62rem; }
             .card-title { margin-bottom: 0.5rem; }
+            .chart-tooltip { font-size: 0.6rem; min-width: 150px; padding: 0.4rem 0.6rem; }
         }
     </style>
 </head>
@@ -205,6 +219,19 @@
             <div class="hero-subtitle">Momentum-factor funds, side by side.</div>
         </div>
         <div class="page-updated" id="pageUpdated" style="font-size:0.65rem;color:#9ca3af;margin-bottom:1rem;text-align:center;">Loading data…</div>
+
+        <div class="section-card">
+            <div class="card-title">Performance Over Time · Factor Benchmarks</div>
+            <div class="pills" id="chartRangePills">
+                <button class="pill active" data-range="era">Since Dec 6</button>
+                <button class="pill" data-range="5d">5D</button>
+            </div>
+            <div class="legend" id="chartLegend"></div>
+            <div class="chart-wrap" id="chartWrap">
+                <svg class="chart-svg" id="perfChartSvg" viewBox="0 0 800 280"></svg>
+                <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+        </div>
 
         <div class="section-card">
             <div class="card-title">Factor Benchmarks · Since Dec 6</div>
@@ -253,6 +280,9 @@
         var state = null;
         var idxHistCache = null;
         var currentEtfRange = 'era';
+        var perfChartRange = 'era';
+        var portfolioHistory = null;
+        var spyBaseline = 728.08;
 
         function fmtMoney(n) {
             if (n == null || isNaN(n)) return '--';
@@ -292,17 +322,24 @@
 
         function loadData() {
             var stamp = Date.now();
-            var pending = 6;
+            var pending = 7;
             var newState = null, newIdxHist = null, csvLoaded = false;
 
             function done() {
                 pending--;
                 if (pending > 0) return;
-                // only replace prior state if new fetch succeeded and has data
                 if (newState) state = newState;
                 if (newIdxHist && newIdxHist.series) idxHistCache = newIdxHist;
-                process(state, idxHistCache);
+                process(state, idxHistCache, portfolioHistory);
             }
+
+            fetchJSON('portfolio_history.json?t=' + stamp, function(err, data) {
+                if (data && data.benchmark_base && data.benchmark_base.spy_close) {
+                    spyBaseline = data.benchmark_base.spy_close;
+                    portfolioHistory = data;
+                }
+                done();
+            });
 
             fetchJSON('dm_paper/sleeve_state.json?t=' + stamp, function(err, data) { if (data && !err) newState = data; done(); });
             fetchJSON('market_indices.json?t=' + stamp, function(err, data) { if (data && !err) marketIndices = data; done(); });
@@ -314,19 +351,39 @@
             });
 
             fetchText('dm_paper/sleeve_equity.csv?t=' + stamp, function(err, csv) {
-                var rows = [];
+                var rawRows = [];
                 if (csv) {
                     csv.trim().split(/\r?\n/).filter(Boolean).forEach(function(l) {
                         var p = l.split(',');
-                        if (/^\d{4}-\d{2}-\d{2}$/.test(p[0])) {
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(p[0]) && p.length >= 3) {
+                            // Skip malformed weight-snapshot rows (comma-separated weights
+                            // instead of pipe-separated dollar amounts).
+                            var summary = p[2] || '';
+                            if (summary && summary.indexOf(',') !== -1 && summary.indexOf('|') === -1) {
+                                return;
+                            }
                             var v = parseFloat(p[1]);
-                            if (!isNaN(v)) rows.push({ date: p[0], value: v });
+                            if (!isNaN(v) && v > 0) rawRows.push({ date: p[0], value: v });
                         }
                     });
                 }
+                // Sort by date, keep the last valid row for each date.
+                rawRows.sort(function(a, b) { return a.date.localeCompare(b.date); });
+                var rows = [];
+                var seen = {};
+                rawRows.forEach(function(r) {
+                    seen[r.date] = r.value;
+                });
+                Object.keys(seen).sort().forEach(function(d) {
+                    rows.push({ date: d, value: seen[d] });
+                });
                 if (!rows.length && newState && newState.equity) rows = [{ date: newState.last_date || '2026-12-06', value: newState.equity }];
                 if (liveQuotes && liveQuotes.portfolio_value != null && rows.length) {
-                    var today = new Date().toISOString().slice(0, 10);
+                    // Use ET session date for the live point, not UTC calendar date.
+                    var now = new Date(liveQuotes.timestamp || Date.now());
+                    // Dec 28 21:00 UTC is 16:00 ET; before that the session is still open.
+                    var sessionDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
+                    var today = sessionDate.getFullYear() + '-' + String(sessionDate.getMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getDate()).padStart(2, '0');
                     var last = rows[rows.length - 1];
                     if (last.date === today) last.value = liveQuotes.portfolio_value;
                     else rows.push({ date: today, value: liveQuotes.portfolio_value });
@@ -340,15 +397,75 @@
             });
         }
 
-        function process(state, idxHist) {
+        // Shared live-return state for chart legend, table, and homepage.
+        // All consumers fall back to etf_comparison.json together when any side
+        // is stale or missing, so the site never shows a split live/close mix.
+        var liveComparison = { returns: null, worst: null, isLive: false, fallback: null };
+
+        function computeLiveComparison() {
+            var result = { returns: {}, worst: {}, isLive: false, fallback: etfComparison && etfComparison.windows ? etfComparison.windows['era'] : null };
+            var now = Date.now();
+            var botLive = liveQuotes && liveQuotes.timestamp && (now - new Date(liveQuotes.timestamp).getTime() < 90000) ? liveQuotes : null;
+            var mi = marketIndices && marketIndices.indices ? marketIndices.indices : {};
+            var etfSyms = ['MTUM', 'SPMO', 'PDP'];
+            var allLive = true;
+
+            // BOT: live return from live_quotes.json if fresh.
+            if (botLive && typeof botLive.total_return_pct === 'number') {
+                result.returns.BOT = botLive.total_return_pct;
+            } else {
+                allLive = false;
+            }
+
+            // ETFs: live returns from market_indices.json.
+            etfSyms.forEach(function(sym) {
+                var e = mi[sym];
+                if (e && typeof e.return_pct === 'number') {
+                    result.returns[sym] = e.return_pct;
+                } else {
+                    allLive = false;
+                }
+            });
+
+            // Worst day always comes from completed closes.
+            if (result.fallback && result.fallback.bot) result.worst.BOT = result.fallback.bot.worst_day_pct;
+            etfSyms.forEach(function(sym) {
+                if (result.fallback && result.fallback.etfs && result.fallback.etfs[sym]) {
+                    result.worst[sym] = result.fallback.etfs[sym].worst_day_pct;
+                }
+            });
+
+            result.isLive = allLive;
+            if (!allLive) {
+                // Use fallback completed-close returns for everyone.
+                if (result.fallback && result.fallback.bot) result.returns.BOT = result.fallback.bot.return_pct;
+                etfSyms.forEach(function(sym) {
+                    if (result.fallback && result.fallback.etfs && result.fallback.etfs[sym]) {
+                        result.returns[sym] = result.fallback.etfs[sym].return_pct;
+                    }
+                });
+            }
+            return result;
+        }
+
+        function process(state, idxHist, ph) {
+            if (ph && ph.benchmark_base && ph.benchmark_base.spy_close) {
+                spyBaseline = ph.benchmark_base.spy_close;
+                portfolioHistory = ph;
+            }
+            liveComparison = computeLiveComparison();
             etfHistory = {};
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+            ['MTUM', 'SPMO', 'PDP', 'SPY'].forEach(function(sym) {
                 etfHistory[sym] = (idxHist && idxHist.series && idxHist.series[sym]) || [];
-                var liveEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
+                var liveKey = sym === 'SPY' ? 'S&P 500' : sym;
+                var liveEntry = marketIndices && marketIndices.indices && marketIndices.indices[liveKey];
                 var price = liveEntry && liveEntry.current_price != null ? liveEntry.current_price
                     : (liveEntry && liveEntry.current_value != null ? liveEntry.current_value : null);
                 if (price != null && etfHistory[sym].length) {
-                    var today = new Date().toISOString().slice(0, 10);
+                    // Use ET session date for the live point, not UTC calendar date.
+                    var now = new Date(liveEntry && liveEntry.last_updated ? liveEntry.last_updated : Date.now());
+                    var sessionDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
+                    var today = sessionDate.getFullYear() + '-' + String(sessionDate.getMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getDate()).padStart(2, '0');
                     var last = etfHistory[sym][etfHistory[sym].length - 1];
                     if (last.d === today) last.c = price;
                     else if (today !== last.d) etfHistory[sym].push({ d: today, c: price });
@@ -357,25 +474,305 @@
 
             renderEtf();
             updateStructureTable();
+            renderPerfChart();
 
             var t = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
             document.getElementById('pageUpdated').textContent = 'Updated ' + t + ' HKT · live data';
         }
 
+        var SERIES_META = [
+            {key:'BOT', name:'BOT', color:'#06b6d4'},
+            {key:'MTUM', name:'MTUM', color:'#f59e0b'},
+            {key:'SPMO', name:'SPMO', color:'#a78bfa'},
+            {key:'PDP', name:'PDP', color:'#f472b6'},
+            {key:'SPY', name:'S&P 500', color:'#9ca3af'}
+        ];
 
+        function renderPerfChart() {
+            // Hide any lingering tooltip / cursor before rebuilding
+            var tooltip = document.getElementById('chartTooltip');
+            if (tooltip) tooltip.classList.remove('visible');
+            var svg = document.getElementById('perfChartSvg');
+            if (svg) {
+                var oldCursors = svg.querySelectorAll('line[stroke="rgba(255,255,255,0.2)"]');
+                oldCursors.forEach(function(c) { c.remove(); });
+            }
+
+            var range = perfChartRange || 'era';
+            var startDate = range === '5d' ? '2026-12-14' : '2026-12-06';
+
+            // Build BOT series from portfolioData (sleeve_equity.csv)
+            var botRows = portfolioData.filter(function(r) { return r.date >= startDate; });
+            if (!botRows.length) return;
+            var botBase = botRows[0].value;
+            var botSeries = botRows.map(function(r) {
+                return { date: r.date, pct: ((r.value / botBase) - 1) * 100 };
+            });
+
+            // Build ETF series from etfHistory (index_history.json)
+            var allDates = botSeries.map(function(r) { return r.date; });
+            var seriesMap = { BOT: botSeries };
+
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                var hist = etfHistory[sym] || [];
+                var rows = hist.filter(function(r) { return r.d >= startDate; });
+                if (!rows.length) return;
+                // For 5D, rebase to the ETF's own Dec 14 close so the line starts at 0%.
+                // For Era, keep using the Dec 6 start_price so all lines start together.
+                var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
+                var base = range === '5d'
+                    ? rows[0].c
+                    : (baselineEntry && baselineEntry.start_price ? baselineEntry.start_price : rows[0].c);
+                var pts = [];
+                if (baselineEntry && baselineEntry.start_price && rows.length && rows[0].d !== startDate) {
+                    pts.push({ date: startDate, pct: 0.0 });
+                }
+                rows.forEach(function(r) {
+                    pts.push({ date: r.d, pct: ((r.c / base) - 1) * 100 });
+                });
+                seriesMap[sym] = pts;
+                // Merge dates
+                pts.forEach(function(p) {
+                    if (allDates.indexOf(p.date) === -1) allDates.push(p.date);
+                });
+            });
+
+            // SPY — rebase to 0% at the start of the selected range
+            var spyHist = etfHistory['SPY'] || [];
+            var spyRows = spyHist.filter(function(r) { return r.d >= startDate; });
+            if (spyRows.length) {
+                var spyBase = range === '5d'
+                    ? spyRows[0].c  // Dec 14 close
+                    : spyBaseline;  // Dec 6 close
+                var spyData = [{ date: startDate, pct: 0.0 }];
+                spyRows.forEach(function(r) {
+                    spyData.push({ date: r.d, pct: ((r.c / spyBase) - 1) * 100 });
+                    if (allDates.indexOf(r.d) === -1) allDates.push(r.d);
+                });
+                seriesMap['SPY'] = spyData;
+            }
+
+            allDates = allDates.slice().sort();
+
+            // Clamp dates to where all series have data — prevents live ETF quotes from
+            // extending the chart beyond BOT's last date
+            var botLastDate = botSeries[botSeries.length - 1].date;
+            allDates = allDates.filter(function(d) { return d <= botLastDate; });
+            // Also clamp each series' data points
+            Object.keys(seriesMap).forEach(function(k) {
+                seriesMap[k] = seriesMap[k].filter(function(p) { return p.date <= botLastDate; });
+            });
+
+            // Collect all pct values for Y scaling
+            var allPcts = [];
+            SERIES_META.forEach(function(m) {
+                var s = seriesMap[m.key];
+                if (s) s.forEach(function(p) { allPcts.push(p.pct); });
+            });
+            if (!allPcts.length) return;
+            var minY = Math.min.apply(null, allPcts);
+            var maxY = Math.max.apply(null, allPcts);
+            var padY = (maxY - minY) * 0.12;
+            if (padY === 0) { padY = 1; }
+            minY -= padY; maxY += padY;
+
+            var svg = document.getElementById('perfChartSvg');
+            if (!svg) return;
+            var W = 800, H = 280, pad = {top: 10, right: 10, bottom: 30, left: 44};
+            var w = W - pad.left - pad.right;
+            var h = H - pad.top - pad.bottom;
+
+            function sx(i) { return pad.left + (i / (allDates.length - 1)) * w; }
+            function sy(pct) { return pad.top + h - ((pct - minY) / (maxY - minY)) * h; }
+
+            var svgParts = [];
+
+            // Grid lines
+            for (var gi = 0; gi <= 5; gi++) {
+                var yVal = minY + (maxY - minY) * (gi / 5);
+                var yPos = sy(yVal);
+                var sign = yVal >= 0 ? '+' : '';
+                svgParts.push('<line x1="' + pad.left + '" y1="' + yPos.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + yPos.toFixed(1) + '" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2,2"/>');
+                svgParts.push('<text x="' + (pad.left - 6) + '" y="' + (yPos + 3).toFixed(1) + '" fill="#9ca3af" font-size="10" text-anchor="end" font-family="monospace">' + sign + yVal.toFixed(1) + '%</text>');
+            }
+
+            // Zero line
+            if (minY <= 0 && maxY >= 0) {
+                var zy = sy(0);
+                svgParts.push('<line x1="' + pad.left + '" y1="' + zy.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + zy.toFixed(1) + '" stroke="rgba(255,255,255,0.15)" stroke-dasharray="4,3"/>');
+            }
+
+            // Paths
+            SERIES_META.forEach(function(m) {
+                var pts = seriesMap[m.key];
+                if (!pts || !pts.length) return;
+                var pathD = [];
+                for (var pi = 0; pi < pts.length; pi++) {
+                    var idx = allDates.indexOf(pts[pi].date);
+                    if (idx === -1) continue;
+                    var x = sx(idx);
+                    var y = sy(pts[pi].pct);
+                    pathD.push((pi === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1));
+                }
+                if (pathD.length) {
+                    svgParts.push('<path d="' + pathD.join(' ') + '" fill="none" stroke="' + m.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>');
+                }
+            });
+
+            // X labels
+            var step = Math.max(1, Math.floor(allDates.length / 6));
+            for (var xi = 0; xi < allDates.length; xi += step) {
+                var d = allDates[xi];
+                var dp = d.split('-');
+                var label = 'Dec ' + parseInt(dp[2], 10);
+                var xp = sx(xi);
+                var isLast = (xi + step >= allDates.length);
+                var isFirst = (xi === 0);
+                var anchor = isLast ? 'end' : (isFirst ? 'start' : 'middle');
+                var xPos = isLast ? Math.min(xp, W - pad.right - 2) : (isFirst ? Math.max(xp, pad.left + 2) : xp);
+                svgParts.push('<text x="' + xPos.toFixed(1) + '" y="' + (H - 8) + '" fill="#9ca3af" font-size="10" text-anchor="' + anchor + '">' + label + '</text>');
+                svgParts.push('<line x1="' + xp.toFixed(1) + '" y1="' + (H - pad.bottom).toFixed(1) + '" x2="' + xp.toFixed(1) + '" y2="' + (H - pad.bottom + 4).toFixed(1) + '" stroke="#9ca3af" opacity="0.3"/>');
+            }
+
+            svg.innerHTML = svgParts.join('');
+
+            // Legend with latest returns
+            var legend = document.getElementById('chartLegend');
+            if (legend) {
+                legend.innerHTML = SERIES_META.map(function(m) {
+                    var pts = seriesMap[m.key];
+                    if (!pts || !pts.length) return '';
+                    var latest = pts[pts.length - 1];
+                    // On the Era view, make BOT and the momentum ETFs match the
+                    // same shared live returns used by the Factor Benchmarks table
+                    // and the homepage. The plotted line and hover box keep
+                    // reading the line endpoint, which can differ by 0.01% due
+                    // to rounding. The 5D legend and S&P 500 legend stay on the
+                    // plotted endpoint.
+                    var pct = latest.pct;
+                    if (range === 'era' && liveComparison && liveComparison.returns) {
+                        var shared = liveComparison.returns[m.key === 'SPY' ? 'S&P 500' : m.key];
+                        if (shared != null && !isNaN(shared) && isFinite(shared)) {
+                            pct = shared;
+                        }
+                    }
+                    return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(pct) + '</strong></div>';
+                }).join('');
+            }
+
+            // Hover tooltip
+            setupChartHover(svg, seriesMap, allDates, sx);
+        }
+
+        function setupChartHover(svg, seriesMap, allDates, sxFn) {
+            var wrap = document.getElementById('chartWrap');
+            var tooltip = document.getElementById('chartTooltip');
+            if (!wrap || !tooltip) return;
+
+            // Cursor line
+            var cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            cursor.setAttribute('stroke', 'rgba(255,255,255,0.2)');
+            cursor.setAttribute('stroke-width', '1');
+            cursor.setAttribute('y1', '10');
+            cursor.setAttribute('y2', '250');
+            cursor.setAttribute('visibility', 'hidden');
+            svg.appendChild(cursor);
+
+            function updateTooltip(clientX, clientY) {
+                var rect = svg.getBoundingClientRect();
+                var cssWidth = rect.width;
+                var cssLeft = rect.left;
+                var x = clientX - cssLeft;
+                var chartLeft = 44 * (cssWidth / 800);  // scale pad.left
+                var chartRight = (800 - 10) * (cssWidth / 800);  // scale pad.right
+                var chartW = chartRight - chartLeft;
+                var chartX = (x - chartLeft) / chartW;
+                var idx = Math.round(chartX * (allDates.length - 1));
+                idx = Math.max(0, Math.min(allDates.length - 1, idx));
+
+                var date = allDates[idx];
+                var rows = [];
+                SERIES_META.forEach(function(m) {
+                    var s = seriesMap[m.key];
+                    if (!s) return;
+                    var pt = null;
+                    for (var i = 0; i < s.length; i++) {
+                        if (s[i].date === date) { pt = s[i]; break; }
+                    }
+                    if (pt) {
+                        var color = pt.pct >= 0 ? '#10b981' : '#ef4444';
+                        rows.push('<div class="chart-tooltip-row"><span class="chart-tooltip-name"><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</span><span class="chart-tooltip-pct" style="color:' + color + '">' + fmtPct(pt.pct) + '</span></div>');
+                    }
+                });
+
+                tooltip.innerHTML = '<div class="chart-tooltip-date">' + date + '</div>' + rows.join('');
+
+                // Keep tooltip inside the card
+                var tipW = 170;
+                var tipLeft = x + 12;
+                if (tipLeft + tipW > cssWidth) tipLeft = x - tipW - 8;
+                tipLeft = Math.max(8, tipLeft);
+                tipLeft = Math.min(tipLeft, cssWidth - tipW - 8);
+                tooltip.style.left = tipLeft + 'px';
+                tooltip.style.top = (clientY - rect.top + 12) + 'px';
+                tooltip.classList.add('visible');
+
+                var xp = sxFn(idx);
+                cursor.setAttribute('x1', xp.toFixed(1));
+                cursor.setAttribute('x2', xp.toFixed(1));
+                cursor.setAttribute('visibility', 'visible');
+            }
+
+            function hideTooltip() {
+                tooltip.classList.remove('visible');
+                cursor.setAttribute('visibility', 'hidden');
+            }
+
+            wrap.addEventListener('mousemove', function(e) {
+                updateTooltip(e.clientX, e.clientY);
+            });
+            wrap.addEventListener('mouseleave', hideTooltip);
+
+            // Touch support — distinguish tap from drag so a tap leaves values on screen
+            var touchStartTime = 0;
+            var touchMoved = false;
+            wrap.addEventListener('touchstart', function(e) {
+                if (e.touches.length !== 1) return;
+                touchStartTime = Date.now();
+                touchMoved = false;
+                e.preventDefault();
+                var t = e.touches[0];
+                updateTooltip(t.clientX, t.clientY);
+            }, { passive: false });
+            wrap.addEventListener('touchmove', function(e) {
+                if (e.touches.length !== 1) return;
+                touchMoved = true;
+                e.preventDefault();
+                var t = e.touches[0];
+                updateTooltip(t.clientX, t.clientY);
+            }, { passive: false });
+            wrap.addEventListener('touchend', function(e) {
+                var duration = Date.now() - touchStartTime;
+                if (touchMoved || duration > 300) { hideTooltip(); }
+            });
+            wrap.addEventListener('touchcancel', hideTooltip);
+        }
+
+        // Range pill toggle
+        document.getElementById('chartRangePills').addEventListener('click', function(e) {
+            if (!e.target.classList.contains('pill')) return;
+            document.querySelectorAll('#chartRangePills .pill').forEach(function(p) { p.classList.remove('active'); });
+            e.target.classList.add('active');
+            perfChartRange = e.target.dataset.range;
+            renderPerfChart();
+        });
 
         function renderEtf() {
-            var range = 'era';
-            var win = etfComparison && etfComparison.windows ? etfComparison.windows[range] : null;
-            if (!win) return;
-
+            var lc = liveComparison;
+            if (!lc) return;
             var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
-            var returns = { BOT: (win.bot && win.bot.return_pct != null) ? win.bot.return_pct : null };
-            var worst = { BOT: (win.bot && win.bot.worst_day_pct != null) ? win.bot.worst_day_pct : null };
-            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
-                returns[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].return_pct != null) ? win.etfs[sym].return_pct : null;
-                worst[sym] = (win.etfs && win.etfs[sym] && win.etfs[sym].worst_day_pct != null) ? win.etfs[sym].worst_day_pct : null;
-            });
+            var returns = lc.returns || {};
+            var worst = lc.worst || {};
 
             var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
             var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;

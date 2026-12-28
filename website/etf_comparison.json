@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-12-29T03:46:12.862902",
+  "windows": {
+    "era": {
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-24",
+      "etfs": {
+        "MTUM": {
+          "return_pct": 3.31,
+          "worst_day_pct": -3.52,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        },
+        "SPMO": {
+          "return_pct": 2.91,
+          "worst_day_pct": -3.96,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        },
+        "PDP": {
+          "return_pct": 2.74,
+          "worst_day_pct": -3.66,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        }
+      },
+      "bot": {
+        "return_pct": 3.16,
+        "worst_day_pct": -2.87,
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-24"
+      }
+    },
+    "5d": {
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-24",
+      "etfs": {
+        "MTUM": {
+          "return_pct": 7.01,
+          "worst_day_pct": -1.11,
+          "start_date": "2026-12-14",
+          "end_date": "2026-12-24"
+        },
+        "SPMO": {
+          "return_pct": 6.26,
+          "worst_day_pct": -1.4,
+          "start_date": "2026-12-14",
+          "end_date": "2026-12-24"
+        },
+        "PDP": {
+          "return_pct": 6.54,
+          "worst_day_pct": -0.95,
+          "start_date": "2026-12-14",
+          "end_date": "2026-12-24"
+        }
+      },
+      "bot": {
+        "return_pct": 3.33,
+        "worst_day_pct": -1.78,
+        "start_date": "2026-12-14",
+        "end_date": "2026-12-24"
+      }
+    },
+    "1m": {
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-24",
+      "etfs": {
+        "MTUM": {
+          "return_pct": 3.31,
+          "worst_day_pct": -3.52,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        },
+        "SPMO": {
+          "return_pct": 2.91,
+          "worst_day_pct": -3.96,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        },
+        "PDP": {
+          "return_pct": 2.74,
+          "worst_day_pct": -3.66,
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-24"
+        }
+      },
+      "bot": {
+        "return_pct": 2.79,
+        "worst_day_pct": -2.87,
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-24"
+      }
+    }
+  },
+  "structure": {
+    "BOT": {
+      "holdings": "10 + anchor",
+      "rebalanced": "daily",
+      "cash_buffer": "0-100%",
+      "fees": "$0"
+    },
+    "MTUM": {
+      "holdings": "~125",
+      "rebalanced": "quarterly",
+      "cash_buffer": "none",
+      "fees": "0.15%"
+    },
+    "SPMO": {
+      "holdings": "~100",
+      "rebalanced": "semi-ann.",
+      "cash_buffer": "none",
+      "fees": "0.13%"
+    },
+    "PDP": {
+      "holdings": "~100",
+      "rebalanced": "quarterly",
+      "cash_buffer": "none",
+      "fees": "0.62%"
+    }
+  }
+}

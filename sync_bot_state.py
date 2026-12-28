@@ -187,22 +187,55 @@ def main():
     # Append equity history
     hist_path = BASE / "sleeve_equity.csv"
     summary = "|".join(f"{s}:{v:.2f}" for s, v in sorted(holdings.items(), key=lambda x: -x[1])[:5])
-    line = f"{last_date},{equity:.2f},{summary}\n"
+    line = f"{last_date},{equity:.2f},{summary}"
+
     if hist_path.exists():
         existing = hist_path.read_text()
         if not existing.endswith("\n"):
             existing += "\n"
-        # avoid duplicate date
-        if f"{last_date}," not in existing:
-            atomic_write(hist_path, existing + line)
+        lines = existing.strip().split("\n")
+
+        # Drop malformed weight rows (comma-separated weights instead of
+        # pipe-separated dollar amounts) so they cannot corrupt the chart.
+        cleaned = []
+        for l in lines:
+            parts = l.split(",", 2)
+            if len(parts) >= 3 and "," in parts[2] and "|" not in parts[2]:
+                # weight snapshot row: skip
+                continue
+            cleaned.append(l)
+        lines = cleaned
+
+        # Never overwrite a completed close date with the current live equity.
+        # last_date is the last completed session. If we already have a row for
+        # last_date, only update it if the existing row is itself malformed or
+        # empty; otherwise keep it, because live equity during the next session
+        # is not the close of last_date.
+        existing_for_date = [l for l in lines if l.startswith(last_date + ",")]
+        lines = [l for l in lines if not l.startswith(last_date + ",")]
+        if existing_for_date:
+            # Prefer the existing stable close if it looks valid.
+            keeper = existing_for_date[-1]
+            kp = keeper.split(",", 2)
+            if len(kp) >= 3 and "|" in kp[2] and float(kp[1]) > 0:
+                lines.append(keeper)
+            else:
+                lines.append(line)
         else:
-            # replace last line for today
-            lines = existing.strip().split("\n")
-            lines = [l for l in lines if not l.startswith(last_date + ",")]
-            lines.append(line.strip())
-            atomic_write(hist_path, "\n".join(lines) + "\n")
+            lines.append(line)
+
+        # Ensure chronological order and one row per date.
+        seen = set()
+        unique = []
+        for l in sorted(lines, key=lambda x: x.split(",", 1)[0]):
+            d = l.split(",", 1)[0]
+            if d in seen:
+                continue
+            seen.add(d)
+            unique.append(l)
+        atomic_write(hist_path, "\n".join(unique) + "\n")
     else:
-        atomic_write(hist_path, "date,equity,summary\n" + line)
+        atomic_write(hist_path, "date,equity,summary\n" + line + "\n")
 
     # Copy to web root
     try:

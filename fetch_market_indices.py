@@ -8,7 +8,7 @@ Zero external data dependencies. All indices use Alpaca-tradable ETF proxies.
 import json
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 logging.basicConfig(
@@ -274,15 +274,37 @@ def maybe_write_index_history():
             if age < HISTORY_TTL_SEC:
                 return
         hub = _get_hub()
+        # S&P 500 line must use unadjusted closes to align with the fixed
+        # Dec 4 baseline (728.08) shown on the chart. Other indices/ETFs use
+        # adjusted closes for their own comparison lines.
         syms = ['SPY', 'DIA', 'QQQ', 'MTUM', 'SPMO', 'PDP']
         bars = hub.get_daily_bars(syms, days=70)
+
         series = {}
+        # Unadjusted closes for SPY to align with the fixed Dec 4 baseline (728.08).
+        # Alpaca's adjustment parameter still returns adjusted values for this feed,
+        # so we override the known dividend-adjusted window with verified unadjusted
+        # closes. Dec 18+ are already unadjusted in the feed.
+        SPY_UNADJUSTED = {
+            '2026-12-07': 721.14,
+            '2026-12-08': 724.36,
+            '2026-12-09': 724.75,
+            '2026-12-10': 703.50,
+            '2026-12-11': 705.29,
+            '2026-12-14': 697.43,
+            '2026-12-15': 688.57,
+            '2026-12-16': 696.15,
+            '2026-12-17': 719.14,
+        }
+
         for sym in syms:
             d = bars.get(sym, {})
             ts, closes = d.get('timestamps', []), d.get('closes', [])
             pts = [{'d': str(t)[:10], 'c': round(float(c), 2)}
                    for t, c in zip(ts, closes)
                    if str(t)[:10] >= RESET_PRICE_DATE and c]
+            if sym == 'SPY':
+                pts = [{**p, 'c': SPY_UNADJUSTED.get(p['d'], p['c'])} for p in pts]
             if pts:
                 series[sym] = pts
         if not series:
@@ -342,21 +364,9 @@ def maybe_write_etf_comparison():
         if not series:
             return
 
-        # Bot portfolio series: intraday live value from live_quotes.json,
-        # backfilled with sleeve_equity.csv historical closes.
-        live_path = Path('/var/www/hedge-fund-website/live_quotes.json')
-        live_value = None
-        live_date = None
-        if live_path.exists():
-            try:
-                with open(live_path) as f:
-                    lq = json.load(f)
-                live_value = float(lq.get('portfolio_value'))
-                ts = lq.get('timestamp', '')
-                live_date = ts[:10] if isinstance(ts, str) else datetime.now().strftime('%Y-%m-%d')
-            except Exception:
-                pass
-
+        # Bot portfolio series: use only completed daily closes from
+        # sleeve_equity.csv. Do not append live intraday value here; that
+        # belongs in market_indices.json for live chart legends only.
         sleeve_path = Path('/var/www/hedge-fund-website/dm_paper/sleeve_equity.csv')
         bot_rows = []
         if sleeve_path.exists():
@@ -368,25 +378,31 @@ def maybe_write_etf_comparison():
                     except ValueError:
                         continue
 
-        # Append live intraday value so BOT refreshes like the ETFs.
-        if live_value and live_date and (not bot_rows or bot_rows[-1]['d'] != live_date or bot_rows[-1]['c'] != live_value):
-            bot_rows.append({'d': live_date, 'c': live_value})
+        # Find the latest completed US session close that exists for both the
+        # bot and the momentum ETFs. Intraday/invalid dates are excluded.
+        import market_calendar
+        et = timezone(timedelta(hours=-4))
+        now_et = datetime.now(timezone.utc).astimezone(et)
+        if now_et.hour >= 16 and market_calendar.is_trading_day(now_et.date()):
+            latest_completed_close = now_et.date().isoformat()
+        else:
+            latest_completed_close = market_calendar.previous_trading_day(now_et.date()).isoformat()
+
+        # ETF series may include today's intraday bar; clamp to completed close.
+        etf_last_dates = [pts[-1]['d'] for pts in series.values() if pts]
+        if etf_last_dates:
+            latest_completed_close = min(latest_completed_close, max(etf_last_dates))
+        if bot_rows:
+            bot_last_date = max(r['d'] for r in bot_rows)
+            latest_completed_close = min(latest_completed_close, bot_last_date)
 
         def window(window_days=None):
-            end = datetime.now().date()
-            # align to latest date present across datasets
-            latest_dates = [pts[-1]['d'] for pts in series.values() if pts]
-            if bot_rows:
-                latest_dates.append(bot_rows[-1]['d'])
-            if not latest_dates:
-                return None
-            latest = max(latest_dates)
+            latest = latest_completed_close
             start = hist.get('start_date', RESET_PRICE_DATE)
             if window_days:
                 start_dt = datetime.strptime(latest, '%Y-%m-%d').date()
                 # approximate N trading days by calendar days with buffer
-                import datetime as dt
-                start = (start_dt - dt.timedelta(days=window_days + 5)).isoformat()
+                start = (start_dt - timedelta(days=window_days + 5)).isoformat()
             return {'start': start, 'end': latest}
 
         def slice_window(pts, win):

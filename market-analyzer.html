@@ -421,8 +421,10 @@
         }
         .modal-overlay.active{display:flex;}
         .modal{
-            background:linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%);
-            border:1px solid rgba(255,255,255,.12);border-radius:28px;
+            border:1px solid transparent;border-radius:28px;
+            background:
+                linear-gradient(180deg, rgba(20,26,36,.98) 0%, rgba(13,17,23,.98) 100%) padding-box,
+                linear-gradient(135deg, rgba(0,217,255,.35), rgba(181,107,255,.25), rgba(34,212,124,.18)) border-box;
             max-width:560px;width:100%;min-width:0;padding:28px;
             max-height:calc(100vh - 40px);
             overflow-y:auto;
@@ -435,11 +437,8 @@
             position:relative;
         }
         .modal::before{
-            content:'';position:absolute;inset:0;border-radius:28px;
-            padding:1px;background:linear-gradient(135deg, rgba(0,217,255,.35), rgba(181,107,255,.25), rgba(34,212,124,.18));
-            -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite:xor;mask-composite:exclude;
-            pointer-events:none;z-index:0;
+            content:none;
+            display:none;
         }
         @keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
         .modal-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;}
@@ -754,9 +753,9 @@
                     <br>• Aggressive Accumulate (FGI 0-20 after 2-day confirmation): target 90% equity exposure.
                     <br>• Accumulate (FGI 21-40 after 2-day confirmation): target 70% exposure.
                     <br>• Caution / Hold (FGI 41-60): target 50% exposure.
-                    <br>• Trim (FGI 61-80): target 35% exposure.
+                    <br>• Trim (FGI 61-80): target 50% exposure.
                     <br>• Defensive (FGI 81-100, or VIX &gt;30 and VIX/VIX3M &gt;1.05): target 20% exposure.
-                    <br>Accumulate / Defensive moves require 2 consecutive days in the new FGI zone; Caution / Hold is the default unconfirmed stance.
+                    <br>Aggressive Accumulate, Accumulate, Trim, and Defensive moves from a new FGI zone require 2 consecutive days in that zone; Caution / Hold is the default unconfirmed stance. A VIX + term-structure crash override can force Defensive immediately.
                 </div>
             </div>
         </div>
@@ -767,7 +766,7 @@
             <div class="modal-head">
                 <div class="modal-title">
                     How to read the radar
-                    <small>Trend + breadth + volatility + credit regime</small>
+                    <small>Trend + breadth + volatility/credit + options + fundamentals</small>
                 </div>
                 <button class="modal-close" id="modal-close">×</button>
             </div>
@@ -788,7 +787,7 @@
                             <div class="zone-title">Greed (61-80)</div>
                             <div class="zone-desc">Complacency, trend intact, breadth still supportive but becoming fragile.</div>
                         </div>
-                        <div class="zone-signal">Hold</div>
+                        <div class="zone-signal">Trim</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:var(--amber);background:var(--amber)"></div>
@@ -804,7 +803,7 @@
                             <div class="zone-title">Fear (21-40)</div>
                             <div class="zone-desc">Weak sentiment, elevated volatility or credit stress. Good setups may begin appearing.</div>
                         </div>
-                        <div class="zone-signal">Watch</div>
+                        <div class="zone-signal">Accumulate</div>
                     </div>
                     <div class="zone-row">
                         <div class="zone-dot" style="color:#7c1e1e;background:#7c1e1e"></div>
@@ -812,11 +811,11 @@
                             <div class="zone-title">Extreme Fear (0-20)</div>
                             <div class="zone-desc">Panic pricing. Historically attractive for patient, disciplined buyers.</div>
                         </div>
-                        <div class="zone-signal buy">Accumulate</div>
+                        <div class="zone-signal buy">Aggressive Accumulate</div>
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <strong>Bot Regime:</strong> a contrarian application of the Fear & Greed Index. The Bot fades the crowd: high FGI (greed) means trim or raise cash; low FGI (fear) means accumulate. A VIX + term-structure crash override can force Defensive immediately. The target exposure is shown in the Regime vital card.
+                    <strong>Bot Regime:</strong> a contrarian application of the Fear & Greed Index. The Bot fades the crowd: high FGI (greed) means trim or raise cash; low FGI (fear) means accumulate. A VIX + term-structure crash override can force Defensive immediately. The target exposure for each Bot Regime is listed in the Methodology & weights modal.
                 </div>
             </div>
         </div>
@@ -1551,7 +1550,7 @@
                     name: 'Internal Breadth',
                     weight: weights.internal_breadth,
                     score: comp.internal_breadth?.overall_score,
-                    formula: '% of S&P 500 constituents above 50/200 EMA. 50 EMA = participation; 200 EMA = structural health.',
+                    formula: '% of S&P 500 constituents above 50/200 EMA, plus the McClellan oscillator and 52-week highs versus lows. 50 EMA = participation; 200 EMA = structural health.',
                     freshness: 'Daily close · Alpaca SIP'
                 },
                 {

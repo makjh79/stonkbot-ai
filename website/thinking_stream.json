@@ -1,12 +1,32 @@
 {
-  "timestamp": "2026-12-26T12:32:11.603314+00:00",
-  "generated_at": "2026-12-26T12:32:11.603314+00:00",
-  "generated_at_ts": 1798288331,
+  "timestamp": "2026-12-28T17:52:58.148839+00:00",
+  "generated_at": "2026-12-28T17:52:58.148839+00:00",
+  "generated_at_ts": 1798480379,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-28",
+      "ts": "2026-12-28T17:52:58.148839+00:00",
+      "et_date": "2026-12-28",
+      "type": "digest",
+      "text": "We added to nine existing stocks today \u2014 DD, OKTA, FTNT, PANW, DELL, BE, MRNA, MU, and AMCR \u2014 and added to SHY, the short-term Treasury holding. DD, OKTA, FTNT, PANW, DELL, MRNA, MU, and AMCR ranked inside the top 8 of the momentum screen. BE ranked #9. The strategy is leaning cautious, so we kept the stock sleeve small at 42% of the book, with 28% in short-term Treasuries and 30% cash. At the next session on Tue Dec 29, we will reevaluate based on the latest rankings.",
+      "rule_text": "Dec 28 close: Here's what we did today, and why: bought DD (ranked #3) (19.8992 shares for $3,058) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought OKTA (ranked #8) (13.3878 shares for $3,082) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $3,389 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile; bought FTNT (ranked #6) (7.862 shares for $1,591) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought PANW (ranked #4) (3.2082 shares for $1,602) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought DELL (ranked #5) (6.4306 shares for $2,275) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought BE (ranked #9) (10.8501 shares for $2,278) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MRNA (ranked #1) (7.5112 shares for $1,735) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought MU (ranked #7) (2.2508 shares for $1,666) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought AMCR (ranked #2) (55.1827 shares for $2,283) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule. At the next scheduled execution we'll sell SHY, per the latest after-close review. The book holds 10 names: about 42% in stocks, 28% in short-term Treasuries (SHY), and 30% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Added to 9 stocks and SHY; cautious stance holds",
+      "stock_pct": 0.5,
+      "cash_pct": 30.03,
+      "gate": "SHY",
+      "note_version": 2
+    },
+    {
+      "id": "decision-2026-12-28",
+      "ts": "2026-12-28T17:05:49.61531Z",
+      "et_date": "2026-12-28",
+      "type": "decision",
+      "text": "Here's what we did, and why: bought DD (ranked #3) (1 shares for $154) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; bought OKTA (ranked #8) (0.6797 shares for $156) \u2014 it climbed into the top 8 in the latest momentum rankings, which is exactly the strategy's entry rule; parked $1,890 in SHY, a short-term Treasury ETF \u2014 the defensive holding while market conditions stay fragile. The book now stands at 10 names."
+    },
     {
       "id": "boundary-top10-2026-12-24-P",
       "ts": "2026-12-24T16:50:04.514867+00:00",

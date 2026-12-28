@@ -144,10 +144,13 @@ class AlpacaDataHub:
 
     # ── Daily Bars ─────────────────────────────────────────────────────
 
-    def get_daily_bars(self, symbols: List[str], days: int = 120) -> Dict[str, Dict]:
+    def get_daily_bars(self, symbols: List[str], days: int = 120, adjustment: str = "all") -> Dict[str, Dict]:
         """
         Fetch historical daily bars for multiple symbols.
         Returns per-symbol: {closes, highs, lows, volumes, vwap, timestamps}
+
+        adjustment: "all" (default), "split_adjusted", or "raw".
+        Use "raw" for unadjusted closes when charting against a fixed baseline.
         """
         import requests
 
@@ -170,7 +173,7 @@ class AlpacaDataHub:
                     "end": end.strftime("%Y-%m-%d"),
                     "limit": 10000,
                     "feed": "sip",
-                    "adjustment": "all",
+                    "adjustment": adjustment,
                 }
                 if page_token:
                     params["page_token"] = page_token
