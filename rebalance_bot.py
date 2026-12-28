@@ -807,6 +807,48 @@ def main():
     print(f"\nExecution summary: {filled_n}/{len(order_results)} orders filled"
           + (f", avg slippage {avg_slip:+.2f} bps vs arrival mid." if avg_slip is not None else "."))
 
+    # Sync state immediately after any order execution so downstream consumers
+    # (trades log, portfolio data, site sync, narrative pipeline) don't wait
+    # for the next cron tick to see the new activity.
+    if executed and filled_n > 0 and not dry_run:
+        print("\nSyncing bot state and trades immediately...")
+        try:
+            import subprocess
+            subprocess.run(
+                [sys.executable, "sync_alpaca_trades.py"],
+                cwd=str(WORKSPACE),
+                check=False,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+        except Exception as e:
+            print(f"Warning: immediate trade sync failed: {e}")
+        try:
+            import subprocess
+            subprocess.run(
+                [sys.executable, "sync_bot_state.py"],
+                cwd=str(WORKSPACE),
+                check=False,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+        except Exception as e:
+            print(f"Warning: immediate bot-state sync failed: {e}")
+        try:
+            import subprocess
+            subprocess.run(
+                ["bash", str(WORKSPACE / "sync_market_analyzer.sh")],
+                cwd=str(WORKSPACE),
+                check=False,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+        except Exception as e:
+            print(f"Warning: immediate site sync failed: {e}")
+
 
 if __name__ == "__main__":
     main()
