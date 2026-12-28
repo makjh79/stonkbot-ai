@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-follow-stack-v175';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-follow-icons-v176';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -3872,11 +3872,11 @@
                     <div class="more-menu-section-title">FOLLOW</div>
                     <div class="more-menu-follow-row">
                         <a href="https://x.com/stonkbotai" target="_blank" rel="noopener noreferrer" class="more-menu-follow-link" aria-label="Follow StonkBOT.AI on X">
-                            <span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#ffffff14;color:#ffffff;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+                            <span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:transparent;color:#ffffff;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
                             <span class="menu-label">X</span>
                         </a>
                         <a href="https://www.instagram.com/stonkbot.ai/" target="_blank" rel="noopener noreferrer" class="more-menu-follow-link" aria-label="Follow StonkBOT.AI on Instagram">
-                            <span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#a855f728;color:#a855f7;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></span>
+                            <span class="menu-icon-wrap" style="width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:6px;background:transparent;color:#a855f7;font-size:0;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></span>
                             <span class="menu-label">Instagram</span>
                         </a>
                     </div>
@@ -5323,25 +5323,33 @@ async function loadPnlAttribution() {
         }
         .more-menu-follow-row {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
             margin: 0 0.5rem;
+            padding-left: 0.875rem;
         }
         .more-menu-follow-link {
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            min-height: 44px;
+            padding: 0;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.7rem 0.875rem;
-            border-radius: 10px;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
             color: var(--text-primary);
             text-decoration: none;
-            font-size: 0.85rem;
-            transition: background 0.15s ease, transform 0.15s ease;
+            transition: background 0.15s ease;
         }
         .more-menu-follow-link:hover {
             background: rgba(255, 255, 255, 0.06);
         }
         .more-menu-follow-link .menu-label {
-            font-weight: 550;
+            display: none;
         }
         .more-menu-section-title {
             padding: 0.35rem 1rem;
