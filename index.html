@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bot-vs-momentum-v179';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-trim-50-v180';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -9778,9 +9778,8 @@ function updateDashboard(data, marketStatus) {
                 const sigWord = String(data.signal || regime).toLowerCase();
                 const mood = (data.fear_greed_label || 'Neutral').toString().split('/')[0].trim();
                 // Plain-language stock allocation: use the ACTUAL book from
-                // portfolio_data.json (Grok audit: showing the 35% signal target
-                // while the book really held 50% was misleading). Fall back to
-                // the regime heuristic only if portfolio data is unavailable.
+                // portfolio_data.json. Fall back to the regime heuristic only if
+                // portfolio data is unavailable, using the live exposure targets.
                 let stockPct = null;
                 try {
                     const pdRes = await fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' });
@@ -9794,10 +9793,10 @@ function updateDashboard(data, marketStatus) {
                     }
                 } catch (e) { /* fall through to heuristic */ }
                 if (stockPct == null) {
-                    if (sigWord.includes('accumul') || sigWord.includes('buy')) stockPct = 100;
-                    else if (sigWord.includes('defend') || sigWord.includes('sell')) stockPct = 35;
-                    else if (sigWord.includes('trim') || sigWord.includes('reduce')) stockPct = 70;
-                    else stockPct = 90; // caution / hold
+                    if (sigWord.includes('accumul') || sigWord.includes('buy')) stockPct = 90;
+                    else if (sigWord.includes('defend') || sigWord.includes('sell')) stockPct = 20;
+                    else if (sigWord.includes('trim') || sigWord.includes('reduce')) stockPct = 50;
+                    else stockPct = 50; // caution / hold
                 }
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
