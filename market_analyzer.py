@@ -3305,34 +3305,36 @@ def _extract_component_score_mentions(text: str) -> list[tuple[float, str]]:
 
 
 def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None,
-                               components: dict | None = None) -> bool:
-    """Return True if the brief cites a materially different FGI value or label,
+                               components: dict | None = None) -> tuple[bool, str]:
+    """Return (True, reason) if the brief cites a materially different FGI value or label,
     a component score with a mismatched band label, or uses banned legacy vocabulary."""
     if not text:
-        return False
-    # Ban legacy lens names
-    banned_legacy = ["trend & stress", "market breadth", "greedy", "extreme greed"]
+        return False, "empty"
+    # Ban legacy lens names. "Greed"/"Extreme Greed" are valid FGI labels and
+    # are validated separately against the actual FGI value; only the legacy
+    # component names "Trend & Stress" / "Market Breadth" should be rejected here.
+    banned_legacy = ["trend & stress", "market breadth"]
     lowered = text.lower()
     for term in banned_legacy:
         if term in lowered:
-            return True
+            return True, f"legacy term: {term}"
     if fgi is not None:
         expected_label = (fg_label or _fgi_label_from_index(fgi)).lower().replace(" ", "")
         mentions = _extract_fgi_mentions(text)
         for val, label in mentions:
             if abs(val - fgi) > 3:
-                return True
+                return True, f"fgi value mismatch: {val} vs {fgi}"
             if label:
                 norm = label.lower().replace(" ", "")
                 if expected_label not in norm and norm not in expected_label:
-                    return True
+                    return True, f"fgi label mismatch: {label} vs {expected_label}"
     # Validate component score/band label pairs
     comp_mentions = _extract_component_score_mentions(text)
     for val, label in comp_mentions:
         expected = get_band_label(val)
         if expected.lower() != label.lower():
-            return True
-    return False
+            return True, f"component label mismatch: {val} labelled {label}, expected {expected}"
+    return False, "ok"
 
 
 def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_label: Optional[str] = None, timeout: int = 45) -> Optional[str]:
@@ -3453,8 +3455,9 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
                     text = data["content"].strip()
                 if not text:
                     break
-                if _llm_brief_is_hallucinated(text, fgi, fg_label):
-                    logger.warning("LLM brief attempt %s rejected for FGI or component-score hallucination: %s", attempt + 1, text[:200])
+                hallucinated, hallucination_reason = _llm_brief_is_hallucinated(text, fgi, fg_label)
+                if hallucinated:
+                    logger.warning("LLM brief attempt %s rejected (%s): %s", attempt + 1, hallucination_reason, text[:200])
                     continue
                 return text
             except Exception as e:
@@ -3721,6 +3724,24 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
     )
 
     # Try LLM narrative if configured; fall back to rule-based brief.
+    # Sanitize lens labels to the canonical band vocabulary so the LLM prompt
+    # and the hallucination guard agree on Stress/Caution/Neutral/Favorable.
+    def _band_label(v):
+        return get_band_label(v) if isinstance(v, (int, float)) else v
+
+    llm_lenses = {
+        k: {
+            **v,
+            "label": _band_label(v.get("score")) if isinstance(v.get("score"), (int, float)) else v.get("label"),
+        }
+        for k, v in lenses.items()
+    }
+    llm_components = dict(components_dict)
+    llm_components["options_sentiment"] = {
+        "score": options_sentiment_score,
+        "label": _band_label(options_sentiment_score),
+    }
+
     metrics_summary = json.dumps(
         {
             "fear_greed_index": round(fgi, 2),
@@ -3728,8 +3749,8 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "regime": regime,
             "signal": signal_label,
             "trend_regime": trend_regime,
-            "components": components_dict,
-            "lenses": lenses,
+            "components": llm_components,
+            "lenses": llm_lenses,
             "rule_based_brief": market_brief,
         },
         default=str,
