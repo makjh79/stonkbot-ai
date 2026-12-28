@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-no-repeat-v156';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-fit-v157';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4073,10 +4073,12 @@
                 }
 
                 @media (max-width:480px){
-                    .bulletin-title-row .bulletin-figure{font-size:1.00rem !important;}
+                    .bulletin-title-row .bulletin-figure{font-size:0.92rem !important;}
+                    .bulletin-title{font-size:0.76rem !important;}
+                    .bulletin-arrow{font-size:0.90rem !important;}
                     .bulletin-figure{font-size:1.05rem !important;}
-                    .bulletin-figure.under-title{font-size:1.15rem !important;}
-                    .bulletin-line{font-size:0.78rem !important;}
+                    .bulletin-figure.under-title{font-size:1.10rem !important;}
+                    .bulletin-line{font-size:0.74rem !important;}
                 }
             </style>
             <div class="highlights-wrap">
@@ -8910,10 +8912,7 @@ function updateDashboard(data, marketStatus) {
                 if (behind.length === 1) {
                     parts.push('ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
                 } else {
-                    var behindLabels = behind.map(function(v) {
-                        return v.label + ' by <span class="up-num">' + (botRet.ret - v.ret).toFixed(2) + 'pp</span>';
-                    }).join(' and ');
-                    parts.push('ahead of ' + behindLabels);
+                    parts.push('ahead of ' + behind.length + ' others');
                 }
             }
             mib.innerHTML = parts.join(' · ') + '.';
