@@ -381,7 +381,7 @@ def compute_stock_pct(regime: dict, sleeve_drawdown_pct: float = 0.0) -> float:
         exposure_target = {
             "Aggressive Accumulate": 0.90, "Accumulate": 0.70,
             "Caution / Hold": 0.50, "Caution / Chop": 0.50,
-            "Trim": 0.35, "Reduce": 0.30,
+            "Trim": 0.50, "Reduce": 0.30,
             "Recovery Thrust": 0.55, "Risk-On": 0.95, "Defensive": 0.20,
         }.get(bot_regime, 0.50)
     return max(0.0, min(1.0, float(exposure_target)))

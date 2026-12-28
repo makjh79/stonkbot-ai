@@ -249,7 +249,7 @@ REGIME_EXPOSURE_TARGETS = {
     "Aggressive Accumulate": 0.90,
     "Accumulate": 0.70,
     "Caution / Hold": 0.50,
-    "Trim": 0.35,
+    "Trim": 0.50,
     "Defensive": 0.20,
 }
 
