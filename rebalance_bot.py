@@ -23,6 +23,10 @@ import market_calendar
 # 2026-12-22). A stale hardcoded copy used to live here — removed to prevent
 # universe drift. Import from dm_tracker if ever needed.
 
+# Minimum notional delta for a symbol to trigger a rebalance order. Raising this
+# reduces churn from small price drift; lowering it makes the bot more responsive.
+REBALANCE_MIN_DELTA_USD = 150
+
 
 if os.geteuid() == 0:
     print("ERROR: rebalance_bot.py must not run as root.", file=sys.stderr)
@@ -376,14 +380,14 @@ def compute_rebalance_orders(
     for sym, target_mv in target_mvs.items():
         current_mv = current_holdings.get(sym, 0.0)
         delta = target_mv - current_mv
-        if abs(delta) > 50:
+        if abs(delta) > REBALANCE_MIN_DELTA_USD:
             deltas[sym] = delta
 
     # Generate sell orders for overweight positions first (so proceeds can fund buys)
     buy_budget = max(0.0, available_cash + sell_proceeds - reserve_cash)
     buys = []
     for sym, delta in sorted(deltas.items(), key=lambda x: x[1]):
-        if delta < -50:
+        if delta < -REBALANCE_MIN_DELTA_USD:
             # overweight: sell the delta amount
             mv_to_sell = abs(delta)
             qty_total = current_quantities.get(sym, 0)
@@ -400,7 +404,7 @@ def compute_rebalance_orders(
                 })
                 sell_proceeds += mv_to_sell
                 buy_budget += mv_to_sell
-        elif delta > 50:
+        elif delta > REBALANCE_MIN_DELTA_USD:
             buys.append((sym, delta))
 
     # Allocate buy budget proportionally if we can't fund every underweight position
@@ -409,7 +413,7 @@ def compute_rebalance_orders(
 
     for sym, delta in buys:
         buy_notional = delta * scale
-        if buy_notional > 50:
+        if buy_notional > REBALANCE_MIN_DELTA_USD:
             orders.append({
                 "side": "buy",
                 "symbol": sym,
