@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-align-v170';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-etf-v171';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -8897,41 +8897,53 @@ function updateDashboard(data, marketStatus) {
         // Global market indices data
         let marketIndicesData = null;
 
-        // Populate Factor Benchmarks bulletin (BOT vs MTUM/SPMO/PDP) — called from initial load + modal
-        function populateFactorBenchmarksBulletin(totalReturn) {
+        // Populate Factor Benchmarks bulletin (BOT vs MTUM/SPMO/PDP) — aligned with Performance page
+        async function populateFactorBenchmarksBulletin() {
             var mib = document.getElementById('factor-benchmarks-body');
             var mif = document.getElementById('factor-benchmarks-figure');
             var mil = document.getElementById('factor-benchmarks-link');
-            if (!mib || !marketIndicesData) return;
-            var idx = marketIndicesData;
+            if (!mib) return;
+
+            var etfData;
+            try {
+                var r = await fetch('etf_comparison.json?t=' + Date.now());
+                if (!r.ok) return;
+                etfData = await r.json();
+            } catch (e) { return; }
+
+            var win = etfData && etfData.windows && etfData.windows['era'];
+            if (!win) return;
+            var botRet = win.bot && typeof win.bot.return_pct === 'number' ? win.bot.return_pct : null;
+            var etfs = win.etfs || {};
+            if (botRet === null) return;
+
             var vals = [
-                { sym: 'BOT', ret: totalReturn, label: 'Bot' },
-                { sym: 'MTUM', ret: idx['MTUM']?.return_pct, label: 'MTUM' },
-                { sym: 'SPMO', ret: idx['SPMO']?.return_pct, label: 'SPMO' },
-                { sym: 'PDP', ret: idx['PDP']?.return_pct, label: 'PDP' }
+                { sym: 'BOT', ret: botRet, label: 'Bot' },
+                { sym: 'MTUM', ret: etfs['MTUM'] && etfs['MTUM'].return_pct, label: 'MTUM' },
+                { sym: 'SPMO', ret: etfs['SPMO'] && etfs['SPMO'].return_pct, label: 'SPMO' },
+                { sym: 'PDP', ret: etfs['PDP'] && etfs['PDP'].return_pct, label: 'PDP' }
             ].filter(function(v) { return typeof v.ret === 'number' && !isNaN(v.ret); });
             if (vals.length < 2) return;
             vals.sort(function(a, b) { return b.ret - a.ret; });
             var botRank = vals.findIndex(function(v) { return v.sym === 'BOT'; }) + 1;
             var totalPeers = vals.length;
-            var botRet = vals.find(function(v) { return v.sym === 'BOT'; });
-            if (!botRet) return;
-            // Big figure: rank (neutral color — only green/red for gain/loss numbers)
+            var botRow = vals.find(function(v) { return v.sym === 'BOT'; });
+            if (!botRow) return;
+
             var rankTxt = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
             if (mif) mif.textContent = rankTxt;
             var peerCount = vals.length - 1;
-            var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
-            var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
+            var ahead = vals.filter(function(v) { return v.ret > botRow.ret + 0.001; });
+            var behind = vals.filter(function(v) { return v.ret < botRow.ret - 0.001; });
 
-            function gapWord(v, sign) {
-                var g = Math.abs(v.ret - botRet.ret).toFixed(2);
+            function gapWord(v) {
+                var g = Math.abs(v.ret - botRow.ret).toFixed(2);
                 return v.label + ' by ' + g + ' percentage points';
             }
 
             var parts = ['The bot ranks ' + rankTxt + ' by return, against ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.'];
             if (botRank === 1) {
-                // Ahead of everyone; list every fund behind BOT.
-                var behindClauses = behind.map(function(v) { return gapWord(v, +1); });
+                var behindClauses = behind.map(function(v) { return gapWord(v); });
                 if (behindClauses.length === 1) {
                     parts.push('It is ahead of ' + behindClauses[0] + '.');
                 } else if (behindClauses.length === 2) {
@@ -8941,9 +8953,8 @@ function updateDashboard(data, marketStatus) {
                     parts.push('It is ahead of ' + behindClauses.join(', ') + ', and ' + last + '.');
                 }
             } else {
-                // Not first: trailing gap first, then any ahead gaps.
-                var aheadClauses = ahead.map(function(v) { return gapWord(v, -1); });
-                var behindClauses = behind.map(function(v) { return gapWord(v, +1); });
+                var aheadClauses = ahead.map(function(v) { return gapWord(v); });
+                var behindClauses = behind.map(function(v) { return gapWord(v); });
                 if (aheadClauses.length) {
                     if (aheadClauses.length === 1) {
                         parts.push('It trails ' + aheadClauses[0] + '.');
