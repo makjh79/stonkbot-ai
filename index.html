@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-refresh-v177';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-dark-v178';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4011,8 +4011,8 @@
                     grid-template-columns: 1fr 1fr;
                     gap: 1px;
                     margin-top: 0.35rem;
-                    background: rgba(255,255,255,0.08);
-                    border: 1px solid rgba(255,255,255,0.08);
+                    background: rgba(255,255,255,0.10);
+                    border: 1px solid transparent;
                     border-radius: 10px;
                     overflow: hidden;
                 }
@@ -4024,9 +4024,9 @@
                     display: flex;
                     flex-direction: column;
                     text-align: left;
-                    background: rgba(255,255,255,0.03);
+                    background: #0e1016;
                 }
-                .bulletin-row:hover { background: rgba(255,255,255,0.05); }
+                .bulletin-row:hover { background: #14161e; }
                 .bulletin-row:hover .bulletin-hint { opacity: 1 !important; }
 
                 /* Header: icon + title + arrow */
@@ -4062,7 +4062,7 @@
                 .bulletin-row:hover .bulletin-hint { opacity: 1 !important; }
 
                 .bulletin-section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary); margin: 0; padding-top: 0.5rem; }
-                .highlights-wrap { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 0.55rem 0.65rem 0.5rem; margin-top: 0.9rem; }
+                .highlights-wrap { background: #0e1016; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 0.55rem 0.65rem 0.5rem; margin-top: 0.9rem; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 24px rgba(0,0,0,0.28); }
 
                 @media (max-width:480px) {
                     .bulletin-figure { font-size: 1.20rem; }
