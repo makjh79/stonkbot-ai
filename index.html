@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-follow-icons-v176';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-refresh-v177';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4005,57 +4005,85 @@
             <div id="race-caption" class="skeleton skeleton-text" style="font-size:1.02rem;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.3px;margin:0.45rem auto 0.1rem;min-height:1.2rem;">&nbsp;</div>
             <!-- Bulletin: today's two key highlights, one grouped notification card -->
             <style>
-                /* Highlights cards grid */
-                .bulletin-card{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.35rem;}
-
-                /* Card (desktop) */
-                .bulletin-row{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.85rem;text-decoration:none;transition:background .15s ease,border-color .15s ease;color:inherit;display:flex;flex-direction:column;text-align:left;}
-                .bulletin-row:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.10);}
-                .bulletin-row:hover .bulletin-hint{opacity:1 !important;}
+                /* Highlights panel (desktop) */
+                .bulletin-card {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 1px;
+                    margin-top: 0.35rem;
+                    background: rgba(255,255,255,0.08);
+                    border: 1px solid rgba(255,255,255,0.08);
+                    border-radius: 10px;
+                    overflow: hidden;
+                }
+                .bulletin-row {
+                    padding: 0.85rem;
+                    text-decoration: none;
+                    transition: background .15s ease;
+                    color: inherit;
+                    display: flex;
+                    flex-direction: column;
+                    text-align: left;
+                    background: rgba(255,255,255,0.03);
+                }
+                .bulletin-row:hover { background: rgba(255,255,255,0.05); }
+                .bulletin-row:hover .bulletin-hint { opacity: 1 !important; }
 
                 /* Header: icon + title + arrow */
-                .bulletin-card-header{display:flex;align-items:center;gap:0.55rem;margin-bottom:0.3rem;}
-                .bulletin-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-                .bulletin-icon svg{width:14px;height:14px;}
-                .bulletin-icon-cyan{background:rgba(6,182,212,0.15);color:#06b6d4;}
+                .bulletin-card-header { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.3rem; }
+                .bulletin-icon {
+                    width: 26px; height: 26px; border-radius: 6px;
+                    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+                    color: var(--text-muted);
+                    background: transparent;
+                }
+                .bulletin-icon svg { width: 14px; height: 14px; }
 
-                .bulletin-title-row{flex:1;display:flex;align-items:center;justify-content:space-between;}
-                .bulletin-title{font-size:0.85rem;font-weight:700;color:var(--text-primary);letter-spacing:0.01em;line-height:1.3;}
-                .bulletin-arrow{font-size:0.75rem;color:var(--text-muted);flex-shrink:0;margin-left:0.3rem;}
+                .bulletin-title-row { flex: 1; display: flex; align-items: center; justify-content: space-between; }
+                .bulletin-title { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.01em; line-height: 1.3; }
+                .bulletin-arrow { font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0; margin-left: 0.3rem; }
 
-                /* Subtitles are hidden everywhere */
-                .bulletin-subtitle{display:none !important;}
+                /* Subtitles hidden everywhere */
+                .bulletin-subtitle { display: none !important; }
 
                 /* Big figure */
-                .bulletin-figure{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:800;line-height:1.25;margin-bottom:0.35rem;letter-spacing:-0.02em;min-height:1.5rem;color:var(--text-primary);}
-                .bulletin-figure .up-num{color:var(--accent-green);font-weight:800;}
-                .bulletin-figure .down-num{color:var(--accent-red);font-weight:800;}
-                .bulletin-figure .dim{color:var(--text-muted);font-weight:500;}
+                .bulletin-figure { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.35rem; letter-spacing: -0.02em; min-height: 1.5rem; color: var(--text-primary); }
+                .bulletin-figure .up-num { color: var(--accent-green); font-weight: 800; }
+                .bulletin-figure .down-num { color: var(--accent-red); font-weight: 800; }
+                .bulletin-figure .dim { color: var(--text-muted); font-weight: 500; }
 
                 /* Supporting line */
-                .bulletin-line{font-size:0.90rem;color:var(--text-secondary);line-height:1.55;letter-spacing:-0.01em;margin:0;}
-                .bulletin-line b{color:var(--text-primary);font-weight:500;}
-                .bulletin-line .up-num{color:var(--accent-green);font-weight:600;}
-                .bulletin-line .down-num{color:var(--accent-red);font-weight:600;}
-                .bulletin-line .trail-num{color:#f59e0b;font-weight:600;} /* amber = deficit, not gain */
+                .bulletin-line { font-size: 0.90rem; color: var(--text-secondary); line-height: 1.55; letter-spacing: -0.01em; margin: 0; }
+                .bulletin-line b { color: var(--text-primary); font-weight: 500; }
+                .bulletin-line .up-num { color: var(--accent-green); font-weight: 600; }
+                .bulletin-line .down-num { color: var(--accent-red); font-weight: 600; }
 
-                .bulletin-hint{margin-top:4px;font-size:10px;color:var(--text-muted);opacity:0;transition:opacity .2s ease;}
-                .bulletin-row:hover .bulletin-hint{opacity:1 !important;}
+                .bulletin-hint { margin-top: 4px; font-size: 10px; color: var(--text-muted); opacity: 0; transition: opacity .2s ease; }
+                .bulletin-row:hover .bulletin-hint { opacity: 1 !important; }
 
-                .bulletin-section-title{font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-primary);margin:0;padding-top:0.5rem;}
-                .highlights-wrap{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:0.55rem 0.65rem 0.5rem;margin-top:0.9rem;}
+                .bulletin-section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary); margin: 0; padding-top: 0.5rem; }
+                .highlights-wrap { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 0.55rem 0.65rem 0.5rem; margin-top: 0.9rem; }
 
-                @media (max-width:480px){
-                    .bulletin-figure{font-size:1.20rem;}
-                    .bulletin-line{font-size:0.82rem;}
+                @media (max-width:480px) {
+                    .bulletin-figure { font-size: 1.20rem; }
+                    .bulletin-line { font-size: 0.82rem; }
                 }
 
-                /* Mobile: compact rows inside one panel, not separate cards */
-                @media (max-width:640px){
-                    .bulletin-card{display:flex !important;flex-direction:column !important;gap:0 !important;}
+                /* Mobile: compact rows inside one panel */
+                @media (max-width:640px) {
+                    .bulletin-card {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 0 !important;
+                        background: transparent !important;
+                        border: none !important;
+                        border-radius: 0 !important;
+                        overflow: visible !important;
+                    }
                     .bulletin-row:not([style*="display:none"]):not([style*="display: none"]) {
                         display: grid !important;
-                        grid-template-columns: 22px minmax(0, 1fr) auto auto;
+                        grid-template-columns: 22px minmax(0, 1fr) auto;
+                        grid-template-rows: auto auto auto;
                         column-gap: 0.45rem;
                         row-gap: 0.15rem;
                         align-items: center;
@@ -4070,36 +4098,18 @@
                     }
                     .bulletin-card-header,
                     .bulletin-title-row { display: contents; }
-                    .bulletin-icon { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 22px; height: 22px; }
+                    .bulletin-icon { grid-column: 1; grid-row: 1; align-self: start; width: 22px; height: 22px; }
                     .bulletin-title { grid-column: 2; grid-row: 1; font-size: 0.80rem; }
+                    .bulletin-arrow { grid-column: 3; grid-row: 1; margin-left: 0.2rem; }
                     .bulletin-figure {
-                        grid-column: 3;
-                        grid-row: 1;
-                        justify-self: end;
-                        white-space: nowrap;
+                        grid-column: 2 / 4;
+                        grid-row: 2;
+                        justify-self: start;
+                        white-space: normal;
                         font-size: 1.05rem;
                         margin: 0;
                     }
-                    .bulletin-arrow { grid-column: 4; grid-row: 1; margin-left: 0.2rem; }
-                    .bulletin-line { grid-column: 2 / 5; grid-row: 2; font-size: 0.78rem; color: #8b92a8; }
-                    #movers-link .bulletin-figure {
-                        grid-column: 2 / 4;
-                        grid-row: 2;
-                        justify-self: start;
-                        font-size: 1.15rem;
-                        white-space: normal;
-                    }
-                    #movers-link .bulletin-line { grid-row: 3; }
-                    #movers-link .bulletin-icon { grid-row: 1 / span 3; }
-                    .bulletin-row.figure-below .bulletin-figure {
-                        grid-column: 2 / 4;
-                        grid-row: 2;
-                        justify-self: start;
-                        white-space: normal;
-                        font-size: 1.15rem;
-                    }
-                    .bulletin-row.figure-below .bulletin-line { grid-row: 3; }
-                    .bulletin-row.figure-below .bulletin-icon { grid-row: 1 / span 3; }
+                    .bulletin-line { grid-column: 2 / 4; grid-row: 3; font-size: 0.78rem; color: #8b92a8; }
                 }
             </style>
             <div class="highlights-wrap">
@@ -4108,7 +4118,7 @@
                 <!-- 1. Today's Activity (live trades) -->
                 <a href="./thinking.html" class="bulletin-row" id="bot-voice-link" style="display:none;">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-cyan">
+                        <div class="bulletin-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
                         </div>
                         <div class="bulletin-title-row">
@@ -4124,7 +4134,7 @@
                 <!-- 2. Holdings movers (top/worst since entry) -->
                 <a href="holdings-performance.html" class="bulletin-row" id="movers-link" style="display:none;">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-cyan">
+                        <div class="bulletin-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v10M9 4L6 7M9 4l3 3"/><path d="M15 20V10M15 20l3-3M15 20l-3-3"/></svg>
                         </div>
                         <div class="bulletin-title-row">
@@ -4140,11 +4150,11 @@
                 <!-- 3. Factor Benchmarks (BOT vs momentum ETFs) -->
                 <a href="./performance.html" class="bulletin-row" id="factor-benchmarks-link" style="display:none;">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-cyan">
+                        <div class="bulletin-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         </div>
                         <div class="bulletin-title-row">
-                            <div class="bulletin-title">Factor Benchmarks</div>
+                            <div class="bulletin-title">Vs momentum funds</div>
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
@@ -4156,11 +4166,11 @@
                 <!-- 4. Market Radar -->
                 <a href="./market-analyzer.html" class="bulletin-row">
                     <div class="bulletin-card-header">
-                        <div class="bulletin-icon bulletin-icon-cyan">
+                        <div class="bulletin-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
                         </div>
                         <div class="bulletin-title-row">
-                            <div class="bulletin-title">Market Radar</div>
+                            <div class="bulletin-title">Market mood</div>
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
@@ -6009,9 +6019,9 @@ async function loadPnlAttribution() {
 
                 if (!todayTrades.length) {
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
-                    document.getElementById('trade-bulletin-body').textContent = 'The bot has not traded yet today.';
+                    document.getElementById('trade-bulletin-body').textContent = 'The portfolio is unchanged today.';
                     document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
-                    link.classList.remove('figure-below');
+                    // figure removed from own row; no-op
                     link.style.display = 'flex';
                     return;
                 }
@@ -6196,22 +6206,19 @@ async function loadPnlAttribution() {
                 document.getElementById('trade-bulletin-title').textContent = "Today's activity";
                 document.getElementById('trade-bulletin-body').textContent = body;
                 document.getElementById('trade-bulletin-figure').textContent = title;
-                link.classList.add('figure-below');
+                // figure now sits on its own row in all layouts
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
 
         // Highlights row 2: top/worst stock positions by since-entry return.
-        // Data = Alpaca portfolio_data.json (unrealized_plpc) + trades_log.json
-        // (entry timestamps). Hidden on failure or with <2 stock positions.
+        // Data = Alpaca portfolio_data.json (unrealized_plpc).
+        // Hidden on failure or with <2 stock positions.
         async function loadMoversBulletin() {
             const link = document.getElementById('movers-link');
             if (!link) return;
             try {
-                const [pdRes, tlRes] = await Promise.all([
-                    fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' }),
-                    fetch('trades_log.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
-                ]);
+                const pdRes = await fetch('portfolio_data.json?t=' + Date.now(), { cache: 'no-store' });
                 if (!pdRes || !pdRes.ok) return;
                 const pd = await pdRes.json();
                 const positions = (pd.positions || []).filter(p =>
@@ -6225,49 +6232,14 @@ async function loadPnlAttribution() {
                 rows.sort((a, b) => b.plpc - a.plpc);
                 const top = rows[0];
                 const worst = rows[rows.length - 1];
-                // Entry date = last time the position crossed 0 -> positive, so
-                // partial trims/adds don't reset the clock (Grok audit: AMD was
-                // held since Dec 7, and the Dec 21 add is not the entry).
-                const lastBuy = {};
-                if (tlRes && tlRes.ok) {
-                    try {
-                        const tl = await tlRes.json();
-                        const qty = {};
-                        (tl.trades || []).forEach(t => {
-                            const s = t.symbol;
-                            if (!s) return;
-                            const a = (t.action || '').toUpperCase();
-                            const q = Number(t.qty) || 0;
-                            const prev = qty[s] || 0;
-                            const next = a === 'BUY' ? prev + q : prev - q;
-                            if (prev <= 0 && next > 0) lastBuy[s] = t.timestamp || t.date;
-                            qty[s] = next;
-                        });
-                    } catch (e) { /* dates optional */ }
-                }
-                const fmtDate = (ts) => {
-                    if (!ts) return '';
-                    const d = new Date(ts);
-                    if (isNaN(d.getTime())) return '';
-                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-                };
                 const fmtPct = (v) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(1) + '%';
-                const topDate = fmtDate(lastBuy[top.symbol]);
-                // Big figure: top + worst percent
                 var figHtml = '<span class="up-num">' + top.symbol + ' ' + fmtPct(top.plpc) + '</span><span class="dim"> · </span>' +
                     (worst.plpc < 0
                         ? '<span class="down-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>'
                         : '<span class="up-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>');
                 document.getElementById('movers-figure').innerHTML = figHtml;
-                let html = 'Best and worst stocks held, since the bot bought them. <b>' + top.symbol + '</b> bought ' + (topDate || 'recently') + '. ';
-                const negCount = rows.filter(r => r.plpc < 0).length;
-                if (worst.plpc < 0) {
-                    html += '<b>' + worst.symbol + '</b> is ' + (negCount === 1 ? 'the only stock currently down' : 'the weaker of the ' + negCount + ' stocks currently down') + '.';
-                } else {
-                    html += 'Even the weakest, <b>' + worst.symbol + '</b>, is up.';
-                }
+                let html = '<b>' + top.symbol + '</b> is the best holding and <b>' + worst.symbol + '</b> the worst, counted from when the bot bought each.';
                 document.getElementById('movers-line').innerHTML = html;
-                link.classList.add('figure-below');
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
@@ -8894,7 +8866,8 @@ function updateDashboard(data, marketStatus) {
         // Global market indices data
         let marketIndicesData = null;
 
-        // Populate Factor Benchmarks bulletin (BOT vs MTUM/SPMO/PDP) — aligned with Performance page
+        // Populate Factor Benchmarks bulletin (BOT vs momentum ETFs)
+        // Uses etf_comparison.json aligned with Performance page daily closes.
         async function populateFactorBenchmarksBulletin() {
             var mib = document.getElementById('factor-benchmarks-body');
             var mif = document.getElementById('factor-benchmarks-figure');
@@ -8915,65 +8888,35 @@ function updateDashboard(data, marketStatus) {
             if (botRet === null) return;
 
             var vals = [
-                { sym: 'BOT', ret: botRet, label: 'Bot' },
-                { sym: 'MTUM', ret: etfs['MTUM'] && etfs['MTUM'].return_pct, label: 'MTUM' },
-                { sym: 'SPMO', ret: etfs['SPMO'] && etfs['SPMO'].return_pct, label: 'SPMO' },
-                { sym: 'PDP', ret: etfs['PDP'] && etfs['PDP'].return_pct, label: 'PDP' }
+                { sym: 'BOT', ret: botRet },
+                { sym: 'MTUM', ret: etfs['MTUM'] && etfs['MTUM'].return_pct },
+                { sym: 'SPMO', ret: etfs['SPMO'] && etfs['SPMO'].return_pct },
+                { sym: 'PDP', ret: etfs['PDP'] && etfs['PDP'].return_pct }
             ].filter(function(v) { return typeof v.ret === 'number' && !isNaN(v.ret); });
             if (vals.length < 2) return;
             vals.sort(function(a, b) { return b.ret - a.ret; });
             var botRank = vals.findIndex(function(v) { return v.sym === 'BOT'; }) + 1;
             var totalPeers = vals.length;
-            var botRow = vals.find(function(v) { return v.sym === 'BOT'; });
-            if (!botRow) return;
+            if (!vals.find(function(v) { return v.sym === 'BOT'; })) return;
 
-            var rankTxt = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
+            var rankTxt;
+            if (botRank === vals.length) {
+                rankTxt = 'Last of ' + totalPeers;
+            } else {
+                rankTxt = (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers;
+            }
             if (mif) mif.textContent = rankTxt;
             var peerCount = vals.length - 1;
-            var ahead = vals.filter(function(v) { return v.ret > botRow.ret + 0.001; });
-            var behind = vals.filter(function(v) { return v.ret < botRow.ret - 0.001; });
 
-            function gapWord(v) {
-                var g = Math.abs(v.ret - botRow.ret).toFixed(2);
-                return v.label + ' by ' + g + '%';
-            }
-
-            var parts = ['The bot ranks ' + rankTxt + ' by return, against ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.'];
-            if (botRank === 1) {
-                var behindClauses = behind.map(function(v) { return gapWord(v); });
-                if (behindClauses.length === 1) {
-                    parts.push('It is ahead of ' + behindClauses[0] + '.');
-                } else if (behindClauses.length === 2) {
-                    parts.push('It is ahead of ' + behindClauses.join(' and ') + '.');
-                } else if (behindClauses.length > 2) {
-                    var last = behindClauses.pop();
-                    parts.push('It is ahead of ' + behindClauses.join(', ') + ', and ' + last + '.');
-                }
+            var explanation;
+            if (botRank === vals.length) {
+                explanation = 'By return, the bot is behind all ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
+            } else if (botRank === 1) {
+                explanation = 'By return, the bot is ahead of all ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
             } else {
-                var aheadClauses = ahead.map(function(v) { return gapWord(v); });
-                var behindClauses = behind.map(function(v) { return gapWord(v); });
-                if (aheadClauses.length) {
-                    if (aheadClauses.length === 1) {
-                        parts.push('It trails ' + aheadClauses[0] + '.');
-                    } else if (aheadClauses.length === 2) {
-                        parts.push('It trails ' + aheadClauses.join(' and ') + '.');
-                    } else {
-                        var lastA = aheadClauses.pop();
-                        parts.push('It trails ' + aheadClauses.join(', ') + ', and ' + lastA + '.');
-                    }
-                }
-                if (behindClauses.length) {
-                    if (behindClauses.length === 1) {
-                        parts.push('It is ahead of ' + behindClauses[0] + '.');
-                    } else if (behindClauses.length === 2) {
-                        parts.push('It is ahead of ' + behindClauses.join(' and ') + '.');
-                    } else {
-                        var lastB = behindClauses.pop();
-                        parts.push('It is ahead of ' + behindClauses.join(', ') + ', and ' + lastB + '.');
-                    }
-                }
+                explanation = 'By return, compared with ' + peerCount + ' momentum fund' + (peerCount === 1 ? '' : 's') + '.';
             }
-            mib.innerHTML = parts.join(' ');
+            mib.innerHTML = explanation;
             if (mil) mil.style.display = 'flex';
         }
 
@@ -9841,8 +9784,8 @@ function updateDashboard(data, marketStatus) {
                 }
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
-                if (figEl) figEl.textContent = Math.round(fgi) + ' · ' + mood;
-                teaser.innerHTML = `Market mood is <b>${Math.round(fgi)} out of 100</b>, which counts as <b>${mood}</b>. About <b>${stockPctNum}% is in stocks</b>, and the rest is in cash and safer holdings.`;
+                if (figEl) figEl.textContent = mood + ', ' + Math.round(fgi) + ' out of 100';
+                teaser.innerHTML = `About <b>${stockPctNum}% is in stocks</b>, and the rest is in cash and safer holdings.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
