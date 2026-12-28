@@ -3273,24 +3273,30 @@ def _fgi_label_from_index(fgi: float) -> str:
 
 
 def _extract_component_score_mentions(text: str) -> list[tuple[float, str]]:
-    """Find explicit component score mentions and their band labels in either order."""
+    """Find explicit component score mentions and their band labels in either order.
+
+    Only count label/score pairs when the label is one of the canonical band labels
+    AND the word 'score' (or 'composite') appears within 8 words of the number.
+    This avoids false positives like 'the Greed band' (where 68.55 is the FGI, not a component).
+    """
     import re
     mentions = []
     band_labels = r"Stress|Caution|Neutral|Favorable"
-    # Pattern 1: score first, then label
-    # e.g. "composite score of 52.42 ... sits in Caution territory"
+    score_ctx = r"(?:\b(?:score|composite)\b(?:\s+(?:of\s+)?)?)"
+    # Pattern 1: score/composite [of] X ... label (within 8 words)
     p1 = re.compile(
-        r"(?:score|composite)\s+(?:of\s+)?([0-9]+(?:\.[0-9]+)?)"
-        r"(?:[^.,;!?]*?)?"
-        r"(?:\b(" + band_labels + r")\b)",
+        score_ctx
+        + r"([0-9]+(?:\.[0-9]+)?)"
+        + r"(?:\s+\w+){0,8}?"
+        + r"(?:\b(" + band_labels + r")\b)",
         re.IGNORECASE,
     )
-    # Pattern 2: label first, then score
-    # e.g. "sits in Caution territory at 52.42" or "is Favorable at 73.94"
+    # Pattern 2: label ... score/composite [of] X (within 8 words)
     p2 = re.compile(
         r"(?:\b(" + band_labels + r")\b)"
-        r"(?:[^.,;!?]*?)?"
-        r"(?:\b(?:score|composite)\b\s+(?:of\s+)?)?([0-9]+(?:\.[0-9]+)?)",
+        + r"(?:\s+\w+){0,8}?"
+        + score_ctx
+        + r"([0-9]+(?:\.[0-9]+)?)",
         re.IGNORECASE,
     )
     for p in (p1, p2):
