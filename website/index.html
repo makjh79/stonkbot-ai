@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261228-bulletin-plain-v155';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261228-bulletin-no-repeat-v156';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -8899,27 +8899,24 @@ function updateDashboard(data, marketStatus) {
             if (mif) mif.innerHTML = '<span class="amber">' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + '</span>';
             var ahead = vals.filter(function(v) { return v.ret > botRet.ret + 0.001; });
             var behind = vals.filter(function(v) { return v.ret < botRet.ret - 0.001; });
-            var parts = ['The bot ranks ' + (botRank === 1 ? '1st' : botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th') + ' of ' + totalPeers + ' by return, against ' + (totalPeers - 1) + ' momentum fund' + (totalPeers - 1 > 1 ? 's' : '') + '.'];
-            var gapParts = [];
+            var parts = [];
             if (ahead.length === 1) {
-                gapParts.push('It is ' + (ahead[0].ret - botRet.ret).toFixed(2) + ' percentage points behind ' + ahead[0].label);
+                parts.push('Trailing ' + ahead[0].label + ' by <span class="trail-num">' + (ahead[0].ret - botRet.ret).toFixed(2) + 'pp</span>');
             } else if (ahead.length > 1) {
-                gapParts.push('It is ' + (ahead[0].ret - botRet.ret).toFixed(2) + ' percentage points behind ' + ahead[0].label);
+                var gap = (ahead[0].ret - botRet.ret).toFixed(2);
+                parts.push('Trailing ' + ahead[0].label + ' by <span class="trail-num">' + gap + 'pp</span>');
             }
             if (behind.length) {
                 if (behind.length === 1) {
-                    gapParts.push((botRet.ret - behind[0].ret).toFixed(2) + ' ahead of ' + behind[0].label);
+                    parts.push('ahead of ' + behind[0].label + ' by <span class="up-num">' + (botRet.ret - behind[0].ret).toFixed(2) + 'pp</span>');
                 } else {
                     var behindLabels = behind.map(function(v) {
-                        return (botRet.ret - v.ret).toFixed(2) + ' ahead of ' + v.label;
+                        return v.label + ' by <span class="up-num">' + (botRet.ret - v.ret).toFixed(2) + 'pp</span>';
                     }).join(' and ');
-                    gapParts.push(behindLabels);
+                    parts.push('ahead of ' + behindLabels);
                 }
             }
-            if (gapParts.length) {
-                parts.push(gapParts.join(' and ') + '.');
-            }
-            mib.innerHTML = parts.join(' ');
+            mib.innerHTML = parts.join(' · ') + '.';
             if (mil) mil.style.display = 'flex';
         }
 
@@ -9788,7 +9785,7 @@ function updateDashboard(data, marketStatus) {
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
                 if (figEl) figEl.innerHTML = '<span class="purple">' + Math.round(fgi) + ' · ' + mood + '</span>';
-                teaser.innerHTML = `Market mood is <b>${Math.round(fgi)} out of 100</b>, which counts as <b>${mood}</b>. About <b>${stockPctNum}%</b> is in stocks, and the rest is in cash and safer holdings.`;
+                teaser.innerHTML = `About <b>${stockPctNum}%</b> is in stocks, and the rest is in cash and safer holdings.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
