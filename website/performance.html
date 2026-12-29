@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-unified-pd-fallback-v186';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-chart-line-align-v187';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -531,13 +531,19 @@
             var range = perfChartRange || 'era';
             var startDate = range === '5d' ? '2026-12-14' : '2026-12-06';
 
-            // Build BOT series from portfolioData (sleeve_equity.csv)
+            // Build BOT series from portfolioData (sleeve_equity.csv), but the
+            // rightmost endpoint is always the unified current bot value so the
+            // line matches the legend and the Factor Benchmarks table to 0.01%.
             var botRows = portfolioData.filter(function(r) { return r.date >= startDate; });
             if (!botRows.length) return;
             var botBase = botRows[0].value;
             var botSeries = botRows.map(function(r) {
                 return { date: r.date, pct: ((r.value / botBase) - 1) * 100 };
             });
+            var unifiedBot = getUnifiedBotValue();
+            if (unifiedBot.value != null && botSeries.length) {
+                botSeries[botSeries.length - 1].pct = ((unifiedBot.value / botBase) - 1) * 100;
+            }
 
             // Build ETF series from etfHistory (index_history.json)
             var allDates = botSeries.map(function(r) { return r.date; });
@@ -675,10 +681,8 @@
                     var latest = pts[pts.length - 1];
                     // On the Era view, make BOT and the momentum ETFs match the
                     // same shared live returns used by the Factor Benchmarks table
-                    // and the homepage. The plotted line and hover box keep
-                    // reading the line endpoint, which can differ by 0.01% due
-                    // to rounding. The 5D legend and S&P 500 legend stay on the
-                    // plotted endpoint.
+                    // and the homepage. The plotted line endpoint was already
+                    // nudged to the unified bot value, so the legend now reads it.
                     var pct = latest.pct;
                     if (range === 'era' && liveComparison && liveComparison.returns) {
                         var shared = liveComparison.returns[m.key === 'SPY' ? 'S&P 500' : m.key];
