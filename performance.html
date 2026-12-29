@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-chart-line-align-v187';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-etf-line-align-v188';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -566,6 +566,11 @@
                 rows.forEach(function(r) {
                     pts.push({ date: r.d, pct: ((r.c / base) - 1) * 100 });
                 });
+                // Align the plotted endpoint to the live/current price so the line
+                // and its legend label match exactly.
+                if (baselineEntry && typeof baselineEntry.current_price === 'number' && base > 0 && pts.length) {
+                    pts[pts.length - 1].pct = ((baselineEntry.current_price / base) - 1) * 100;
+                }
                 seriesMap[sym] = pts;
                 // Merge dates
                 pts.forEach(function(p) {
@@ -585,6 +590,11 @@
                     spyData.push({ date: r.d, pct: ((r.c / spyBase) - 1) * 100 });
                     if (allDates.indexOf(r.d) === -1) allDates.push(r.d);
                 });
+                // Align the plotted endpoint to market_indices.json live/current price.
+                var spyLive = marketIndices && marketIndices.indices && marketIndices.indices['S&P 500'];
+                if (spyLive && typeof spyLive.current_price === 'number' && spyBase > 0 && spyData.length) {
+                    spyData[spyData.length - 1].pct = ((spyLive.current_price / spyBase) - 1) * 100;
+                }
                 seriesMap['SPY'] = spyData;
             }
 
@@ -672,25 +682,16 @@
 
             svg.innerHTML = svgParts.join('');
 
-            // Legend with latest returns
+            // Legend with latest returns. The series endpoints were already
+            // aligned to live/current prices above, so the legend reads the
+            // plotted line exactly and matches the hover tooltip.
             var legend = document.getElementById('chartLegend');
             if (legend) {
                 legend.innerHTML = SERIES_META.map(function(m) {
                     var pts = seriesMap[m.key];
                     if (!pts || !pts.length) return '';
                     var latest = pts[pts.length - 1];
-                    // On the Era view, make BOT and the momentum ETFs match the
-                    // same shared live returns used by the Factor Benchmarks table
-                    // and the homepage. The plotted line endpoint was already
-                    // nudged to the unified bot value, so the legend now reads it.
-                    var pct = latest.pct;
-                    if (range === 'era' && liveComparison && liveComparison.returns) {
-                        var shared = liveComparison.returns[m.key === 'SPY' ? 'S&P 500' : m.key];
-                        if (shared != null && !isNaN(shared) && isFinite(shared)) {
-                            pct = shared;
-                        }
-                    }
-                    return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(pct) + '</strong></div>';
+                    return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(latest.pct) + '</strong></div>';
                 }).join('');
             }
 
