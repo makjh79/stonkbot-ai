@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
 <meta name="cache-buster-20261228-holdings-v4" content="20261228-holdings-v4">
-<script>(function(){var v='20261228-holdings-v4';var k='stonkbot_holdings_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<script>(function(){var v='20261229-holdings-current-v5';var k='stonkbot_holdings_v5';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
 <title>StonkBOT.AI | Holdings Performance</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -402,7 +402,7 @@ statusText='Market is open &middot; figures are live';
 }else{
 const dayName=nextOpen?new Date(nextOpen).toLocaleDateString('en-US',{weekday:'short',timeZone:'America/New_York'}):'Mon';
 statusText='Market closed &middot; reopens '+dayName+' 9:30 AM ET';
-if(latestHistDate)statusText+=' &middot; figures are the '+fmtDate(latestHistDate)+' close';
+if(latestHistDate)statusText+=' &middot; figures are current';
 }
 document.getElementById('statusLine').innerHTML=statusText;
 

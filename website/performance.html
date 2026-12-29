@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-neutral-tables-v201';var k='stonkbot_perf_v201';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-live-history-v202';var k='stonkbot_perf_v202';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -242,7 +242,7 @@
                     <tr id="rowWorst"><td>Worst day</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td><td class="neutral">--</td></tr>
                 </table>
             </div>
-            <div class="chart-footnote" style="margin-top:0.5rem;">Worst single-day move in the window — the honest cost of a concentrated stock book. No winner highlighted here: concentration cuts both ways.</div>
+            <div class="chart-footnote" style="margin-top:0.5rem;">Worst single-day move in the selected window — the honest cost of a concentrated stock book.</div>
         </div>
 
         <div class="section-card">
@@ -492,7 +492,40 @@
             return out;
         }
 
-        function computeLiveComparison() {
+        function computeRangeWorst(range) {
+            range = range || perfChartRange || 'era';
+            if (range === 'era') return liveComparison ? liveComparison.worst : {};
+            var startDate = get5dStartDate();
+            var out = {};
+            var botRows = portfolioData.filter(function(r) { return r.date >= startDate; });
+            if (botRows.length > 1) {
+                var worst = null;
+                for (var i = 1; i < botRows.length; i++) {
+                    var prev = botRows[i - 1].value;
+                    var curr = botRows[i].value;
+                    var pct = ((curr / prev) - 1) * 100;
+                    if (worst == null || pct < worst) worst = pct;
+                }
+                out.BOT = worst;
+            }
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                var hist = etfHistory[sym] || [];
+                var rows = hist.filter(function(r) { return r.d >= startDate; });
+                if (rows.length > 1) {
+                    var worst = null;
+                    for (var i = 1; i < rows.length; i++) {
+                        var prev = rows[i - 1].c;
+                        var curr = rows[i].c;
+                        var pct = ((curr / prev) - 1) * 100;
+                        if (worst == null || pct < worst) worst = pct;
+                    }
+                    out[sym] = worst;
+                }
+            });
+            return out;
+        }
+
+        function computeLiveComparison() 
             var result = { returns: {}, worst: {}, isLive: false, fallback: etfComparison && etfComparison.windows ? etfComparison.windows['era'] : null };
             var now = Date.now();
             var mi = marketIndices && marketIndices.indices ? marketIndices.indices : {};
@@ -594,17 +627,11 @@
             var botSeries = botRows.map(function(r) {
                 return { date: r.date, pct: ((r.value / botBase) - 1) * 100 };
             });
-            var unifiedBot = getUnifiedBotValue();
-            if (unifiedBot.value != null && botSeries.length) {
-                botSeries[botSeries.length - 1].pct = ((unifiedBot.value / botBase) - 1) * 100;
-            }
 
-            // If the last portfolioData row is not today's ET session date,
-            // append a live point so the chart extends to the current session.
-            // Use live_quotes.json when fresh; otherwise getUnifiedBotValue()
-            // already falls back to portfolio_data.json / sleeve_state, which is
-            // still updated outside extended hours. This prevents the chart from
-            // getting clamped back to the last historical close (e.g., Dec 28).
+            // Append/update a live current-session point, but never overwrite a
+            // completed daily close. Dec 28 must stay at its own close even when
+            // today's live value is appended as Dec 29.
+            var unifiedBot = getUnifiedBotValue();
             if (unifiedBot.value != null) {
                 var nowTs = new Date();
                 var sessionDate = (function(n) {
@@ -614,7 +641,9 @@
                 })(nowTs);
                 var today = sessionDate.getUTCFullYear() + '-' + String(sessionDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getUTCDate()).padStart(2, '0');
                 var lastBot = botSeries[botSeries.length - 1];
-                if (lastBot.date !== today) {
+                if (lastBot.date === today) {
+                    lastBot.pct = ((unifiedBot.value / botBase) - 1) * 100;
+                } else {
                     botSeries.push({ date: today, pct: ((unifiedBot.value / botBase) - 1) * 100 });
                 }
             }
@@ -931,7 +960,7 @@
             // we use the full-era live returns; in 5D mode we compute from the 5D start
             // so the table cannot drift from the rebased chart lines/legend.
             var returns = computeRangeReturns(perfChartRange);
-            var worst = lc.worst || {};
+            var worst = computeRangeWorst(perfChartRange);
 
             // Update the section title to reflect the active window.
             var title = document.getElementById('factorTitle');
