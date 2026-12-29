@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-5d-true-v200';var k='stonkbot_perf_v200';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-neutral-tables-v201';var k='stonkbot_perf_v201';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -941,21 +941,17 @@
                     : 'Factor Benchmarks · Since Dec 6';
             }
 
-            var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
-            var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
             syms.forEach(function(s, i) {
                 var v = returns[s];
                 var cell = document.getElementById('rowReturn').children[i + 1];
                 cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
-                cell.className = (s === 'BOT' && bestReturn != null && v != null && !isNaN(v) && isFinite(v) && v >= bestReturn - 0.001) ? 'winner'
-                    : (v != null && v < 0) ? 'loser'
-                    : 'neutral';
+                cell.className = 'neutral';
             });
             syms.forEach(function(s, i) {
                 var v = worst[s];
                 var cell = document.getElementById('rowWorst').children[i + 1];
                 cell.textContent = (v != null && !isNaN(v) && isFinite(v)) ? fmtPct(v) : '--';
-                cell.className = (v != null && v < 0) ? 'loser' : 'neutral';
+                cell.className = 'neutral';
             });
         }
 
@@ -977,8 +973,7 @@
                     var cell = tr.children[i + 1];
                     var val = (meta[s] && meta[s][row]) || fallback[s][row];
                     cell.textContent = val;
-                    var wins = row === 'rebalanced' || row === 'cash_buffer' || row === 'fees';
-                    cell.className = (s === 'BOT' && wins) ? 'winner' : 'neutral';
+                    cell.className = 'neutral';
                 });
             });
         }
