@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-force-dec29-v198';var k='stonkbot_perf_v198';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-5d-window-v199';var k='stonkbot_perf_v199';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -234,7 +234,7 @@
         </div>
 
         <div class="section-card">
-            <div class="card-title">Factor Benchmarks · Since Dec 6</div>
+            <div class="card-title" id="factorTitle">Factor Benchmarks · Since Dec 6</div>
             <div class="table-wrap">
                 <table class="metric-table">
                     <tr><th></th><th>BOT</th><th>MTUM</th><th>SPMO</th><th>PDP</th></tr>
@@ -439,6 +439,49 @@
             return ((bot.value - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
         }
 
+        // Return the BOT/ETF returns for the currently selected chart window.
+        // For ERA we reuse the era returns already computed by computeLiveComparison.
+        // For 5D we calculate from Dec 14 to the current value/price so the table
+        // and chart legend match the rebased 5D lines.
+        function computeRangeReturns(range) {
+            range = range || perfChartRange || 'era';
+            if (range === 'era') return liveComparison ? liveComparison.returns : {};
+            var startDate = '2026-12-14';
+            var out = {};
+            var mi = (marketIndices && marketIndices.indices) || {};
+            var botRows = portfolioData.filter(function(r) { return r.date >= startDate; });
+            if (botRows.length) {
+                var unified = getUnifiedBotValue();
+                if (unified.value != null) {
+                    out.BOT = ((unified.value / botRows[0].value) - 1) * 100;
+                }
+            }
+            if (out.BOT == null) {
+                out.BOT = (liveComparison && liveComparison.returns && liveComparison.returns.BOT != null)
+                    ? liveComparison.returns.BOT : null;
+            }
+            ['MTUM', 'SPMO', 'PDP'].forEach(function(sym) {
+                var hist = etfHistory[sym] || [];
+                var rows = hist.filter(function(r) { return r.d >= startDate; });
+                if (!rows.length) {
+                    out[sym] = (liveComparison && liveComparison.returns && liveComparison.returns[sym] != null)
+                        ? liveComparison.returns[sym] : null;
+                    return;
+                }
+                var e = mi[sym];
+                var base = rows[0].c;
+                var price = (e && e.current_price != null) ? e.current_price : null;
+                if (price != null && base > 0) {
+                    out[sym] = ((price / base) - 1) * 100;
+                } else if (e && typeof e.return_pct === 'number') {
+                    out[sym] = e.return_pct;
+                } else {
+                    out[sym] = null;
+                }
+            });
+            return out;
+        }
+
         function computeLiveComparison() {
             var result = { returns: {}, worst: {}, isLive: false, fallback: etfComparison && etfComparison.windows ? etfComparison.windows['era'] : null };
             var now = Date.now();
@@ -587,10 +630,11 @@
                 rows.forEach(function(r) {
                     pts.push({ date: r.d, pct: ((r.c / base) - 1) * 100 });
                 });
-                // Align the plotted endpoint to market_indices.json return_pct so
-                // the line, legend, and Factor Benchmarks table are identical.
-                // Fallback to current_price only if return_pct is missing.
-                if (baselineEntry && pts.length) {
+                // In ERA mode, align the plotted endpoint to market_indices.json
+                // return_pct so the line, legend, and Factor Benchmarks table are
+                // identical. In 5D mode the line is already rebased to Dec 14, so
+                // keep the true 5-day return to match the legend/table.
+                if (range === 'era' && baselineEntry && pts.length) {
                     if (typeof baselineEntry.return_pct === 'number') {
                         pts[pts.length - 1].pct = baselineEntry.return_pct;
                     } else if (typeof baselineEntry.current_price === 'number' && base > 0) {
@@ -616,9 +660,11 @@
                     spyData.push({ date: r.d, pct: ((r.c / spyBase) - 1) * 100 });
                     if (allDates.indexOf(r.d) === -1) allDates.push(r.d);
                 });
-                // Align the plotted endpoint to market_indices.json live/current price.
+                // In ERA mode, align the plotted endpoint to market_indices.json
+                // return_pct so the line matches the legend/table. In 5D mode keep
+                // the true 5-day return from the Dec 14 baseline.
                 var spyLive = marketIndices && marketIndices.indices && marketIndices.indices['S&P 500'];
-                if (spyLive && spyBase > 0 && spyData.length) {
+                if (range === 'era' && spyLive && spyBase > 0 && spyData.length) {
                     if (typeof spyLive.return_pct === 'number') {
                         spyData[spyData.length - 1].pct = spyLive.return_pct;
                     } else if (typeof spyLive.current_price === 'number') {
@@ -733,15 +779,20 @@
                     if (!pts || !pts.length) return '';
                     var latest = pts[pts.length - 1];
                     var pct = latest.pct;
-                    var mi = marketIndices && marketIndices.indices;
-                    if (m.key === 'BOT') {
-                        pct = computeBotEraReturn();
-                        if (pct == null) pct = latest.pct;
-                    } else if (mi) {
-                        var liveKey = m.key === 'SPY' ? 'S&P 500' : m.key;
-                        var e = mi[liveKey];
-                        if (e && typeof e.return_pct === 'number') pct = e.return_pct;
+                    if (range === 'era') {
+                        var mi = marketIndices && marketIndices.indices;
+                        if (m.key === 'BOT') {
+                            pct = computeBotEraReturn();
+                            if (pct == null) pct = latest.pct;
+                        } else if (mi) {
+                            var liveKey = m.key === 'SPY' ? 'S&P 500' : m.key;
+                            var e = mi[liveKey];
+                            if (e && typeof e.return_pct === 'number') pct = e.return_pct;
+                        }
                     }
+                    // In 5D mode, the plotted series is already rebased to Dec 14,
+                    // so the legend must show that same window return rather than
+                    // the full-era return_pct.
                     return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(pct) + '</strong></div>';
                 }).join('');
             }
@@ -859,30 +910,26 @@
             e.target.classList.add('active');
             perfChartRange = e.target.dataset.range;
             renderPerfChart();
+            renderEtf();
         });
 
         function renderEtf() {
             var lc = liveComparison;
             if (!lc) return;
             var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
-            // Use live market_indices.json returns for ETFs so the table matches
-            // the Performance chart lines and legend. BOT already uses the
-            // unified current bot value via computeLiveComparison().
-            var mi = (marketIndices && marketIndices.indices) || {};
-            var returns = {};
-            syms.forEach(function(s) {
-                if (s === 'BOT') {
-                    returns[s] = (lc.returns && lc.returns.BOT != null) ? lc.returns.BOT : null;
-                } else {
-                    // Always read ETF live returns from market_indices.json so the
-                    // Factor Benchmarks table matches the Performance chart. The
-                    // legacy fallback to etf_comparison.json is intentionally removed
-                    // now that all surfaces are required to show live results.
-                    var e = mi[s];
-                    returns[s] = (e && typeof e.return_pct === 'number') ? e.return_pct : null;
-                }
-            });
+            // Returns come from the same window as the active chart. In ERA mode
+            // we use the full-era live returns; in 5D mode we compute from Dec 14
+            // so the table cannot drift from the rebased chart lines/legend.
+            var returns = computeRangeReturns(perfChartRange);
             var worst = lc.worst || {};
+
+            // Update the section title to reflect the active window.
+            var title = document.getElementById('factorTitle');
+            if (title) {
+                title.textContent = perfChartRange === '5d'
+                    ? 'Factor Benchmarks · 5-day'
+                    : 'Factor Benchmarks · Since Dec 6';
+            }
 
             var validReturns = syms.map(function(s) { return returns[s]; }).filter(function(v) { return v != null && !isNaN(v) && isFinite(v); });
             var bestReturn = validReturns.length ? Math.max.apply(null, validReturns) : null;
