@@ -51,7 +51,7 @@ DIARY_REPO = BASE / "website" / "diary.json"
 DIARY_WEB = WEB / "diary.json"
 
 ERA = "sleeve-v2"
-NOTE_VERSION = 2  # bump when trade-narration logic changes enough to invalidate old digests
+NOTE_VERSION = 4  # bump when trade-narration logic changes enough to invalidate old digests
 SLEEVE_ERA_START = "2026-12-06"  # sleeve-v2 daily-momentum era start (first trades Mon Dec 7)
 BUY_LINE = 8
 EXIT_LINE = 12
@@ -397,20 +397,30 @@ def advisor_sell(sym: str, rec: dict, outgoing_set: set, rank_context: dict | No
                     f"to fund the new purchases, leaving the defensive sleeve empty for now")
         return (f"trimmed SHY ({ctx}) — SHY is the portfolio's short-term Treasury "
                 f"parking spot; we freed up a little of it to help fund purchases")
-    if sym in outgoing_set:
-        return (f"sold {sym}{rank_clause} ({ctx}) — it fell past the top-12 retention line in the latest "
-                f"momentum rankings, so that capital moves to a stronger candidate")
-    if full_exit:
-        return (f"exited {sym}{rank_clause} ({ctx}) — the position is closed out entirely, "
-                f"and that capital moves to stronger candidates")
+    # Actual trade reason takes precedence over signal classification. A VWAP
+    # or thesis stop should never be narrated as a rank-based exit.
+    if "stop" in rs or "thesis" in rs:
+        pct_match = re.search(r"([+-]?\d+\.?\d*)%", rec.get("reason", ""))
+        pct_clause = f" at {pct_match.group(1)}%" if pct_match else ""
+        return (f"exited {sym}{rank_clause} ({ctx}) after it hit our exit rule{pct_clause} — when a holding "
+                f"stops meeting the criteria, we sell without second-guessing")
     if "cash" in rs:
         return f"trimmed a small slice of {sym} ({ctx}) to free up cash for new purchases"
     if "concentration" in rs or "conc" in rs:
         return (f"trimmed {sym} ({ctx}) — it had grown to an outsized share of the book, "
                 f"and no single name is allowed to dominate")
-    if "stop" in rs or "thesis" in rs:
-        return (f"exited {sym} ({ctx}) after it triggered our exit rule — when a holding "
-                f"stops meeting the criteria, we sell without second-guessing")
+    # Rank-based exit: only claim "fell past top-12" when the rank supports it.
+    # If the symbol is in the outgoing set but still ranked <= 12, the reason is
+    # a signal removal (risk rule / gate / stop already handled above), not rank.
+    if sym in outgoing_set:
+        if rank is not None and rank <= 12:
+            return (f"sold {sym}{rank_clause} ({ctx}) — the signal removed it from the sleeve, "
+                    f"so that capital moves to a stronger candidate")
+        return (f"sold {sym}{rank_clause} ({ctx}) — it fell past the top-12 retention line in the latest "
+                f"momentum rankings, so that capital moves to a stronger candidate")
+    if full_exit:
+        return (f"exited {sym}{rank_clause} ({ctx}) — the position is closed out entirely, "
+                f"and that capital moves to stronger candidates")
     # Default trim: translate to plain-English position-size/risk adjustment.
     return (f"trimmed {sym}{rank_clause} ({ctx}) — a small position-size adjustment to keep the book "
             f"balanced and limit single-stock risk while conditions stay defensive")

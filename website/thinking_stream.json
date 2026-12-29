@@ -1,12 +1,32 @@
 {
-  "timestamp": "2026-12-29T17:56:07.605489+00:00",
-  "generated_at": "2026-12-29T17:56:07.605489+00:00",
-  "generated_at_ts": 1798566967,
+  "timestamp": "2026-12-29T23:29:41.180980+00:00",
+  "generated_at": "2026-12-29T23:29:41.180980+00:00",
+  "generated_at_ts": 1798586982,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-29",
+      "ts": "2026-12-29T23:29:41.180980+00:00",
+      "et_date": "2026-12-29",
+      "type": "digest",
+      "text": "We sold MU today because it stopped meeting our criteria, exiting the position at a 4.9% loss. The strategy is leaning defensive, so the stock sleeve is 37% of the book, with 28% in short-term Treasuries and 35% cash. At Wed Dec 30, we will check if VLO moves into the buy zone at rank 8 or if AMD falls further.",
+      "rule_text": "Dec 29 close: Here's what we did today, and why: exited MU (ranked #8) (7.4455 shares for $5,331) after it hit our exit rule at -4.9% \u2014 when a holding stops meeting the criteria, we sell without second-guessing. At the next scheduled execution we'll sell SHY and buy MU, per the latest after-close review. The book holds 9 names: about 37% in stocks, 28% in short-term Treasuries (SHY), and 35% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Exited MU on thesis exit; defensive stance holds",
+      "stock_pct": 0.5,
+      "cash_pct": 34.96,
+      "gate": "SHY",
+      "note_version": 4
+    },
+    {
+      "id": "decision-2026-12-29",
+      "ts": "2026-12-29T18:35:03.234882Z",
+      "et_date": "2026-12-29",
+      "type": "decision",
+      "text": "Here's what we did, and why: sold MU (ranked #9) (7.4455 shares for $5,331) \u2014 it fell past the top-12 retention line in the latest momentum rankings, so that capital moves to a stronger candidate. The book now stands at 9 names."
+    },
     {
       "id": "boundary-top10-2026-12-29-VLO",
       "ts": "2026-12-29T17:53:44.435527+00:00",
@@ -22,19 +42,6 @@
       "type": "boundary",
       "symbol": "AMD",
       "text": "AMD dropped out of the top 10 (#10 \u2192 #12)."
-    },
-    {
-      "id": "digest-2026-12-29",
-      "ts": "2026-12-29T17:53:44.435527+00:00",
-      "et_date": "2026-12-29",
-      "type": "digest",
-      "text": "No trades today. The strategy is sitting in a defensive posture, with 43% stocks, 28% short-term Treasuries, and 29.7% cash. VLO moved close to the buy line at rank 10, and AMD dropped to the retention boundary at rank 12, so we may act at Wed Dec 30's session.",
-      "rule_text": "Dec 29 close: No trades today \u2014 nothing crossed a decision boundary, and quiet days are part of the plan. At the next scheduled execution we'll sell MU, SHY, per the latest after-close review. The book holds 10 names: about 43% in stocks, 28% in short-term Treasuries (SHY), and 30% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
-      "headline": "Quiet day, no trades; defensive posture held",
-      "stock_pct": 0.5,
-      "cash_pct": 29.74,
-      "gate": "SHY",
-      "note_version": 2
     },
     {
       "id": "boundary-top10-2026-12-28-AMD",
