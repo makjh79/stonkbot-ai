@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-spx-caption-v212';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-watchlist-tier-strip-v213';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4376,7 +4376,6 @@
                 <div id="watchlist-tab-content" style="min-height: 200px;">
                     <div class="wl-section">
                         <div class="wl-header"><div class="wl-updated">Loading watchlist...</div></div>
-                        <div class="wl-explainer">The same daily 12-1 momentum ranking that drives the portfolio — holders plus the challengers closest to breaking in. Re-ranked after every US close. Tiers: PRIME, CONVICTION, SETUP, DIP, TRACKER.</div>
                         <div class="wl-empty">
                             <svg class="wl-empty-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:pulse 1.5s infinite;"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
                             <div style="font-size: var(--text-base); font-weight: 600; margin-bottom: 4px;">Scanning the universe...</div>
@@ -5489,11 +5488,8 @@ async function loadPnlAttribution() {
         .wl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
         .wl-card { display: flex; align-items: center; gap: 0.625rem; background: #15171f; border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 12px; padding: 0.625rem 0.75rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.06); transition: all 0.2s ease; min-height: 62px; }
         .wl-card:hover { background: rgba(30, 32, 48, 0.82); border-color: rgba(120, 160, 220, 0.4); box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15), inset 0 1px 0 rgba(255,255,255,0.08); transform: translateY(-2px); }
-        .wl-card.wl-tier-prime { border-left: 3px solid #00e676; }
-        .wl-card.wl-tier-conviction { border-left: 3px solid #00d9ff; }
-        .wl-card.wl-tier-setup { border-left: 3px solid #a855f7; }
-        .wl-card.wl-tier-dip { border-left: 3px solid #ffc107; }
-        .wl-card.wl-tier-tracker { border-left: 3px solid #8b92a8; }
+        .wl-card { border-left: 3px solid rgba(139, 146, 168, 0.4); }
+        .wl-card.wl-top10 { border-left: 3px solid #22d3ee; }
         .wl-card-left { flex: 1 1 auto; min-width: 100px; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; }
         .wl-rank { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #9ca3af; letter-spacing: -0.25px; line-height: 1.2; }
         .wl-rank.top10 { color: #06b6d4; }
@@ -5518,15 +5514,7 @@ async function loadPnlAttribution() {
         .wl-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 20px; }
         .wl-chip.top10 { background: rgba(6,182,212,0.12); color: #22d3ee; }
         .wl-chip.qualify { background: rgba(0, 230, 118, 0.12); color: #00e676; }
-        .wl-chip.prime { background: rgba(0, 230, 118, 0.10); color: #00e676; }
-        .wl-chip.dip { background: rgba(255, 193, 7, 0.14); color: #ffc107; }
-        .wl-chip.conviction { background: rgba(0, 217, 255, 0.12); color: #00d9ff; }
-        .wl-chip.setup { background: rgba(168, 85, 247, 0.12); color: #a855f7; }
         .wl-chip.tracker { background: rgba(139, 146, 168, 0.12); color: #8b92a8; }
-        /* legacy aliases */
-        .wl-chip.building { background: rgba(0, 217, 255, 0.12); color: #00d9ff; }
-        .wl-chip.ready { background: rgba(168, 85, 247, 0.12); color: #a855f7; }
-        .wl-chip.tracking { background: rgba(139, 146, 168, 0.12); color: #8b92a8; }
         .wl-ruler { position: relative; height: 14px; width: 100%; max-width: 150px; margin-top: 6px; border-radius: 3px; overflow: hidden; }
         .wl-ruler-track { position: absolute; inset: 0; display: flex; gap: 2px; }
         .wl-ruler-seg { flex: 1; background: rgba(255,255,255,0.06); border-radius: 2px; }
@@ -13058,7 +13046,7 @@ function updateDashboard(data, marketStatus) {
                 : 'Loading...';
 
             let html = '<div class="wl-section">';
-            html += '<div class="wl-explainer" style="display:flex;justify-content:space-between;align-items:center;">Composite ranking from Alpaca technicals + FMP fundamentals + flow + risk.<span style="cursor:pointer;text-decoration:underline;color:var(--text-secondary);" onclick="showTierExplainer(event)">Tier guide →</span></div>';
+
             html += '<div style="font-size: 0.7rem; color: var(--text-muted); margin: 2px 0 10px; line-height: 1.5;">Candidates only. We buy when a name reaches <strong style="color:var(--text-secondary);">rank 8 or stronger</strong>; holdings are kept until they fall <strong style="color:var(--text-secondary);">past rank 12</strong>.</div>';
 
 
@@ -13103,9 +13091,9 @@ function updateDashboard(data, marketStatus) {
                 const chartData = !isNoPrice ? generateDynamicChartData(stock) : null;
                 const spark = chartData ? sparklinePath(chartData.prices, stock.changePct >= 0) : '<svg class="wl-spark" viewBox="0 0 72 28" preserveAspectRatio="none"><line x1="0" y1="14" x2="72" y2="14" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>';
                 const ruler = rankRuler(stock);
-                const tier = stock.display_tier || stock.signal_tier || (qualifies ? 'PRIME' : 'TRACKER');
-                const tierCls = tier === 'PRIME' ? 'prime' : tier === 'DIP' ? 'dip' : tier === 'CONVICTION' ? 'conviction' : tier === 'SETUP' ? 'setup' : tier === 'TRACKER' ? 'tracker' : tier === 'BUILDING' ? 'building' : tier === 'READY' ? 'ready' : 'tracking';
-                let card = '<div class="wl-card' + (qualifies ? ' wl-top10' : '') + ' wl-tier-' + tierCls + '" onclick="showStockDetail(\'' + stock.symbol + '\')">';
+                const statusLabel = qualifies ? 'BUY ZONE' : '';
+                const statusChipClass = qualifies ? 'qualify' : '';
+                let card = '<div class="wl-card' + (qualifies ? ' wl-top10' : '') + '" onclick="showStockDetail(\'' + stock.symbol + '\')">';
                 card += '  <div class="wl-card-left">';
                 let rankDelta = '';
                 if (stock.rank && stock.prev_rank == null) {
@@ -13124,7 +13112,7 @@ function updateDashboard(data, marketStatus) {
                 card += '    <div class="wl-price-val">' + priceDisplay + '</div>';
                 card += '    <div class="wl-change" style="color:' + changeColor + ';">' + (isNoPrice ? '' : (stock.changePct >= 0 ? '▲ ' : '▼ ')) + changeDisplay + '</div>';
                 const compositeLabel = stock.compositeScore != null ? '<span style="font-size:0.65rem;color:var(--text-muted);">C ' + stock.compositeScore.toFixed(1) + '</span>' : '';
-                card += '    <div class="wl-card-tags">' + compositeLabel + '</div>';
+                card += '    <div class="wl-card-tags">' + (statusLabel ? '<span class="wl-chip ' + statusChipClass + '">' + statusLabel + '</span>' : '') + compositeLabel + '</div>';
                 card += '    ' + (isNoPrice ? '<div class="wl-status ruler-out">—</div>' : (ruler.label ? '<div class="wl-status ' + ruler.cls + '">' + ruler.label + '</div>' : ''));
                 card += '  </div>';
                 card += '</div>';
@@ -13241,97 +13229,6 @@ function updateDashboard(data, marketStatus) {
         }
 
         // Show tier explainer tooltip - clean, compact
-        function showTierExplainer(event) {
-            event.stopPropagation();
-            const existing = document.getElementById('tier-explainer-tooltip');
-            if (existing) { existing.remove(); return; }
-
-            const tooltip = document.createElement('div');
-            tooltip.id = 'tier-explainer-tooltip';
-            tooltip.style.cssText = `
-                position: fixed;
-                background: var(--bg-elevated, #1a1a24);
-                border: 1px solid var(--border, rgba(255,255,255,0.15));
-                border-radius: 12px;
-                padding: 0.9rem;
-                font-size: 0.9rem;
-                color: var(--text-secondary);
-                line-height: 1.5;
-                max-width: 280px;
-                max-height: calc(100vh - 32px);
-                overflow-y: auto;
-                -webkit-overflow-scrolling: touch;
-                z-index: 10010;
-                box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-                opacity: 0;
-                transform: translateY(4px);
-                transition: opacity 0.2s, transform 0.2s;
-                pointer-events: auto;
-            `;
-
-            tooltip.innerHTML = `
-                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px; font-size: 0.82rem;">Watchlist Tiers</div>
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #00e676; font-weight: 700; min-width: 90px;">PRIME</span>
-                        <span style="color: var(--text-muted);">Top composite score across technicals, fundamentals, flow and risk.</span>
-                    </div>
-                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #00d9ff; font-weight: 700; min-width: 90px;">CONVICTION</span>
-                        <span style="color: var(--text-muted);">Strong composite; high-confidence setup.</span>
-                    </div>
-                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #a855f7; font-weight: 700; min-width: 90px;">SETUP</span>
-                        <span style="color: var(--text-muted);">Promising; waiting for trigger or momentum confirmation.</span>
-                    </div>
-                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #ffc107; font-weight: 700; min-width: 90px;">DIP</span>
-                        <span style="color: var(--text-muted);">Quality pullback with intact fundamentals — size smaller.</span>
-                    </div>
-                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                        <span style="color: #8b92a8; font-weight: 700; min-width: 90px;">TRACKER</span>
-                        <span style="color: var(--text-muted);">Below setup threshold; monitoring for improvement.</span>
-                    </div>
-                </div>
-                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.68rem; color: var(--text-muted);">
-                    C = composite score. Tiers refresh from Alpaca + FMP data.
-                </div>
-            `;
-
-            document.body.appendChild(tooltip);
-
-            // Position near the tapped element
-            const rect = event.target.getBoundingClientRect();
-            let top = rect.bottom + 8;
-            let left = rect.left;
-            const tw = tooltip.offsetWidth;
-            if (left + tw > window.innerWidth - 16) left = window.innerWidth - tw - 16;
-            if (top + tooltip.offsetHeight > window.innerHeight - 16) top = rect.top - tooltip.offsetHeight - 8;
-            // Clamp into the viewport: on small screens neither below nor above
-            // the trigger may fit, and an unclamped negative top renders the
-            // tooltip off-screen with no way to reach it.
-            if (top < 8) top = 8;
-            if (left < 8) left = 8;
-            tooltip.style.top = top + 'px';
-            tooltip.style.left = left + 'px';
-
-            requestAnimationFrame(() => {
-                tooltip.style.opacity = '1';
-                tooltip.style.transform = 'translateY(0)';
-            });
-
-            // Dismiss on tap anywhere else
-            setTimeout(() => {
-                const handler = (ev) => {
-                    if (ev.target !== tooltip && !tooltip.contains(ev.target)) {
-                        tooltip.remove();
-                        document.removeEventListener('click', handler);
-                    }
-                };
-                document.addEventListener('click', handler);
-            }, 100);
-        }
-
         // Show stock decision popup - focused on actionable metrics
         async function showStockChart(symbol, isRefresh = false) {
             // Ensure watchlist narratives are loaded before rendering
