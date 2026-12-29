@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-legend-mi-source-v192';var k='stonkbot_performance_v192';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-line-returnpct-v193';var k='stonkbot_performance_v193';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -593,8 +593,12 @@
                 });
                 // Align the plotted endpoint to market_indices.json live/current price.
                 var spyLive = marketIndices && marketIndices.indices && marketIndices.indices['S&P 500'];
-                if (spyLive && typeof spyLive.current_price === 'number' && spyBase > 0 && spyData.length) {
-                    spyData[spyData.length - 1].pct = ((spyLive.current_price / spyBase) - 1) * 100;
+                if (spyLive && spyBase > 0 && spyData.length) {
+                    if (typeof spyLive.return_pct === 'number') {
+                        spyData[spyData.length - 1].pct = spyLive.return_pct;
+                    } else if (typeof spyLive.current_price === 'number') {
+                        spyData[spyData.length - 1].pct = ((spyLive.current_price / spyBase) - 1) * 100;
+                    }
                 }
                 seriesMap['SPY'] = spyData;
             }
