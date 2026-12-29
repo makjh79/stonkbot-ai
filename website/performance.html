@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-line-returnpct-v193';var k='stonkbot_performance_v193';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-etf-line-returnpct-v194';var k='stonkbot_performance_v194';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -567,10 +567,15 @@
                 rows.forEach(function(r) {
                     pts.push({ date: r.d, pct: ((r.c / base) - 1) * 100 });
                 });
-                // Align the plotted endpoint to the live/current price so the line
-                // and its legend label match exactly.
-                if (baselineEntry && typeof baselineEntry.current_price === 'number' && base > 0 && pts.length) {
-                    pts[pts.length - 1].pct = ((baselineEntry.current_price / base) - 1) * 100;
+                // Align the plotted endpoint to market_indices.json return_pct so
+                // the line, legend, and Factor Benchmarks table are identical.
+                // Fallback to current_price only if return_pct is missing.
+                if (baselineEntry && pts.length) {
+                    if (typeof baselineEntry.return_pct === 'number') {
+                        pts[pts.length - 1].pct = baselineEntry.return_pct;
+                    } else if (typeof baselineEntry.current_price === 'number' && base > 0) {
+                        pts[pts.length - 1].pct = ((baselineEntry.current_price / base) - 1) * 100;
+                    }
                 }
                 seriesMap[sym] = pts;
                 // Merge dates
