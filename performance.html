@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-5d-window-v199';var k='stonkbot_perf_v199';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-5d-true-v200';var k='stonkbot_perf_v200';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -441,12 +441,22 @@
 
         // Return the BOT/ETF returns for the currently selected chart window.
         // For ERA we reuse the era returns already computed by computeLiveComparison.
-        // For 5D we calculate from Dec 14 to the current value/price so the table
-        // and chart legend match the rebased 5D lines.
+        // For 5D we calculate from the 5th most recent trading day so the window
+        // is always a true 5-trading-day view, not a stale hardcoded date.
+        function get5dStartDate() {
+            var allDates = portfolioData.map(function(r) { return r.date; });
+            ['MTUM', 'SPMO', 'PDP', 'SPY'].forEach(function(sym) {
+                var hist = etfHistory[sym] || [];
+                hist.forEach(function(r) { if (allDates.indexOf(r.d) === -1) allDates.push(r.d); });
+            });
+            allDates.sort();
+            return allDates.length >= 5 ? allDates[allDates.length - 5] : (allDates.length ? allDates[0] : '2026-12-14');
+        }
+
         function computeRangeReturns(range) {
             range = range || perfChartRange || 'era';
             if (range === 'era') return liveComparison ? liveComparison.returns : {};
-            var startDate = '2026-12-14';
+            var startDate = get5dStartDate();
             var out = {};
             var mi = (marketIndices && marketIndices.indices) || {};
             var botRows = portfolioData.filter(function(r) { return r.date >= startDate; });
@@ -573,7 +583,7 @@
             }
 
             var range = perfChartRange || 'era';
-            var startDate = range === '5d' ? '2026-12-14' : '2026-12-06';
+            var startDate = range === '5d' ? get5dStartDate() : '2026-12-06';
 
             // Build BOT series from portfolioData (sleeve_equity.csv), but the
             // rightmost endpoint is always the unified current bot value so the
@@ -617,7 +627,7 @@
                 var hist = etfHistory[sym] || [];
                 var rows = hist.filter(function(r) { return r.d >= startDate; });
                 if (!rows.length) return;
-                // For 5D, rebase to the ETF's own Dec 14 close so the line starts at 0%.
+                // For 5D, rebase to the ETF's own 5D start close so the line starts at 0%.
                 // For Era, keep using the Dec 6 start_price so all lines start together.
                 var baselineEntry = marketIndices && marketIndices.indices && marketIndices.indices[sym];
                 var base = range === '5d'
@@ -790,7 +800,7 @@
                             if (e && typeof e.return_pct === 'number') pct = e.return_pct;
                         }
                     }
-                    // In 5D mode, the plotted series is already rebased to Dec 14,
+                    // In 5D mode, the plotted series is already rebased to the 5D start,
                     // so the legend must show that same window return rather than
                     // the full-era return_pct.
                     return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(pct) + '</strong></div>';
@@ -918,7 +928,7 @@
             if (!lc) return;
             var syms = ['BOT', 'MTUM', 'SPMO', 'PDP'];
             // Returns come from the same window as the active chart. In ERA mode
-            // we use the full-era live returns; in 5D mode we compute from Dec 14
+            // we use the full-era live returns; in 5D mode we compute from the 5D start
             // so the table cannot drift from the rebased chart lines/legend.
             var returns = computeRangeReturns(perfChartRange);
             var worst = lc.worst || {};
