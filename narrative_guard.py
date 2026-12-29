@@ -393,20 +393,39 @@ def _check_company_names(watchlist: dict | None, popup: dict | None) -> list[str
     return issues
 
 
-def _detect_trade_round_trips(trades: dict | None) -> list[str]:
+def _detect_trade_round_trips(
+    trades: dict | None,
+    *,
+    within_days: int | None = 7,
+    after_date: str | None = None,
+) -> list[str]:
     """Return symbols with both BUY and SELL on the same ET date.
 
     These round-trips can be narrated misleadingly as simple exits, so the
     trade bulletin (and thinking digest) must explicitly call out the add-then-exit.
+
+    By default only scans the last `within_days` days so that old monthly
+    rebalancing bookkeeping (e.g. Dec 7) does not keep warning forever in a
+    digest that only discusses recent decisions. Pass `within_days=None` or
+    `after_date` to override.
     """
     if not trades:
         return []
+    from datetime import date as _date, timedelta
+
+    cutoff = None
+    if after_date:
+        cutoff = after_date
+    elif within_days is not None:
+        cutoff = (_date.today() - timedelta(days=within_days)).isoformat()
     by_date_sym: dict[str, set[str]] = {}
     for t in trades.get("trades", []):
         ts = t.get("timestamp", "")
         if not ts or not isinstance(ts, str):
             continue
         date = ts[:10]
+        if cutoff and date < cutoff:
+            continue
         sym = t.get("symbol", "")
         action = (t.get("action") or "").upper()
         if not sym or action not in ("BUY", "SELL"):
@@ -698,29 +717,34 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
             if d not in decision_days:
                 warnings.append(f"trade day {d} missing in thinking_stream decisions")
 
-    if trades:
-        rt = _detect_trade_round_trips(trades)
+    if trades and thinking:
+        # Round-trip guard: only flag same-day BUY+SELL pairs that occurred on
+        # the same ET date as the latest digest. The digest only describes the
+        # current session, so ancient rebalancing bookkeeping (e.g. Dec 7) is
+        # irrelevant to narrative accuracy.
+        latest_digest = next((e for e in sorted(thinking.get("entries", []),
+                                                key=lambda x: str(x.get("ts", "")),
+                                                reverse=True)
+                              if e.get("type") == "digest"), None)
+        digest_date = str(latest_digest.get("et_date") or latest_digest.get("date") or "")[:10] if latest_digest else None
+        rt = _detect_trade_round_trips(trades, after_date=digest_date) if digest_date else []
         if rt:
             warnings.append(f"same-day round-trip trades detected: {', '.join(rt)}")
-            # Guard the thinking digest: if a same-day reversal symbol is only described
-            # as a sale in the latest digest, the narrative is misleading.
-            if thinking:
-                latest_digest = next((e for e in sorted(thinking.get("entries", []),
-                                                        key=lambda x: str(x.get("ts", "")),
-                                                        reverse=True)
-                                      if e.get("type") == "digest"), None)
-                if latest_digest:
-                    digest_text = (latest_digest.get("text") or "").lower()
-                    for sym in rt:
-                        # Flag if the digest mentions the exit side without any buy/add/reversal framing.
-                        exit_terms = (f"sold {sym.lower()}", f"exited {sym.lower()}",
-                                      f"trimmed {sym.lower()}")
-                        add_terms = (f"bought {sym.lower()}", f"added to {sym.lower()}",
-                                     f"reversal", f"bought and then")
-                        has_exit = any(t in digest_text for t in exit_terms)
-                        has_add = any(t in digest_text for t in add_terms)
-                        if has_exit and not has_add:
-                            warnings.append(f"thinking digest may misrepresent {sym} round-trip as a simple exit")
+            if latest_digest:
+                digest_text = (latest_digest.get("text") or "").lower()
+                for sym in rt:
+                    # Only check if the digest actually discusses this symbol.
+                    if sym.lower() not in digest_text:
+                        continue
+                    # Flag if the digest mentions the exit side without any buy/add/reversal framing.
+                    exit_terms = (f"sold {sym.lower()}", f"exited {sym.lower()}",
+                                  f"trimmed {sym.lower()}")
+                    add_terms = (f"bought {sym.lower()}", f"added to {sym.lower()}",
+                                 f"reversal", f"bought and then")
+                    has_exit = any(t in digest_text for t in exit_terms)
+                    has_add = any(t in digest_text for t in add_terms)
+                    if has_exit and not has_add:
+                        warnings.append(f"thinking digest may misrepresent {sym} round-trip as a simple exit")
 
     return {
         "ok": not failures,
