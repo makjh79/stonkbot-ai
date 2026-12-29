@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-force-cache-v191';var k='stonkbot_performance_v191';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-legend-mi-source-v192';var k='stonkbot_performance_v192';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -683,16 +683,26 @@
 
             svg.innerHTML = svgParts.join('');
 
-            // Legend with latest returns. The series endpoints were already
-            // aligned to live/current prices above, so the legend reads the
-            // plotted line exactly and matches the hover tooltip.
+            // Legend with latest returns. Read each series' return from the same
+            // market_indices.json source used by the Factor Benchmarks table so
+            // the legend and table cannot drift, even if the plotted line lags.
             var legend = document.getElementById('chartLegend');
             if (legend) {
                 legend.innerHTML = SERIES_META.map(function(m) {
                     var pts = seriesMap[m.key];
                     if (!pts || !pts.length) return '';
                     var latest = pts[pts.length - 1];
-                    return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(latest.pct) + '</strong></div>';
+                    var pct = latest.pct;
+                    var mi = marketIndices && marketIndices.indices;
+                    if (m.key === 'BOT') {
+                        pct = computeBotEraReturn();
+                        if (pct == null) pct = latest.pct;
+                    } else if (mi) {
+                        var liveKey = m.key === 'SPY' ? 'S&P 500' : m.key;
+                        var e = mi[liveKey];
+                        if (e && typeof e.return_pct === 'number') pct = e.return_pct;
+                    }
+                    return '<div class="legend-item"><span class="dot" style="background:' + m.color + '"></span>' + m.name + ' <strong>' + fmtPct(pct) + '</strong></div>';
                 }).join('');
             }
 
