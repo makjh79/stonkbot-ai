@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-12-29T14:36:14.284586",
+  "indices": {
+    "S&P 500": {
+      "symbol": "SPY",
+      "current_price": 739.21,
+      "start_price": 728.08,
+      "return_pct": 1.53,
+      "current_value": 101528.68,
+      "last_updated": "2026-12-29T14:36:14.738763",
+      "source": "Alpaca"
+    },
+    "Dow Jones": {
+      "symbol": "DIA",
+      "current_price": 503.57,
+      "start_price": 507.56,
+      "return_pct": -0.79,
+      "current_value": 99213.89,
+      "last_updated": "2026-12-29T14:36:14.958785",
+      "source": "Alpaca"
+    },
+    "NASDAQ": {
+      "symbol": "QQQ",
+      "current_price": 679.84,
+      "start_price": 654.41,
+      "return_pct": 3.89,
+      "current_value": 103885.94,
+      "last_updated": "2026-12-29T14:36:15.182582",
+      "source": "Alpaca"
+    },
+    "MTUM": {
+      "symbol": "MTUM",
+      "current_price": 67.0,
+      "start_price": 65.3,
+      "return_pct": 2.6,
+      "current_value": 102603.37,
+      "last_updated": "2026-12-29T14:36:15.400453",
+      "source": "Alpaca"
+    },
+    "SPMO": {
+      "symbol": "SPMO",
+      "current_price": 128.93,
+      "start_price": 125.36,
+      "return_pct": 2.85,
+      "current_value": 102847.8,
+      "last_updated": "2026-12-29T14:36:15.631495",
+      "source": "Alpaca"
+    },
+    "PDP": {
+      "symbol": "PDP",
+      "current_price": 131.62,
+      "start_price": 128.3567,
+      "return_pct": 2.54,
+      "current_value": 102542.37,
+      "last_updated": "2026-12-29T14:36:15.853958",
+      "source": "Alpaca"
+    }
+  },
+  "regime": {
+    "SHY": {
+      "price": 81.13,
+      "prev_close": 81.13,
+      "change_pct": 0.0
+    },
+    "VIXY": {
+      "price": 16.88,
+      "prev_close": 17.51,
+      "change_pct": -3.597944031981739
+    },
+    "HYG": {
+      "price": 76.29,
+      "prev_close": 76.37,
+      "change_pct": -0.10475317533062496
+    },
+    "LQD": {
+      "price": 102.92,
+      "prev_close": 103.04,
+      "change_pct": -0.11645962732919696
+    },
+    "TLT": {
+      "price": 79.35,
+      "prev_close": 79.67,
+      "change_pct": -0.40165683444208283
+    },
+    "yield_curve_ratio": 1.0224,
+    "credit_spread_ratio": 1.3491
+  }
+}
