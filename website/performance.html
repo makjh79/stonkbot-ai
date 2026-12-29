@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261227-performance-chart-v37';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-unified-pd-fallback-v186';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -322,7 +322,7 @@
 
         function loadData() {
             var stamp = Date.now();
-            var pending = 7;
+            var pending = 8;
             var newState = null, newIdxHist = null, csvLoaded = false;
 
             function done() {
@@ -346,7 +346,12 @@
             fetchJSON('index_history.json?t=' + stamp, function(err, data) { if (data && !err && data.series) newIdxHist = data; done(); });
             fetchJSON('etf_comparison.json?t=' + stamp, function(err, data) { if (data && !err) etfComparison = data; done(); });
             fetchJSON('live_quotes.json?t=' + stamp, function(err, data) {
-                if (data && data.timestamp && (Date.now() - new Date(data.timestamp).getTime()) < 90000) liveQuotes = data;
+                if (data && data.timestamp && (Date.now() - new Date(data.timestamp).getTime()) < 60000) liveQuotes = data;
+                done();
+            });
+
+            fetchJSON('portfolio_data.json?t=' + stamp, function(err, data) {
+                if (data && data.account && data.account.portfolio_value != null) portfolioDataFile = data;
                 done();
             });
 
@@ -405,11 +410,17 @@
         // is stale or missing, so the site never shows a split live/close mix.
         var liveComparison = { returns: null, worst: null, isLive: false, fallback: null };
 
+        // Canonical current bot value for stale/live consistency. Fresh live
+        // quotes win; otherwise we fall back to portfolio_data.json (the bot's
+        // own Alpaca snapshot) so the Performance chart/table match the homepage
+        // exactly. The CSV/history files are used for the plotted line only.
+        var portfolioDataFile = null;
         function getUnifiedBotValue() {
-            // 60s freshness window to match index.html; stale live quotes never mix
-            // with portfolio data — all surfaces flip together.
             var fresh = liveQuotes && liveQuotes.timestamp && (Date.now() - new Date(liveQuotes.timestamp).getTime() < 60000);
             if (fresh && typeof liveQuotes.portfolio_value === 'number') return { value: liveQuotes.portfolio_value, source: 'live' };
+            if (portfolioDataFile && portfolioDataFile.account && typeof portfolioDataFile.account.portfolio_value === 'number') {
+                return { value: portfolioDataFile.account.portfolio_value, source: 'portfolio_data' };
+            }
             if (portfolioData && portfolioData.length) {
                 var last = portfolioData[portfolioData.length - 1];
                 if (last && typeof last.value === 'number') return { value: last.value, source: 'sleeve_equity' };
