@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261229-bulletin-rank-v205';var k='stonkbot_v231';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-rank-plus-returns-v206';var k='stonkbot_v232';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -8997,12 +8997,14 @@ function updateDashboard(data, marketStatus) {
             var nextFund = fundReturns[0];
             var explanation;
             if (botRank === 1) {
-                explanation = 'Ranked 1st of ' + totalPeers + ' momentum funds.';
-            } else if (botRank === totalPeers) {
-                explanation = 'Ranked last of ' + totalPeers + ' momentum funds.';
+                nextFund = fundReturns[0]; // best fund behind the bot
+                var gap = botRet - nextFund;
+                explanation = 'BOT is ' + signWord(botRet) + ', ' + fmt(gap) + '% ahead of the next momentum fund.';
+            } else if (Math.abs(botRet - bestFund) < 0.0001) {
+                explanation = 'BOT is ' + signWord(botRet) + ', tied with the best momentum fund.';
             } else {
-                var ordinal = (botRank === 2 ? '2nd' : botRank === 3 ? '3rd' : botRank + 'th');
-                explanation = 'Ranked ' + ordinal + ' of ' + totalPeers + ' momentum funds.';
+                var gap = bestFund - botRet;
+                explanation = 'BOT is ' + signWord(botRet) + ', ' + fmt(gap) + '% behind the best momentum fund.';
             }
             mib.innerHTML = explanation;
             if (mil) mil.style.display = 'flex';
