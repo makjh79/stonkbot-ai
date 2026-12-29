@@ -406,8 +406,14 @@
         var liveComparison = { returns: null, worst: null, isLive: false, fallback: null };
 
         function getUnifiedBotValue() {
-            var fresh = liveQuotes && liveQuotes.timestamp && (Date.now() - new Date(liveQuotes.timestamp).getTime() < 90000);
+            // 60s freshness window to match index.html; stale live quotes never mix
+            // with portfolio data — all surfaces flip together.
+            var fresh = liveQuotes && liveQuotes.timestamp && (Date.now() - new Date(liveQuotes.timestamp).getTime() < 60000);
             if (fresh && typeof liveQuotes.portfolio_value === 'number') return { value: liveQuotes.portfolio_value, source: 'live' };
+            if (portfolioData && portfolioData.length) {
+                var last = portfolioData[portfolioData.length - 1];
+                if (last && typeof last.value === 'number') return { value: last.value, source: 'sleeve_equity' };
+            }
             if (portfolioHistory && portfolioHistory.checks && portfolioHistory.checks.length) {
                 var last = portfolioHistory.checks[portfolioHistory.checks.length - 1];
                 if (last && typeof last.portfolio_value === 'number') return { value: last.portfolio_value, source: 'portfolio_history' };

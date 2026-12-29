@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261229-unified-bot-v184';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-unified-bot-v185';var k='stonkbot_v230';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4639,15 +4639,14 @@ async function loadSleevePerformance() {
         ]);
         if (stateRes && stateRes.ok) {
             const s = await stateRes.json();
-            let equity = s.equity || 0;
+            // Keep live quote + portfolio data in sync with the unified helper.
+            if (pdRes && pdRes.ok) window.currentPortfolioData = await pdRes.json();
             try {
                 const lqRes = await fetch('live_quotes.json?t=' + Date.now());
-                if (lqRes.ok) {
-                    const lq = await lqRes.json();
-                    const fresh = lq.timestamp && (Date.now() - new Date(lq.timestamp).getTime()) < 60000;
-                    if (fresh && lq.portfolio_value) equity = lq.portfolio_value;
-                }
+                if (lqRes.ok) window._liveQuotes = await lqRes.json();
             } catch (e) {}
+            const unified = getUnifiedBotValue();
+            const equity = unified.value || s.equity || 0;
             const start = s.era_baseline || SLEEVE_ERA_BASELINE;
             const botRet = ((equity - start) / start) * 100;
             setT('sleeve-ret', fmtRet(botRet));
@@ -6259,8 +6258,14 @@ async function loadPnlAttribution() {
                 }
                 const s = await stateRes.json();
                 const pd = (pdRes && pdRes.ok) ? await pdRes.json() : null;
+                // Store canonical portfolio data so the unified bot-value helper
+                // can read it (homepage hero, Factor Benchmarks, Market Comparison).
+                if (pd) window.currentPortfolioData = pd;
                 const lq = await fetchLiveQuotesIfFresh();
-                const equity = (lq && lq.portfolio_value) || s.equity || 0;
+                if (lq) window._liveQuotes = lq;
+                // Use the same unified current value everywhere on the page.
+                const unified = getUnifiedBotValue();
+                const equity = unified.value || s.equity || 0;
                 // Daily P&L basis: Alpaca last_equity from portfolio_data.json; fall back to the
                 // last known-good value (never 0) so a mid-rewrite pd fetch failure can't paint +$0.
                 const lastEq = (pd && pd.account && pd.account.last_equity) || window._lastEquity || 0;
@@ -8902,7 +8907,8 @@ function updateDashboard(data, marketStatus) {
         function getUnifiedBotValue() {
             var lq = window._liveQuotes || (typeof _liveQuotes !== 'undefined' ? _liveQuotes : null);
             var pd = window.currentPortfolioData || (typeof currentPortfolioData !== 'undefined' ? currentPortfolioData : null);
-            var fresh = lq && lq.timestamp && (Date.now() - new Date(lq.timestamp).getTime() < 90000);
+            // 60s freshness window matches fetchLiveQuotesIfFresh() so all surfaces flip together.
+            var fresh = lq && lq.timestamp && (Date.now() - new Date(lq.timestamp).getTime() < 60000);
             if (fresh && typeof lq.portfolio_value === 'number') return { value: lq.portfolio_value, source: 'live' };
             if (pd && pd.account && typeof pd.account.portfolio_value === 'number') return { value: pd.account.portfolio_value, source: 'portfolio_data' };
             return { value: null, source: 'missing' };
