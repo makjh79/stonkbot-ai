@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-daily-file-v7" content="20261225-daily-file-v7">
-    <script>(function(){var v='20261225-diary-split13';var k='sb_th_v13';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-thinking-fix-v14';var k='sb_th_v14';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <title>Bot Thinking Log — StonkBOT.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -273,9 +273,9 @@
         const ET = 'America/New_York';
         const etDate = (isoTs) => new Date(isoTs).toLocaleDateString('en-CA', { timeZone: ET }); // YYYY-MM-DD
         const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: ET });
-        const etDateObj = (isoTs) => new Date(new Date(isoTs).toLocaleString('en-US', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
+        const etDateObj = (iso) => { const [y, m, d] = (iso.includes('T') ? iso.split('T')[0] : iso).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)); };
         const wdOf = (iso) => etDateObj(iso).getDay();
-        const addDays = (iso, n) => { const d = etDateObj(iso); d.setDate(d.getDate() + n); const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${dd}`; };
+        const addDays = (iso, n) => { const d = etDateObj(iso); d.setUTCDate(d.getUTCDate() + n); const y = d.getUTCFullYear(), m = String(d.getUTCMonth() + 1).padStart(2, '0'), dd = String(d.getUTCDate()).padStart(2, '0'); return `${y}-${m}-${dd}`; };
         const fmtDayLabel = (iso) => etDateObj(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: ET }).toUpperCase();
         const fmtWeekLabel = (iso) => etDateObj(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: ET });
 
