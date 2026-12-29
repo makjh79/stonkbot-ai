@@ -311,7 +311,7 @@ def _pre_day_holdings(et_date: str, trades: list[dict]) -> dict[str, float]:
     return {k: v for k, v in holdings.items() if abs(v) > 0.001}
 
 
-def _day_trade_counts(day_trades: dict, pre_holdings: dict[str, float] | None = None) -> dict:
+def _day_trade_counts(day_trades: dict | None, pre_holdings: dict[str, float] | None = None) -> dict:
     """Count fills, stock buys, SHY buys, and reversals for one ET day.
 
     Definitions:
@@ -320,6 +320,8 @@ def _day_trade_counts(day_trades: dict, pre_holdings: dict[str, float] | None = 
     - SHY bought = SHY bought today and not sold today.
     - reversal = same-day buy+sell where the sell liquidates a new position (no prior holding).
     """
+    if not day_trades:
+        return {"n_fills": 0, "stock_buys": [], "shy_bought": False, "reversal_syms": [], "refresh_syms": []}
     pre = pre_holdings or {}
     reversal_syms, refresh_syms = _classify_round_trips(day_trades, pre)
     n_fills = len(day_trades.get("BUY", {})) + len(day_trades.get("SELL", {}))
@@ -344,7 +346,7 @@ def _day_trade_counts(day_trades: dict, pre_holdings: dict[str, float] | None = 
 
 
 def _classify_round_trips(
-    day_trades: dict,
+    day_trades: dict | None,
     pre_holdings: dict[str, float],
     qty_threshold: float = 0.05,
 ) -> tuple[set[str], set[str]]:
@@ -360,6 +362,8 @@ def _classify_round_trips(
     reversal — it's a top-up followed by a partial/full exit, which should be
     narrated separately (counts as a top-up + exit/trim).
     """
+    if not day_trades:
+        return set(), set()
     reversal_syms = set()
     refresh_syms = set()
     for sym, buy_rec in day_trades.get("BUY", {}).items():

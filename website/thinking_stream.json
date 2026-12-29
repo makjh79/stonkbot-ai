@@ -1,12 +1,57 @@
 {
-  "timestamp": "2026-12-28T17:52:58.148839+00:00",
-  "generated_at": "2026-12-28T17:52:58.148839+00:00",
-  "generated_at_ts": 1798480379,
+  "timestamp": "2026-12-29T17:56:07.605489+00:00",
+  "generated_at": "2026-12-29T17:56:07.605489+00:00",
+  "generated_at_ts": 1798566967,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "boundary-top10-2026-12-29-VLO",
+      "ts": "2026-12-29T17:53:44.435527+00:00",
+      "et_date": "2026-12-29",
+      "type": "boundary",
+      "symbol": "VLO",
+      "text": "VLO entered the top 10 at #10 (was #13) \u2014 the buy line is #8."
+    },
+    {
+      "id": "boundary-top10-out-2026-12-29-AMD",
+      "ts": "2026-12-29T17:53:44.435527+00:00",
+      "et_date": "2026-12-29",
+      "type": "boundary",
+      "symbol": "AMD",
+      "text": "AMD dropped out of the top 10 (#10 \u2192 #12)."
+    },
+    {
+      "id": "digest-2026-12-29",
+      "ts": "2026-12-29T17:53:44.435527+00:00",
+      "et_date": "2026-12-29",
+      "type": "digest",
+      "text": "No trades today. The strategy is sitting in a defensive posture, with 43% stocks, 28% short-term Treasuries, and 29.7% cash. VLO moved close to the buy line at rank 10, and AMD dropped to the retention boundary at rank 12, so we may act at Wed Dec 30's session.",
+      "rule_text": "Dec 29 close: No trades today \u2014 nothing crossed a decision boundary, and quiet days are part of the plan. At the next scheduled execution we'll sell MU, SHY, per the latest after-close review. The book holds 10 names: about 43% in stocks, 28% in short-term Treasuries (SHY), and 30% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Quiet day, no trades; defensive posture held",
+      "stock_pct": 0.5,
+      "cash_pct": 29.74,
+      "gate": "SHY",
+      "note_version": 2
+    },
+    {
+      "id": "boundary-top10-2026-12-28-AMD",
+      "ts": "2026-12-28T21:20:12.087630+00:00",
+      "et_date": "2026-12-28",
+      "type": "boundary",
+      "symbol": "AMD",
+      "text": "AMD entered the top 10 at #10 (was #11) \u2014 the buy line is #8."
+    },
+    {
+      "id": "boundary-top10-out-2026-12-28-P",
+      "ts": "2026-12-28T21:20:12.087630+00:00",
+      "et_date": "2026-12-28",
+      "type": "boundary",
+      "symbol": "P",
+      "text": "P dropped out of the top 10 (#10 \u2192 #11)."
+    },
     {
       "id": "digest-2026-12-28",
       "ts": "2026-12-28T17:52:58.148839+00:00",
