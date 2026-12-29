@@ -4376,7 +4376,6 @@
                 <div id="watchlist-tab-content" style="min-height: 200px;">
                     <div class="wl-section">
                         <div class="wl-header"><div class="wl-updated">Loading watchlist...</div></div>
-                        <div class="wl-explainer">The same daily 12-1 momentum ranking that drives the portfolio — holders plus the challengers closest to breaking in. Re-ranked after every US close. Tiers: PRIME, CONVICTION, SETUP, DIP, TRACKER.</div>
                         <div class="wl-empty">
                             <svg class="wl-empty-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:pulse 1.5s infinite;"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
                             <div style="font-size: var(--text-base); font-weight: 600; margin-bottom: 4px;">Scanning the universe...</div>
@@ -13047,7 +13046,7 @@ function updateDashboard(data, marketStatus) {
                 : 'Loading...';
 
             let html = '<div class="wl-section">';
-            html += '<div class="wl-explainer" style="display:flex;justify-content:space-between;align-items:center;">Composite ranking from Alpaca technicals + FMP fundamentals + flow + risk.</div>';
+
             html += '<div style="font-size: 0.7rem; color: var(--text-muted); margin: 2px 0 10px; line-height: 1.5;">Candidates only. We buy when a name reaches <strong style="color:var(--text-secondary);">rank 8 or stronger</strong>; holdings are kept until they fall <strong style="color:var(--text-secondary);">past rank 12</strong>.</div>';
 
 
