@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-no-loop-v203';var k='stonkbot_perf_v203';try{var s=localStorage.getItem(k);var p=new URLSearchParams(window.location.search).get('v');var need=(s!==v||p!==v);if(need){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';window.location.replace(base+'?v='+v+'&_'+Date.now()+hash);}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-live-fix-v204';var k='stonkbot_perf_v204';try{var s=localStorage.getItem(k);var p=new URLSearchParams(window.location.search).get('v');var need=(s!==v||p!==v);if(need){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';window.location.replace(base+'?v='+v+'&_'+Date.now()+hash);}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -525,7 +525,7 @@
             return out;
         }
 
-        function computeLiveComparison() 
+        function computeLiveComparison() {
             var result = { returns: {}, worst: {}, isLive: false, fallback: etfComparison && etfComparison.windows ? etfComparison.windows['era'] : null };
             var now = Date.now();
             var mi = marketIndices && marketIndices.indices ? marketIndices.indices : {};
