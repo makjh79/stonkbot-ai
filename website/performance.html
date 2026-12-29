@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-live-today-v196';var k='stonkbot_performance_v196';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-extend-today-v197';var k='stonkbot_performance_v197';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -546,21 +546,22 @@
                 botSeries[botSeries.length - 1].pct = ((unifiedBot.value / botBase) - 1) * 100;
             }
 
-            // If live quotes are fresh and the last portfolioData row is not
-            // today's ET session date, append a live point so the chart extends
-            // to the current session instead of stopping at the last historical
-            // close (which would otherwise clamp ETF lines back to Dec 28).
-            if (unifiedBot.value != null && liveQuotes && liveQuotes.timestamp) {
-                var qTs = new Date(liveQuotes.timestamp);
+            // If the last portfolioData row is not today's ET session date,
+            // append a live point so the chart extends to the current session.
+            // Use live_quotes.json when fresh; otherwise getUnifiedBotValue()
+            // already falls back to portfolio_data.json / sleeve_state, which is
+            // still updated outside extended hours. This prevents the chart from
+            // getting clamped back to the last historical close (e.g., Dec 28).
+            if (unifiedBot.value != null) {
+                var nowTs = new Date();
                 var sessionDate = (function(n) {
                     var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(n);
                     var get = function(t) { return parts.find(function(p) { return p.type === t; }).value; };
                     return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), 12, 0, 0));
-                })(qTs);
+                })(nowTs);
                 var today = sessionDate.getUTCFullYear() + '-' + String(sessionDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getUTCDate()).padStart(2, '0');
                 var lastBot = botSeries[botSeries.length - 1];
-                var fresh = (Date.now() - qTs.getTime()) <= 90 * 1000;
-                if (fresh && lastBot.date !== today) {
+                if (lastBot.date !== today) {
                     botSeries.push({ date: today, pct: ((unifiedBot.value / botBase) - 1) * 100 });
                 }
             }
