@@ -211,9 +211,13 @@ def check_signal_consistency():
         fail("signal_consistency", f"sleeve_watchlist has only {wl_len} entries (universe regression)")
         return
 
+    forced = {item[0] if isinstance(item, (list, tuple)) else item
+              for item in (sig.get("forced_exits") or [])}
     problems = []
     for s in sig.get("outgoing") or []:
         if s in ("SHY", "QQQ", "GLD", "TLT"):
+            continue
+        if s in forced:
             continue
         r = ranks.get(s)
         if r and r <= 12:

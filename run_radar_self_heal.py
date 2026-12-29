@@ -363,12 +363,16 @@ def _signal_data_ok(report: Dict) -> bool:
 
 
 def _rank_regression(report: Dict) -> Tuple[bool, str]:
-    """Detect incoming rank >8 or non-outgoing current holding rank >12."""
+    """Detect incoming rank >8 or non-outgoing current holding rank >12.
+    Forced risk exits (trailing stop, 21d threshold) are exempt: the engine
+    intentionally overrides rank retention for risk management."""
     try:
         sig = json.loads(SLEEVE_SIGNAL.read_text())
         sw = json.loads((DATA / "sleeve_watchlist.json").read_text())
         ranks = {it.get("symbol"): it.get("rank") for it in sw.get("watchlist", []) if it.get("symbol")}
         outgoing = set(sig.get("outgoing") or [])
+        forced = {item[0] if isinstance(item, (list, tuple)) else item
+                  for item in (sig.get("forced_exits") or [])}
         for s in sig.get("incoming") or []:
             r = ranks.get(s)
             if r is None:
@@ -376,7 +380,7 @@ def _rank_regression(report: Dict) -> Tuple[bool, str]:
             if r > 8:
                 return True, f"incoming {s} at rank {r} > 8"
         for s in sig.get("current") or []:
-            if s in ("CASH", "SHY", "QQQ", "GLD", "TLT") or s in outgoing:
+            if s in ("CASH", "SHY", "QQQ", "GLD", "TLT") or s in outgoing or s in forced:
                 continue
             r = ranks.get(s)
             if r is None:
