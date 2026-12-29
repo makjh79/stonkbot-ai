@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-etf-line-returnpct-v194';var k='stonkbot_performance_v194';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-endpoint-dot-v195';var k='stonkbot_performance_v195';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -673,6 +673,17 @@
                 if (pathD.length) {
                     svgParts.push('<path d="' + pathD.join(' ') + '" fill="none" stroke="' + m.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>');
                 }
+                // Visible dot at the live/current endpoint so users can target
+                // the exact last point and the tooltip reads Dec 29, not Dec 28.
+                var lastPt = pts[pts.length - 1];
+                if (lastPt) {
+                    var lastIdx = allDates.indexOf(lastPt.date);
+                    if (lastIdx !== -1) {
+                        var lx = sx(lastIdx);
+                        var ly = sy(lastPt.pct);
+                        svgParts.push('<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.5" fill="' + m.color + '" stroke="#0f172a" stroke-width="1.5"/>');
+                    }
+                }
             });
 
             // X labels
@@ -715,11 +726,11 @@
                 }).join('');
             }
 
-            // Hover tooltip
-            setupChartHover(svg, seriesMap, allDates, sx);
+            // Hover tooltip (pass right-edge threshold so it clamps to the live date)
+            setupChartHover(svg, seriesMap, allDates, sx, W - pad.right);
         }
 
-        function setupChartHover(svg, seriesMap, allDates, sxFn) {
+        function setupChartHover(svg, seriesMap, allDates, sxFn, rightEdgeX) {
             var wrap = document.getElementById('chartWrap');
             var tooltip = document.getElementById('chartTooltip');
             if (!wrap || !tooltip) return;
@@ -744,6 +755,14 @@
                 var chartX = (x - chartLeft) / chartW;
                 var idx = Math.round(chartX * (allDates.length - 1));
                 idx = Math.max(0, Math.min(allDates.length - 1, idx));
+
+                // If the user is within ~8 CSS pixels of the right edge, force
+                // the last date so the tooltip reads the live endpoint (Dec 29),
+                // not the prior close (Dec 28).
+                var nearRightEdge = (rightEdgeX != null) && (x >= rightEdgeX - 8);
+                if (nearRightEdge) {
+                    idx = allDates.length - 1;
+                }
 
                 var date = allDates[idx];
                 var rows = [];
