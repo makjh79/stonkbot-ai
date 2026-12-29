@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261229-momentum-return-link-v210';var k='stonkbot_v236';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-highlights-reorder-v211';var k='stonkbot_v237';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4115,20 +4115,20 @@
             <div class="highlights-wrap">
             <div class="bulletin-section-title">Highlights</div>
             <div class="bulletin-card">
-                <!-- 1. Today's Activity (live trades) -->
-                <a href="./thinking.html" class="bulletin-row" id="bot-voice-link" style="display:none;">
+                <!-- 1. Factor Benchmarks (BOT vs momentum funds) -->
+                <a href="./performance.html" class="bulletin-row" id="factor-benchmarks-link" style="display:none;">
                     <div class="bulletin-card-header">
                         <div class="bulletin-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         </div>
                         <div class="bulletin-title-row">
-                            <div class="bulletin-title" id="trade-bulletin-title">Today's activity</div>
+                            <div class="bulletin-title">Bot vs momentum funds</div>
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
-                    <div class="bulletin-subtitle" id="trade-bulletin-subtitle">--</div>
-                    <div class="bulletin-figure" id="trade-bulletin-figure">--</div>
-                    <div class="bulletin-line" id="trade-bulletin-body">--</div>
+                    <div class="bulletin-subtitle">BOT vs momentum funds</div>
+                    <div class="bulletin-figure" id="factor-benchmarks-figure">--</div>
+                    <div class="bulletin-line" id="factor-benchmarks-body">--</div>
                 </a>
 
                 <!-- 2. Holdings movers (top/worst since entry) -->
@@ -4147,20 +4147,20 @@
                     <div class="bulletin-line" id="movers-line"></div>
                 </a>
 
-                <!-- 3. Factor Benchmarks (BOT vs momentum ETFs) -->
-                <a href="./performance.html" class="bulletin-row" id="factor-benchmarks-link" style="display:none;">
+                <!-- 3. Today's Activity (live trades) -->
+                <a href="./thinking.html" class="bulletin-row" id="bot-voice-link" style="display:none;">
                     <div class="bulletin-card-header">
                         <div class="bulletin-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 12 7 6 13 12 23 2"></polyline><polyline points="23 7 23 2 18 2"></polyline></svg>
                         </div>
                         <div class="bulletin-title-row">
-                            <div class="bulletin-title">Bot vs momentum funds</div>
+                            <div class="bulletin-title" id="trade-bulletin-title">Today's activity</div>
                             <span class="bulletin-arrow">›</span>
                         </div>
                     </div>
-                    <div class="bulletin-subtitle">BOT vs momentum ETFs</div>
-                    <div class="bulletin-figure" id="factor-benchmarks-figure">--</div>
-                    <div class="bulletin-line" id="factor-benchmarks-body">--</div>
+                    <div class="bulletin-subtitle" id="trade-bulletin-subtitle">--</div>
+                    <div class="bulletin-figure" id="trade-bulletin-figure">--</div>
+                    <div class="bulletin-line" id="trade-bulletin-body">--</div>
                 </a>
 
                 <!-- 4. Market Radar -->
@@ -6019,7 +6019,7 @@ async function loadPnlAttribution() {
 
                 if (!todayTrades.length) {
                     document.getElementById('trade-bulletin-title').textContent = "Today's activity";
-                    document.getElementById('trade-bulletin-body').textContent = 'The portfolio is unchanged today.';
+                    document.getElementById('trade-bulletin-body').textContent = '';
                     document.getElementById('trade-bulletin-figure').textContent = 'No trades yet';
                     // figure removed from own row; no-op
                     link.style.display = 'flex';
@@ -6237,8 +6237,7 @@ async function loadPnlAttribution() {
                         ? '<span class="down-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>'
                         : '<span class="up-num">' + worst.symbol + ' ' + fmtPct(worst.plpc) + '</span>');
                 document.getElementById('movers-figure').innerHTML = figHtml;
-                let html = '<b>' + top.symbol + '</b> is the best holding and <b>' + worst.symbol + '</b> the worst, counted from when the bot bought each.';
-                document.getElementById('movers-line').innerHTML = html;
+                document.getElementById('movers-line').textContent = 'Best and worst holding, counted from when the bot bought each.';
                 link.style.display = 'flex';
             } catch (e) { /* stay hidden on failure */ }
         }
@@ -8992,17 +8991,14 @@ function updateDashboard(data, marketStatus) {
             }
 
             var bestFund = fundReturns[0];
-            var nextFund = fundReturns[0];
+            var gap = botRet - bestFund;
             var explanation;
-            if (botRank === 1) {
-                nextFund = fundReturns[0]; // best fund behind the bot
-                var gap = botRet - nextFund;
-                explanation = 'BOT is ' + signWord(botRet) + ', ' + fmt(gap) + '% ahead of the next momentum fund.';
-            } else if (Math.abs(botRet - bestFund) < 0.0001) {
-                explanation = 'BOT is ' + signWord(botRet) + ', tied with the best momentum fund.';
+            if (Math.abs(gap) < 0.0001) {
+                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, tied with the best momentum fund.';
+            } else if (gap > 0) {
+                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, ' + fmt(gap) + '% ahead of the best momentum fund.';
             } else {
-                var gap = bestFund - botRet;
-                explanation = 'BOT is ' + signWord(botRet) + ', ' + fmt(gap) + '% behind the best momentum fund.';
+                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, ' + fmt(gap) + '% behind the best momentum fund.';
             }
             mib.innerHTML = explanation;
             if (mil) mil.style.display = 'flex';
@@ -9872,7 +9868,7 @@ function updateDashboard(data, marketStatus) {
                 const stockPctNum = Math.round(parseFloat(stockPct) || 0);
                 var figEl = document.getElementById('radar-figure');
                 if (figEl) figEl.textContent = mood + ', ' + Math.round(fgi) + ' out of 100';
-                teaser.innerHTML = `About <b>${stockPctNum}% is in stocks</b>, and the rest is in cash and safer holdings.`;
+                teaser.innerHTML = `Higher means greedier. About <b>${stockPctNum}% is in stocks</b>, and the rest is in cash and safer holdings.`;
             } catch (e) {
                 // Leave fallback text if analyzer not yet published
                 console.log('[Radar teaser] not available yet:', e.message);
