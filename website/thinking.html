@@ -273,10 +273,11 @@
         const ET = 'America/New_York';
         const etDate = (isoTs) => new Date(isoTs).toLocaleDateString('en-CA', { timeZone: ET }); // YYYY-MM-DD
         const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: ET });
-        const wdOf = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
-        const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-        const fmtDayLabel = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-        const fmtWeekLabel = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        const etDateObj = (isoTs) => new Date(new Date(isoTs).toLocaleString('en-US', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
+        const wdOf = (iso) => etDateObj(iso).getDay();
+        const addDays = (iso, n) => { const d = etDateObj(iso); d.setDate(d.getDate() + n); const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${dd}`; };
+        const fmtDayLabel = (iso) => etDateObj(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: ET }).toUpperCase();
+        const fmtWeekLabel = (iso) => etDateObj(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: ET });
 
         let DAYS = [], LEGACY = [], ERA_START = '2026-12-07', HOL = {}, EARLY = [], TODAY = todayET(), MKT_NEXT = '';
         let currentFilter = 'all', tickerQ = '';
@@ -327,6 +328,8 @@
         function buildDay(date, byDay, tradesByDay) {
             const entries = (byDay[date] || []).slice().sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')));
             const tds = (tradesByDay[date] || []).slice().sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+            // Convert trade timestamps to ET for display grouping and rendering.
+            tds.forEach(t => { t._etTime = new Date(t.timestamp).toLocaleTimeString('en-US', { timeZone: ET, hour: '2-digit', minute: '2-digit', hour12: false }) + ' ET'; });
             const digest = entries.find(e => e.type === 'digest') || null;
             const gate = entries.find(e => e.type === 'gate') || null;
             const bounds = entries.filter(e => e.type === 'boundary');
@@ -416,7 +419,7 @@
             } else { badge = 'BUY'; cls = 'buy'; }
             const qty = Number(t.qty) || 0, px = Number(t.price) || 0;
             const reason = cleanReason(t);
-            const det = qty + ' sh @ $' + px.toFixed(2) + (reason ? ' — ' + reason : '');
+            const det = qty + ' sh @ $' + px.toFixed(2) + ' · ' + (t._etTime || '—') + (reason ? ' — ' + reason : '');
             const amt = t.total_value ? '$' + Math.round(Number(t.total_value)).toLocaleString() : '';
             return '<div class="trow ' + cls + '" data-sym="' + esc(t.symbol) + '">' +
                 '<div class="badge b-' + cls + '">' + badge + '</div>' +

@@ -278,7 +278,11 @@ def maybe_write_index_history():
         # Dec 4 baseline (728.08) shown on the chart. Other indices/ETFs use
         # adjusted closes for their own comparison lines.
         syms = ['SPY', 'DIA', 'QQQ', 'MTUM', 'SPMO', 'PDP']
+        # Use raw (unadjusted) closes for SPY so its history stays aligned with
+        # the fixed Dec 4 baseline (728.08). Other series can keep default 'all'
+        # adjustment for their own comparison lines.
         bars = hub.get_daily_bars(syms, days=70)
+        spy_bars = hub.get_daily_bars(['SPY'], days=70, adjustment='raw')
 
         series = {}
         # Unadjusted closes for SPY to align with the fixed Dec 4 baseline (728.08).
@@ -297,6 +301,14 @@ def maybe_write_index_history():
             '2026-12-17': 719.14,
         }
 
+        # Prefer true raw SPY closes from the dedicated raw fetch; only fall
+        # back to the override map if raw data is missing for a date.
+        spy_raw_map = {}
+        sd = spy_bars.get('SPY', {})
+        for t, c in zip(sd.get('timestamps', []), sd.get('closes', [])):
+            if c:
+                spy_raw_map[str(t)[:10]] = round(float(c), 2)
+
         for sym in syms:
             d = bars.get(sym, {})
             ts, closes = d.get('timestamps', []), d.get('closes', [])
@@ -304,7 +316,11 @@ def maybe_write_index_history():
                    for t, c in zip(ts, closes)
                    if str(t)[:10] >= RESET_PRICE_DATE and c]
             if sym == 'SPY':
-                pts = [{**p, 'c': SPY_UNADJUSTED.get(p['d'], p['c'])} for p in pts]
+                # Always use verified unadjusted closes for the dividend-adjusted
+                # Dec 7-17 window. The raw API call guards against future
+                # dividend adjustments; this map guards against the current feed
+                # returning adjusted values for that window.
+                pts = [{**p, 'c': SPY_UNADJUSTED.get(p['d'], spy_raw_map.get(p['d'], p['c']))} for p in pts]
             if pts:
                 series[sym] = pts
         if not series:
