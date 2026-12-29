@@ -381,9 +381,12 @@
                 if (liveQuotes && liveQuotes.portfolio_value != null && rows.length) {
                     // Use ET session date for the live point, not UTC calendar date.
                     var now = new Date(liveQuotes.timestamp || Date.now());
-                    // Dec 28 21:00 UTC is 16:00 ET; before that the session is still open.
-                    var sessionDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
-                    var today = sessionDate.getFullYear() + '-' + String(sessionDate.getMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getDate()).padStart(2, '0');
+                    var sessionDate = (function(n) {
+                        var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(n);
+                        var get = function(t) { return parts.find(function(p) { return p.type === t; }).value; };
+                        return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), 12, 0, 0));
+                    })(now);
+                    var today = sessionDate.getUTCFullYear() + '-' + String(sessionDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getUTCDate()).padStart(2, '0');
                     var last = rows[rows.length - 1];
                     if (last.date === today) last.value = liveQuotes.portfolio_value;
                     else rows.push({ date: today, value: liveQuotes.portfolio_value });
@@ -402,28 +405,45 @@
         // is stale or missing, so the site never shows a split live/close mix.
         var liveComparison = { returns: null, worst: null, isLive: false, fallback: null };
 
+        function getUnifiedBotValue() {
+            var fresh = liveQuotes && liveQuotes.timestamp && (Date.now() - new Date(liveQuotes.timestamp).getTime() < 90000);
+            if (fresh && typeof liveQuotes.portfolio_value === 'number') return { value: liveQuotes.portfolio_value, source: 'live' };
+            if (portfolioHistory && portfolioHistory.checks && portfolioHistory.checks.length) {
+                var last = portfolioHistory.checks[portfolioHistory.checks.length - 1];
+                if (last && typeof last.portfolio_value === 'number') return { value: last.portfolio_value, source: 'portfolio_history' };
+            }
+            if (state && typeof state.equity === 'number') return { value: state.equity, source: 'sleeve_state' };
+            return { value: null, source: 'missing' };
+        }
+
+        function computeBotEraReturn() {
+            var bot = getUnifiedBotValue();
+            if (bot.value == null) return null;
+            return ((bot.value - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
+        }
+
         function computeLiveComparison() {
             var result = { returns: {}, worst: {}, isLive: false, fallback: etfComparison && etfComparison.windows ? etfComparison.windows['era'] : null };
             var now = Date.now();
-            var botLive = liveQuotes && liveQuotes.timestamp && (now - new Date(liveQuotes.timestamp).getTime() < 90000) ? liveQuotes : null;
             var mi = marketIndices && marketIndices.indices ? marketIndices.indices : {};
             var etfSyms = ['MTUM', 'SPMO', 'PDP'];
-            var allLive = true;
 
-            // BOT: live return from live_quotes.json if fresh.
-            if (botLive && typeof botLive.total_return_pct === 'number') {
-                result.returns.BOT = botLive.total_return_pct;
-            } else {
-                allLive = false;
+            // BOT: same unified current value as the homepage hero / Factor Benchmarks.
+            var botRet = computeBotEraReturn();
+            if (botRet !== null) {
+                result.returns.BOT = botRet;
+                result.isLive = true;
+            } else if (result.fallback && result.fallback.bot) {
+                result.returns.BOT = result.fallback.bot.return_pct;
             }
 
-            // ETFs: live returns from market_indices.json.
+            // ETFs: live returns from market_indices.json, else completed close.
             etfSyms.forEach(function(sym) {
                 var e = mi[sym];
                 if (e && typeof e.return_pct === 'number') {
                     result.returns[sym] = e.return_pct;
-                } else {
-                    allLive = false;
+                } else if (result.fallback && result.fallback.etfs && result.fallback.etfs[sym]) {
+                    result.returns[sym] = result.fallback.etfs[sym].return_pct;
                 }
             });
 
@@ -434,17 +454,6 @@
                     result.worst[sym] = result.fallback.etfs[sym].worst_day_pct;
                 }
             });
-
-            result.isLive = allLive;
-            if (!allLive) {
-                // Use fallback completed-close returns for everyone.
-                if (result.fallback && result.fallback.bot) result.returns.BOT = result.fallback.bot.return_pct;
-                etfSyms.forEach(function(sym) {
-                    if (result.fallback && result.fallback.etfs && result.fallback.etfs[sym]) {
-                        result.returns[sym] = result.fallback.etfs[sym].return_pct;
-                    }
-                });
-            }
             return result;
         }
 
@@ -464,8 +473,12 @@
                 if (price != null && etfHistory[sym].length) {
                     // Use ET session date for the live point, not UTC calendar date.
                     var now = new Date(liveEntry && liveEntry.last_updated ? liveEntry.last_updated : Date.now());
-                    var sessionDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-'));
-                    var today = sessionDate.getFullYear() + '-' + String(sessionDate.getMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getDate()).padStart(2, '0');
+                    var sessionDate = (function(n) {
+                        var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(n);
+                        var get = function(t) { return parts.find(function(p) { return p.type === t; }).value; };
+                        return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), 12, 0, 0));
+                    })(now);
+                    var today = sessionDate.getUTCFullYear() + '-' + String(sessionDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(sessionDate.getUTCDate()).padStart(2, '0');
                     var last = etfHistory[sym][etfHistory[sym].length - 1];
                     if (last.d === today) last.c = price;
                     else if (today !== last.d) etfHistory[sym].push({ d: today, c: price });

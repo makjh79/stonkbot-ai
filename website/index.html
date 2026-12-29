@@ -8092,6 +8092,8 @@ function updateDashboard(data, marketStatus) {
             const sortedData = [...filteredData].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
             // Helpers to group and format by US Eastern market date.
+            // Use formatToParts and UTC noon so the parsed date is the same
+            // regardless of the visitor's local timezone (HK, ET, London).
             const etDateFmt = new Intl.DateTimeFormat('en-US', {
                 timeZone: 'America/New_York',
                 weekday: 'short',
@@ -8100,12 +8102,11 @@ function updateDashboard(data, marketStatus) {
             });
             const etDateKey = (iso) => {
                 const d = new Date(iso);
-                return new Date(d.toLocaleString('en-US', {
-                    timeZone: 'America/New_York',
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit'
-                }).replace(/\//g, '-'));
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+                }).formatToParts(d);
+                const get = (t) => parts.find(p => p.type === t).value;
+                return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), 12, 0, 0));
             };
 
             // Group by date
@@ -8895,6 +8896,24 @@ function updateDashboard(data, marketStatus) {
         // Global market indices data
         let marketIndicesData = null;
 
+        // Unified current bot value: prefer fresh live quotes, else portfolio_data,
+        // else etf_comparison fallback. Used everywhere we need one consistent bot
+        // return so the homepage, Factor Benchmarks, and Performance page agree.
+        function getUnifiedBotValue() {
+            var lq = window._liveQuotes || (typeof _liveQuotes !== 'undefined' ? _liveQuotes : null);
+            var pd = window.currentPortfolioData || (typeof currentPortfolioData !== 'undefined' ? currentPortfolioData : null);
+            var fresh = lq && lq.timestamp && (Date.now() - new Date(lq.timestamp).getTime() < 90000);
+            if (fresh && typeof lq.portfolio_value === 'number') return { value: lq.portfolio_value, source: 'live' };
+            if (pd && pd.account && typeof pd.account.portfolio_value === 'number') return { value: pd.account.portfolio_value, source: 'portfolio_data' };
+            return { value: null, source: 'missing' };
+        }
+
+        function computeBotEraReturn() {
+            var bot = getUnifiedBotValue();
+            if (bot.value == null) return null;
+            return ((bot.value - SLEEVE_ERA_BASELINE) / SLEEVE_ERA_BASELINE) * 100;
+        }
+
         // Populate Factor Benchmarks bulletin (BOT vs momentum ETFs)
         // Uses the same live returns as the Performance chart legend.
         // Falls back to etf_comparison.json together with the chart/table when
@@ -8915,38 +8934,24 @@ function updateDashboard(data, marketStatus) {
             var fallbackWin = etfData && etfData.windows && etfData.windows['era'];
             if (!fallbackWin) return;
 
-            // Determine if live comparison is fully fresh.
-            var now = Date.now();
-            var botLive = liveQuotes && liveQuotes.timestamp && (now - new Date(liveQuotes.timestamp).getTime() < 90000) ? liveQuotes : null;
             var mi = marketIndices && marketIndices.indices ? marketIndices.indices : {};
             var etfSyms = ['MTUM', 'SPMO', 'PDP'];
-            var allLive = true;
 
-            var botRet = fallbackWin.bot && typeof fallbackWin.bot.return_pct === 'number' ? fallbackWin.bot.return_pct : null;
-            if (botLive && typeof botLive.total_return_pct === 'number') {
-                botRet = botLive.total_return_pct;
-            } else {
-                allLive = false;
+            // BOT: use the same unified current value as the homepage hero/race card.
+            var botRet = computeBotEraReturn();
+            if (botRet === null) {
+                botRet = fallbackWin.bot && typeof fallbackWin.bot.return_pct === 'number' ? fallbackWin.bot.return_pct : null;
             }
 
+            // ETFs: live returns from market_indices.json, else completed close.
             var etfRets = {};
             etfSyms.forEach(function(sym) {
                 etfRets[sym] = fallbackWin.etfs && fallbackWin.etfs[sym] && typeof fallbackWin.etfs[sym].return_pct === 'number' ? fallbackWin.etfs[sym].return_pct : null;
                 var e = mi[sym];
                 if (e && typeof e.return_pct === 'number') {
                     etfRets[sym] = e.return_pct;
-                } else {
-                    allLive = false;
                 }
             });
-
-            // If not fully live, fall everyone back to the completed close.
-            if (!allLive) {
-                botRet = fallbackWin.bot && typeof fallbackWin.bot.return_pct === 'number' ? fallbackWin.bot.return_pct : null;
-                etfSyms.forEach(function(sym) {
-                    etfRets[sym] = fallbackWin.etfs && fallbackWin.etfs[sym] && typeof fallbackWin.etfs[sym].return_pct === 'number' ? fallbackWin.etfs[sym].return_pct : null;
-                });
-            }
 
             if (botRet === null) return;
             var vals = [
