@@ -7745,9 +7745,6 @@ function updateDashboard(data, marketStatus) {
             const STARTING_VALUE = SLEEVE_ERA_BASELINE;
             const totalReturn = ((portfolioValue - STARTING_VALUE) / STARTING_VALUE) * 100;
 
-            // Get day change from Alpaca (calculated from last_equity vs current equity).
-            // dayChange=0 when market is closed is valid — preserve it.
-            // Only use history fallback (below) when day_change is actually missing/null.
             // Day change must always use Alpaca's last_equity as the prior close.
             // When live quotes are fresh, fetchPortfolioData() already computes it.
             // Never fall back to portfolio_history's second-to-last check.
