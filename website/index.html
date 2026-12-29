@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-highlights-reorder-v211';var k='stonkbot_v237';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-spx-caption-v212';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -5941,8 +5941,8 @@ async function loadPnlAttribution() {
             if (cap && currentSpyPct != null && currentBotPct != null) {
                 const spread = currentBotPct - currentSpyPct;
                 cap.textContent = spread >= 0
-                    ? 'BOT LEADS BY +' + spread.toFixed(2) + '%'
-                    : 'BOT TRAILS BY ' + spread.toFixed(2) + '%';
+                    ? 'BOT LEADS THE S&P 500 BY +' + spread.toFixed(2) + '%'
+                    : 'BOT TRAILS THE S&P 500 BY ' + spread.toFixed(2) + '%';
                 cap.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
                 cap.classList.remove('skeleton', 'skeleton-text');
             }
@@ -9161,7 +9161,7 @@ function updateDashboard(data, marketStatus) {
                 // C1: subject-named caption + throttled chart rebuild (race cards retired).
                 const capLive = document.getElementById('race-caption');
                 if (capLive && raceBotReturn != null) {
-                    capLive.textContent = spread >= 0 ? 'BOT LEADS BY +' + spread.toFixed(2) + '%' : 'BOT TRAILS BY ' + spread.toFixed(2) + '%';
+                    capLive.textContent = spread >= 0 ? 'BOT LEADS THE S&P 500 BY +' + spread.toFixed(2) + '%' : 'BOT TRAILS THE S&P 500 BY ' + spread.toFixed(2) + '%';
                     capLive.style.color = spread >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
                     capLive.classList.remove('skeleton', 'skeleton-text');
                 }
