@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261227-performance-chart-v35" content="20261227-performance-chart-v35">
-    <script>(function(){var v='20261229-table-live-returns-v189';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261229-no-etf-fallback-v190';var k='stonkbot_performance_v';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     (function() {
@@ -454,13 +454,14 @@
                 result.returns.BOT = result.fallback.bot.return_pct;
             }
 
-            // ETFs: live returns from market_indices.json, else completed close.
+            // ETFs: always use market_indices.json current return_pct. The chart
+            // and table are intended to show live/current values, so falling back
+            // to the completed close window would create the old 0.01-0.75%
+            // divergence the user keeps seeing.
             etfSyms.forEach(function(sym) {
                 var e = mi[sym];
                 if (e && typeof e.return_pct === 'number') {
                     result.returns[sym] = e.return_pct;
-                } else if (result.fallback && result.fallback.etfs && result.fallback.etfs[sym]) {
-                    result.returns[sym] = result.fallback.etfs[sym].return_pct;
                 }
             });
 
@@ -815,9 +816,12 @@
                 if (s === 'BOT') {
                     returns[s] = (lc.returns && lc.returns.BOT != null) ? lc.returns.BOT : null;
                 } else {
+                    // Always read ETF live returns from market_indices.json so the
+                    // Factor Benchmarks table matches the Performance chart. The
+                    // legacy fallback to etf_comparison.json is intentionally removed
+                    // now that all surfaces are required to show live results.
                     var e = mi[s];
-                    returns[s] = (e && typeof e.return_pct === 'number') ? e.return_pct
-                        : (lc.returns && lc.returns[s] != null) ? lc.returns[s] : null;
+                    returns[s] = (e && typeof e.return_pct === 'number') ? e.return_pct : null;
                 }
             });
             var worst = lc.worst || {};
