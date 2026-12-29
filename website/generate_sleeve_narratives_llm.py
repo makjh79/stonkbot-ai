@@ -30,8 +30,11 @@ HOLDINGS_JSON = DATA_DIR / "dm_paper" / "sleeve_holdings.json"
 STATE_JSON = DATA_DIR / "dm_paper" / "sleeve_state.json"
 KNOWLEDGE_JSON = BOT_DIR / "company_knowledge.json"
 
-WATCHLIST_OUT = WEB_DIR / "watchlist_narratives.json"
-POPUP_OUT = WEB_DIR / "popup_content.json"
+# Narrative JSON outputs are canonical in the repo-root website/ dir.
+# sync_market_analyzer.sh deploys them to /var/www/hedge-fund-website/.
+REPO_WEB_DIR = Path(os.environ.get("STONKBOT_REPO_WEB_DIR", str(BOT_DIR / "website")))
+WATCHLIST_OUT = REPO_WEB_DIR / "watchlist_narratives.json"
+POPUP_OUT = REPO_WEB_DIR / "popup_content.json"
 
 MODEL = os.environ.get("STONKBOT_LLM_MODEL", "deepseek-ai/DeepSeek-V4-Flash")
 LLM_BASE = os.environ.get("STONKBOT_LLM_BASE", "")  # empty => provider chain below
@@ -762,17 +765,30 @@ def main() -> int:
     }
     # Watchlist packs stay in their original context even when a symbol (for
     # example REGN) is also held. This preserves all watchlist deterministic
-    # fields and validation behavior.
+    # fields and validation behavior. Use the CURRENT watchlist as the source
+    # of truth so new symbols get narratives and dropped symbols get pruned.
+    current_wl_syms = set(wl_items.keys())
     watchlist_packs = {
         sym: build_fact_pack(
             sym, wl_items.get(sym), hold_items.get(sym), state, knowledge,
             watch_map.get(sym), list(wl_items.values()), portfolio_data,
         )
-        for sym in watch_map
+        for sym in current_wl_syms
     }
 
     h_syms = [s for s in sorted(live_holding_symbols) if s in holding_packs]
-    w_syms = [s for s in watch_map.keys() if s in watchlist_packs]
+    # Iterate over the current watchlist, not the stale narrative map.
+    # Seed missing symbols with the deterministic fallback so the LLM pass has
+    # a base narrative to polish.
+    for sym in sorted(set(watchlist_packs) - set(watch_map)):
+        watch_map[sym] = build_holdings_narrative(
+            sym, knowledge, wl_items.get(sym), portfolio_data, None, watch_map, state,
+        )
+    # Prune symbols that are no longer in the watchlist.
+    for sym in list(watch_map.keys()):
+        if sym not in watchlist_packs:
+            del watch_map[sym]
+    w_syms = [s for s in sorted(watchlist_packs.keys())]
 
     def _atomic_write(path: Path, payload: dict):
         payload["timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
