@@ -262,6 +262,24 @@ HISTORY_STATE = Path('/var/www/hedge-fund-website/index_history.json')
 HISTORY_TTL_SEC = 60 * 30   # refresh every 30 min during extended hours
 
 
+def _needs_index_history_rewrite() -> bool:
+    """Return True if file is missing, stale, or contains dividend-adjusted SPY closes."""
+    if not HISTORY_STATE.exists():
+        return True
+    age = time.time() - HISTORY_STATE.stat().st_mtime
+    if age >= HISTORY_TTL_SEC:
+        return True
+    try:
+        data = json.loads(HISTORY_STATE.read_text(encoding='utf-8'))
+        spy = {p['d']: p['c'] for p in data.get('series', {}).get('SPY', [])}
+        for d, c in SPY_UNADJUSTED.items():
+            if abs(spy.get(d, 0) - c) >= 0.01:
+                return True
+    except Exception:
+        return True
+    return False
+
+
 def maybe_write_index_history():
     """Daily closes since the last market close before the Dec 6 reset.
 
@@ -269,10 +287,8 @@ def maybe_write_index_history():
     chart plots REAL index history on the same window as the bot line
     (replaces the old straight-line ramp to a single endpoint)."""
     try:
-        if HISTORY_STATE.exists():
-            age = time.time() - HISTORY_STATE.stat().st_mtime
-            if age < HISTORY_TTL_SEC:
-                return
+        if not _needs_index_history_rewrite():
+            return
         hub = _get_hub()
         # S&P 500 line must use unadjusted closes to align with the fixed
         # Dec 4 baseline (728.08) shown on the chart. Other indices/ETFs use
@@ -301,8 +317,8 @@ def maybe_write_index_history():
             '2026-12-17': 719.14,
         }
 
-        # Prefer true raw SPY closes from the dedicated raw fetch; only fall
-        # back to the override map if raw data is missing for a date.
+        # Prefer true raw SPY closes from the dedicated raw fetch, then fall
+        # back to the verified unadjusted override map.
         spy_raw_map = {}
         sd = spy_bars.get('SPY', {})
         for t, c in zip(sd.get('timestamps', []), sd.get('closes', [])):
@@ -316,11 +332,15 @@ def maybe_write_index_history():
                    for t, c in zip(ts, closes)
                    if str(t)[:10] >= RESET_PRICE_DATE and c]
             if sym == 'SPY':
-                # Always use verified unadjusted closes for the dividend-adjusted
-                # Dec 7-17 window. The raw API call guards against future
-                # dividend adjustments; this map guards against the current feed
-                # returning adjusted values for that window.
-                pts = [{**p, 'c': SPY_UNADJUSTED.get(p['d'], spy_raw_map.get(p['d'], p['c']))} for p in pts]
+                # Unadjusted closes only. Any Dec 7-17 point that differs from
+                # the verified unadjusted close is overwritten. Points outside
+                # that window use the raw API value when available.
+                def _spy_close(p):
+                    d = p['d']
+                    if d in SPY_UNADJUSTED:
+                        return SPY_UNADJUSTED[d]
+                    return spy_raw_map.get(d, p['c'])
+                pts = [{**p, 'c': _spy_close(p)} for p in pts]
             if pts:
                 series[sym] = pts
         if not series:

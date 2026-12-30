@@ -1,14 +1,25 @@
 {
   "entries": [
     {
+      "date": "2026-12-29",
+      "generated_at": "2026-12-30T01:32:19.882932+00:00",
+      "era": "sleeve-v2",
+      "body": "We sold MU today because it stopped meeting our criteria, exiting the position at a 4.9% loss. The strategy is leaning defensive, so the stock sleeve is 37% of the book, with 28% in short-term Treasuries and 35% cash. At Wed Dec 30, we will check if VLO moves into the buy zone at rank 8 or if AMD falls further.",
+      "stats": {
+        "trades": 1,
+        "pv": 103447,
+        "cash_pct": 34.9
+      }
+    },
+    {
       "date": "2026-12-28",
-      "generated_at": "2026-12-28T17:52:58.148839+00:00",
+      "generated_at": "2026-12-29T16:47:32.141448+00:00",
       "era": "sleeve-v2",
       "body": "We added to nine existing stocks today \u2014 DD, OKTA, FTNT, PANW, DELL, BE, MRNA, MU, and AMCR \u2014 and added to SHY, the short-term Treasury holding. DD, OKTA, FTNT, PANW, DELL, MRNA, MU, and AMCR ranked inside the top 8 of the momentum screen. BE ranked #9. The strategy is leaning cautious, so we kept the stock sleeve small at 42% of the book, with 28% in short-term Treasuries and 30% cash. At the next session on Tue Dec 29, we will reevaluate based on the latest rankings.",
       "stats": {
         "trades": 10,
-        "pv": 102475,
-        "cash_pct": 30.0
+        "pv": 103635,
+        "cash_pct": 29.7
       }
     },
     {

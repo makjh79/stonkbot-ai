@@ -1973,8 +1973,13 @@ def build_holdings_sleeve_fields(symbol: str, state: dict, quotes: dict, portfol
         "display_tier": "BUILDING",
     }
 
-def build_watchlist_sleeve_fields(symbol: str, data: dict) -> dict:
-    """Compute frontend fields from sleeve watchlist entry."""
+def build_watchlist_sleeve_fields(symbol: str, data: dict, rebalance_signal: dict | None = None, sleeve_state: dict | None = None) -> dict:
+    """Compute frontend fields from sleeve watchlist entry.
+
+    Honors the engine's real hold/watch status and the rebalance signal so a
+    top-10 name that was just sold (e.g. MU) is not misleadingly tagged as
+    "In current momentum sleeve."
+    """
     score = data.get("score") or 0.0
     price = data.get("price") or 0.0
     readiness = min(100.0, max(0.0, score * 100.0))
@@ -2013,26 +2018,46 @@ def build_watchlist_sleeve_fields(symbol: str, data: dict) -> dict:
         "vwap_score": conf.get("vwap_score", 60.0),
     }
     # Rank-aware tier/status for the momentum sleeve watchlist.
+    # Start from the engine's own status so we don't mislabel a top-10 name
+    # that was just sold as "In current momentum sleeve."
+    engine_status = (data.get("buy_status") or "").lower()
     rank = data.get("rank") or 0
     dist = data.get("dist_to_top10")
-    if rank and rank <= 10:
+    incoming = set((rebalance_signal or {}).get("incoming") or [])
+    held_symbols = set((sleeve_state or {}).get("holdings", {}).keys())
+
+    is_held = symbol in held_symbols
+    is_queued = symbol in incoming and not is_held
+
+    if is_held:
+        tier = "NOW"
+        signal_tier = "STRONG_NOW"
+        display_tier = "STRONG_NOW"
+        buy_status = "hold"
+        buy_reason = "Currently held in the momentum sleeve."
+    elif is_queued:
         tier = "NOW"
         signal_tier = "STRONG_NOW"
         display_tier = "STRONG_NOW"
         buy_status = "queued"
-        buy_reason = "In current momentum sleeve."
-    elif dist is not None and dist <= 0.05:
+        buy_reason = "Scheduled to enter the momentum sleeve at the next rebalance."
+    elif engine_status == "watch":
         tier = "WATCH"
         signal_tier = "WATCH"
         display_tier = "WATCH"
         buy_status = "close"
-        buy_reason = f"Needs +{dist * 100:.2f}% momentum to enter top 8."
+        buy_reason = (f"Rank #{rank} — within reach of the sleeve but not currently held."
+                      if rank else "Within reach of the sleeve but not currently held.")
     else:
         tier = "MONITOR"
         signal_tier = "MONITOR"
         display_tier = "MONITOR"
         buy_status = "not_ready"
         buy_reason = "Outside current momentum sleeve."
+
+    # Fine-tune the near-miss message when we have distance-to-top-10.
+    if dist is not None and dist <= 0.05 and not is_held and not is_queued:
+        buy_reason = f"Needs +{abs(dist) * 100:.2f}% momentum to enter the top 8." if dist > 0 else f"Rank #{rank} — just outside the current top 8."
 
     return {
         "fmp": _fmp_fundamentals_snapshot(symbol),
@@ -2200,7 +2225,7 @@ def main() -> None:
             sym, watchlist_lookup.get(sym, {}), knowledge, headlines.get(sym), sleeve_state,
             sleeve_watchlist.get("watchlist", []), trades_by_symbol, rebalance_signal,
         )
-        watchlist_narratives[sym].update(build_watchlist_sleeve_fields(sym, watchlist_lookup.get(sym, {})))
+        watchlist_narratives[sym].update(build_watchlist_sleeve_fields(sym, watchlist_lookup.get(sym, {}), rebalance_signal, sleeve_state))
 
     # Determine which holdings are new entries or exits this month from the rebalance signal.
     incoming_set = set()

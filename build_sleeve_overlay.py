@@ -34,6 +34,13 @@ def load_json(path: Path) -> dict:
 
 def build_overlay(watchlist: dict) -> dict:
     overlay: dict[str, dict] = {}
+    # If the session is after the US regular close, use the last completed
+    # close (from history files) as the "today" reference so the popup says
+    # the same thing as the holdings-performance Session column. During the
+    # trading day we keep the live snapshot so the site feels current.
+    now_utc = datetime.now(timezone.utc)
+    use_completed_close = _is_after_us_regular_close(now_utc)
+
     for item in watchlist.get("watchlist", []):
         if not isinstance(item, dict):
             continue
@@ -49,6 +56,16 @@ def build_overlay(watchlist: dict) -> dict:
         price = indicators.get("price") or item.get("price") or 0
         prev_close = item.get("prev_close") or 0
         today_pct = None
+        session_label = item.get("session_label")
+
+        if use_completed_close:
+            hist = _load_completed_history(sym)
+            if hist and len(hist) >= 2:
+                latest, prior = hist[-1], hist[-2]
+                price = latest["close"]
+                prev_close = prior["close"]
+                session_label = latest["date"]
+
         if price and prev_close:
             today_pct = round((price - prev_close) / prev_close * 100, 2)
         elif item.get("change_pct") is not None:
@@ -58,7 +75,7 @@ def build_overlay(watchlist: dict) -> dict:
             "prev_rank": item.get("prev_rank"),
             "today_pct": today_pct,
             "price": price,
-            "session_label": item.get("session_label"),
+            "session_label": session_label,
             "momentum_score": item.get("momentum_score") or indicators.get("momentum_score"),
             "confirmation_count": item.get("confirmation_count"),
             "readiness_score": item.get("readiness_score"),
@@ -66,6 +83,48 @@ def build_overlay(watchlist: dict) -> dict:
             "live_updated_at": item.get("live_updated_at") or datetime.now(timezone.utc).isoformat(),
         }
     return overlay
+
+
+def _is_after_us_regular_close(now_utc: datetime) -> bool:
+    """Return True if US Eastern time is after 16:00 on a trading day or on a weekend/holiday."""
+    try:
+        import pytz
+        et = now_utc.astimezone(pytz.timezone("America/New_York"))
+    except Exception:
+        # Fallback: UTC-5 (EST) approximation
+        from datetime import timedelta
+        et = (now_utc - timedelta(hours=5)).astimezone(now_utc.tzinfo)
+        et = et.replace(tzinfo=None)
+        hour = et.hour + et.minute / 60.0
+        return hour >= 16 or et.weekday() >= 5
+    hour = et.hour + et.minute / 60.0
+    return hour >= 16 or et.weekday() >= 5
+
+
+def _load_completed_history(symbol: str) -> list[dict]:
+    """Read the last two daily closes from the web-root history file."""
+    try:
+        p = Path("/var/www/hedge-fund-website/history") / f"{symbol}.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        h = data.get("history", [])
+        if len(h) < 2:
+            return []
+        # Make sure the latest bar is from a completed session: if it was
+        # written before 16:00 ET, ignore it and use the prior day.
+        latest = h[-1]
+        mtime = p.stat().st_mtime
+        from datetime import datetime
+        write_et = datetime.fromtimestamp(mtime, tz=timezone.utc).astimezone()
+        try:
+            import pytz
+            write_et = datetime.fromtimestamp(mtime, tz=pytz.utc).astimezone(pytz.timezone("America/New_York"))
+        except Exception:
+            pass
+        if write_et.hour + write_et.minute / 60.0 < 16:
+            return h[:-1]
+        return h
+    except Exception:
+        return []
 
 
 def mirror_to_web(src: Path, dst: Path) -> None:
