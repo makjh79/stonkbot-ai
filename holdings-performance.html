@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
 <meta name="cache-buster-20261228-holdings-v4" content="20261228-holdings-v4">
-<script>(function(){var v='20261229-holdings-current-v5';var k='stonkbot_holdings_v5';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<script>(function(){var v='20261230-return-colors-v6';var k='stonkbot_holdings_v5';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
 <title>StonkBOT.AI | Holdings Performance</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -413,7 +413,8 @@ grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Since entr
 // Card 3: Best stock
 if(bestStock){
 const hs=getHeldSince(bestStock.symbol);
-grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value green">${bestStock.symbol} ${fmtPct((bestStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(bestStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+const bestColor=(bestStock.unrealized_plpc||0)>=0?'green':'red';
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value ${bestColor}">${bestStock.symbol} ${fmtPct((bestStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(bestStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
 }else{
 grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
 }
@@ -421,7 +422,8 @@ grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Best stock
 // Card 4: Worst stock
 if(worstStock){
 const hs=getHeldSince(worstStock.symbol);
-grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value red">${worstStock.symbol} ${fmtPct((worstStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(worstStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
+const worstColor=(worstStock.unrealized_plpc||0)>=0?'green':'red';
+grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value ${worstColor}">${worstStock.symbol} ${fmtPct((worstStock.unrealized_plpc||0)*100)}</div><div class="summary-sub">${fmt$(worstStock.unrealized_pl||0)} &middot; held since ${hs?etDateStr(hs):'--'}</div></div>`;
 }else{
 grid.innerHTML+=`<div class="summary-card"><div class="summary-label">Worst stock</div><div class="summary-value muted">--</div><div class="summary-sub">No positions</div></div>`;
 }
@@ -446,13 +448,15 @@ const wlPair=document.getElementById('wlPair');
 if(best){
 const hs=getHeldSince(best.symbol);
 const rank=getRank(best.symbol);
-wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol">${best.symbol}</div><div class="wl-pct green">${fmtPct((best.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(best.symbol)} &middot; ${fmt$(best.unrealized_pl||0)} &middot; ${((best.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+const bestColor=(best.unrealized_plpc||0)>=0?'green':'red';
+wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol">${best.symbol}</div><div class="wl-pct ${bestColor}">${fmtPct((best.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(best.symbol)} &middot; ${fmt$(best.unrealized_pl||0)} &middot; ${((best.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
 } else {wlPair.children[0].innerHTML=`<div class="wl-label">Top winner</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">No stock positions</div>`;}
 
 if(worst&&worst.symbol!==best.symbol){
 const hs=getHeldSince(worst.symbol);
 const rank=getRank(worst.symbol);
-wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol">${worst.symbol}</div><div class="wl-pct red">${fmtPct((worst.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(worst.symbol)} &middot; ${fmt$(worst.unrealized_pl||0)} &middot; ${((worst.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
+const worstColor=(worst.unrealized_plpc||0)>=0?'green':'red';
+wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol">${worst.symbol}</div><div class="wl-pct ${worstColor}">${fmtPct((worst.unrealized_plpc||0)*100)}</div><div class="wl-detail">${getShortName(worst.symbol)} &middot; ${fmt$(worst.unrealized_pl||0)} &middot; ${((worst.market_value||0)/pv*100).toFixed(1)}% of the account${rank!=null?' &middot; rank '+rank:''} &middot; held since ${hs?etDateStr(hs):'--'}</div>`;
 } else if(sortedStocks.length===1){wlPair.children[1].innerHTML=`<div class="wl-label">Biggest loser</div><div class="wl-symbol muted">--</div><div class="wl-pct muted">--</div><div class="wl-detail">Only one stock position</div>`;}
 
 // Diverging bars
