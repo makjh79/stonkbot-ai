@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T14:01:31.029927+00:00",
+  "timestamp": "2026-12-30T15:01:19.100288+00:00",
   "fgi": 65.15,
   "regime": "Trim",
   "regime_label": "Trim",
@@ -13,9 +13,9 @@
   "signal_strength": "high",
   "trend_regime": "neutral",
   "narrative": "Fear & Greed reads Greed (65). Bot regime: Trim. Signal: Sell (sell).",
-  "market_brief": "The Fear & Greed Index registers at 65.15, placing it squarely in Greed territory, a reading that often accompanies late-cycle enthusiasm but warrants a measured assessment beneath the surface. The primary trend composite score of 44.93 falls into the Caution band, revealing a market where the major indices are trading near their moving averages without clear directional conviction, while the internal breadth score of 63.46 sits in Neutral territory, indicating that participation remains uneven beneath the headline advance. This tension between a cautious trend structure and a still-favorable sentiment backdrop creates the central puzzle for disciplined investors today.\n\nDigging deeper, the contradictions sharpen. Options sentiment scores a robust 85.97, earning a Favorable label, suggesting that call activity and positioning remain aggressively tilted toward upside speculation. Yet the Volatility & Credit composite at 72.8 also lands in Favorable territory, with the VIX at 15.59 and high-yield spreads compressing, which typically signals complacency rather than conviction. The fundamentals score of 70.62, likewise Favorable, provides a bedrock of corporate health, but the breadth data tells a more nuanced story: the McClellan oscillator sits at negative 85, and decliners outnumber advancers 292 to 207 on the custom 503-name universe, a divergence that often precedes a corrective phase when combined with elevated sentiment.\n\nWhat bears watching in the sessions ahead is whether the narrowing internal participation resolves through a broadening of gains or a repricing of risk. The upcoming macro calendar features FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to test the market's current equilibrium. A disciplined investor should monitor whether the Primary Trend score can reclaim Neutral territory or if the Greed reading in sentiment begins to fade into caution, as the most durable rallies are built on broad foundations, not speculative fervor alone.",
+  "market_brief": "The Fear & Greed Index registers at exactly 65.15, placing it in Greed territory \u2014 a level that historically warrants attention rather than complacency. This reading captures a market caught between competing impulses: the Primary Trend composite score of 44.93 falls into the Caution band, signaling that the broader directional momentum lacks conviction, while the Options Sentiment score of 85.97 sits firmly in Favorable territory, reflecting persistent call-side enthusiasm among derivatives traders. The tension is palpable: price structure hesitates, yet speculative appetite remains robust.\n\nDigging deeper, the Internal Breadth score of 63.46 lands in Neutral territory, with only 59% of our 503-name universe trading above their 50-day moving averages and a McClellan oscillator reading of negative 85 \u2014 a subtle but real divergence from the headline index levels. Meanwhile, the Volatility & Credit composite of 72.8 and the Fundamentals score of 70.62 both reside in the Favorable band, supported by a VIX near 15.5 and high-yield spreads at 351 basis points, alongside strong earnings revision momentum. The contradiction is instructive: the market's foundation in credit and earnings appears sound, yet the breadth of participation and trend integrity are fraying at the edges.\n\nWhat a disciplined investor should watch next is whether the narrowing leadership evident in the equal-weight spread \u2014 which underperformed the cap-weighted SPY by 55 basis points \u2014 begins to infect the credit and volatility signals. The upcoming calendar includes FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to resolve this tension. A market that is greedy but trend-cautious demands vigilance, not conviction.",
   "market_brief_llm": true,
-  "brief": "The Fear & Greed Index registers at 65.15, placing it squarely in Greed territory, a reading that often accompanies late-cycle enthusiasm but warrants a measured assessment beneath the surface. The primary trend composite score of 44.93 falls into the Caution band, revealing a market where the major indices are trading near their moving averages without clear directional conviction, while the internal breadth score of 63.46 sits in Neutral territory, indicating that participation remains uneven beneath the headline advance. This tension between a cautious trend structure and a still-favorable sentiment backdrop creates the central puzzle for disciplined investors today.\n\nDigging deeper, the contradictions sharpen. Options sentiment scores a robust 85.97, earning a Favorable label, suggesting that call activity and positioning remain aggressively tilted toward upside speculation. Yet the Volatility & Credit composite at 72.8 also lands in Favorable territory, with the VIX at 15.59 and high-yield spreads compressing, which typically signals complacency rather than conviction. The fundamentals score of 70.62, likewise Favorable, provides a bedrock of corporate health, but the breadth data tells a more nuanced story: the McClellan oscillator sits at negative 85, and decliners outnumber advancers 292 to 207 on the custom 503-name universe, a divergence that often precedes a corrective phase when combined with elevated sentiment.\n\nWhat bears watching in the sessions ahead is whether the narrowing internal participation resolves through a broadening of gains or a repricing of risk. The upcoming macro calendar features FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to test the market's current equilibrium. A disciplined investor should monitor whether the Primary Trend score can reclaim Neutral territory or if the Greed reading in sentiment begins to fade into caution, as the most durable rallies are built on broad foundations, not speculative fervor alone.",
+  "brief": "The Fear & Greed Index registers at exactly 65.15, placing it in Greed territory \u2014 a level that historically warrants attention rather than complacency. This reading captures a market caught between competing impulses: the Primary Trend composite score of 44.93 falls into the Caution band, signaling that the broader directional momentum lacks conviction, while the Options Sentiment score of 85.97 sits firmly in Favorable territory, reflecting persistent call-side enthusiasm among derivatives traders. The tension is palpable: price structure hesitates, yet speculative appetite remains robust.\n\nDigging deeper, the Internal Breadth score of 63.46 lands in Neutral territory, with only 59% of our 503-name universe trading above their 50-day moving averages and a McClellan oscillator reading of negative 85 \u2014 a subtle but real divergence from the headline index levels. Meanwhile, the Volatility & Credit composite of 72.8 and the Fundamentals score of 70.62 both reside in the Favorable band, supported by a VIX near 15.5 and high-yield spreads at 351 basis points, alongside strong earnings revision momentum. The contradiction is instructive: the market's foundation in credit and earnings appears sound, yet the breadth of participation and trend integrity are fraying at the edges.\n\nWhat a disciplined investor should watch next is whether the narrowing leadership evident in the equal-weight spread \u2014 which underperformed the cap-weighted SPY by 55 basis points \u2014 begins to infect the credit and volatility signals. The upcoming calendar includes FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to resolve this tension. A market that is greedy but trend-cautious demands vigilance, not conviction.",
   "lenses": {
     "trend_stress": {
       "score": 73.32,
@@ -30,7 +30,7 @@
       "summary": "Price participation, equal-weight vs cap-weight spread, and corporate-health breadth."
     },
     "credit_rates": {
-      "score": 62.67,
+      "score": 62.77,
       "label": "Optimistic",
       "name": "Credit & Rates",
       "summary": "Corporate credit spreads, Treasury yield curve, and balance-sheet stress."
@@ -136,7 +136,7 @@
       }
     },
     "volatility": {
-      "vix_value": 15.59,
+      "vix_value": 15.46,
       "vix_source": "cboe_live",
       "vixy_price": 17.1,
       "spy_realized_annual_pct": 20.0,
@@ -144,12 +144,12 @@
       "freshness": "intraday"
     },
     "credit": {
-      "score": 75.25,
-      "spread_bp": 352.0,
-      "date": "2026-12-28",
+      "score": 75.44,
+      "spread_bp": 351.0,
+      "date": "2026-12-29",
       "source": "fred_hy_oas",
       "freshness": "EOD T+1",
-      "history_days": 16,
+      "history_days": 17,
       "score_method": "oas_normalized"
     },
     "market_stress": {
@@ -159,29 +159,29 @@
       "vix_stress_score": 80.0
     },
     "options_fear": {
-      "ratio": 0.6623,
-      "put_volume": 1075424,
-      "call_volume": 1675635,
+      "ratio": 0.6926,
+      "put_volume": 516013,
+      "call_volume": 650180,
       "symbols": {
         "SPY": {
-          "put_volume": 631856,
-          "call_volume": 1090861,
-          "ratio": 0.5792
+          "put_volume": 255661,
+          "call_volume": 362009,
+          "ratio": 0.7062
         },
         "QQQ": {
-          "put_volume": 311861,
-          "call_volume": 518234,
-          "ratio": 0.6018
+          "put_volume": 188889,
+          "call_volume": 252288,
+          "ratio": 0.7487
         },
         "IWM": {
-          "put_volume": 131707,
-          "call_volume": 66540,
-          "ratio": 1.9794
+          "put_volume": 71463,
+          "call_volume": 35883,
+          "ratio": 1.9916
         }
       },
       "score": 85.0,
       "source": "alpaca_broad_equity_options_5d_sma",
-      "raw_ratio": 0.6418,
+      "raw_ratio": 0.7936,
       "smoothed_days": 5
     },
     "safe_haven": {
@@ -194,9 +194,9 @@
       "freshness": "EOD T+1"
     },
     "vix_term": {
-      "vix": 15.43,
-      "vxv": 18.25,
-      "spread_pct": -15.45,
+      "vix": 15.55,
+      "vxv": 18.45,
+      "spread_pct": -15.72,
       "score": 80,
       "source": "fred_vix_vxv"
     },
@@ -207,14 +207,14 @@
       "score": 100
     },
     "bot_positioning": {
-      "equity": 103974.92,
-      "cash": 36108.99,
-      "cash_pct": 34.73,
+      "equity": 104564.47,
+      "cash": 36365.07,
+      "cash_pct": 34.78,
       "position_count": 9,
-      "score": 65.27,
+      "score": 65.22,
       "mode": "paper",
       "source": "alpaca",
-      "last_rebalance_at": "2026-12-29T18:35:07Z"
+      "last_rebalance_at": "2026-12-30T14:35:02Z"
     },
     "sector_trend_score": 56.63,
     "primary_trend": {
@@ -272,16 +272,16 @@
       "universe_size": 503
     },
     "vol_credit": {
-      "vix_value": 15.59,
+      "vix_value": 15.46,
       "vix_source": "cboe_live",
       "spy_realized_annual_pct": 20.0,
-      "vix_term_ratio": 0.8455,
+      "vix_term_ratio": 0.8428,
       "vix_term_source": "fred_vix_vxv",
       "vix_term_score": 75.0,
       "volatility_score": 78.0,
       "credit": {
-        "spread_bp": 352.0,
-        "date": "2026-12-28",
+        "spread_bp": 351.0,
+        "date": "2026-12-29",
         "source": "fred_hy_oas",
         "score": 65.0
       },

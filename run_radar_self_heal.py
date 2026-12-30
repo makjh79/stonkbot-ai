@@ -702,6 +702,10 @@ def main() -> int:
             report["checks"]["narrative_guard"] = run_guard(
                 "narrative_guard", [sys.executable, "narrative_guard.py"], timeout=120
             )
+            # Narrative pipeline affects site_coherence (thinking_stream entries)
+            report["checks"]["site_coherence"] = run_guard(
+                "site_coherence", [sys.executable, "site_coherence_check.py"], timeout=120
+            )
         if heal_company_names(report, state):
             did_heal = True
             report["checks"]["site_coherence"] = run_guard(

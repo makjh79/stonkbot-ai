@@ -1,88 +1,88 @@
 {
-  "timestamp": "2026-12-30T22:25:39.850053",
+  "timestamp": "2026-12-30T23:02:30.725403",
   "indices": {
     "S&P 500": {
       "symbol": "SPY",
-      "current_price": 736.83,
+      "current_price": 735.65,
       "start_price": 728.08,
-      "return_pct": 1.2,
-      "current_value": 101201.79,
-      "last_updated": "2026-12-30T22:25:40.283740",
+      "return_pct": 1.04,
+      "current_value": 101039.72,
+      "last_updated": "2026-12-30T23:02:31.151534",
       "source": "Alpaca"
     },
     "Dow Jones": {
       "symbol": "DIA",
-      "current_price": 503.57,
+      "current_price": 502.55,
       "start_price": 507.56,
-      "return_pct": -0.79,
-      "current_value": 99213.89,
-      "last_updated": "2026-12-30T22:25:40.499616",
+      "return_pct": -0.99,
+      "current_value": 99012.92,
+      "last_updated": "2026-12-30T23:02:31.383336",
       "source": "Alpaca"
     },
     "NASDAQ": {
       "symbol": "QQQ",
-      "current_price": 677.43,
+      "current_price": 676.47,
       "start_price": 654.41,
-      "return_pct": 3.52,
-      "current_value": 103517.49,
-      "last_updated": "2026-12-30T22:25:40.713912",
+      "return_pct": 3.37,
+      "current_value": 103370.98,
+      "last_updated": "2026-12-30T23:02:31.632585",
       "source": "Alpaca"
     },
     "MTUM": {
       "symbol": "MTUM",
-      "current_price": 67.67,
+      "current_price": 67.9,
       "start_price": 65.3,
-      "return_pct": 3.63,
-      "current_value": 103629.4,
-      "last_updated": "2026-12-30T22:25:40.920040",
+      "return_pct": 3.98,
+      "current_value": 103981.62,
+      "last_updated": "2026-12-30T23:02:31.855566",
       "source": "Alpaca"
     },
     "SPMO": {
       "symbol": "SPMO",
-      "current_price": 128.54,
+      "current_price": 128.33,
       "start_price": 125.36,
-      "return_pct": 2.54,
-      "current_value": 102536.69,
-      "last_updated": "2026-12-30T22:25:41.138981",
+      "return_pct": 2.37,
+      "current_value": 102369.18,
+      "last_updated": "2026-12-30T23:02:32.092478",
       "source": "Alpaca"
     },
     "PDP": {
       "symbol": "PDP",
-      "current_price": 131.39,
+      "current_price": 132.12,
       "start_price": 128.3567,
-      "return_pct": 2.36,
-      "current_value": 102363.18,
-      "last_updated": "2026-12-30T22:25:41.353892",
+      "return_pct": 2.93,
+      "current_value": 102931.91,
+      "last_updated": "2026-12-30T23:02:32.310306",
       "source": "Alpaca"
     }
   },
   "regime": {
-    "VIXY": {
-      "price": 17.12,
-      "prev_close": 16.9,
-      "change_pct": 1.3017751479290085
-    },
-    "HYG": {
-      "price": 76.27,
-      "prev_close": 76.29,
-      "change_pct": -0.02621575566917057
-    },
     "LQD": {
-      "price": 102.67,
-      "prev_close": 102.92,
-      "change_pct": -0.24290711232024872
+      "price": 102.85,
+      "prev_close": 102.78,
+      "change_pct": 0.06810663553219808
     },
     "TLT": {
-      "price": 79.15,
-      "prev_close": 79.67,
-      "change_pct": -0.6526923559683645
+      "price": 79.33,
+      "prev_close": 79.45,
+      "change_pct": -0.1510383889238572
     },
     "SHY": {
-      "price": 81.14,
-      "prev_close": 81.12,
-      "change_pct": 0.024654832347135135
+      "price": 81.15,
+      "prev_close": 81.11,
+      "change_pct": 0.04931574405129608
     },
-    "yield_curve_ratio": 1.0251,
-    "credit_spread_ratio": 1.3461
+    "VIXY": {
+      "price": 16.96,
+      "prev_close": 17.1,
+      "change_pct": -0.8187134502924008
+    },
+    "HYG": {
+      "price": 76.26,
+      "prev_close": 76.28,
+      "change_pct": -0.02621919244886736
+    },
+    "yield_curve_ratio": 1.0229,
+    "credit_spread_ratio": 1.3487
   }
 }

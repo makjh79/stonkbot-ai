@@ -1,12 +1,19 @@
 {
-  "timestamp": "2026-12-30T14:05:08.322311+00:00",
-  "generated_at": "2026-12-30T14:05:08.322311+00:00",
-  "generated_at_ts": 1798639508,
+  "timestamp": "2026-12-30T14:49:23.144103+00:00",
+  "generated_at": "2026-12-30T14:49:23.144103+00:00",
+  "generated_at_ts": 1798642163,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "decision-2026-12-30",
+      "ts": "2026-12-30T14:35:02.722328Z",
+      "et_date": "2026-12-30",
+      "type": "decision",
+      "text": "Here's what we did, and why: trimmed a small slice of MRNA (0.9911 shares for $256) to free up cash for new purchases. The book now stands at 9 names."
+    },
     {
       "id": "digest-2026-12-29",
       "ts": "2026-12-29T23:29:41.180980+00:00",
