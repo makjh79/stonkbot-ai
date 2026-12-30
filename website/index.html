@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-watchlist-text-match-v220';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-watchlist-sparkline-v221';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -5575,6 +5575,33 @@ async function loadPnlAttribution() {
             .wl-name { font-size: 0.65rem; }
             .wl-price-val { font-size: 0.78rem; }
             .wl-change { font-size: 0.72rem; }
+            /* Match Holdings card grid: sparkline on bottom left, metrics top-right */
+            .wl-card {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-rows: auto auto;
+                grid-template-areas:
+                    "main metrics"
+                    "spark metrics";
+                gap: 0.25rem 0.75rem;
+                align-items: start;
+            }
+            .wl-card-left { grid-area: main; min-width: 0; }
+            .wl-card-spark {
+                grid-area: spark;
+                width: 100%;
+                height: 24px;
+                flex: unset;
+                margin: 0;
+            }
+            .wl-card-right {
+                grid-area: metrics;
+                text-align: right;
+                align-self: start;
+                justify-content: flex-start;
+                flex: unset;
+                min-width: 0;
+            }
         }
 
         </style>
