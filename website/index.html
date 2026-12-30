@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-highlights-benchmark-v224';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-activity-dollar-v225';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -6159,11 +6159,18 @@ async function loadPnlAttribution() {
                     title = "The bot adjusted its book " + timeOfDay;
                 }
 
+                function fmtDollars(amount) {
+                    if (amount >= 1000) {
+                        return Math.round(amount / 1000) + 'K';
+                    }
+                    return Math.round(amount).toString();
+                }
+
                 // -- Build subtitle --
                 let subtitle = "Today's activity";
                 const parts = [];
-                if (sellTotal > 0) parts.push('~$' + Math.round(sellTotal / 1000) + 'K realized');
-                if (buyTotal > 0) parts.push('~$' + Math.round(buyTotal / 1000) + 'K deployed');
+                if (sellTotal > 0) parts.push('~$' + fmtDollars(sellTotal) + ' realized');
+                if (buyTotal > 0) parts.push('~$' + fmtDollars(buyTotal) + ' deployed');
                 if (parts.length) subtitle += ' · ' + parts.join(', ');
 
                 // -- Build body (prose) --
@@ -6193,13 +6200,13 @@ async function loadPnlAttribution() {
 
                 // Pure sells — narrate trims and exits separately so a partial
                 // reduction is never called an exit (Dec 24 MU/FTNT/PANW/MRNA bug).
-                function sellClause(symbols, verb) {
+                function sellClause(symbols, verb, hasPrior) {
                     if (!symbols.length) return '';
                     const top = symbols.slice(0, 3);
                     const tot = symbols.reduce(function(s, sym) { return s + bySymbol[sym].filter(function(t) { return t.action === 'SELL'; }).reduce(function(ss, tt) { return ss + (Number(tt.total_value) || 0); }, 0); }, 0);
-                    let line = 'The bot also ' + verb + ' ' + symbols.length + ' position' + (symbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
+                    let line = 'The bot ' + (hasPrior ? 'also ' : '') + verb + ' ' + symbols.length + ' position' + (symbols.length > 1 ? 's' : '') + ' ' + timeOfDay;
                     if (tot > 0) {
-                        line += ', freeing roughly $' + Math.round(tot / 1000) + 'K across ' + top.join(', ');
+                        line += ', freeing roughly $' + fmtDollars(tot) + ' across ' + top.join(', ');
                     } else {
                         line += ' including ' + top.join(', ');
                     }
@@ -6208,9 +6215,9 @@ async function loadPnlAttribution() {
                     }
                     return line + '.';
                 }
-                const trimClause = sellClause(trimSymbols, 'trimmed');
-                const exitClause = sellClause(exitSymbols, 'exited');
+                const trimClause = sellClause(trimSymbols, 'trimmed', body !== '');
                 if (trimClause) { if (body) body += ' '; body += trimClause; }
+                const exitClause = sellClause(exitSymbols, 'exited', body !== '');
                 if (exitClause) { if (body) body += ' '; body += exitClause; }
 
                 // Pure buys
@@ -6252,10 +6259,10 @@ async function loadPnlAttribution() {
                     ? ' Cash now sits at roughly ' + cashPct + '% of the book.'
                     : '';
                 const realTag = (sellTotal > 0 && body.indexOf('realized') === -1 && body.indexOf('$') === -1)
-                    ? ' Roughly $' + Math.round(sellTotal / 1000) + 'K realized.'
+                    ? ' Roughly $' + fmtDollars(sellTotal) + ' realized.'
                     : '';
                 const deployTag = (buyTotal > 0 && body.indexOf('deployed') === -1 && body.indexOf('$') === -1)
-                    ? ' Roughly $' + Math.round(buyTotal / 1000) + 'K deployed.'
+                    ? ' Roughly $' + fmtDollars(buyTotal) + ' deployed.'
                     : '';
                 body += realTag + deployTag + cashTag;
 
