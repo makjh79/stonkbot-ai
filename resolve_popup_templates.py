@@ -67,6 +67,23 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     text = re.sub(r"\{today_pct\}%?", pct_str, text)
     text = text.replace("{session_label}", str(session_label))
     text = text.replace("{price}", f"{price:.2f}" if price is not None else "—")
+
+    # Grammar post-processing (must run after all {today_pct} substitutions)
+    # 1. "saw a -2.63% decline" -> "saw a 2.63% decline"
+    text = re.sub(
+        r"([+-]?\d+\.?\d+)%\s+(decline)",
+        lambda m: f"{abs(float(m.group(1))):.2f}% {m.group(2)}",
+        text,
+        flags=re.IGNORECASE,
+    )
+    # 2. "The stock 4.99% in..." -> "The stock rose 4.99% in..."
+    #    "The stock -2.63% in..." -> "The stock fell 2.63% in..."
+    text = re.sub(
+        r"(The\s+stock\s+)([+-]?\d+\.?\d+%)",
+        lambda m: f"{m.group(1)}{'rose' if float(m.group(2).replace('%', '')) >= 0 else 'fell'} {abs(float(m.group(2).replace('%', ''))):.2f}%",
+        text,
+        flags=re.IGNORECASE,
+    )
     return text
 
 

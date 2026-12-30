@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-watchlist-tier-strip-v213';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-popup-grammar-v214';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -10832,12 +10832,33 @@ function updateDashboard(data, marketStatus) {
             const price = o.price != null ? o.price.toFixed(2) : '—';
             // Dedup guard: drop a stale hardcoded percent right after the placeholder
             // ("Today's {today_pct} gain of 1.23%" -> "Today's {today_pct} gain").
-            return text
+            let result = text
                 .replace(/\{today_pct\}(\s+(?:gain|decline|move|rise|drop|increase|decrease|slide|pullback))?\s+of\s+-?\d+\.?\d*%/gi, '{today_pct}$1')
                 .replace(/\{rank\}/g, rank)
                 .replace(/\{today_pct\}%?/g, todayPct)
                 .replace(/\{session_label\}/g, sessionLabel)
                 .replace(/\{price\}/g, price);
+
+            // Grammar post-processing:
+            // 1. "saw a -2.63% decline" -> "saw a 2.63% decline" (decline already implies negative)
+            result = result.replace(
+                /([+-]?\d+\.?\d+)%\s+(decline)/gi,
+                function(match, num, word) {
+                    return Math.abs(parseFloat(num)).toFixed(2) + '% ' + word;
+                }
+            );
+            // 2. "The stock 4.99% in..." -> "The stock rose 4.99% in..."
+            //    "The stock -2.63% in..." -> "The stock fell 2.63% in..."
+            result = result.replace(
+                /(The\s+stock\s+)([+-]?\d+\.?\d+%)/gi,
+                function(match, prefix, pct) {
+                    const val = parseFloat(pct);
+                    const verb = val >= 0 ? 'rose' : 'fell';
+                    const absVal = Math.abs(val).toFixed(2) + '%';
+                    return prefix + verb + ' ' + absVal;
+                }
+            );
+            return result;
         }
 
         async function refreshActivePopup() {
