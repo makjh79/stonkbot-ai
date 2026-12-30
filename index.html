@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-visual-batch6-v218';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-watchlist-shortnames-v219';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -7068,27 +7068,48 @@ function updateDashboard(data, marketStatus) {
 
         function shortenName(full) {
             if (!full || typeof full !== 'string') return full;
-            return full
-                .replace(/,\s*Inc\.?$/i, '')
-                .replace(/\s+Inc\.?$/i, '')
-                .replace(/\s+Corporation$/i, '')
-                .replace(/\s+Corp\.?$/i, '')
-                .replace(/\s+Limited$/i, '')
-                .replace(/\s+Ltd\.?$/i, '')
-                .replace(/\s+Company$/i, '')
-                .replace(/\s+Co\.?$/i, '')
-                .replace(/\s+Holdings?$/i, '')
-                .replace(/\s+Group$/i, '')
-                .replace(/\s+PLC$/i, '')
-                .replace(/\s+AG$/i, '')
-                .replace(/\s+NV$/i, '')
-                .replace(/\s+SA$/i, '')
-                .replace(/\s+LLC$/i, '')
-                .replace(/\s+Class\s+[A-Z]\s+Common\s+Stock$/i, '')
-                .replace(/\s+Common\s+Stock$/i, '')
-                .replace(/\s+Ordinary\s+Shares$/i, '')
-                .replace(/\s+Ordinary\s+Share$/i, '')
-                .trim();
+            const suffixes = [
+                /,\s*Inc\.\s+Common\s+Stock\s*$/i,
+                /,\s*Inc\.\s+Class\s+[A-Z]\s+Common\s+Stock\s*$/i,
+                /\s+Inc\.\s+Common\s+Stock\s*$/i,
+                /\s+Inc\.\s+Class\s+[A-Z]\s+Common\s+Stock\s*$/i,
+                /\s+Inc\.\s*$/i,
+                /,\s*Inc\.\s*$/i,
+                /\s+Corporation\s+Common\s+Stock\s*$/i,
+                /\s+Corporation\s*$/i,
+                /\s+Corp\.?\s+Common\s+Stock\s*$/i,
+                /\s+Corp\.?\s*$/i,
+                /\s+Company\s*$/i,
+                /\s+Co\.?\s*$/i,
+                /\s+Limited\s*$/i,
+                /\s+Ltd\.?\s*$/i,
+                /\s+Holdings?\s*$/i,
+                /\s+Group\s*$/i,
+                /\s+PLC\s*$/i,
+                /\s+AG\s*$/i,
+                /\s+NV\s*$/i,
+                /\s+SA\s*$/i,
+                /\s+LLC\s*$/i,
+                /\s+Class\s+[A-Z]\s+Common\s+Stock\s*$/i,
+                /\s+Common\s+Stock\s*$/i,
+                /\s+Ordinary\s+Shares?\s*$/i,
+                /\s*\(Ireland\)\s*$/i,
+                /\s*\(DE\)\s*$/i,
+            ];
+            let s = full;
+            let prev;
+            do {
+                prev = s;
+                for (const re of suffixes) {
+                    s = s.replace(re, '');
+                }
+                s = s.trim();
+            } while (s !== prev);
+            // Title-case if the whole remaining name is ALL CAPS (keep numbers)
+            if (s && s === s.toUpperCase()) {
+                s = s.replace(/\b([A-Z])([A-Z]*)/g, (_, first, rest) => first + rest.toLowerCase());
+            }
+            return s;
         }
 
         // Get GICS sector for each stock
@@ -13188,7 +13209,7 @@ function updateDashboard(data, marketStatus) {
                 }
                 card += '    <div class="wl-rank' + (top10 ? ' top10' : '') + '">#' + (stock.rank || '-') + rankDelta + '</div>';
                 card += '    <div class="wl-symbol">' + stock.symbol + '</div>';
-                card += '    <div class="wl-name">' + stock.company + '</div>';
+                card += '    <div class="wl-name">' + shortenName(stock.company) + '</div>';
                 card += '  </div>';
                 card += '  <div class="wl-card-spark" data-spark="' + (stock.symbol) + '">' + spark + '</div>';
                 card += '  <div class="wl-card-right" style="align-items:flex-end;">';
