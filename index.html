@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-watchlist-shortnames-v219';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-watchlist-text-match-v220';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -5569,6 +5569,12 @@ async function loadPnlAttribution() {
             .wl-price-val { font-size: 0.85rem; }
             .wl-change { font-size: 0.75rem; }
             .wl-sortbar button { padding: 5px 10px; font-size: var(--text-xs); }
+        }
+        @media (max-width: 480px) {
+            .wl-symbol { font-size: 0.85rem; }
+            .wl-name { font-size: 0.65rem; }
+            .wl-price-val { font-size: 0.78rem; }
+            .wl-change { font-size: 0.72rem; }
         }
 
         </style>
