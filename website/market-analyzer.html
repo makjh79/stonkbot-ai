@@ -658,10 +658,7 @@
 
         </section>
 
-        <div class="section-title fade">Daily Market Brief</div>
-        <section class="brief-card fade" id="brief-card">
-            <div class="brief-text" id="brief-text">Loading market brief...</div>
-        </section>
+        <p class="regime-summary" id="regime-summary" style="text-align:center;font-size:13px;color:var(--text-muted);margin:14px 0 6px;line-height:1.5;">Loading regime summary...</p>
 
         <div class="section-title fade">Macro Snapshot</div>
         <p class="section-subtitle fade">Cross-checks beneath the headline Fear &amp; Greed reading.</p>
@@ -677,6 +674,11 @@
         <p class="methodology-footnote" style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45;max-width:720px;margin-left:auto;margin-right:auto;">Market breadth, 52-week highs/lows, and McClellan readings are computed on StonkBOT's custom 503-name S&amp;P 500 universe and may differ from exchange or public-tracker counts.</p>
 
         <div class="macro-flags" id="macro-flags"></div>
+
+        <div class="section-title fade">Daily Market Brief</div>
+        <section class="brief-card fade" id="brief-card">
+            <div class="brief-text" id="brief-text">Loading market brief...</div>
+        </section>
 
         <div class="section-title fade">FGI Trend</div>
         <p class="section-subtitle fade">Fear &amp; Greed movement over the last sessions.</p>
@@ -1195,6 +1197,16 @@
             document.getElementById('fgi-feeling').style.color = fgiColor(fgi);
             document.getElementById('fgi-signal-text').textContent = fgiSignal;
             document.getElementById('fgi-signal-text').style.color = fgiColor(fgi);
+
+            // Plain regime summary sentence above Macro Snapshot
+            const summaryEl = document.getElementById('regime-summary');
+            if (summaryEl) {
+                const mood = fgiLabel !== '-' ? `in ${fgiLabel} territory` : 'mood unavailable';
+                const stance = regimeName !== '-' ? `The bot is ${regimeName.toLowerCase()}` : 'Bot stance unavailable';
+                const action = fgiSignal !== '-' ? ` — ${fgiSignal.toLowerCase()}` : '';
+                summaryEl.textContent = `The market is ${mood}. ${stance}${action}.`;
+                summaryEl.style.color = fgiColor(fgi);
+            }
 
             // Vitals - regime engine
             const comp = regime.components || br.components || {};
