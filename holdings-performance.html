@@ -594,7 +594,8 @@ document.getElementById('soldBars').innerHTML=soldHTML||'<div class="loading">No
 
 // Update the dynamic sold-section header text
 const latestSoldDate = fullySold.length ? fullySold.reduce((max, s) => {
-const ts = (tradesLog.trades||[]).find(t => t.symbol === s.symbol && t.action === 'SELL' && t.timestamp)?.timestamp;
+const sells = (tradesLog.trades||[]).filter(t => t.symbol === s.symbol && t.action === 'SELL' && t.timestamp);
+            const ts = sells.length ? sells[sells.length-1].timestamp : null;
 return ts && ts > max ? ts : max;
 }, '') : '';
 if(latestSoldDate){

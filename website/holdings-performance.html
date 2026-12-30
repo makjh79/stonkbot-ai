@@ -205,7 +205,7 @@ body{padding:0.7rem}
 <!-- Section 5: Every Holding -->
 <div class="section-card">
 <div class="section-eyebrow">Every holding</div>
-<div class="section-hint" id="everyHint">Since entry is versus average cost. Dec 24 session is that day&rsquo;s close versus the previous close. Rank is the bot&rsquo;s momentum rank. Select a row to open the holding detail already on the site.</div>
+<div class="section-hint" id="everyHint">Since entry is versus average cost. Session is the latest completed close versus the prior completed close. Rank is the bot&rsquo;s momentum rank. Select a row to open the holding detail already on the site.</div>
 <div class="table-wrap">
 <table class="hp-table" id="everyTable">
 <thead><tr><th>Holding</th><th>Held since</th><th>Avg entry</th><th>Price</th><th>Since entry</th><th>$ P/L</th><th id="sessionTh">Session</th><th>Weight</th><th>Rank</th></tr></thead>
@@ -218,7 +218,7 @@ body{padding:0.7rem}
 <!-- Section 6: Already Sold -->
 <div class="section-card">
 <div class="section-eyebrow">Already sold &middot; Realized profit and loss</div>
-<div class="section-hint" id="soldHint">Names the bot has fully sold, from Dec 7 to Dec 24. These figures are calculated from the public trade log. Realized total across all sells, including trims of names still held, is +$2,573.87.</div>
+<div class="section-hint" id="soldHint">Names the bot has fully sold, from Dec 7 through <span id="soldLatestDate">...</span>. These figures are calculated from the public trade log. Realized total across all sells, including trims of names still held, is <span id="soldTotalRealized">...</span>.</div>
 <div id="soldBars"></div>
 <div class="section-note" id="soldNote"></div>
 </div>
@@ -254,7 +254,11 @@ if(iso && typeof iso === 'string' && iso.match(/^\d{4}-\d{2}-\d{2}$/)){
 const [y,m,d]=iso.split('-');
 return new Date(y,parseInt(m)-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
+// Handle full ISO timestamps
+if(iso && typeof iso === 'string' && iso.includes('T')){
 return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
+}
+return iso;
 }
 
 async function fetchJSON(url){const r=await fetch(url+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return r.json();}
@@ -322,7 +326,9 @@ const h=(data&&data.history)||[];
 if(h.length<2)return null;
 const latest=h[h.length-1],prev=h[h.length-2];
 if(!latest||!prev||!latest.close||!prev.close)return null;
-return ((latest.close/prev.close)-1)*100;
+const pct=((latest.close/prev.close)-1)*100;
+// Cap at 2 decimals to avoid micro-jitter from pre-close bars
+return Math.round(pct*100)/100;
 }
 
 function getRank(sym){
@@ -536,6 +542,9 @@ if(h&&h.length){const d=h[h.length-1].date;if(d&&(!sessionDate||d>sessionDate))s
 }
 const sessionLabel=sessionDate?fmtDate(sessionDate):'Latest';
 document.getElementById('sessionTh').textContent=sessionLabel+' session';
+if(sessionDate){
+document.getElementById('everyHint').textContent = 'Since entry is versus average cost. '+sessionLabel+' session is that day\u2019s close versus the previous close. Rank is the bot\u2019s momentum rank. Select a row to open the holding detail already on the site.';
+}
 
 // Desktop table
 const everySorted=[...stocks].sort((a,b)=>(b.unrealized_plpc||0)-(a.unrealized_plpc||0));
@@ -582,6 +591,16 @@ const isPos=s.pl>=0;
 soldHTML+=`<div class="real-row"><div class="real-name">${s.symbol}</div><div class="real-track"><div class="real-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="real-val ${isPos?'green':'red'}">${fmt$(s.pl)}</div></div>`;
 });
 document.getElementById('soldBars').innerHTML=soldHTML||'<div class="loading">No fully sold positions yet.</div>';
+
+// Update the dynamic sold-section header text
+const latestSoldDate = fullySold.length ? fullySold.reduce((max, s) => {
+const ts = (tradesLog.trades||[]).find(t => t.symbol === s.symbol && t.action === 'SELL' && t.timestamp)?.timestamp;
+return ts && ts > max ? ts : max;
+}, '') : '';
+if(latestSoldDate){
+document.getElementById('soldLatestDate').textContent = etDateStr(latestSoldDate);
+}
+document.getElementById('soldTotalRealized').textContent = fmt$(totalRealized);
 
 // Only show trim note in soldNote; the static hint above the bars already has the main text
 let trimNote='';

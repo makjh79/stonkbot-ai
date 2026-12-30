@@ -42,6 +42,12 @@ _DUP_PCT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Strip hardcoded session-move percentages that should be {today_pct}.
+_SESSION_PCT_RE = re.compile(
+    r"(gained|rose|advanced|declined|fell|dropped|slipped|increased|decreased|moved|added|lost)\s+([+-]?\d+\.?\d*)%\s+(in|during|over)\s+(the\s+)?latest\s+session",
+    re.IGNORECASE,
+)
+
 
 def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     if not isinstance(text, str):
@@ -53,6 +59,7 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     price = o.get("price")
 
     text = _DUP_PCT_RE.sub(lambda m: "{today_pct}" + (m.group(1) or ""), text)
+    text = _SESSION_PCT_RE.sub("{today_pct} in the latest session", text)
     text = text.replace("{rank}", str(rank) if rank is not None else "—")
     # today_pct is already a percent in the overlay; always render with % sign,
     # and tolerate the template carrying its own % ("{today_pct}%").
