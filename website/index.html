@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-youtube-more-menu-v223';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20261230-highlights-benchmark-v224';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -9103,13 +9103,16 @@ function updateDashboard(data, marketStatus) {
 
             var bestFund = fundReturns[0];
             var gap = botRet - bestFund;
+            var fundCount = fundReturns.length;
             var explanation;
             if (Math.abs(gap) < 0.0001) {
-                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, tied with the best momentum fund.';
+                explanation = 'BOT is tied with the best of the ' + fundCount + ' popular momentum funds.';
             } else if (gap > 0) {
-                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, ' + fmt(gap) + '% ahead of the best momentum fund.';
+                explanation = 'BOT leads all ' + fundCount + ' popular momentum funds, ' + fmt(gap) + '% ahead of the best of them.';
+            } else if (botRank === vals.length) {
+                explanation = 'BOT is behind all ' + fundCount + ' popular momentum funds.';
             } else {
-                explanation = 'BOT is ' + signWord(botRet) + ' since the bot started, ' + fmt(gap) + '% behind the best momentum fund.';
+                explanation = 'BOT is ' + fmt(gap) + '% behind the best of the ' + fundCount + ' popular momentum funds.';
             }
             mib.innerHTML = explanation;
             if (mil) mil.style.display = 'flex';
