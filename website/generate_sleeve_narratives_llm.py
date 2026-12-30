@@ -384,6 +384,62 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
     return pack
 
 
+def _fix_session_sentence_grammar(text: str) -> str:
+    """Sanitize howItsDoing session-move sentences before storage.
+
+    The frontend substitutes {today_pct} with a signed percentage like +4.99%
+    or -2.63%. When the template already has a direction word (decline, gain,
+    move) or when {today_pct} stands bare, the raw substitution produces
+    broken grammar (e.g. "saw a -2.63% decline" or "The stock 4.99% in...").
+
+    This rewrites the TEMPLATE so the frontend's raw substitution yields a
+    grammatical sentence without extra post-processing.
+    """
+    if not text or "{today_pct}" not in text:
+        return text
+
+    # Pattern 1: "The stock {today_pct} in the latest session" (bare, no verb)
+    # -> "The stock moved {today_pct} in the latest session"
+    # The frontend will show "The stock moved +4.99% in..." or "The stock moved -2.63% in..."
+    # which is grammatical regardless of sign.
+    text = re.sub(
+        r"(The\s+stock\s+)\{today_pct\}(\s+in\s+(the\s+)?latest\s+session)",
+        r"\1moved {today_pct}\2",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # Pattern 2: "saw a {today_pct}% decline" (decline already implies negative)
+    # -> "saw a decline of {today_pct}" so a negative reads "saw a decline of -2.63%"
+    # This is grammatical even with the sign.
+    text = re.sub(
+        r"saw\s+a\s+(?:\w+\s+)?\{today_pct\}%?\s+decline",
+        "saw a decline of {today_pct}",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # Pattern 3: "saw a {today_pct}% gain" (gain implies positive)
+    # -> "saw a gain of {today_pct}" so a positive reads "saw a gain of +4.99%"
+    text = re.sub(
+        r"saw\s+a\s+(?:\w+\s+)?\{today_pct\}%?\s+gain",
+        "saw a gain of {today_pct}",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # Pattern 4: "saw a {today_pct}% move" (move is direction-neutral)
+    # -> "saw a move of {today_pct}" so either sign reads naturally.
+    text = re.sub(
+        r"saw\s+a\s+(?:\w+\s+)?\{today_pct\}%?\s+move",
+        "saw a move of {today_pct}",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    return text
+
+
 def _has_banned_token(text: str) -> bool:
     """Match acronyms as whole words so 'EMA' does not reject 'demand' or 'remain'."""
     for token in BANNED_TOKENS:
@@ -825,6 +881,13 @@ def main() -> int:
         if posture and posture not in (entry.get("howItsDoing") or ""):
             entry["howItsDoing"] = (entry.get("howItsDoing", "") + " " + posture).strip()
     holdings_only = os.environ.get("STONKBOT_NARRATIVE_LLM_HOLDINGS_ONLY", "").strip() == "1"
+
+    # Sanitize session-move grammar in stored templates before writing.
+    # This prevents broken sentences after {today_pct} substitution.
+    for sym, entry in holdings_map.items():
+        if isinstance(entry, dict) and entry.get("howItsDoing"):
+            entry["howItsDoing"] = _fix_session_sentence_grammar(entry["howItsDoing"])
+
     if holdings_only:
         output = Path(os.environ.get("STONKBOT_NARRATIVE_LLM_OUTPUT", "/tmp/popup_content_llm.json"))
         popup["holdings"] = holdings_map
