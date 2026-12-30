@@ -74,17 +74,6 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .dbar-divider{border-top:1px dashed var(--border);margin:0.3rem 0;padding-top:0.3rem}
 .dbar-note{font-size:0.6rem;color:var(--muted);margin-top:0.3rem;line-height:1.4}
 
-/* Dollar bars */
-.dolbar-row{display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;font-size:0.72rem;border-bottom:1px solid var(--border)}
-.dolbar-row:last-child{border-bottom:none}
-.dolbar-info{min-width:80px;max-width:80px}
-.dolbar-sym{font-weight:700;font-size:0.72rem;display:block}
-.dolbar-pct{font-size:0.58rem;color:var(--muted);display:block}
-.dolbar-track{flex:1;height:18px;background:rgba(255,255,255,0.03);border-radius:3px;position:relative}
-.dolbar-fill{height:100%;border-radius:3px;transition:all .4s ease}
-.dolbar-fill.green{background:var(--green)} .dolbar-fill.red{background:var(--red)}
-.dolbar-val{width:65px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.72rem}
-
 /* Table */
 .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-wrap::-webkit-scrollbar{height:4px}
@@ -136,9 +125,6 @@ body{padding:0.7rem}
 .dbar-label{min-width:60px;max-width:60px}
 .dbar-pct{width:40px;font-size:0.65rem}
 .dbar-pl{width:45px;font-size:0.58rem}
-.dolbar-info{min-width:55px;max-width:55px}
-.dolbar-pct{font-size:0.55rem}
-.dolbar-val{width:55px;font-size:0.65rem}
 .real-name{min-width:55px;max-width:55px;font-size:0.65rem}
 .real-val{width:60px;font-size:0.65rem}
 .hp-table{display:none}
@@ -192,14 +178,6 @@ body{padding:0.7rem}
 </div>
 <div id="divergingBars"></div>
 <div class="dbar-note" id="divergingNote"></div>
-</div>
-
-<!-- Section 4: Dollar Contribution -->
-<div class="section-card">
-<div class="section-eyebrow">Dollar contribution &middot; Open positions</div>
-<div class="section-hint">A large percentage on a small position can move the account less than a smaller percentage on a bigger one. Ranked by dollars, not by percent.</div>
-<div id="dollarBars"></div>
-<div class="section-note" id="dollarNote"></div>
 </div>
 
 <!-- Section 5: Every Holding -->
@@ -507,30 +485,6 @@ divNote+=' '+others.map(s=>s.symbol+' is the other position in the red, at '+fmt
 divNote+=' Only '+downStocks[0].symbol+' is in the red.';
 }
 document.getElementById('divergingNote').textContent=divNote;
-
-// --- Section 4: Dollar bars ---
-const dollarSorted=[...positions].sort((a,b)=>(b.unrealized_pl||0)-(a.unrealized_pl||0));
-const maxDollar=Math.max(...dollarSorted.map(p=>Math.abs(p.unrealized_pl||0)),0.01);
-let dolHTML='';
-const stockDollarSorted=dollarSorted.filter(p=>p.symbol!=='SHY');
-stockDollarSorted.forEach(p=>{
-const pl=p.unrealized_pl||0;
-const w=(Math.abs(pl)/maxDollar)*100;
-const isPos=pl>=0;
-dolHTML+=`<div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">${p.symbol}</span><span class="dolbar-pct">${fmtPct((p.unrealized_plpc||0)*100)} since entry</span></div><div class="dolbar-track"><div class="dolbar-fill ${isPos?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${isPos?'green':'red'}">${fmt$(pl)}</div></div>`;
-});
-// SHY divider
-if(shy){
-const pl=shy.unrealized_pl||0;
-const w=(Math.abs(pl)/maxDollar)*100;
-dolHTML+=`<div class="dbar-divider"></div><div class="dolbar-row"><div class="dolbar-info"><span class="dolbar-sym">SHY</span><span class="dolbar-pct">${fmtPct((shy.unrealized_plpc||0)*100)} since entry</span></div><div class="dolbar-track"><div class="dolbar-fill ${pl>=0?'green':'red'}" style="width:${w}%"></div></div><div class="dolbar-val ${pl>=0?'green':'red'}">${fmt$(pl)}</div></div>`;
-}
-document.getElementById('dollarBars').innerHTML=dolHTML;
-
-// Dollar note
-const stockPlSum=stocks.reduce((s,p)=>s+(p.unrealized_pl||0),0);
-const shyPl=shy?(shy.unrealized_pl||0):0;
-document.getElementById('dollarNote').innerHTML=`Stock positions together are ${fmt$(stockPlSum)}. ${shy?'SHY adds '+fmt$(shyPl)+'. ':''}Open P/L on everything still held is ${fmt$(openPl)}.`;
 
 // --- Section 5: Every Holding ---
 // Get latest session date from history files

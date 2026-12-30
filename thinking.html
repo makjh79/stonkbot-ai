@@ -224,6 +224,7 @@
     <script>
     const $ = (s) => document.querySelector(s);
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    window.latestDiaryDate = null; // set by loadDiary, consumed by bodyHtml
 
     async function loadDiary() {
         try {
@@ -249,6 +250,7 @@
 
             document.getElementById('diary-header').style.display = 'block';
             document.getElementById('diary-card').style.display = 'block';
+            window.latestDiaryDate = e0.date;
         } catch (e) {}
     }
     loadDiary();
@@ -431,7 +433,8 @@
         function bodyHtml(day) {
             let h = '';
             if (day.gate) h += '<div class="gate-banner">' + esc(day.gate.text || '') + '</div>';
-            if (day.digest) {
+            // Skip digest if this day is already shown in the top latest-diary card
+            if (day.digest && day.date !== (window.latestDiaryDate || null)) {
                 h += '<div class="note" data-type="digest"><div class="lbl">Day note</div><div class="q">' + esc(day.digest.text || '') + '</div></div>';
             }
             if (day.tds.length) {
