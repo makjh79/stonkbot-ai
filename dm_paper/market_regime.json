@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T08:01:02.116336+00:00",
+  "timestamp": "2026-12-30T11:00:56.513528+00:00",
   "fgi": 65.15,
   "regime": "Trim",
   "regime_label": "Trim",
@@ -13,9 +13,9 @@
   "signal_strength": "high",
   "trend_regime": "neutral",
   "narrative": "Fear & Greed reads Greed (65). Bot regime: Trim. Signal: Sell (sell).",
-  "market_brief": "The Fear & Greed Index opens at exactly 65.15, with a label of Greed, setting a tone of measured optimism that the underlying components do not uniformly endorse. The Primary Trend composite score of 44.93 falls into Caution territory, reflecting a market where SPY hovers near its 50- and 200-day moving averages while QQQ trades below its long-term mean, suggesting leadership is fragile beneath the surface. Internal Breadth, at 63.46 and Neutral, reveals a subtle tension: the advance-decline line and new-highs count are constructive, yet the McClellan oscillator is negative and the equal-weight spread against cap-weight is contracting, indicating that participation is narrowing rather than broadening.\n\nThe Volatility & Credit score of 72.8 lands in Favorable territory, supported by a VIX near 15.5 and high-yield spreads compressing, which typically signals a benign risk environment. Yet Options Sentiment, at 85.97 and Favorable, is unusually ebullient, with put-call ratios tilted heavily toward calls, a posture that historically precedes reversals when taken to extremes. Fundamentals, at 70.62 and Favorable, provide a counterweight, with earnings revision momentum and revenue growth estimates remaining robust, though the earnings surprise score is middling, hinting that actual results may need to catch up to elevated expectations.\n\nThe disciplined investor should watch how the Primary Trend's Caution signal interacts with the Favorable readings from Volatility and Fundamentals over the next fortnight. The upcoming FOMC minutes and nonfarm payrolls data, followed by CPI inflation, will test whether the market's current greed can withstand a potential shift in rate expectations or a softening in labor demand. A decisive break below SPY's 50-day moving average, combined with a further deterioration in breadth, would validate the cautionary signal and warrant a reduction in risk exposure.",
+  "market_brief": "The Fear & Greed Index registers at 65.15, placing it in Greed territory, a reading that often precedes periods of volatility but does not yet signal the kind of euphoria that historically marks a top. Beneath this headline, the component scores reveal a market caught between competing forces. The Primary Trend composite score of 44.93 falls into the Caution band, reflecting the tension between SPY\u2019s marginal position above its 50- and 200-day moving averages and QQQ\u2019s more precarious stance beneath its long-term trend line. Meanwhile, Internal Breadth scores a Neutral 63.46, with only 59% of stocks above their 50-day exponential moving average and a McClellan oscillator in negative territory, suggesting that participation remains uneven despite the index-level resilience.\n\nThe most striking contradiction lies between the cautious trend signals and the exuberant options market. Options Sentiment earns a Favorable 85.97, driven by a put-call ratio that tilts heavily toward calls, while the Volatility & Credit composite at 72.8 also lands in Favorable territory, supported by a VIX below 16 and high-yield spreads compressing to 352 basis points. This divergence \u2014 weak trend breadth paired with aggressive speculative positioning \u2014 creates a fragile foundation. Fundamentals at 70.62 remain Favorable, bolstered by strong earnings revision momentum and revenue growth breadth, but the disconnect between price action and underlying participation warrants close attention.\n\nWhat to watch next: the upcoming FOMC minutes on January 7 and the nonfarm payrolls report on January 8 will test whether the current risk appetite can withstand a potential shift in monetary policy expectations. If breadth fails to confirm any post-data rally, the Greed reading may prove to be a peak rather than a launching pad.",
   "market_brief_llm": true,
-  "brief": "The Fear & Greed Index opens at exactly 65.15, with a label of Greed, setting a tone of measured optimism that the underlying components do not uniformly endorse. The Primary Trend composite score of 44.93 falls into Caution territory, reflecting a market where SPY hovers near its 50- and 200-day moving averages while QQQ trades below its long-term mean, suggesting leadership is fragile beneath the surface. Internal Breadth, at 63.46 and Neutral, reveals a subtle tension: the advance-decline line and new-highs count are constructive, yet the McClellan oscillator is negative and the equal-weight spread against cap-weight is contracting, indicating that participation is narrowing rather than broadening.\n\nThe Volatility & Credit score of 72.8 lands in Favorable territory, supported by a VIX near 15.5 and high-yield spreads compressing, which typically signals a benign risk environment. Yet Options Sentiment, at 85.97 and Favorable, is unusually ebullient, with put-call ratios tilted heavily toward calls, a posture that historically precedes reversals when taken to extremes. Fundamentals, at 70.62 and Favorable, provide a counterweight, with earnings revision momentum and revenue growth estimates remaining robust, though the earnings surprise score is middling, hinting that actual results may need to catch up to elevated expectations.\n\nThe disciplined investor should watch how the Primary Trend's Caution signal interacts with the Favorable readings from Volatility and Fundamentals over the next fortnight. The upcoming FOMC minutes and nonfarm payrolls data, followed by CPI inflation, will test whether the market's current greed can withstand a potential shift in rate expectations or a softening in labor demand. A decisive break below SPY's 50-day moving average, combined with a further deterioration in breadth, would validate the cautionary signal and warrant a reduction in risk exposure.",
+  "brief": "The Fear & Greed Index registers at 65.15, placing it in Greed territory, a reading that often precedes periods of volatility but does not yet signal the kind of euphoria that historically marks a top. Beneath this headline, the component scores reveal a market caught between competing forces. The Primary Trend composite score of 44.93 falls into the Caution band, reflecting the tension between SPY\u2019s marginal position above its 50- and 200-day moving averages and QQQ\u2019s more precarious stance beneath its long-term trend line. Meanwhile, Internal Breadth scores a Neutral 63.46, with only 59% of stocks above their 50-day exponential moving average and a McClellan oscillator in negative territory, suggesting that participation remains uneven despite the index-level resilience.\n\nThe most striking contradiction lies between the cautious trend signals and the exuberant options market. Options Sentiment earns a Favorable 85.97, driven by a put-call ratio that tilts heavily toward calls, while the Volatility & Credit composite at 72.8 also lands in Favorable territory, supported by a VIX below 16 and high-yield spreads compressing to 352 basis points. This divergence \u2014 weak trend breadth paired with aggressive speculative positioning \u2014 creates a fragile foundation. Fundamentals at 70.62 remain Favorable, bolstered by strong earnings revision momentum and revenue growth breadth, but the disconnect between price action and underlying participation warrants close attention.\n\nWhat to watch next: the upcoming FOMC minutes on January 7 and the nonfarm payrolls report on January 8 will test whether the current risk appetite can withstand a potential shift in monetary policy expectations. If breadth fails to confirm any post-data rally, the Greed reading may prove to be a peak rather than a launching pad.",
   "lenses": {
     "trend_stress": {
       "score": 73.32,
@@ -136,7 +136,7 @@
       }
     },
     "volatility": {
-      "vix_value": 15.55,
+      "vix_value": 15.69,
       "vix_source": "cboe_live",
       "vixy_price": 17.1,
       "spy_realized_annual_pct": 20.0,
@@ -159,29 +159,29 @@
       "vix_stress_score": 80.0
     },
     "options_fear": {
-      "ratio": 0.712,
-      "put_volume": 7956110,
-      "call_volume": 8936558,
+      "ratio": 0.6623,
+      "put_volume": 1075424,
+      "call_volume": 1675635,
       "symbols": {
         "SPY": {
-          "put_volume": 4987711,
-          "call_volume": 5249729,
-          "ratio": 0.9501
+          "put_volume": 631856,
+          "call_volume": 1090861,
+          "ratio": 0.5792
         },
         "QQQ": {
-          "put_volume": 2397909,
-          "call_volume": 3283657,
-          "ratio": 0.7303
+          "put_volume": 311861,
+          "call_volume": 518234,
+          "ratio": 0.6018
         },
         "IWM": {
-          "put_volume": 570490,
-          "call_volume": 403172,
-          "ratio": 1.415
+          "put_volume": 131707,
+          "call_volume": 66540,
+          "ratio": 1.9794
         }
       },
       "score": 85.0,
       "source": "alpaca_broad_equity_options_5d_sma",
-      "raw_ratio": 0.8903,
+      "raw_ratio": 0.6418,
       "smoothed_days": 5
     },
     "safe_haven": {
@@ -207,11 +207,11 @@
       "score": 100
     },
     "bot_positioning": {
-      "equity": 103719.65,
-      "cash": 36109.11,
-      "cash_pct": 34.81,
+      "equity": 103974.77,
+      "cash": 36108.99,
+      "cash_pct": 34.73,
       "position_count": 9,
-      "score": 65.19,
+      "score": 65.27,
       "mode": "paper",
       "source": "alpaca",
       "last_rebalance_at": "2026-12-29T18:35:07Z"
@@ -272,7 +272,7 @@
       "universe_size": 503
     },
     "vol_credit": {
-      "vix_value": 15.55,
+      "vix_value": 15.69,
       "vix_source": "cboe_live",
       "spy_realized_annual_pct": 20.0,
       "vix_term_ratio": 0.8455,
