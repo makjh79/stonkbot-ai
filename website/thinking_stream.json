@@ -1,12 +1,64 @@
 {
-  "timestamp": "2026-12-31T12:17:25.807891+00:00",
-  "generated_at": "2026-12-31T12:17:25.807891+00:00",
-  "generated_at_ts": 1798719445,
+  "timestamp": "2026-12-31T18:02:23.126968+00:00",
+  "generated_at": "2026-12-31T18:02:23.126968+00:00",
+  "generated_at_ts": 1798740143,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "digest-2026-12-31",
+      "ts": "2026-12-31T14:47:23.811745+00:00",
+      "et_date": "2026-12-31",
+      "type": "digest",
+      "text": "We sold AMCR today because it stopped meeting our holding criteria. The book is 33% stocks, 27% short-term Treasuries, and 39.5% cash. The strategy is leaning defensive, so new buys are on hold until conditions improve. At Mon Jan 4, VLO is in the buy zone at rank 8, but the gate remains closed.",
+      "rule_text": "Dec 31 close: Here's what we did today, and why: exited AMCR (111.0785 shares for $4,484) after it hit our exit rule at -1.8% \u2014 when a holding stops meeting the criteria, we sell without second-guessing. At the next scheduled execution we'll sell AMCR, DD, SHY and buy SNDK, VLO, per the latest after-close review. The book holds 8 names: about 33% in stocks, 27% in short-term Treasuries (SHY), and 40% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Sold AMCR on exit rule; defensive gate stays closed",
+      "stock_pct": 0.5,
+      "cash_pct": 39.52,
+      "gate": "SHY",
+      "note_version": 4
+    },
+    {
+      "id": "boundary-buyzone-2026-12-31-VLO",
+      "ts": "2026-12-31T14:35:14.760494+00:00",
+      "et_date": "2026-12-31",
+      "type": "boundary",
+      "symbol": "VLO",
+      "text": "VLO entered the buy zone at #8 (was #10) \u2014 qualifies for entry at the next review."
+    },
+    {
+      "id": "boundary-buyzone-out-2026-12-31-CRWD",
+      "ts": "2026-12-31T14:35:14.760494+00:00",
+      "et_date": "2026-12-31",
+      "type": "boundary",
+      "symbol": "CRWD",
+      "text": "CRWD left the buy zone (#8 \u2192 #9)."
+    },
+    {
+      "id": "boundary-top10-2026-12-31-MPC",
+      "ts": "2026-12-31T14:35:14.760494+00:00",
+      "et_date": "2026-12-31",
+      "type": "boundary",
+      "symbol": "MPC",
+      "text": "MPC entered the top 10 at #10 (was #11) \u2014 the buy line is #8."
+    },
+    {
+      "id": "boundary-top10-out-2026-12-31-MU",
+      "ts": "2026-12-31T14:35:14.760494+00:00",
+      "et_date": "2026-12-31",
+      "type": "boundary",
+      "symbol": "MU",
+      "text": "MU dropped out of the top 10 (#9 \u2192 #11)."
+    },
+    {
+      "id": "decision-2026-12-31",
+      "ts": "2026-12-31T14:35:10.859056Z",
+      "et_date": "2026-12-31",
+      "type": "decision",
+      "text": "Here's what we did, and why: exited AMCR (111.0785 shares for $4,484) after it hit our exit rule at -1.8% \u2014 when a holding stops meeting the criteria, we sell without second-guessing. The book now stands at 8 names."
+    },
     {
       "id": "boundary-buyzone-out-2026-12-30-MU",
       "ts": "2026-12-30T21:17:28.173412+00:00",

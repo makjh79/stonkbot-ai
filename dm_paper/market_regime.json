@@ -1,21 +1,21 @@
 {
-  "timestamp": "2026-12-31T12:01:53.200263+00:00",
-  "fgi": 56.8,
+  "timestamp": "2026-12-31T18:30:42.103336+00:00",
+  "fgi": 54.4,
   "regime": "Caution / Hold",
   "regime_label": "Caution / Hold",
   "fear_greed_label": "Neutral / Caution",
-  "fear_greed_index": 56.8,
-  "risk_appetite_index": 56.8,
+  "fear_greed_index": 54.4,
+  "risk_appetite_index": 54.4,
   "confidence": "Medium",
-  "confidence_value": 68.86,
+  "confidence_value": 69.94,
   "signal": "hold",
   "signal_label": "Hold",
   "signal_strength": "medium",
   "trend_regime": "neutral",
-  "narrative": "Fear & Greed reads Neutral / Caution (57). Bot regime: Caution / Hold. Signal: Hold (hold).",
-  "market_brief": "The Fear & Greed Index registers at 56.8, placing it in the Neutral / Caution band, a reading that captures the market\u2019s current ambivalence. The composite signal suggests a posture of measured restraint, yet beneath this placid surface, the component scores reveal a market pulling in opposing directions. The Primary Trend composite score of 37.98 falls squarely in Stress territory, signaling that the dominant price trajectories for both SPY and QQQ remain under pressure, with the Nasdaq 100 particularly vulnerable given its 2.65% discount to its 200-day moving average. In contrast, the Fundamentals score of 70.62 sits in Favorable territory, supported by robust earnings revision momentum and a healthy proportion of companies with positive free cash flow, creating a tension between what price action says and what corporate health implies.\n\nThis dissonance deepens when examining Internal Breadth, which scores 51.56 and lands in Caution, reflecting a narrowing of participation that the advance-decline line and a deeply negative McClellan oscillator of -367 confirm. Meanwhile, the Volatility & Credit component at 67.4 resides in Neutral, with the VIX at 17.86 and high-yield spreads compressing modestly, suggesting that credit markets are not yet flashing systemic distress. Options Sentiment, at 68.97, hovers near the Favorable threshold, indicating that put-call flow has tilted toward call buying, though not with enough conviction to signal exuberance. The most telling contradiction lies between the Stress-level Primary Trend and the Favorable Fundamentals: the market is pricing in macro headwinds that have not yet materialized in earnings data, a divergence that disciplined investors must monitor closely.\n\nWhat bears watching in the sessions ahead is whether the upcoming macroeconomic data\u2014particularly the nonfarm payrolls release on January 8 and the CPI inflation print on January 13\u2014will validate the Fundamentals\u2019 optimism or confirm the Primary Trend\u2019s caution. The FOMC decision on January 27 looms as a potential catalyst, and with breadth thinning and the equal-weight S&P 500 lagging its cap-weighted counterpart by 14 basis points over the past twenty days, the market appears to be consolidating rather than building a durable base. A disciplined investor should hold positions but resist the urge to add risk until the tension between price and fundamentals resolves in one clear direction.",
+  "narrative": "Fear & Greed reads Neutral / Caution (54). Bot regime: Caution / Hold. Signal: Hold (hold).",
+  "market_brief": "The Fear & Greed Index opens at exactly 54.4, a reading that falls in the 'Neutral / Caution' band, signaling a market caught between tentative optimism and underlying unease. This ambivalence is reflected in the tension between the Primary Trend composite score of 37.98, which falls squarely in the Stress band, and the Fundamentals score of 70.62, which registers as Favorable. While corporate earnings momentum and credit quality appear resilient, the market's technical foundation is eroding: SPY and QQQ both trade below their 200-day moving averages, and the Internal Breadth score of 51.56 hovers near the Caution threshold, with only 51% of names above their 20-day average and a McClellan oscillator deeply negative at -367. The Volatility & Credit score of 67.4 remains in the Neutral band, with the VIX at 19.02 and high-yield spreads at 356 basis points, suggesting that while fear is not rampant, neither is complacency.\n\nThe Options Sentiment score of 52.97, also Neutral, confirms that derivative markets are not signaling conviction in either direction. Yet the most telling contradiction lies in the risk-rotation data: growth stocks are leading equal-weight indices over the past twenty days, a risk-on signal, while defensive sectors are outperforming cyclicals and long Treasuries are outpacing gold, both risk-off moves. This fracture suggests capital is rotating within a narrow leadership rather than broadening out, a pattern that historically precedes sharper reversals. The earnings calendar looms large, with Microsoft, Meta, and Tesla all reporting on January 27, alongside the FOMC decision on the same day\u2014a concentrated catalyst that could break the current equilibrium.\n\nFor the disciplined investor, the watchpoint is whether the Primary Trend can stabilize above its long-term moving averages before these macro events arrive. A failure to do so would validate the Stress signal, while a decisive rally through resistance would align technicals with the still-favorable fundamental backdrop. Until then, the prudent course is to hold existing positions, avoid chasing narrow rallies, and let the coming data resolve the market's internal contradictions.",
   "market_brief_llm": true,
-  "brief": "The Fear & Greed Index registers at 56.8, placing it in the Neutral / Caution band, a reading that captures the market\u2019s current ambivalence. The composite signal suggests a posture of measured restraint, yet beneath this placid surface, the component scores reveal a market pulling in opposing directions. The Primary Trend composite score of 37.98 falls squarely in Stress territory, signaling that the dominant price trajectories for both SPY and QQQ remain under pressure, with the Nasdaq 100 particularly vulnerable given its 2.65% discount to its 200-day moving average. In contrast, the Fundamentals score of 70.62 sits in Favorable territory, supported by robust earnings revision momentum and a healthy proportion of companies with positive free cash flow, creating a tension between what price action says and what corporate health implies.\n\nThis dissonance deepens when examining Internal Breadth, which scores 51.56 and lands in Caution, reflecting a narrowing of participation that the advance-decline line and a deeply negative McClellan oscillator of -367 confirm. Meanwhile, the Volatility & Credit component at 67.4 resides in Neutral, with the VIX at 17.86 and high-yield spreads compressing modestly, suggesting that credit markets are not yet flashing systemic distress. Options Sentiment, at 68.97, hovers near the Favorable threshold, indicating that put-call flow has tilted toward call buying, though not with enough conviction to signal exuberance. The most telling contradiction lies between the Stress-level Primary Trend and the Favorable Fundamentals: the market is pricing in macro headwinds that have not yet materialized in earnings data, a divergence that disciplined investors must monitor closely.\n\nWhat bears watching in the sessions ahead is whether the upcoming macroeconomic data\u2014particularly the nonfarm payrolls release on January 8 and the CPI inflation print on January 13\u2014will validate the Fundamentals\u2019 optimism or confirm the Primary Trend\u2019s caution. The FOMC decision on January 27 looms as a potential catalyst, and with breadth thinning and the equal-weight S&P 500 lagging its cap-weighted counterpart by 14 basis points over the past twenty days, the market appears to be consolidating rather than building a durable base. A disciplined investor should hold positions but resist the urge to add risk until the tension between price and fundamentals resolves in one clear direction.",
+  "brief": "The Fear & Greed Index opens at exactly 54.4, a reading that falls in the 'Neutral / Caution' band, signaling a market caught between tentative optimism and underlying unease. This ambivalence is reflected in the tension between the Primary Trend composite score of 37.98, which falls squarely in the Stress band, and the Fundamentals score of 70.62, which registers as Favorable. While corporate earnings momentum and credit quality appear resilient, the market's technical foundation is eroding: SPY and QQQ both trade below their 200-day moving averages, and the Internal Breadth score of 51.56 hovers near the Caution threshold, with only 51% of names above their 20-day average and a McClellan oscillator deeply negative at -367. The Volatility & Credit score of 67.4 remains in the Neutral band, with the VIX at 19.02 and high-yield spreads at 356 basis points, suggesting that while fear is not rampant, neither is complacency.\n\nThe Options Sentiment score of 52.97, also Neutral, confirms that derivative markets are not signaling conviction in either direction. Yet the most telling contradiction lies in the risk-rotation data: growth stocks are leading equal-weight indices over the past twenty days, a risk-on signal, while defensive sectors are outperforming cyclicals and long Treasuries are outpacing gold, both risk-off moves. This fracture suggests capital is rotating within a narrow leadership rather than broadening out, a pattern that historically precedes sharper reversals. The earnings calendar looms large, with Microsoft, Meta, and Tesla all reporting on January 27, alongside the FOMC decision on the same day\u2014a concentrated catalyst that could break the current equilibrium.\n\nFor the disciplined investor, the watchpoint is whether the Primary Trend can stabilize above its long-term moving averages before these macro events arrive. A failure to do so would validate the Stress signal, while a decisive rally through resistance would align technicals with the still-favorable fundamental backdrop. Until then, the prudent course is to hold existing positions, avoid chasing narrow rallies, and let the coming data resolve the market's internal contradictions.",
   "lenses": {
     "trend_stress": {
       "score": 63.63,
@@ -30,14 +30,14 @@
       "summary": "Price participation, equal-weight vs cap-weight spread, and corporate-health breadth."
     },
     "credit_rates": {
-      "score": 62.77,
+      "score": 62.3,
       "label": "Optimistic",
       "name": "Credit & Rates",
       "summary": "Corporate credit spreads, Treasury yield curve, and balance-sheet stress."
     },
     "options_sentiment": {
-      "score": 68.97,
-      "label": "Optimistic",
+      "score": 52.97,
+      "label": "Neutral",
       "name": "Options Sentiment",
       "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and earnings momentum."
     },
@@ -52,7 +52,7 @@
     "primary_trend": 37.98,
     "internal_breadth": 51.56,
     "volatility_credit": 67.4,
-    "options_sentiment": 68.97,
+    "options_sentiment": 52.97,
     "fundamentals": 70.62
   },
   "weights": {
@@ -133,10 +133,10 @@
       "universe_source": "sp500_constituents_plus_rsp",
       "watchlist": {
         "sma20": {
-          "above": 20,
+          "above": 21,
           "total": 25,
-          "pct": 80.0,
-          "score": 80.0
+          "pct": 84.0,
+          "score": 84.0
         },
         "sma50": {
           "above": 19,
@@ -150,7 +150,7 @@
           "pct": 72.0,
           "score": 72.0
         },
-        "overall_score": 76.0,
+        "overall_score": 77.2,
         "universe_size": 25,
         "universe_source": "bot_watchlist"
       }
@@ -180,7 +180,7 @@
       }
     },
     "volatility": {
-      "vix_value": 17.86,
+      "vix_value": 19.02,
       "vix_source": "cboe_live",
       "vixy_price": 17.51,
       "spy_realized_annual_pct": 20.04,
@@ -188,12 +188,12 @@
       "freshness": "intraday"
     },
     "credit": {
-      "score": 75.44,
-      "spread_bp": 351.0,
-      "date": "2026-12-29",
+      "score": 74.5,
+      "spread_bp": 356.0,
+      "date": "2026-12-30",
       "source": "fred_hy_oas",
       "freshness": "EOD T+1",
-      "history_days": 17,
+      "history_days": 18,
       "score_method": "oas_normalized"
     },
     "market_stress": {
@@ -203,29 +203,29 @@
       "vix_stress_score": 65.0
     },
     "options_fear": {
-      "ratio": 0.8774,
-      "put_volume": 1766756,
-      "call_volume": 1550742,
+      "ratio": 0.9956,
+      "put_volume": 7141656,
+      "call_volume": 4127732,
       "symbols": {
         "SPY": {
-          "put_volume": 1088012,
-          "call_volume": 915777,
-          "ratio": 1.1881
+          "put_volume": 4728919,
+          "call_volume": 2166537,
+          "ratio": 2.1827
         },
         "QQQ": {
-          "put_volume": 523933,
-          "call_volume": 537193,
-          "ratio": 0.9753
+          "put_volume": 1932857,
+          "call_volume": 1759294,
+          "ratio": 1.0987
         },
         "IWM": {
-          "put_volume": 154811,
-          "call_volume": 97772,
-          "ratio": 1.5834
+          "put_volume": 479880,
+          "call_volume": 201901,
+          "ratio": 2.3768
         }
       },
-      "score": 70.0,
+      "score": 50.0,
       "source": "alpaca_broad_equity_options_5d_sma",
-      "raw_ratio": 1.1393,
+      "raw_ratio": 1.7302,
       "smoothed_days": 5
     },
     "safe_haven": {
@@ -238,27 +238,27 @@
       "freshness": "EOD T+1"
     },
     "vix_term": {
-      "vix": 15.55,
-      "vxv": 18.45,
-      "spread_pct": -15.72,
+      "vix": 16.82,
+      "vxv": 19.12,
+      "spread_pct": -12.03,
       "score": 80,
       "source": "fred_vix_vxv"
     },
     "bot_universe": {
-      "avg_readiness": 100.0,
+      "avg_readiness": 99.99,
       "strong_now_count": 25,
       "total": 25,
       "score": 50.0
     },
     "bot_positioning": {
-      "equity": 104366.92,
-      "cash": 36587.12,
-      "cash_pct": 35.06,
-      "position_count": 9,
-      "score": 64.94,
+      "equity": 103120.74,
+      "cash": 41071.36,
+      "cash_pct": 39.83,
+      "position_count": 8,
+      "score": 60.17,
       "mode": "paper",
       "source": "alpaca",
-      "last_rebalance_at": "2026-12-30T18:35:08Z"
+      "last_rebalance_at": "2026-12-31T14:35:13Z"
     },
     "sector_trend_score": 54.92,
     "primary_trend": {
@@ -316,16 +316,16 @@
       "universe_size": 503
     },
     "vol_credit": {
-      "vix_value": 17.86,
+      "vix_value": 19.02,
       "vix_source": "cboe_live",
       "spy_realized_annual_pct": 20.04,
-      "vix_term_ratio": 0.8428,
+      "vix_term_ratio": 0.8797,
       "vix_term_source": "fred_vix_vxv",
       "vix_term_score": 75.0,
       "volatility_score": 69.0,
       "credit": {
-        "spread_bp": 351.0,
-        "date": "2026-12-29",
+        "spread_bp": 356.0,
+        "date": "2026-12-30",
         "source": "fred_hy_oas",
         "score": 65.0
       },
@@ -333,8 +333,8 @@
     },
     "fundamentals_score": 70.62,
     "options_sentiment": {
-      "score": 68.97,
-      "label": "Optimistic"
+      "score": 52.97,
+      "label": "Neutral"
     },
     "macro_snapshot": {
       "advance_decline_line": 1707.0,
@@ -837,13 +837,13 @@
     "confirmed": false,
     "persistence_days": 1,
     "persistence_required": 2,
-    "reason": "FGI 56.8 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
+    "reason": "FGI 54.4 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
     "details": {
       "confirmed": false,
       "persistence_days": 1,
       "persistence_required": 2,
       "zone": "neutral",
-      "reason": "FGI 56.8 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
+      "reason": "FGI 54.4 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
       "target_regime": "Caution / Hold",
       "target_exposure": 0.5,
       "crash_override": false

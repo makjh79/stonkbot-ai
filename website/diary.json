@@ -1,14 +1,25 @@
 {
   "entries": [
     {
+      "date": "2026-12-31",
+      "generated_at": "2026-12-31T18:02:23.126968+00:00",
+      "era": "sleeve-v2",
+      "body": "We sold AMCR today because it stopped meeting our holding criteria. The book is 33% stocks, 27% short-term Treasuries, and 39.5% cash. The strategy is leaning defensive, so new buys are on hold until conditions improve. At Mon Jan 4, VLO is in the buy zone at rank 8, but the gate remains closed.",
+      "stats": {
+        "trades": 1,
+        "pv": 103175,
+        "cash_pct": 39.8
+      }
+    },
+    {
       "date": "2026-12-30",
-      "generated_at": "2026-12-31T12:17:25.807891+00:00",
+      "generated_at": "2026-12-31T13:32:23.716820+00:00",
       "era": "sleeve-v2",
       "body": "We trimmed small slices of MRNA and FTNT today to free up cash while the strategy stays defensive. The book is 37% stocks, 27% short-term Treasuries, and 35.2% cash. No new stocks were added. At Thu Dec 31, we will check if MU, now at rank 9, moves back into the buy zone.",
       "stats": {
         "trades": 2,
-        "pv": 104118,
-        "cash_pct": 35.1
+        "pv": 103914,
+        "cash_pct": 35.2
       }
     },
     {
