@@ -68,6 +68,14 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     text = text.replace("{session_label}", str(session_label))
     text = text.replace("{price}", f"{price:.2f}" if price is not None else "—")
 
+    # 0. If {today_pct} resolved to "—" and the sentence is "The stock — in the latest session...",
+    #    rephrase to a graceful fallback with the session label.
+    text = re.sub(
+        r"(The\s+stock\s+)—\s+in\s+the\s+latest\s+session",
+        lambda m: f"{m.group(1)}has no live session data available in the {session_label}",
+        text,
+    )
+
     # Grammar post-processing (must run after all {today_pct} substitutions)
     # 1. "saw a -2.63% decline" -> "saw a 2.63% decline"
     text = re.sub(
