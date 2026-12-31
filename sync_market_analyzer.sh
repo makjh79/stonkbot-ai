@@ -71,6 +71,13 @@ if [ -f "/opt/stonk-ai/dm_paper/sleeve_live_overlay.json" ]; then
     chmod 0644 "/var/www/hedge-fund-website/dm_paper/sleeve_live_overlay.json"
 fi
 
+# Resolve popup templates for non-JS consumers (e.g. wkhtmltoimage screenshots).
+# This must run AFTER popup_content.json and sleeve_live_overlay.json are both
+# in place at the web root.
+if [ -f "/opt/stonk-ai/resolve_popup_templates.py" ]; then
+    cd /opt/stonk-ai && python3 resolve_popup_templates.py >> /opt/stonk-ai/logs/resolve_popup_templates.log 2>&1 || true
+fi
+
 # Static site files that must exist at web root (404 fixes, Dec 25 audit)
 for file in favicon.ico sitemap.xml; do
     if [ -f "/opt/stonk-ai/$file" ]; then
