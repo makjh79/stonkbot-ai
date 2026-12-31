@@ -6277,6 +6277,18 @@ async function loadPnlAttribution() {
         // Highlights row 2: top/worst stock positions by since-entry return.
         // Data = Alpaca portfolio_data.json (unrealized_plpc).
         // Hidden on failure or with <2 stock positions.
+        /**
+         * normalize unrealized_plpc to a fraction regardless of backend format.
+         * Alpaca stores native fraction (0.176 = +17.6%).
+         * Some scripts historically stored percentage (17.6 = +17.6%).
+         * We auto-detect: |v| > 1 means percentage → divide by 100.
+         */
+        function normUplpc(v) {
+            const n = Number(v);
+            if (isNaN(n)) return 0;
+            return Math.abs(n) > 1 ? n / 100 : n;
+        }
+
         async function loadMoversBulletin() {
             const link = document.getElementById('movers-link');
             if (!link) return;
