@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261227-grok-audit-fixes-v132">
+    <meta name="stonkbot-cache-buster" content="20261231-fomc-date-fix-v133">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -1095,12 +1095,18 @@
             const earningsFoot = document.getElementById('watch-earnings-foot');
 
             const events = md.events || [];
-            if (events.length === 0) {
+            // Always include the next FOMC event if it exists and isn't already shown
+            const fomc = md.next_fomc;
+            const showEvents = events.slice();
+            if (fomc && !showEvents.some(e => e.date === fomc.date)) {
+                showEvents.push(fomc);
+            }
+            if (showEvents.length === 0) {
                 const next = (md.next_after || []).slice(0, 3);
                 macroList.innerHTML = `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">-</span><div><div class="watch-name">No major macro releases in the next ${md.lookahead_days || 14} days</div></div></div></div>` +
                     next.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
             } else {
-                macroList.innerHTML = events.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}${e.span ? `<div class="watch-sub">${e.span}</div>` : ''}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
+                macroList.innerHTML = showEvents.map(e => `<div class="watch-row"><div class="watch-row-left"><span class="watch-date">${fmtDateShort(e.date)}${e.span ? `<div class="watch-sub">${e.span}</div>` : ''}</span><div><div class="watch-name">${e.label}</div></div></div><span class="watch-badge type-${e.type}">${e.type === 'fomc' ? 'FOMC' : 'DATA'}</span></div>`).join('');
             }
 
             const watchlist = ec.watchlist || [];

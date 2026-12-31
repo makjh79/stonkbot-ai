@@ -39,7 +39,7 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -1410,11 +1410,11 @@ MACRO_CALENDAR: List[Dict] = [
     {"date": "2026-12-23", "label": "PCE inflation", "type": "data"},
 
     # 2027 events (official release schedules as of Dec 2026)
-    {"date": "2027-01-07", "label": "FOMC minutes", "type": "fomc"},
+    # NOTE: 2026-12-30 FOMC minutes (Dec 15-16 meeting) already released; do NOT re-add.
     {"date": "2027-01-08", "label": "Nonfarm payrolls", "type": "data"},      # BLS: Dec 2026 jobs, first Friday
     {"date": "2027-01-13", "label": "CPI inflation", "type": "data"},      # BLS: Dec 2026 CPI
     {"date": "2027-01-15", "label": "Retail sales", "type": "data"},
-    {"date": "2027-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 27-28"},
+    {"date": "2027-01-27", "label": "FOMC decision", "type": "fomc", "span": "Jan 26-27"},
     {"date": "2027-01-28", "label": "FOMC press conference", "type": "fomc"},
     {"date": "2027-01-29", "label": "PCE inflation", "type": "data"},      # BEA: Dec 2026 PCE
     {"date": "2027-01-28", "label": "Q4 2026 GDP advance", "type": "data"},  # BEA: advance GDP (last Thu)
@@ -1427,21 +1427,29 @@ MACRO_CALENDAR_2026 = MACRO_CALENDAR
 
 
 def compute_macro_dates(lookahead_days: int = 14) -> Dict:
-    """Return known macro dates within the lookahead window."""
+    """Return known macro dates within the lookahead window, plus the next FOMC event."""
     ny_now = datetime.now(ZoneInfo("America/New_York"))
     end = ny_now + timedelta(days=lookahead_days)
     events = []
+    next_fomc = None
     for evt in MACRO_CALENDAR:
         try:
             ed = datetime.strptime(evt["date"], "%Y-%m-%d").replace(tzinfo=ZoneInfo("America/New_York"))
             if ny_now <= ed <= end:
                 events.append(evt)
+            if next_fomc is None and evt.get("type") == "fomc" and ed > ny_now:
+                next_fomc = evt
         except ValueError:
             continue
+    next_after = [e for e in MACRO_CALENDAR if e["date"] > ny_now.strftime("%Y-%m-%d")][:3]
+    # Ensure the next FOMC event always surfaces, either in events or next_after
+    if next_fomc and not any(e["date"] == next_fomc["date"] for e in next_after):
+        next_after.append(next_fomc)
     return {
         "lookahead_days": lookahead_days,
         "events": events,
-        "next_after": [e for e in MACRO_CALENDAR if e["date"] > ny_now.strftime("%Y-%m-%d")][:3],
+        "next_after": next_after,
+        "next_fomc": next_fomc,
     }
 
 
@@ -3311,9 +3319,11 @@ def _extract_component_score_mentions(text: str) -> list[tuple[float, str]]:
 
 
 def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = None,
-                               components: dict | None = None) -> tuple[bool, str]:
+                               components: dict | None = None,
+                               macro_dates: dict | None = None) -> tuple[bool, str]:
     """Return (True, reason) if the brief cites a materially different FGI value or label,
-    a component score with a mismatched band label, or uses banned legacy vocabulary."""
+    a component score with a mismatched band label, uses banned legacy vocabulary,
+    or mentions macro dates not in the calendar or already past."""
     if not text:
         return False, "empty"
     # Ban legacy lens names. "Greed"/"Extreme Greed" are valid FGI labels and
@@ -3340,14 +3350,57 @@ def _llm_brief_is_hallucinated(text: str, fgi: float, fg_label: Optional[str] = 
         expected = get_band_label(val)
         if expected.lower() != label.lower():
             return True, f"component label mismatch: {val} labelled {label}, expected {expected}"
+    # Validate macro dates mentioned in the brief
+    if macro_dates:
+        ny_now = datetime.now(ZoneInfo("America/New_York"))
+        et_today = ny_now.date().isoformat()
+        cal_dates = {e["date"] for e in MACRO_CALENDAR}
+        # Extract date-like strings from the text (YYYY-MM-DD, Month DD, Month DDth, Jan 7th, etc.)
+        # This is heuristic - we look for month names + day patterns
+        month_map = {
+            "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+            "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+            "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8,
+            "sep": 9, "oct": 10, "nov": 11, "dec": 12
+        }
+        # Find patterns like "January 7th", "Jan 7", "January 7", "Jan. 7"
+        date_pattern = r'\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b'
+        for match in re.finditer(date_pattern, lowered):
+            day = int(match.group(1))
+            month_start = match.start()
+            # Determine month from the matched text
+            month_str = lowered[month_start:month_start+3].strip()
+            month = month_map.get(month_str.rstrip('.'))
+            if month:
+                year = ny_now.year
+                # If the date would be in the past by more than a month, assume next year
+                try:
+                    cand = date(year, month, day)
+                    if cand < ny_now.date() - timedelta(days=30):
+                        cand = date(year + 1, month, day)
+                    iso = cand.isoformat()
+                    # Check if this date exists in our macro calendar
+                    if iso not in cal_dates:
+                        # Also check if it's just a generic reference to a year (e.g., "January 2027")
+                        # Only reject if it's specifically tied to an event name
+                        event_context = lowered[max(0, month_start-40):month_start+40]
+                        event_keywords = ["fomc", "minutes", "fed", "payrolls", "cpi", "inflation", "retail sales", "pce", "gdp"]
+                        if any(kw in event_context for kw in event_keywords):
+                            return True, f"macro date not in calendar: {iso}"
+                    else:
+                        # Check if the date is already past
+                        if iso < et_today:
+                            return True, f"macro date already passed: {iso}"
+                except ValueError:
+                    pass
     return False, "ok"
 
 
-def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_label: Optional[str] = None, timeout: int = 45) -> Optional[str]:
+def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_label: Optional[str] = None, timeout: int = 45, macro_dates: dict | None = None) -> Optional[str]:
     """
     Try to generate a concise market brief via the configured LLM chain.
     Falls back to None if no LLM endpoint/key is configured or every call fails,
-    or if the generated brief hallucinates the Fear & Greed level.
+    or if the generated brief hallucinates the Fear & Greed level or macro dates.
     """
     system_prompt = (
         "You are the lead market strategist for a disciplined quantitative investment firm, "
@@ -3461,7 +3514,7 @@ def generate_llm_brief(metrics_summary: str, fgi: Optional[float] = None, fg_lab
                     text = data["content"].strip()
                 if not text:
                     break
-                hallucinated, hallucination_reason = _llm_brief_is_hallucinated(text, fgi, fg_label)
+                hallucinated, hallucination_reason = _llm_brief_is_hallucinated(text, fgi, fg_label, macro_dates=macro_dates)
                 if hallucinated:
                     logger.warning("LLM brief attempt %s rejected (%s): %s", attempt + 1, hallucination_reason, text[:200])
                     continue
@@ -3761,7 +3814,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
         },
         default=str,
     )
-    llm_brief = generate_llm_brief(metrics_summary, fgi=fgi, fg_label=fg_label)
+    llm_brief = generate_llm_brief(metrics_summary, fgi=fgi, fg_label=fg_label, macro_dates=macro_dates)
     final_brief = llm_brief if llm_brief else market_brief
 
     exposure_target = REGIME_EXPOSURE_TARGETS.get(regime, 0.50)
@@ -3805,6 +3858,7 @@ def run(cfg: Optional[Dict] = None, output_dir: Optional[Path] = None) -> Dict:
             "options_sentiment": REGIME_WEIGHT_SENTIMENT,
             "fundamentals": REGIME_WEIGHT_FUNDAMENTALS,
         },
+        "macro_dates": macro_dates,
         "components": components_dict,
         "thresholds": {
             "extreme_fear_max": FGI_EXTREME_FEAR_MAX,
