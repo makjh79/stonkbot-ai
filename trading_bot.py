@@ -675,7 +675,7 @@ class PortfolioDataStore:
             # Recalculate unrealized P&L based on corrected qty/avg
             current_price = pos.get("current", snap_price)
             new_upl = (current_price - new_avg) * new_qty
-            new_uplpc = ((current_price / new_avg) - 1) * 100 if new_avg > 0 else 0
+            new_uplpc = ((current_price / new_avg) - 1) if new_avg > 0 else 0
             # Update market_value too
             new_mv = current_price * new_qty
             logger.warning(
