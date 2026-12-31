@@ -47,14 +47,14 @@
   "stock_pct": 0.5,
   "defensive_pct": 0.5,
   "radar": {
-    "regime": "Trim",
-    "signal": "sell",
+    "regime": "Caution / Hold",
+    "signal": "hold",
     "trend_regime": "neutral",
-    "fgi": 62.27,
-    "fgi_label": "Greed",
+    "fgi": 56.8,
+    "fgi_label": "Neutral / Caution",
     "drawdown_pct": 0.04,
     "circuit_breaker": false,
-    "market_regime_timestamp": "2026-12-30T23:48:26.971987+00:00",
+    "market_regime_timestamp": "2026-12-31T06:01:47.565890+00:00",
     "source": "market_regime.json"
   }
 }
