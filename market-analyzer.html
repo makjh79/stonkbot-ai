@@ -24,7 +24,7 @@
             }
         })();
     </script>
-    <meta name="stonkbot-cache-buster" content="20261231-fomc-date-fix-v133">
+    <meta name="stonkbot-cache-buster" content="20261231-regime-summary-v134">
     <meta name="referrer" content="no-referrer-when-downgrade">
     <title>StonkBOT Market Radar</title>
     <meta name="description" content="Live Market Radar feeding the StonkBOT momentum Bot. Rule-based contrarian signals across trend, breadth, credit, and options sentiment.">
@@ -1207,10 +1207,27 @@
             // Plain regime summary sentence above Macro Snapshot
             const summaryEl = document.getElementById('regime-summary');
             if (summaryEl) {
-                const mood = fgiLabel !== '-' ? `in ${fgiLabel} territory` : 'mood unavailable';
-                const stance = regimeName !== '-' ? `The bot is ${regimeName.toLowerCase()}` : 'Bot stance unavailable';
-                const action = fgiSignal !== '-' ? ` — ${fgiSignal.toLowerCase()}` : '';
-                summaryEl.textContent = `The market is ${mood}. ${stance}${action}.`;
+                // Map FGI labels to human phrases
+                const MOOD_MAP = {
+                    'Neutral / Caution': 'Market sentiment is neutral to cautious',
+                    'Neutral': 'Market sentiment is neutral',
+                    'Fear': 'Market sentiment is fearful',
+                    'Extreme Fear': 'Market sentiment is extremely fearful',
+                    'Greed': 'Market sentiment is greedy',
+                    'Extreme Greed': 'Market sentiment is extremely greedy',
+                };
+                // Map bot regime names to human phrases
+                const STANCE_MAP = {
+                    'Caution / Hold': 'the bot is holding its current stance',
+                    'Hold': 'the bot is holding its current stance',
+                    'Trim': 'the bot is trimming',
+                    'Reduce': 'the bot is reducing exposure',
+                    'Accumulate': 'the bot is adding exposure',
+                    'Defend': 'the bot is defending positions',
+                };
+                const moodPhrase = MOOD_MAP[fgiLabel] || 'Market sentiment is mixed';
+                const stancePhrase = STANCE_MAP[regimeName] || (regimeName !== '-' ? `the bot is holding` : 'bot stance unavailable');
+                summaryEl.textContent = `${moodPhrase}, and ${stancePhrase}.`;
                 summaryEl.style.color = fgiColor(fgi);
             }
 
