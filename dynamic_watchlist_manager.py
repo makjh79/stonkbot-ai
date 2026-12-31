@@ -690,11 +690,20 @@ def build_watchlist(signals: List[Dict], regime: Optional[Dict] = None) -> Dict:
         daily_vwap = s.get("daily_vwap") or snap.get("daily_vwap")
         daily_high = snap.get("daily_high") or s.get("daily_high")
         daily_low = snap.get("daily_low") or s.get("daily_low")
-        prev_close = s.get("prev_close") or snap.get("prev_close")
+        # Use the Alpaca snapshot as the source of truth for closes.
+        # After hours, daily_close (the completed session) is the correct baseline.
+        prev_close_raw = snap.get("prev_close")
+        daily_close = snap.get("daily_close")
+        try:
+            from alpaca_data import effective_prev_close
+            baseline = effective_prev_close(daily_close, prev_close_raw)
+        except Exception:
+            baseline = prev_close_raw
+        prev_close = baseline
         if snap.get("daily_volume"):
             volume = snap["daily_volume"]
             avg_volume = s.get("avg_volume", 0)
-        # If we have prev_close, compute real change from it
+        # If we have a baseline, compute real change from it
         if prev_close and prev_close > 0 and price:
             change_pct = round((price - prev_close) / prev_close * 100, 2)
             change_amount = round(price - prev_close, 2)

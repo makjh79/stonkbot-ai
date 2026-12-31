@@ -102,26 +102,15 @@ def _is_after_us_regular_close(now_utc: datetime) -> bool:
 
 
 def _load_completed_history(symbol: str) -> list[dict]:
-    """Read the last two daily closes from the web-root history file."""
+    """Read the last two daily closes from the web-root history file.
+
+    Since update_sparkline_history.py now drops incomplete bars, every bar
+    in the file is a completed-session close. We simply return all bars.
+    """
     try:
         p = Path("/var/www/hedge-fund-website/history") / f"{symbol}.json"
         data = json.loads(p.read_text(encoding="utf-8"))
         h = data.get("history", [])
-        if len(h) < 2:
-            return []
-        # Make sure the latest bar is from a completed session: if it was
-        # written before 16:00 ET, ignore it and use the prior day.
-        latest = h[-1]
-        mtime = p.stat().st_mtime
-        from datetime import datetime
-        write_et = datetime.fromtimestamp(mtime, tz=timezone.utc).astimezone()
-        try:
-            import pytz
-            write_et = datetime.fromtimestamp(mtime, tz=pytz.utc).astimezone(pytz.timezone("America/New_York"))
-        except Exception:
-            pass
-        if write_et.hour + write_et.minute / 60.0 < 16:
-            return h[:-1]
         return h
     except Exception:
         return []

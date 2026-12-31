@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Fetch fresh daily bars from Alpaca SIP and write website/history/*.json files for sparklines."""
+"""Fetch fresh daily bars from Alpaca SIP and write website/history/*.json files for sparklines.
+
+Safety rule: during US trading hours (before 16:00 ET on a weekday) the last daily
+bar returned by Alpaca is incomplete — it reflects only the portion of the session
+that has elapsed so far. We drop that trailing incomplete bar so history files
+always contain completed-session closes. After 16:00 ET the bar is complete and is
+kept. This prevents the Holdings-performance Session column and popup text from
+showing partial-day figures.
+"""
 import json
 import os
 from datetime import datetime, timezone
@@ -28,6 +36,19 @@ def load_symbols() -> set:
     return symbols
 
 
+def _is_last_bar_incomplete(bar_date: str) -> bool:
+    """Return True if bar_date is today and the US regular session hasn't closed yet."""
+    try:
+        from zoneinfo import ZoneInfo
+        now_et = datetime.now(ZoneInfo("America/New_York"))
+        bar_et = datetime.strptime(bar_date, "%Y-%m-%d").replace(tzinfo=ZoneInfo("America/New_York"))
+        if bar_et.date() == now_et.date() and now_et.hour < 16:
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def save_history(symbol: str, data: dict):
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     timestamps = data.get('timestamps', [])
@@ -48,6 +69,9 @@ def save_history(symbol: str, data: dict):
             "close": round(closes[i], 4),
             "volume": int(volumes[i]) if i < len(volumes) else 0,
         })
+    # Drop trailing incomplete bar when run during the trading day.
+    if history and _is_last_bar_incomplete(history[-1]["date"]):
+        history = history[:-1]
     out = {
         "symbol": symbol,
         "generated_at": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),

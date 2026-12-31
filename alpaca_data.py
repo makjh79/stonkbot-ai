@@ -70,6 +70,41 @@ def _cached(key: str, ttl: int, fetcher):
     return val
 
 
+def effective_prev_close(daily_close: Optional[float], prev_close: Optional[float]) -> Optional[float]:
+    """
+    Return the correct baseline for daily change calculations.
+
+    Alpaca's snapshot API returns:
+      - dailyBar.c   → the current (or just-completed) regular-session close
+      - prevDailyBar.c → the previous regular-session close
+
+    During after-hours on the same trading day (e.g., 16:05 ET on Dec 30)
+    Alpaca still considers Dec 30 as the "current" day, so prevDailyBar.c
+    points to Dec 29. In that window we must use dailyBar.c.
+
+    Rule: during US regular hours (Mon–Fri 09:30–16:00 ET) use prev_close.
+    At all other times use daily_close (the completed session's close).
+    """
+    if not daily_close or not prev_close:
+        return prev_close
+
+    try:
+        from zoneinfo import ZoneInfo
+        now_et = datetime.now(ZoneInfo("America/New_York"))
+        in_regular_hours = (
+            now_et.weekday() < 5
+            and 9 <= now_et.hour < 16
+            and not (now_et.hour == 9 and now_et.minute < 30)
+        )
+        if in_regular_hours:
+            return prev_close
+    except Exception:
+        pass
+
+    # Outside regular hours: use the completed session's close as baseline.
+    return daily_close
+
+
 class AlpacaDataHub:
     """Unified data access layer for all Alpaca market data."""
 

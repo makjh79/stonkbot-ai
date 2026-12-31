@@ -148,9 +148,18 @@ def fetch_snapshots(symbols: List[str], cfg: Dict) -> Dict[str, Dict]:
                 if price is None:
                     price = prev.get("c")
                 prev_close = prev.get("c")
+                daily_close = daily.get("c")
+                # After-hours baseline fix: Alpaca prevDailyBar can lag during
+                # after-hours, so compare against daily_close (completed session).
+                baseline = prev_close
+                try:
+                    from alpaca_data import effective_prev_close
+                    baseline = effective_prev_close(daily_close, prev_close)
+                except Exception:
+                    pass
                 change_pct = None
-                if price is not None and prev_close:
-                    change_pct = (float(price) / float(prev_close) - 1.0) * 100
+                if price is not None and baseline:
+                    change_pct = (float(price) / float(baseline) - 1.0) * 100
                 results[sym] = {
                     "price": price,
                     "change_pct": change_pct,

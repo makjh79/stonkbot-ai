@@ -72,18 +72,25 @@ def build_payload(hub) -> dict:
             missing.append(sym)
             continue
         prev_close = snap.get('prev_close')
+        daily_close = snap.get('daily_close')
+        baseline = prev_close
+        try:
+            from alpaca_data import effective_prev_close
+            baseline = effective_prev_close(daily_close, prev_close)
+        except Exception:
+            pass
         live_positions[sym] = {
             'price': round(price, 4),
             'prev_close': prev_close,
-            'day_change_pct': round((price / prev_close - 1) * 100, 2) if prev_close else None,
+            'day_change_pct': round((price / baseline - 1) * 100, 2) if baseline else None,
             'qty': qty,
             'market_value': round(qty * price, 2),
             'unrealized_pl': round(qty * (price - avg_entry), 2) if avg_entry else None,
             'unrealized_plpc': round((price / avg_entry - 1) * 100, 2) if avg_entry else None,
         }
         market_value += qty * price
-        if prev_close:
-            prev_market_value += qty * prev_close
+        if baseline:
+            prev_market_value += qty * baseline
 
     pv = cash + market_value
     prev_pv = cash + prev_market_value if prev_market_value else None

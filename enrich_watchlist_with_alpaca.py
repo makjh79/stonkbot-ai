@@ -232,11 +232,18 @@ def enrich():
             snap = snapshots.get(item.get("symbol"), {})
             realtime_price = snap.get("price")
             prev_close = snap.get("prev_close")
+            daily_close = snap.get("daily_close")
+            baseline = prev_close
+            try:
+                from alpaca_data import effective_prev_close
+                baseline = effective_prev_close(daily_close, prev_close)
+            except Exception:
+                pass
             if realtime_price:
                 item["price"] = round(float(realtime_price), 2)
                 updated += 1
-            if realtime_price and prev_close:
-                item["change_pct"] = round((float(realtime_price) / float(prev_close) - 1.0) * 100, 2)
+            if realtime_price and baseline:
+                item["change_pct"] = round((float(realtime_price) / float(baseline) - 1.0) * 100, 2)
             # Session fields for the popup Range/VWAP line
             for f_src, f_dst in [("daily_high", "daily_high"), ("daily_low", "daily_low"), ("daily_vwap", "daily_vwap"), ("daily_volume", "daily_volume"), ("prev_close", "prev_close")]:
                 v = snap.get(f_src)
@@ -272,10 +279,17 @@ def enrich():
         # Update price and change to real-time/latest trade (includes after-hours)
         realtime_price = snap.get("price")
         prev_close = snap.get("prev_close")
+        daily_close = snap.get("daily_close")
+        baseline = prev_close
+        try:
+            from alpaca_data import effective_prev_close
+            baseline = effective_prev_close(daily_close, prev_close)
+        except Exception:
+            pass
         if realtime_price:
             enriched_item["price"] = round(float(realtime_price), 2)
-        if realtime_price and prev_close:
-            enriched_item["change_pct"] = round((float(realtime_price) / float(prev_close) - 1.0) * 100, 2)
+        if realtime_price and baseline:
+            enriched_item["change_pct"] = round((float(realtime_price) / float(baseline) - 1.0) * 100, 2)
         elif bars.get("closes"):
             enriched_item["change_pct"] = round((bars["closes"][-1] / bars["closes"][-2] - 1.0) * 100, 2)
 

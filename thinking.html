@@ -441,10 +441,11 @@
                 const bySym = daySymMap(day.tds);
                 const sellSum = day.tds.filter(t => t.action === 'SELL').reduce((s, t) => s + (Number(t.total_value) || 0), 0);
                 const buySum = day.tds.filter(t => t.action === 'BUY').reduce((s, t) => s + (Number(t.total_value) || 0), 0);
+                const fmtK = v => v >= 1000 ? '~$' + Math.round(v / 1000) + 'K' : '~$' + Math.round(v);
                 let tot = '';
-                if (sellSum > 0 && buySum > 0) tot = '~$' + Math.round(sellSum / 1000) + 'K freed · ~$' + Math.round(buySum / 1000) + 'K deployed';
-                else if (sellSum > 0) tot = '~$' + Math.round(sellSum / 1000) + 'K freed';
-                else if (buySum > 0) tot = '~$' + Math.round(buySum / 1000) + 'K deployed';
+                if (sellSum > 0 && buySum > 0) tot = fmtK(sellSum) + ' freed · ' + fmtK(buySum) + ' deployed';
+                else if (sellSum > 0) tot = fmtK(sellSum) + ' freed';
+                else if (buySum > 0) tot = fmtK(buySum) + ' deployed';
                 h += '<div class="trades" data-type="trades"><div class="trades-lbl">Trades — ' + day.tds.length + ' fills<span class="tot">' + tot + '</span></div>' +
                     day.tds.map(t => tradeRowHtml(t, bySym)).join('') + '</div>';
             }
