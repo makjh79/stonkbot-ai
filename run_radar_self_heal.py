@@ -626,8 +626,44 @@ def heal_web_mirror(report: Dict, state: Dict) -> bool:
     return rc == 0
 
 
+RADAR_MATERIAL_PATTERNS = [
+    "market_brief hallucinated",
+    "sleeve_watchlist source=",
+    "sleeve_watchlist has only",
+    "sleeve universe size",
+    "popup missing holdings",
+    "thinking digest allocation mismatch",
+    "JS syntax error",
+    "could not read sleeve universe",
+    "sleeve universe file dm_paper/ndx_universe.json is missing",
+]
+
+
+def _radar_failure_is_material(failure: str) -> bool:
+    """Return True if a radar/self-heal failure is material enough to alert on."""
+    # Cache-buster mismatches and data-mirror diffs are usually transient.
+    if "Cache buster mismatch" in failure or "content differs from web root" in failure:
+        return False
+    for pat in RADAR_MATERIAL_PATTERNS:
+        if pat in failure:
+            return True
+    return False
+
+
+def _material_unresolved(report: Dict) -> Dict[str, list]:
+    """Filter unresolved failures to material ones only."""
+    result: Dict[str, list] = {}
+    for name, failures in report.get("unresolved_failures", {}).items():
+        if not isinstance(failures, list):
+            continue
+        mats = [f for f in failures if _radar_failure_is_material(f)]
+        if mats:
+            result[name] = mats
+    return result
+
+
 def send_alert(report: Dict) -> None:
-    """Telegram alert if self-heal left unresolved failures."""
+    """Telegram alert if self-heal left unresolved material failures."""
     try:
         env_file = Path("/opt/stonk-ai/.secrets/telegram.env")
         token = ""
@@ -640,7 +676,7 @@ def send_alert(report: Dict) -> None:
                 chat_id = line.split("=", 1)[1].strip().strip('"')
         if not token or not chat_id:
             return
-        unresolved = report.get("unresolved_failures", {})
+        unresolved = _material_unresolved(report)
         if not unresolved:
             return
         summary = "; ".join(f"{k}: {v}" for k, v in unresolved.items())

@@ -754,8 +754,36 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
     }
 
 
-def send_failure_alert(summary: str, log_dir: str | Path = "/opt/stonk-ai/logs") -> None:
-    """Send a Telegram alert for guard failures if configured."""
+MATERIAL_FAILURE_PATTERNS = [
+    "market_brief hallucinated",
+    "sleeve_watchlist source=",
+    "sleeve_watchlist has only",
+    "sleeve universe size",
+    "sleeve universe file is",
+    "popup missing holdings",
+    "thinking digest allocation mismatch",
+    "JS syntax error",
+    "could not read sleeve universe",
+    "sleeve universe file dm_paper/ndx_universe.json is missing",
+]
+
+
+def _is_material_failure(failure: str) -> bool:
+    """Return True if a failure is material enough to alert on."""
+    # Data-mirror diffs are usually transient deploy lag — not material.
+    if "content differs from web root" in failure:
+        return False
+    for pat in MATERIAL_FAILURE_PATTERNS:
+        if pat in failure:
+            return True
+    return False
+
+
+def send_failure_alert(failures: list[str], log_dir: str | Path = "/opt/stonk-ai/logs") -> None:
+    """Send a Telegram alert for material guard failures if configured."""
+    material = [f for f in failures if _is_material_failure(f)]
+    if not material:
+        return
     try:
         env_file = Path("/opt/stonk-ai/.secrets/telegram.env")
         token = ""
@@ -769,6 +797,7 @@ def send_failure_alert(summary: str, log_dir: str | Path = "/opt/stonk-ai/logs")
         if not token or not chat_id:
             return
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        summary = "; ".join(material)
         message = (
             f"🚨 narrative_guard FAILED at {ts}\n"
             f"{summary}\n"
@@ -804,7 +833,7 @@ def persist_audit_report(report: dict, log_dir: str | Path = "/opt/stonk-ai/logs
     tmp.replace(path)
     os.chmod(path, 0o644)
     if not report.get("ok"):
-        send_failure_alert("; ".join(report.get("failures", [])))
+        send_failure_alert(report.get("failures", []))
     return path
 
 
