@@ -820,7 +820,7 @@ class RiskEngine:
             if qty <= 0:
                 continue  # short/anomalous position — alert handled in run_cycle, never trade it here
             current = pos.get("current", 0)
-            plpc = pos.get("unrealized_plpc", 0) / 100  # stored as percent in portfolio_data
+            plpc = pos.get("unrealized_plpc", 0)  # stored as decimal fraction in portfolio_data
             avg_entry = pos.get("avg_entry", 0) or 0
             peak = self.position_high_water_marks.get(symbol, current)
             # Garbage-peak clamp: full profit exit fires at +50%, so a legit peak
@@ -1036,7 +1036,7 @@ class RiskEngine:
             symbol = pos.get("symbol")
             qty = pos.get("qty", 0)
             mv = pos.get("market_value", 0)
-            plpc = pos.get("unrealized_plpc", 0) / 100
+            plpc = pos.get("unrealized_plpc", 0)
 
             if qty <= 0 or mv < self.config.cash_raise_min_position_value:
                 continue

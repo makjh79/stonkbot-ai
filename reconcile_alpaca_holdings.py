@@ -59,7 +59,7 @@ def normalize_alpaca_positions(positions, account):
         mv = float(p.get("market_value", 0) or current * qty)
         cb = float(p.get("cost_basis", 0) or avg_entry * qty)
         upl = float(p.get("unrealized_pl", 0) or 0)
-        uplpc = float(p.get("unrealized_plpc", 0) or 0) * 100  # Alpaca is decimal
+        uplpc = float(p.get("unrealized_plpc", 0) or 0)  # Alpaca returns decimal fraction
         normalized.append({
             "symbol": symbol,
             "shares": qty,

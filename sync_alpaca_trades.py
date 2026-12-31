@@ -198,6 +198,9 @@ def infer_rationale(trades, rotation_enabled=False):
             pos = positions.get(sym, {"qty": qty, "avg_cost": price})
             sell_pct = qty / pos["qty"] if pos["qty"] > 0 else 1.0
             pnl_pct = (price - pos["avg_cost"]) / pos["avg_cost"] * 100 if pos["avg_cost"] > 0 else 0
+            pnl_impact = (price - pos["avg_cost"]) * qty if pos["avg_cost"] > 0 else 0
+            t["pnl_pct"] = round(pnl_pct, 2)
+            t["pnl_impact"] = round(pnl_impact, 2)
 
             if not t.get("rationale"):
                 # Infer sell reason

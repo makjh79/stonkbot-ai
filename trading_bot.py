@@ -720,7 +720,7 @@ class PortfolioDataStore:
                 mv = float(p.get("market_value", 0))
                 cb = float(p.get("cost_basis", 0))
                 upl = float(p.get("unrealized_pl", 0))
-                uplpc = float(p.get("unrealized_plpc", 0)) * 100
+                uplpc = float(p.get("unrealized_plpc", 0))
 
                 sector = SignalEngine._sector(symbol)
                 company = COMPANY_NAMES.get(symbol, symbol)
