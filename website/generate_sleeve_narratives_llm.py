@@ -204,7 +204,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
         "risk_profile": info.get("risk", ""),
         "rank_today": item.get("rank") if (for_holding or wl_item is not None) else NO_RANK_SENTINEL,
         "rank_yesterday": item.get("prev_rank"),
-        "year_return_pct": round(raw_score * 100, 1) if raw_score is not None else None,
+        "year_return_pct": round(item.get("momentum_252d"), 1) if item.get("momentum_252d") is not None else (round(raw_score * 100, 1) if raw_score is not None else None),
         "momentum_label": _momentum_label(momentum),
         "today_pct": _safe_pct(item.get("change_pct")) if _safe_pct(item.get("change_pct")) is not None else (_safe_pct(base.get("session_change_pct")) if for_holding else None),
         "long_term_trend": trend,
@@ -222,6 +222,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
         "profit_target_2": base.get("profit50"),
         "news_headline": base.get("alpacaNewsHeadline"),
         "bot_stance": "risk-on; the 10-stock basket is enabled" if gate == "QQQ" else f"defensive; new stock entries are blocked while parked in {gate}",
+        "is_exiting": (item.get("tier") == "EXITING" or item.get("display_tier") == "EXITING" or item.get("signal_tier") == "EXITING" or (item.get("momentum_21d") is not None and item.get("momentum_21d") <= -10)),
         "todays_trade": base.get("todays_trade", ""),
     }
 
@@ -372,6 +373,7 @@ def build_fact_pack(sym: str, wl_item: dict | None, hold_item: dict | None, stat
             "Do not mention whether selection data is present or missing; it is internal strategy data, not popup copy. "
             "If today_pct is null, say the current session move is unavailable; if verified_price_trend is empty and long_term_trend is unknown, say the trend reading is unavailable. "
             "If what_company_does or verified_business_figures is empty, explicitly say that company/product or business-growth data is unavailable. Never invent or imply zero, flat, or positive data. "
+            "If is_exiting is true, the stock is waiting to exit because its 21-day return fell below -10% or a trailing stop was hit. In that case, whyWeOwnIt must say the position is waiting to exit — never describe it as a conviction hold or say holding is appropriate. howItsDoing may note the trend, but must not claim the position should be kept. todays_trade must say the exit order has not filled yet and the position is waiting to be sold. "
             "Risk may mention drawdown, trailing-stop, and defensive-rotation protection. Never describe popup stop/target display levels as actual exits. "
             "Use only percentages listed in allowed_percentages exactly as supplied. "
             "Each field must be 2-4 sentences."
@@ -498,11 +500,18 @@ def _validate_field_with_reason(text, sym: str, rank, prev_rank=None, field: str
     is_holding = field in {"whyWeOwnIt", "howItsDoing"} or "holdings_writing_brief" in pack
     allowed_pcts = {round(abs(float(x)), 1) for x in pack.get("allowed_percentages", [])}
 
+    is_exiting = bool(pack.get("is_exiting"))
+    if is_exiting and field in {"whyWeOwnIt", "howItsDoing", "todays_trade"}:
+        if re.search(r"holding is appropriate|the position should be kept|conviction hold|remain in the portfolio|stay in the name|data still justifies|not a reason to exit|exiting would lock in|long-term trend is still positive|demand remains intact", low):
+            return _reject(f"{field} contradicts exit signal for {sym}")
+
     if field == "todays_trade":
         ok = 30 <= len(t) <= 700 and not _has_banned_token(low)
         if not ok:
             reason = "length/banned" if not (30 <= len(t) <= 700) else f"banned token '{_first_banned_token(low)}'"
             return _reject(f"todays_trade failed ({reason})")
+        if is_exiting and "exit order" not in low and "waiting to be sold" not in low:
+            return _reject(f"todays_trade for exiting {sym} missing exit language")
         return True, ""
 
     if field in {"whyOnWatchlist", "whatTriggersBuy"}:

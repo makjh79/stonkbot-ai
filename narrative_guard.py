@@ -746,6 +746,10 @@ def cross_page_audit(web_dir: str | Path = "/var/www/hedge-fund-website",
                     if has_exit and not has_add:
                         warnings.append(f"thinking digest may misrepresent {sym} round-trip as a simple exit")
 
+    # Validate narrative figures match underlying data.
+    figure_failures = _validate_narrative_figures(popup, watchlist, sw)
+    failures.extend(figure_failures)
+
     return {
         "ok": not failures,
         "failures": failures,
@@ -808,6 +812,56 @@ def send_failure_alert(failures: list[str], log_dir: str | Path = "/opt/stonk-ai
         requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=15)
     except Exception:
         pass
+
+
+def _validate_narrative_figures(popup: dict, watchlist: dict, sleeve_watchlist: dict | None) -> list[str]:
+    """Validate that narrative figures match underlying data. Returns list of failures."""
+    failures = []
+    sw = (sleeve_watchlist or {}).get("watchlist", []) if isinstance(sleeve_watchlist, dict) else []
+    sw_lookup = {w.get("symbol"): w for w in sw if isinstance(w, dict)}
+
+    # Check popup holdings
+    for sym, item in (popup.get("holdings") or {}).items():
+        if not isinstance(item, dict):
+            continue
+        sw_item = sw_lookup.get(sym)
+        if not sw_item:
+            continue
+        mo252 = sw_item.get("momentum_252d")
+        text = " ".join(str(v) for v in item.values() if isinstance(v, str))
+        # Look for suspiciously large year-return claims
+        if mo252 is not None and mo252 < 50:
+            # If the true 252-day return is modest, flag "doubled" / "tripled" claims
+            if re.search(r"(more than doubled|tripled|quadrupled|more than tripled)", text, re.IGNORECASE):
+                failures.append(f"{sym} popup claims large multi-year gain but 252d return is {mo252:.1f}%")
+        # Flag contradictory hold/exit statements
+        tier = sw_item.get("tier") or sw_item.get("display_tier") or sw_item.get("signal_tier")
+        mo21 = sw_item.get("momentum_21d")
+        is_exiting = tier == "EXITING" or (mo21 is not None and mo21 <= -10)
+        if is_exiting:
+            if re.search(r"(not a reason to exit|data still justifies ownership|exiting would lock in a loss|the broader uptrend remains intact|under short-term pressure but)", text, re.IGNORECASE):
+                failures.append(f"{sym} popup contradicts exit signal (tier={tier}, mo21={mo21})")
+
+    # Check watchlist narratives
+    for sym, item in (watchlist.get("narratives") or {}).items():
+        if not isinstance(item, dict):
+            continue
+        sw_item = sw_lookup.get(sym)
+        if not sw_item:
+            continue
+        mo252 = sw_item.get("momentum_252d")
+        text = " ".join(str(v) for v in item.values() if isinstance(v, str))
+        if mo252 is not None and mo252 < 50:
+            if re.search(r"(more than doubled|tripled|quadrupled|more than tripled)", text, re.IGNORECASE):
+                failures.append(f"{sym} watchlist claims large multi-year gain but 252d return is {mo252:.1f}%")
+        tier = sw_item.get("tier") or sw_item.get("display_tier") or sw_item.get("signal_tier")
+        mo21 = sw_item.get("momentum_21d")
+        is_exiting = tier == "EXITING" or (mo21 is not None and mo21 <= -10)
+        if is_exiting:
+            if re.search(r"(not a reason to exit|data still justifies ownership|exiting would lock in a loss|the broader uptrend remains intact|under short-term pressure but|investment case rests on|justifies continued ownership)", text, re.IGNORECASE):
+                failures.append(f"{sym} watchlist contradicts exit signal (tier={tier}, mo21={mo21})")
+
+    return failures
 
 
 def persist_audit_report(report: dict, log_dir: str | Path = "/opt/stonk-ai/logs") -> Path:

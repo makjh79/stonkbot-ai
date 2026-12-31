@@ -96,7 +96,7 @@ def fetch_alpaca_bars(symbol: str, cfg: dict) -> dict[str, float]:
     url = (
         f"{data_url}/v2/stocks/{urllib.parse.quote(symbol, safe='')}/bars"
         f"?timeframe=1Day&start={urllib.parse.quote(start_iso, safe='')}"
-        f"&end={urllib.parse.quote(end_iso, safe='')}&limit=10000"
+        f"&end={urllib.parse.quote(end_iso, safe='')}&limit=10000&adjustment=all"
     )
     session = requests.Session()
     session.headers.update({

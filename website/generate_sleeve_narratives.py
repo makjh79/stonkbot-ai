@@ -243,9 +243,12 @@ def _holding_todays_trade(
     trades_by_symbol: dict[str, list[dict]],
     rebalance_signal: dict | None,
     gate: str = "QQQ",
+    is_exiting: bool = False,
 ) -> str:
     """Wrapper for holdings."""
     trades = trades_by_symbol.get(symbol, [])
+    if not trades and is_exiting:
+        return f"No trades in {symbol} in this session. The exit order has not filled yet; the position is waiting to be sold."
     return _trade_reason_in_trader_voice(symbol, trades, rebalance_signal, is_holding=True, gate=gate)
 
 
@@ -999,6 +1002,14 @@ def _watchlist_trigger_rules(symbol: str, data: dict, watchlist: list[dict], sta
     gap_text = f"The score gap is {gap:.1f} points." if gap is not None and gap > 0 else ""
 
     if held:
+        tier = data.get("tier") or data.get("display_tier") or data.get("signal_tier")
+        mo21 = data.get("momentum_21d")
+        if tier == "EXITING" or (mo21 is not None and mo21 <= -10):
+            reason = f"its 21-day return hit {mo21:.1f}%" if (mo21 is not None and mo21 <= -10) else "it breached a risk exit threshold"
+            return (
+                f"{symbol} is waiting to exit because {reason}. "
+                f"The order has not filled yet; when it does, the position will close."
+            )
         if gate_known_defensive:
             return (
                 f"{symbol} may be held, but defense mode trumps the usual top-12 buffer. "
@@ -1145,6 +1156,15 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
     trigger = _watchlist_trigger_text(symbol, data, watchlist or [], state)
     todays_trade = _watchlist_todays_trade(symbol, trades_by_symbol or {}, rebalance_signal, rank=rank, gate=(state or {}).get("gate", "QQQ"))
 
+    # Override risk text for exiting stocks to mention the actual exit reason.
+    tier = data.get("tier") or data.get("display_tier") or data.get("signal_tier")
+    mo21 = data.get("momentum_21d")
+    if tier == "EXITING" or (mo21 is not None and mo21 <= -10):
+        reason = f"its 21-day return hit {mo21:.1f}%" if (mo21 is not None and mo21 <= -10) else "it breached a risk exit threshold"
+        risk_text = f"{symbol} is waiting to exit because {reason}. The position will be closed when the exit order fills."
+    else:
+        risk_text = _human_risk(risk)
+
     posture = _sleeve_posture(state)
 
     return {
@@ -1155,7 +1175,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
         "whatTriggersBuy": trigger,
         "todays_trade": todays_trade,
         "catalyst": catalyst,
-        "risk": _human_risk(risk),
+        "risk": risk_text,
         "sleevePosture": posture,
         "alpacaNewsHeadline": htext,
         "alpacaNewsSource": hl.get("source", "Alpaca"),
@@ -1341,7 +1361,15 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
         # A defensive gate asset (e.g. SHY) can appear in outgoing_set as a
         # weight-rebalance bookkeeping entry, but it should never be narrated
         # as leaving while it is still the active gate.
-        prefix = f"{symbol} is scheduled to leave at the next review; until then, the live thesis is unchanged. "
+        prefix = f"{symbol} is waiting to exit. "
+        # When exiting, skip the bullish thesis boilerplate.
+        wtxt = f"{w} of the account" if w else "an unavailable account weight"
+        if entry_return_pct is None:
+            rtxt = "The live entry return is unavailable in the latest local position data."
+        else:
+            dtxt = "up" if entry_return_pct >= 0 else "down"
+            rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
+        return prefix + f"The position is {wtxt}. {rtxt} It will be sold when the exit order fills."
 
     if symbol == "SHY":
         wtxt = f"roughly {w} of the account" if w else "an unavailable account weight"
@@ -1750,7 +1778,7 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
     # Risk: use the actual review/risk rules, not the popup's fixed display proxies.
     human_risk = _holdings_risk(symbol, risk)
 
-    todays_trade = _holding_todays_trade(symbol, trades_by_symbol or {}, rebalance_signal, gate=(state or {}).get("gate", "QQQ"))
+    todays_trade = _holding_todays_trade(symbol, trades_by_symbol or {}, rebalance_signal, gate=(state or {}).get("gate", "QQQ"), is_exiting=is_exiting)
 
     base = {
         "symbol": symbol,

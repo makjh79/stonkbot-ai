@@ -2,10 +2,14 @@
   "date": "2026-12-30",
   "signal": true,
   "gate": "SHY",
-  "reason": "risk exits: AMCR (21d return -10.5% below -10%); outgoing: AMCR, SHY; DM-6 gate SHY",
-  "incoming": [],
+  "reason": "risk exits: AMCR (21d return -10.5% below -10%); incoming: CRWD, SNDK; outgoing: AMCR, DD, SHY; DM-6 gate SHY",
+  "incoming": [
+    "CRWD",
+    "SNDK"
+  ],
   "outgoing": [
     "AMCR",
+    "DD",
     "SHY"
   ],
   "forced_exits": [
@@ -27,22 +31,24 @@
   ],
   "target": [
     "BE",
-    "DD",
+    "CRWD",
     "DELL",
     "FTNT",
     "MRNA",
     "OKTA",
-    "PANW"
+    "PANW",
+    "SNDK"
   ],
   "weights": {
-    "BE": 0.071429,
-    "DD": 0.071429,
-    "DELL": 0.071429,
-    "FTNT": 0.071429,
-    "MRNA": 0.071429,
-    "OKTA": 0.071429,
-    "PANW": 0.071429,
-    "SHY": 0.5
+    "BE": 0.0625,
+    "CRWD": 0.0625,
+    "DELL": 0.0625,
+    "FTNT": 0.0625,
+    "MRNA": 0.0625,
+    "OKTA": 0.0625,
+    "PANW": 0.0625,
+    "SHY": 0.5,
+    "SNDK": 0.0625
   },
   "stock_pct": 0.5,
   "defensive_pct": 0.5,
@@ -54,7 +60,7 @@
     "fgi_label": "Neutral / Caution",
     "drawdown_pct": 0.04,
     "circuit_breaker": false,
-    "market_regime_timestamp": "2026-12-31T06:01:47.565890+00:00",
+    "market_regime_timestamp": "2026-12-31T12:01:53.200263+00:00",
     "source": "market_regime.json"
   }
 }
