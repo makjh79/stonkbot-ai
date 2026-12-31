@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261225-grok-audit-fixes-v128" content="20261225-grok-audit-fixes-v128">
-    <script>(function(){var v='20261230-activity-dollar-v225';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20261231-pnl-percent-fix-v226" content="20261231-pnl-percent-fix-v226">
+    <script>(function(){var v='20261231-pnl-percent-fix-v226';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -6290,7 +6290,7 @@ async function loadPnlAttribution() {
                 if (positions.length < 2) return;
                 const rows = positions.map(p => ({
                     symbol: p.symbol,
-                    plpc: (typeof p.unrealized_plpc === 'number' ? p.unrealized_plpc : 0) * 100
+                    plpc: normUplpc(p.unrealized_plpc) * 100
                 }));
                 rows.sort((a, b) => b.plpc - a.plpc);
                 const top = rows[0];
@@ -6947,7 +6947,7 @@ function updateDashboard(data, marketStatus) {
                 data.positions.forEach(pos => {
                     const sector = getGicsSector(pos.symbol);
                     if (!sectorPerformance[sector]) sectorPerformance[sector] = { value: 0, weight: 0 };
-                    sectorPerformance[sector].value += (pos.unrealized_plpc * pos.market_value);
+                    sectorPerformance[sector].value += (normUplpc(pos.unrealized_plpc) * pos.market_value);
                     sectorPerformance[sector].weight += pos.market_value;
                 });
 
@@ -7294,7 +7294,7 @@ function updateDashboard(data, marketStatus) {
                     <div class="holding-sparkline" aria-hidden="true">${generateSparkline(pos)}</div>
                     <div class="holding-metrics">
                         <div class="holding-price" data-live-price>$${pos.current.toFixed(2)}</div>
-                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${(pos.unrealized_plpc * 100).toFixed(2)}%</div>
+                        <div class="holding-pl ${plClass}" data-live-pl>${sign}${(normUplpc(pos.unrealized_plpc) * 100).toFixed(2)}%</div>
                         ${pos.market_value && totalPV ? `<div style="font-size:0.62rem;color:var(--text-muted);margin-top:1px;">$${Math.round(pos.market_value).toLocaleString('en-US')} · ${(pos.market_value / totalPV * 100).toFixed(1)}%</div>` : ''}
                     </div>
                 </div>
@@ -8346,8 +8346,10 @@ function updateDashboard(data, marketStatus) {
             const badgeClass = classMap[item.action] || 'auto';
             const emoji = emojiMap[item.action] || '';
 
+            const pnlPctStr = (item.pnl_pct != null) ?
+                ` (${item.pnl_pct >= 0 ? '+' : ''}${item.pnl_pct.toFixed(2)}%)` : '';
             const pnlDisplay = item.pnl_impact ?
-                `<span style="color: ${item.pnl_impact >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight: 600;">${item.pnl_impact >= 0 ? '+' : ''}$${Math.abs(item.pnl_impact).toFixed(2)}</span>` : '';
+                `<span style="color: ${item.pnl_impact >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight: 600;">${item.pnl_impact >= 0 ? '+' : ''}$${Math.abs(item.pnl_impact).toFixed(2)}${pnlPctStr}</span>` : '';
 
             return `
                 <div class="trade-log-item ${isNewest ? 'new' : ''}">
@@ -8642,7 +8644,7 @@ function updateDashboard(data, marketStatus) {
                             html += '</div>';
                             html += '<div style="text-align: right; flex-shrink: 0;">';
                             html += '<div style="font-weight: 500; color: var(--text-primary); font-size: 0.9rem;">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
+                            html += '<div style="font-size: 0.65rem; color: ' + plColor + '">' + plSign + (normUplpc(pos.unrealized_plpc) * 100).toFixed(1) + '%</div>';
                             html += '</div></div>';
                         });
                         html += '</div></div>';
@@ -8838,7 +8840,7 @@ function updateDashboard(data, marketStatus) {
                     html += '</div>';
                     html += '<div style="text-align: right;">';
                     html += '<div style="font-weight: 500; color: var(--text-primary);">$' + pos.market_value.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</div>';
-                    html += '<div style="font-size: 0.9rem; color: ' + plColor + '">' + plSign + (pos.unrealized_plpc * 100).toFixed(1) + '%</div>';
+                    html += '<div style="font-size: 0.9rem; color: ' + plColor + '">' + plSign + (normUplpc(pos.unrealized_plpc) * 100).toFixed(1) + '%</div>';
                     html += '</div></div>';
                 });
                 html += '</div></div>';
@@ -9322,9 +9324,10 @@ function updateDashboard(data, marketStatus) {
                     const le = card.querySelector('[data-live-pl]');
                     if (le && q.unrealized_plpc != null) {
                         const prevPl = parseFloat((le.textContent || '').replace(/[%+,]/g, ''));
-                        const pos = q.unrealized_plpc >= 0;
-                        le.textContent = (pos ? '+' : '') + q.unrealized_plpc.toFixed(2) + '%';
-                        tickFlash(le, prevPl, q.unrealized_plpc);
+                        const nPl = normUplpc(q.unrealized_plpc) * 100;
+                        const pos = nPl >= 0;
+                        le.textContent = (pos ? '+' : '') + nPl.toFixed(2) + '%';
+                        tickFlash(le, prevPl, nPl);
                         le.classList.remove('positive', 'negative');
                         le.classList.add(pos ? 'positive' : 'negative');
                         card.dataset.positive = pos ? 'true' : 'false';
@@ -9693,7 +9696,7 @@ function updateDashboard(data, marketStatus) {
             let weightedReturn = 0;
             sectorPositions.forEach(p => {
                 sectorValue += p.market_value;
-                weightedReturn += (p.unrealized_plpc * p.market_value);
+                weightedReturn += (normUplpc(p.unrealized_plpc) * p.market_value);
             });
 
             const liveReturn = sectorValue > 0 ? (weightedReturn / sectorValue) : 0;
@@ -9713,7 +9716,7 @@ function updateDashboard(data, marketStatus) {
                             </div>
                         </div>
                         <div class="sector-holding-return">
-                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${(p.unrealized_plpc * 100).toFixed(2)}%</div>
+                            <div class="sector-holding-return-value ${hReturnColor}">${hReturnSign}${(normUplpc(p.unrealized_plpc) * 100).toFixed(2)}%</div>
                             <div style="font-size: 0.65rem; color: var(--text-muted);">$${p.market_value.toLocaleString('en-US', {maximumFractionDigits:0})}</div>
                         </div>
                     </div>
@@ -11295,7 +11298,7 @@ function updateDashboard(data, marketStatus) {
 
             const isPositive = position ? position.unrealized_plpc >= 0 : (liveData.change_pct || 0) >= 0;
             const plColor = isPositive ? '#22c55e' : '#ef4444';
-            const plValue = position ? (position.unrealized_plpc * 100).toFixed(2) : (liveData.change_pct || 0).toFixed(2);
+            const plValue = position ? (normUplpc(position.unrealized_plpc) * 100).toFixed(2) : (liveData.change_pct || 0).toFixed(2);
             const plDollar = position ? position.unrealized_pl : 0;
             const plSign = isPositive ? '+' : '';
 
