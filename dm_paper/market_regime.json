@@ -1,30 +1,30 @@
 {
-  "timestamp": "2026-12-30T15:01:19.100288+00:00",
-  "fgi": 65.15,
-  "regime": "Trim",
-  "regime_label": "Trim",
-  "fear_greed_label": "Greed",
-  "fear_greed_index": 65.15,
-  "risk_appetite_index": 65.15,
+  "timestamp": "2026-12-31T01:01:24.797062+00:00",
+  "fgi": 56.8,
+  "regime": "Caution / Hold",
+  "regime_label": "Caution / Hold",
+  "fear_greed_label": "Neutral / Caution",
+  "fear_greed_index": 56.8,
+  "risk_appetite_index": 56.8,
   "confidence": "Medium",
-  "confidence_value": 67.85,
-  "signal": "sell",
-  "signal_label": "Sell",
-  "signal_strength": "high",
+  "confidence_value": 68.86,
+  "signal": "hold",
+  "signal_label": "Hold",
+  "signal_strength": "medium",
   "trend_regime": "neutral",
-  "narrative": "Fear & Greed reads Greed (65). Bot regime: Trim. Signal: Sell (sell).",
-  "market_brief": "The Fear & Greed Index registers at exactly 65.15, placing it in Greed territory \u2014 a level that historically warrants attention rather than complacency. This reading captures a market caught between competing impulses: the Primary Trend composite score of 44.93 falls into the Caution band, signaling that the broader directional momentum lacks conviction, while the Options Sentiment score of 85.97 sits firmly in Favorable territory, reflecting persistent call-side enthusiasm among derivatives traders. The tension is palpable: price structure hesitates, yet speculative appetite remains robust.\n\nDigging deeper, the Internal Breadth score of 63.46 lands in Neutral territory, with only 59% of our 503-name universe trading above their 50-day moving averages and a McClellan oscillator reading of negative 85 \u2014 a subtle but real divergence from the headline index levels. Meanwhile, the Volatility & Credit composite of 72.8 and the Fundamentals score of 70.62 both reside in the Favorable band, supported by a VIX near 15.5 and high-yield spreads at 351 basis points, alongside strong earnings revision momentum. The contradiction is instructive: the market's foundation in credit and earnings appears sound, yet the breadth of participation and trend integrity are fraying at the edges.\n\nWhat a disciplined investor should watch next is whether the narrowing leadership evident in the equal-weight spread \u2014 which underperformed the cap-weighted SPY by 55 basis points \u2014 begins to infect the credit and volatility signals. The upcoming calendar includes FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to resolve this tension. A market that is greedy but trend-cautious demands vigilance, not conviction.",
+  "narrative": "Fear & Greed reads Neutral / Caution (57). Bot regime: Caution / Hold. Signal: Hold (hold).",
+  "market_brief": "The Fear & Greed Index registers at 56.8, a reading that falls into the 'Neutral / Caution' band, signaling a market that is neither euphoric nor panicked but rather suspended in a state of watchful equilibrium. This placid surface, however, masks a pronounced internal tension: the Primary Trend composite score of 37.98 falls squarely in the Stress band, reflecting that both the SPY and QQQ are trading below their 50- and 200-day moving averages with negative slope momentum. In stark contrast, the Fundamentals score stands at a robust 70.62, or Favorable, driven by exceptional earnings revision and revenue revision momentum that suggest corporate health remains resilient beneath the price-level malaise. The Options Sentiment score of 68.97, bordering on Favorable, indicates that put-call flow is not panicked, while the Volatility & Credit composite at 67.4, also in Neutral territory, shows that credit spreads and the VIX are not flashing systemic distress. The most telling contradiction lies in the Internal Breadth score of 51.56, which is Neutral but conceals a deeply negative McClellan Oscillator of -367 and a lopsided 68 advancing issues versus 435 decliners within our custom 503-name universe, a divergence that suggests the index-level calm is being propped up by a narrowing cohort of leaders.\n\nThis configuration\u2014a Stress-level trend, Favorable fundamentals, and deteriorating breadth\u2014creates a fragile mosaic. The market is effectively pricing in a slowdown that earnings data have yet to confirm, a gap that often resolves through either a catch-down in fundamentals or a catch-up in prices. The risk rotation data reinforce this caution: while the QQQ versus RSP spread has turned modestly risk-on over the past twenty days, the XLY versus XLP pair continues to favor defensives, and the GLD versus TLT pair shows a flight into long Treasuries over gold, a classic risk-off posture. The high-yield versus investment-grade credit spread, however, has flattened near zero, suggesting that the credit market is not yet anticipating a recession, which adds another layer of ambiguity.\n\nWhat a disciplined investor should watch next is the upcoming data calendar, particularly the FOMC minutes on January 7, the nonfarm payrolls report on January 8, and the CPI inflation print on January 13. These releases will either validate the earnings momentum implied by the Fundamentals score or expose it as a lagging artifact. Until then, the prudent path is to hold existing positions, resist the temptation to chase the narrow rally, and let the breadth data confirm or refute the trend before committing fresh capital.",
   "market_brief_llm": true,
-  "brief": "The Fear & Greed Index registers at exactly 65.15, placing it in Greed territory \u2014 a level that historically warrants attention rather than complacency. This reading captures a market caught between competing impulses: the Primary Trend composite score of 44.93 falls into the Caution band, signaling that the broader directional momentum lacks conviction, while the Options Sentiment score of 85.97 sits firmly in Favorable territory, reflecting persistent call-side enthusiasm among derivatives traders. The tension is palpable: price structure hesitates, yet speculative appetite remains robust.\n\nDigging deeper, the Internal Breadth score of 63.46 lands in Neutral territory, with only 59% of our 503-name universe trading above their 50-day moving averages and a McClellan oscillator reading of negative 85 \u2014 a subtle but real divergence from the headline index levels. Meanwhile, the Volatility & Credit composite of 72.8 and the Fundamentals score of 70.62 both reside in the Favorable band, supported by a VIX near 15.5 and high-yield spreads at 351 basis points, alongside strong earnings revision momentum. The contradiction is instructive: the market's foundation in credit and earnings appears sound, yet the breadth of participation and trend integrity are fraying at the edges.\n\nWhat a disciplined investor should watch next is whether the narrowing leadership evident in the equal-weight spread \u2014 which underperformed the cap-weighted SPY by 55 basis points \u2014 begins to infect the credit and volatility signals. The upcoming calendar includes FOMC minutes on January 7, nonfarm payrolls on January 8, and CPI inflation on January 13, each a potential catalyst to resolve this tension. A market that is greedy but trend-cautious demands vigilance, not conviction.",
+  "brief": "The Fear & Greed Index registers at 56.8, a reading that falls into the 'Neutral / Caution' band, signaling a market that is neither euphoric nor panicked but rather suspended in a state of watchful equilibrium. This placid surface, however, masks a pronounced internal tension: the Primary Trend composite score of 37.98 falls squarely in the Stress band, reflecting that both the SPY and QQQ are trading below their 50- and 200-day moving averages with negative slope momentum. In stark contrast, the Fundamentals score stands at a robust 70.62, or Favorable, driven by exceptional earnings revision and revenue revision momentum that suggest corporate health remains resilient beneath the price-level malaise. The Options Sentiment score of 68.97, bordering on Favorable, indicates that put-call flow is not panicked, while the Volatility & Credit composite at 67.4, also in Neutral territory, shows that credit spreads and the VIX are not flashing systemic distress. The most telling contradiction lies in the Internal Breadth score of 51.56, which is Neutral but conceals a deeply negative McClellan Oscillator of -367 and a lopsided 68 advancing issues versus 435 decliners within our custom 503-name universe, a divergence that suggests the index-level calm is being propped up by a narrowing cohort of leaders.\n\nThis configuration\u2014a Stress-level trend, Favorable fundamentals, and deteriorating breadth\u2014creates a fragile mosaic. The market is effectively pricing in a slowdown that earnings data have yet to confirm, a gap that often resolves through either a catch-down in fundamentals or a catch-up in prices. The risk rotation data reinforce this caution: while the QQQ versus RSP spread has turned modestly risk-on over the past twenty days, the XLY versus XLP pair continues to favor defensives, and the GLD versus TLT pair shows a flight into long Treasuries over gold, a classic risk-off posture. The high-yield versus investment-grade credit spread, however, has flattened near zero, suggesting that the credit market is not yet anticipating a recession, which adds another layer of ambiguity.\n\nWhat a disciplined investor should watch next is the upcoming data calendar, particularly the FOMC minutes on January 7, the nonfarm payrolls report on January 8, and the CPI inflation print on January 13. These releases will either validate the earnings momentum implied by the Fundamentals score or expose it as a lagging artifact. Until then, the prudent path is to hold existing positions, resist the temptation to chase the narrow rally, and let the breadth data confirm or refute the trend before committing fresh capital.",
   "lenses": {
     "trend_stress": {
-      "score": 73.32,
+      "score": 63.63,
       "label": "Optimistic",
       "name": "Trend & Stress",
       "summary": "SPY drawdown, price trend, and short-term volatility pressure."
     },
     "breadth": {
-      "score": 53.53,
+      "score": 52.16,
       "label": "Neutral",
       "name": "Market Breadth",
       "summary": "Price participation, equal-weight vs cap-weight spread, and corporate-health breadth."
@@ -36,8 +36,8 @@
       "summary": "Corporate credit spreads, Treasury yield curve, and balance-sheet stress."
     },
     "options_sentiment": {
-      "score": 85.97,
-      "label": "Greedy",
+      "score": 68.97,
+      "label": "Optimistic",
       "name": "Options Sentiment",
       "summary": "SPY+QQQ+IWM options put/call flow, Bot universe readiness, and earnings momentum."
     },
@@ -49,10 +49,10 @@
     }
   },
   "fgi_breakdown": {
-    "primary_trend": 44.93,
-    "internal_breadth": 63.46,
-    "volatility_credit": 72.8,
-    "options_sentiment": 85.97,
+    "primary_trend": 37.98,
+    "internal_breadth": 51.56,
+    "volatility_credit": 67.4,
+    "options_sentiment": 68.97,
     "fundamentals": 70.62
   },
   "weights": {
@@ -65,26 +65,26 @@
   "components": {
     "breadth": {
       "sma20": {
-        "above": 333,
+        "above": 257,
         "total": 503,
-        "pct": 66.2,
-        "score": 66.2
+        "pct": 51.09,
+        "score": 51.09
       },
       "sma50": {
-        "above": 265,
+        "above": 223,
         "total": 503,
-        "pct": 52.68,
-        "score": 52.68
+        "pct": 44.33,
+        "score": 44.33
       },
       "sma200": {
-        "above": 300,
+        "above": 283,
         "total": 500,
-        "pct": 60.0,
-        "score": 60.0
+        "pct": 56.6,
+        "score": 56.6
       },
-      "overall_score": 51.28,
-      "equal_weight_spread_pct": -0.55,
-      "equal_weight_score": 35.0,
+      "overall_score": 49.79,
+      "equal_weight_spread_pct": -0.14,
+      "equal_weight_score": 50.0,
       "universe_size": 503,
       "universe_source": "sp500_constituents_plus_rsp",
       "watchlist": {
@@ -113,34 +113,34 @@
     },
     "market_trend": {
       "SPY": {
-        "price": 736.27,
-        "sma20": 721.6145,
-        "sma50": 735.3436,
-        "sma200": 733.6550500000001,
-        "long_term_ma": 733.6550500000001,
+        "price": 729.61,
+        "sma20": 721.2625,
+        "sma50": 734.6560000000001,
+        "sma200": 733.9947999999999,
+        "long_term_ma": 733.9947999999999,
         "long_term_ma_window": 200,
-        "price_change_20d_pct": 0.78,
-        "price_change_60d_pct": -4.02,
-        "score": 66.18
+        "price_change_20d_pct": -0.96,
+        "price_change_60d_pct": -5.53,
+        "score": 53.57
       },
       "QQQ": {
-        "price": 674.72,
-        "sma20": 658.4465,
-        "sma50": 670.1266,
-        "sma200": 687.4711,
-        "long_term_ma": 687.4711,
+        "price": 669.63,
+        "sma20": 658.4860000000001,
+        "sma50": 669.177,
+        "sma200": 687.8327499999999,
+        "long_term_ma": 687.8327499999999,
         "long_term_ma_window": 200,
-        "price_change_20d_pct": 2.7,
-        "price_change_60d_pct": -9.83,
-        "score": 69.05
+        "price_change_20d_pct": 0.12,
+        "price_change_60d_pct": -11.29,
+        "score": 65.18
       }
     },
     "volatility": {
-      "vix_value": 15.46,
+      "vix_value": 16.82,
       "vix_source": "cboe_live",
-      "vixy_price": 17.1,
-      "spy_realized_annual_pct": 20.0,
-      "score": 80.0,
+      "vixy_price": 17.51,
+      "spy_realized_annual_pct": 20.04,
+      "score": 65.0,
       "freshness": "intraday"
     },
     "credit": {
@@ -153,43 +153,43 @@
       "score_method": "oas_normalized"
     },
     "market_stress": {
-      "score": 77.99,
-      "spy_drawdown_20d_pct": -0.53,
+      "score": 67.12,
+      "spy_drawdown_20d_pct": -1.43,
       "vixy_price": null,
-      "vix_stress_score": 80.0
+      "vix_stress_score": 65.0
     },
     "options_fear": {
-      "ratio": 0.6926,
-      "put_volume": 516013,
-      "call_volume": 650180,
+      "ratio": 0.8677,
+      "put_volume": 9710643,
+      "call_volume": 8902732,
       "symbols": {
         "SPY": {
-          "put_volume": 255661,
-          "call_volume": 362009,
-          "ratio": 0.7062
+          "put_volume": 5974543,
+          "call_volume": 5052092,
+          "ratio": 1.1826
         },
         "QQQ": {
-          "put_volume": 188889,
-          "call_volume": 252288,
-          "ratio": 0.7487
+          "put_volume": 2981155,
+          "call_volume": 3420168,
+          "ratio": 0.8716
         },
         "IWM": {
-          "put_volume": 71463,
-          "call_volume": 35883,
-          "ratio": 1.9916
+          "put_volume": 754945,
+          "call_volume": 430472,
+          "ratio": 1.7538
         }
       },
-      "score": 85.0,
+      "score": 70.0,
       "source": "alpaca_broad_equity_options_5d_sma",
-      "raw_ratio": 0.7936,
+      "raw_ratio": 1.0907,
       "smoothed_days": 5
     },
     "safe_haven": {
       "score": 42.5,
-      "tlt_20d_return_pct": -0.14,
-      "spy_20d_return_pct": -0.05,
-      "tlt_spy_spread_pct": -0.09,
-      "t10y2y_pct": 0.22,
+      "tlt_20d_return_pct": -0.39,
+      "spy_20d_return_pct": -0.93,
+      "tlt_spy_spread_pct": 0.54,
+      "t10y2y_pct": 0.23,
       "source": "tlt_spy_spread_fred_curve",
       "freshness": "EOD T+1"
     },
@@ -204,103 +204,103 @@
       "avg_readiness": 100.0,
       "strong_now_count": 25,
       "total": 25,
-      "score": 100
+      "score": 50.0
     },
     "bot_positioning": {
-      "equity": 104564.47,
-      "cash": 36365.07,
-      "cash_pct": 34.78,
+      "equity": 104208.83,
+      "cash": 36587.14,
+      "cash_pct": 35.11,
       "position_count": 9,
-      "score": 65.22,
+      "score": 64.89,
       "mode": "paper",
       "source": "alpaca",
-      "last_rebalance_at": "2026-12-30T14:35:02Z"
+      "last_rebalance_at": "2026-12-30T18:35:08Z"
     },
-    "sector_trend_score": 56.63,
+    "sector_trend_score": 54.92,
     "primary_trend": {
       "SPY": {
-        "price": 736.27,
-        "sma50": 735.34,
-        "sma200": 733.66,
-        "long_term_ma": 733.66,
+        "price": 729.61,
+        "sma50": 734.66,
+        "sma200": 733.99,
+        "long_term_ma": 733.99,
         "long_term_ma_window": 200,
-        "slope_sma50_20d": -1.0607,
-        "price_vs_sma200_pct": 0.36,
-        "price_vs_sma50_pct": 0.13,
-        "score": 52.88
+        "slope_sma50_20d": -1.051,
+        "price_vs_sma200_pct": -0.6,
+        "price_vs_sma50_pct": -0.69,
+        "score": 42.9
       },
       "QQQ": {
-        "price": 674.72,
-        "sma50": 670.13,
-        "sma200": 687.47,
-        "long_term_ma": 687.47,
+        "price": 669.63,
+        "sma50": 669.18,
+        "sma200": 687.83,
+        "long_term_ma": 687.83,
         "long_term_ma_window": 200,
-        "slope_sma50_20d": -1.8045,
-        "price_vs_sma200_pct": -1.85,
-        "price_vs_sma50_pct": 0.69,
-        "score": 26.39
+        "slope_sma50_20d": -1.7547,
+        "price_vs_sma200_pct": -2.65,
+        "price_vs_sma50_pct": 0.07,
+        "score": 26.49
       },
-      "composite_score": 44.93
+      "composite_score": 37.98
     },
     "internal_breadth": {
       "ema50": {
-        "above": 297,
+        "above": 254,
         "total": 503,
-        "pct": 59.05,
-        "score": 59.05,
-        "change_5d": -1.19
+        "pct": 50.5,
+        "score": 50.5,
+        "change_5d": -9.74
       },
       "ema200": {
-        "above": 301,
+        "above": 276,
         "total": 500,
-        "pct": 60.2,
-        "score": 60.2
+        "pct": 55.2,
+        "score": 55.2
       },
-      "advances": 207,
-      "declines": 292,
-      "mcClellan_oscillator": -85,
-      "new_highs": 21,
-      "new_lows": 1,
-      "new_highs_pct": 4.17,
-      "new_lows_pct": 0.2,
-      "overall_score": 63.46,
+      "advances": 68,
+      "declines": 435,
+      "mcClellan_oscillator": -367,
+      "new_highs": 13,
+      "new_lows": 4,
+      "new_highs_pct": 2.58,
+      "new_lows_pct": 0.8,
+      "overall_score": 51.56,
       "sub_scores": {
-        "ema": 59.51,
-        "mcClellan": 39.38,
-        "new_highs_lows": 95.45
+        "ema": 52.38,
+        "mcClellan": 25.0,
+        "new_highs_lows": 76.47
       },
       "universe_size": 503
     },
     "vol_credit": {
-      "vix_value": 15.46,
+      "vix_value": 16.82,
       "vix_source": "cboe_live",
-      "spy_realized_annual_pct": 20.0,
+      "spy_realized_annual_pct": 20.04,
       "vix_term_ratio": 0.8428,
       "vix_term_source": "fred_vix_vxv",
       "vix_term_score": 75.0,
-      "volatility_score": 78.0,
+      "volatility_score": 69.0,
       "credit": {
         "spread_bp": 351.0,
         "date": "2026-12-29",
         "source": "fred_hy_oas",
         "score": 65.0
       },
-      "score": 72.8
+      "score": 67.4
     },
     "fundamentals_score": 70.62,
     "options_sentiment": {
-      "score": 85.97,
-      "label": "Greedy"
+      "score": 68.97,
+      "label": "Optimistic"
     },
     "macro_snapshot": {
-      "advance_decline_line": 2074.0,
-      "mcClellan_oscillator": 45.49,
-      "new_highs": 21,
-      "new_lows": 1,
-      "new_highs_pct": 4.17,
-      "new_lows_pct": 0.2,
-      "spy_tlt_correlation_60d": -0.33,
-      "hyg_lqd_ratio_change_20d": 0.92,
+      "advance_decline_line": 1707.0,
+      "mcClellan_oscillator": -21.84,
+      "new_highs": 13,
+      "new_lows": 4,
+      "new_highs_pct": 2.58,
+      "new_lows_pct": 0.8,
+      "spy_tlt_correlation_60d": -0.32,
+      "hyg_lqd_ratio_change_20d": 0.07,
       "umcsent": {
         "value": 51.5,
         "date": "2026-11-01"
@@ -319,8 +319,8 @@
     "macro_contradictions": [],
     "earnings_calendar": {
       "week_range": {
-        "start": "2026-12-30",
-        "end": "2027-01-05",
+        "start": "2026-12-31",
+        "end": "2027-01-06",
         "days": 7
       },
       "total_count": 95,
@@ -562,30 +562,30 @@
           "pair": "QQQ_RSP",
           "leader": "Growth",
           "laggard": "Equal-Weight",
-          "spread_20d_pct": 2.64,
+          "spread_20d_pct": 1.41,
           "direction": "risk-on",
           "series": [
             0.0,
-            1.39,
-            0.36,
-            1.1,
-            -1.46,
-            -2.12,
-            -1.26,
-            -0.87,
-            -1.34,
-            0.08,
-            -0.5,
-            -0.0,
-            1.24,
-            3.97,
-            4.38,
-            4.31,
-            3.14,
-            3.62,
-            3.32,
-            3.07,
-            2.64
+            -1.03,
+            -0.29,
+            -2.86,
+            -3.51,
+            -2.65,
+            -2.26,
+            -2.73,
+            -1.31,
+            -1.89,
+            -1.4,
+            -0.15,
+            2.58,
+            2.99,
+            2.92,
+            1.74,
+            2.23,
+            1.93,
+            1.67,
+            1.25,
+            1.41
           ],
           "dates": 20
         },
@@ -593,30 +593,30 @@
           "pair": "XLY_XLP",
           "leader": "Defensives",
           "laggard": "Cyclicals",
-          "spread_20d_pct": 0.11,
+          "spread_20d_pct": 1.16,
           "direction": "risk-off",
           "series": [
             -0.0,
-            -1.7,
-            -0.38,
-            0.14,
-            1.82,
-            3.83,
-            3.43,
-            3.21,
-            3.59,
-            2.11,
-            1.71,
-            1.94,
-            2.03,
-            0.58,
-            -0.15,
-            -1.39,
-            -1.05,
-            -0.84,
-            -0.64,
-            0.09,
-            0.11
+            1.31,
+            1.83,
+            3.52,
+            5.52,
+            5.13,
+            4.9,
+            5.29,
+            3.8,
+            3.4,
+            3.64,
+            3.72,
+            2.28,
+            1.55,
+            0.31,
+            0.65,
+            0.85,
+            1.05,
+            1.79,
+            1.81,
+            1.16
           ],
           "dates": 20
         },
@@ -624,30 +624,30 @@
           "pair": "HYG_LQD",
           "leader": "High Yield",
           "laggard": "Inv Grade",
-          "spread_20d_pct": 0.91,
+          "spread_20d_pct": 0.07,
           "direction": "risk-on",
           "series": [
             0.0,
-            0.69,
-            0.75,
-            0.69,
-            0.45,
-            0.23,
-            0.28,
-            0.03,
-            -0.57,
-            -0.39,
-            -0.61,
-            -0.72,
-            -0.3,
-            0.13,
-            0.19,
-            0.57,
-            0.56,
-            0.56,
-            0.78,
-            0.79,
-            0.91
+            0.06,
+            0.0,
+            -0.24,
+            -0.46,
+            -0.41,
+            -0.66,
+            -1.26,
+            -1.07,
+            -1.3,
+            -1.41,
+            -0.99,
+            -0.56,
+            -0.5,
+            -0.12,
+            -0.12,
+            -0.12,
+            0.09,
+            0.1,
+            0.22,
+            0.07
           ],
           "dates": 20
         },
@@ -655,30 +655,30 @@
           "pair": "GLD_TLT",
           "leader": "Long Treasuries",
           "laggard": "Gold",
-          "spread_20d_pct": 0.46,
+          "spread_20d_pct": 1.87,
           "direction": "risk-off",
           "series": [
             -0.0,
-            -1.15,
-            -2.7,
-            -4.82,
-            -5.22,
-            -4.92,
-            -4.7,
-            -6.21,
-            -1.48,
-            -1.98,
-            0.3,
-            -0.84,
-            -0.49,
-            -3.01,
-            -1.37,
-            -1.01,
-            -0.65,
-            -1.13,
-            -1.75,
-            -0.72,
-            0.46
+            -1.55,
+            -3.67,
+            -4.07,
+            -3.77,
+            -3.56,
+            -5.06,
+            -0.33,
+            -0.83,
+            1.45,
+            0.31,
+            0.66,
+            -1.87,
+            -0.22,
+            0.14,
+            0.5,
+            0.02,
+            -0.6,
+            0.43,
+            1.61,
+            1.87
           ],
           "dates": 20
         }
@@ -755,7 +755,7 @@
       "eps_revision_score": 93.74,
       "revenue_revision_score": 100.0,
       "earnings_surprise_score": 50.0,
-      "analyst_breadth_score": 21.81,
+      "analyst_breadth_score": 21.84,
       "coverage": {
         "estimates": 438,
         "surprises": 0
@@ -781,19 +781,19 @@
     "greed_max": 80
   },
   "bot_regime": {
-    "regime": "Trim",
+    "regime": "Caution / Hold",
     "exposure_target": 0.5,
-    "confirmed": true,
-    "persistence_days": 10,
+    "confirmed": false,
+    "persistence_days": 1,
     "persistence_required": 2,
-    "reason": "FGI 65.2 in greed; confirmed 10 day(s) \u2192 Trim",
+    "reason": "FGI 56.8 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
     "details": {
-      "confirmed": true,
-      "persistence_days": 10,
+      "confirmed": false,
+      "persistence_days": 1,
       "persistence_required": 2,
-      "zone": "greed",
-      "reason": "FGI 65.2 in greed; confirmed 10 day(s) \u2192 Trim",
-      "target_regime": "Trim",
+      "zone": "neutral",
+      "reason": "FGI 56.8 in neutral \u2192 target Caution / Hold, awaiting 2-day confirmation (currently 1)",
+      "target_regime": "Caution / Hold",
       "target_exposure": 0.5,
       "crash_override": false
     }

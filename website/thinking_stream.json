@@ -1,12 +1,33 @@
 {
-  "timestamp": "2026-12-30T14:49:23.144103+00:00",
-  "generated_at": "2026-12-30T14:49:23.144103+00:00",
-  "generated_at_ts": 1798642163,
+  "timestamp": "2026-12-31T01:02:24.131494+00:00",
+  "generated_at": "2026-12-31T01:02:24.131494+00:00",
+  "generated_at_ts": 1798678944,
   "meta": {
     "era": "sleeve-v2",
     "last_gate": "SHY"
   },
   "entries": [
+    {
+      "id": "boundary-buyzone-out-2026-12-30-MU",
+      "ts": "2026-12-30T21:17:28.173412+00:00",
+      "et_date": "2026-12-30",
+      "type": "boundary",
+      "symbol": "MU",
+      "text": "MU left the buy zone (#8 \u2192 #9)."
+    },
+    {
+      "id": "digest-2026-12-30",
+      "ts": "2026-12-30T21:17:28.173412+00:00",
+      "et_date": "2026-12-30",
+      "type": "digest",
+      "text": "We trimmed small slices of MRNA and FTNT today to free up cash while the strategy stays defensive. The book is 37% stocks, 27% short-term Treasuries, and 35.2% cash. No new stocks were added. At Thu Dec 31, we will check if MU, now at rank 9, moves back into the buy zone.",
+      "rule_text": "Dec 30 close: Here's what we did today, and why: trimmed a small slice of MRNA (0.9911 shares for $256) to free up cash for new purchases; trimmed a small slice of FTNT (1.0275 shares for $222) to free up cash for new purchases. At the next scheduled execution we'll sell AMCR, SHY, per the latest after-close review. The book holds 9 names: about 37% in stocks, 27% in short-term Treasuries (SHY), and 35% in cash. The strategy is leaning defensive, keeping the stock sleeve small until the gate reopens.",
+      "headline": "Trimmed MRNA, FTNT for cash; defensive posture held",
+      "stock_pct": 0.5,
+      "cash_pct": 35.16,
+      "gate": "SHY",
+      "note_version": 4
+    },
     {
       "id": "decision-2026-12-30",
       "ts": "2026-12-30T14:35:02.722328Z",
