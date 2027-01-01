@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20261231-about-sp500-paragraph-v232" content="20261231-about-sp500-paragraph-v232">
-    <script>(function(){var v='20261231-about-sp500-paragraph-v232';var k='stonkbot_v238';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20270101-fix-batch-v1" content="20270101-fix-batch-v1">
+    <script>(function(){var v='20270101-fix-batch-v1';var k='stonkbot_v239';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -6081,10 +6081,15 @@ async function loadPnlAttribution() {
                 const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
                 const etKey = etNow.getFullYear() + '-' + String(etNow.getMonth() + 1).padStart(2, '0') + '-' + String(etNow.getDate()).padStart(2, '0');
 
-                // Filter trades whose ISO timestamp starts with etKey
+                // Find the most recent trade date across all trades
+                const tradeDates = [...new Set(trades.filter(tr => tr.timestamp).map(tr => String(tr.timestamp).slice(0, 10)))].sort().reverse();
+                const latestTradeKey = tradeDates[0] || etKey;
+                const isToday = latestTradeKey === etKey;
+
+                // Filter trades whose ISO timestamp starts with the relevant date key
                 const todayTrades = trades.filter(tr => {
                     if (!tr.timestamp) return false;
-                    return String(tr.timestamp).startsWith(etKey);
+                    return String(tr.timestamp).startsWith(latestTradeKey);
                 });
 
                 if (!todayTrades.length) {
@@ -6118,9 +6123,15 @@ async function loadPnlAttribution() {
                 const buyTotal = buys.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
                 const sellTotal = sells.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
 
+                // Time-of-day phrasing: use "today/this morning" if current date, otherwise "On Dec 31" etc.
+                const latestDateObj = new Date(latestTradeKey + 'T12:00:00-05:00');
+                const monthShort = latestDateObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/New_York' });
+                const dayNum = latestDateObj.getDate();
                 const earliest = todayTrades.map(t => new Date(t.timestamp)).sort((a, b) => a - b)[0];
                 const etHour = Number(earliest.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
-                const timeOfDay = etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours';
+                const timeOfDay = isToday
+                    ? (etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours')
+                    : 'on ' + monthShort + ' ' + dayNum;
 
                 let cashPct = 0;
                 const heldSet = new Set();
@@ -9359,11 +9370,13 @@ function updateDashboard(data, marketStatus) {
                     }
                     const le = card.querySelector('[data-live-pl]');
                     if (le && q.unrealized_plpc != null) {
-                        const prevPl = parseFloat((le.textContent || '').replace(/[%+,]/g, ''));
-                        const nPl = normUplpc(q.unrealized_plpc) * 100;
+                        // live_quotes.json stores unrealized_plpc as a percentage value
+                        // (e.g. -0.15 means -0.15%), so use it directly without *100.
+                        const prevPl = parseFloat((le.textContent || '').replace(/[%+,\u2212\-]/g, ''));
+                        const nPl = q.unrealized_plpc;
                         const pos = nPl >= 0;
-                        le.textContent = (pos ? '+' : '') + nPl.toFixed(2) + '%';
-                        tickFlash(le, prevPl, nPl);
+                        le.textContent = (pos ? '+' : '\u2212') + Math.abs(nPl).toFixed(2) + '%';
+                        tickFlash(le, prevPl, Math.abs(nPl));
                         le.classList.remove('positive', 'negative');
                         le.classList.add(pos ? 'positive' : 'negative');
                         card.dataset.positive = pos ? 'true' : 'false';
@@ -10994,7 +11007,7 @@ function updateDashboard(data, marketStatus) {
             return {};
         }
 
-        function substituteHowItsDoing(text, symbol) {
+        function substituteHowItsDoing(text, symbol, sessionPctOverride) {
             if (!text || typeof text !== 'string') return text;
             let o = sleeveOverlayCache[symbol] || {};
             // Fallback for defensive holdings not in sleeve overlay (e.g., SHY): derive session move from history bars.
@@ -11015,6 +11028,8 @@ function updateDashboard(data, marketStatus) {
             const todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
             const sessionLabel = o.session_label || 'latest session';
             const price = o.price != null ? o.price.toFixed(2) : '—';
+            // session_pct from popup_content.json (abs value since surrounding text carries direction)
+            const sessionPct = sessionPctOverride != null ? Math.abs(sessionPctOverride).toFixed(2) + '%' : todayPct;
             // Dedup guard: drop a stale hardcoded percent right after the placeholder
             // ("Today's {today_pct} gain of 1.23%" -> "Today's {today_pct} gain").
             let result = text
@@ -11022,7 +11037,8 @@ function updateDashboard(data, marketStatus) {
                 .replace(/\{rank\}/g, rank)
                 .replace(/\{today_pct\}%?/g, todayPct)
                 .replace(/\{session_label\}/g, sessionLabel)
-                .replace(/\{price\}/g, price);
+                .replace(/\{price\}/g, price)
+                .replace(/\{session_pct\}/g, sessionPct);
 
             // Grammar post-processing:
             // 1. "saw a -2.63% decline" -> "saw a 2.63% decline" (decline already implies negative)
@@ -11517,7 +11533,7 @@ function updateDashboard(data, marketStatus) {
                             ${preGenerated.whatItIs ? `<p><strong style="color: var(--text-primary);">Business.</strong> ${preGenerated.whatItIs}</p>` : ''}
                             ${preGenerated.whyWeOwnIt ? `<p><strong style="color: var(--text-primary);">Why we own it.</strong> ${preGenerated.whyWeOwnIt}</p>` : ''}
                             ${preGenerated.catalyst ? `<p><strong style="color: var(--text-primary);">Catalyst.</strong> ${preGenerated.catalyst}</p>` : ''}
-                            ${preGenerated.howItsDoing ? `<p><strong style="color: var(--text-primary);">How it's doing.</strong> ${substituteHowItsDoing(preGenerated.howItsDoing, symbol)}</p>` : ''}
+                            ${preGenerated.howItsDoing ? `<p><strong style="color: var(--text-primary);">How it's doing.</strong> ${substituteHowItsDoing(preGenerated.howItsDoing, symbol, preGenerated.session_change_pct)}</p>` : ''}
                         </div>
                         ${preGenerated.xSentiment ? `
                         <div class="popup-xnote">
@@ -12493,10 +12509,24 @@ function updateDashboard(data, marketStatus) {
                     const enrichedConf = c.confirmations || null;
                     const rsiVal = c.rsi || 50;
 
+                    // When market is closed, show last completed session close
+                    // (indicators.price) rather than after-hours quote.
+                    const isMarketClosed = (() => {
+                        const now = new Date();
+                        const et = new Date(now.toLocaleString('en-US', {timeZone: 'America/New_York'}));
+                        const day = et.getDay();
+                        const hours = et.getHours() + et.getMinutes() / 60;
+                        return day === 0 || day === 6 || hours < 9.5 || hours >= 16;
+                    })();
+                    const sessionClose = (isMarketClosed && c.indicators && c.indicators.price) ? c.indicators.price : c.price;
+                    const rawChange = (isMarketClosed && sessionClose && c.prev_close)
+                        ? ((sessionClose - c.prev_close) / c.prev_close * 100)
+                        : (c.change_pct || 0);
+
                     prices[c.symbol] = {
-                        price: c.price || 0,
-                        change_pct: c.change_pct || 0,
-                        change_amount: 0,
+                        price: sessionClose || 0,
+                        change_pct: rawChange,
+                        change_amount: (isMarketClosed && sessionClose && c.prev_close) ? (sessionClose - c.prev_close) : (c.change_amount || 0),
                         ai_score: aiScore,
                         total_score: aiScore,
                         momentum_score: enrichedConf ? enrichedConf.momentum_score : aiScore,

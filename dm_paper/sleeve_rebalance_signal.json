@@ -2,24 +2,18 @@
   "date": "2026-12-31",
   "signal": true,
   "gate": "SHY",
-  "reason": "risk exits: AMCR (21d return -10.5% below -10%); incoming: SNDK, VLO; outgoing: AMCR, DD, SHY; DM-6 gate SHY",
+  "reason": "incoming: CRWD, SNDK, VLO; outgoing: DD, SHY; DM-6 gate SHY",
   "incoming": [
+    "CRWD",
     "SNDK",
     "VLO"
   ],
   "outgoing": [
-    "AMCR",
     "DD",
     "SHY"
   ],
-  "forced_exits": [
-    [
-      "AMCR",
-      "21d return -10.5% below -10%"
-    ]
-  ],
+  "forced_exits": [],
   "current": [
-    "AMCR",
     "BE",
     "DD",
     "DELL",
@@ -31,6 +25,7 @@
   ],
   "target": [
     "BE",
+    "CRWD",
     "DELL",
     "FTNT",
     "MRNA",
@@ -40,15 +35,16 @@
     "VLO"
   ],
   "weights": {
-    "BE": 0.0625,
-    "DELL": 0.0625,
-    "FTNT": 0.0625,
-    "MRNA": 0.0625,
-    "OKTA": 0.0625,
-    "PANW": 0.0625,
+    "BE": 0.055556,
+    "CRWD": 0.055556,
+    "DELL": 0.055556,
+    "FTNT": 0.055556,
+    "MRNA": 0.055556,
+    "OKTA": 0.055556,
+    "PANW": 0.055556,
     "SHY": 0.5,
-    "SNDK": 0.0625,
-    "VLO": 0.0625
+    "SNDK": 0.055556,
+    "VLO": 0.055556
   },
   "stock_pct": 0.5,
   "defensive_pct": 0.5,
@@ -56,11 +52,11 @@
     "regime": "Caution / Hold",
     "signal": "hold",
     "trend_regime": "neutral",
-    "fgi": 56.8,
+    "fgi": 48.67,
     "fgi_label": "Neutral / Caution",
-    "drawdown_pct": 0.04,
+    "drawdown_pct": 0.03,
     "circuit_breaker": false,
-    "market_regime_timestamp": "2026-12-31T14:01:19.223028+00:00",
+    "market_regime_timestamp": "2027-01-01T00:18:21.880168+00:00",
     "source": "market_regime.json"
   }
 }
