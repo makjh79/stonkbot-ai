@@ -92,6 +92,13 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
         text,
         flags=re.IGNORECASE,
     )
+    # 3. Direction words followed by negative pct: "fell -1.01%" -> "fell 1.01%"
+    text = re.sub(
+        r"(fell|slipped|eased|declined|dropped|lost|down|off)\s+([+-]?)(\d+\.?\d*)(%)",
+        lambda m: f"{m.group(1)} {m.group(3)}{m.group(4)}",
+        text,
+        flags=re.IGNORECASE,
+    )
     return text
 
 
@@ -101,12 +108,17 @@ def resolve_popup(templated: dict, overlay: dict) -> dict:
     for sym, item in holdings.items():
         if not isinstance(item, dict):
             continue
+        # Merge overlay with item's own session_change_pct as today_pct fallback.
+        o = overlay.get(sym, {})
+        merged_overlay = dict(o)
+        if merged_overlay.get("today_pct") is None and item.get("session_change_pct") is not None:
+            merged_overlay["today_pct"] = item["session_change_pct"]
         for key in ("howItsDoing", "todays_trade", "sleevePosture", "whyWeOwnIt", "catalyst", "risk"):
             if key in item:
-                item[key] = resolve_symbol(item[key], overlay, sym)
+                item[key] = resolve_symbol(item[key], {sym: merged_overlay}, sym)
         # Also resolve any rank fields stored as templates elsewhere.
         if isinstance(item.get("rank"), str):
-            item["rank"] = resolve_symbol(item["rank"], overlay, sym)
+            item["rank"] = resolve_symbol(item["rank"], {sym: merged_overlay}, sym)
     return resolved
 
 

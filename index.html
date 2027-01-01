@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="cache-buster-20270101-fix-batch-v1" content="20270101-fix-batch-v1">
-    <script>(function(){var v='20270101-fix-batch-v1';var k='stonkbot_v239';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <script>(function(){var v='20270101-fix-batch-v2';var k='stonkbot_v240';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -4720,6 +4720,7 @@ async function loadSleevePerformance() {
 
         if (sigRes && sigRes.ok) {
             const sig = await sigRes.json();
+            window._sleeveSignalCache = sig;
             let execDate = sig.date || '—';
             let execInfo = '';
             if (execRes && execRes.ok) {
@@ -5877,6 +5878,14 @@ async function loadPnlAttribution() {
                         holdingsRankMap = {};
                         const shList = sleeveHoldings ? (sleeveHoldings.watchlist || sleeveHoldings.holdings || sleeveHoldings) : [];
                         (Array.isArray(shList) ? shList : []).forEach(h => { if (h && h.symbol && h.rank != null) holdingsRankMap[h.symbol] = h.rank; });
+                        // Fallback rank for held names outside the top-10 holdings scan (e.g., DD at rank 107).
+                        if (typeof aiWatchlistPrices !== 'undefined') {
+                            Object.entries(aiWatchlistPrices).forEach(([sym, data]) => {
+                                if (data && data.rank != null && holdingsRankMap[sym] == null) {
+                                    holdingsRankMap[sym] = data.rank;
+                                }
+                            });
+                        }
                         updateDashboard(data, marketStatus);
                         updateRaceValues().catch(e => console.error('updateRaceValues failed:', e));
                         fetchSleeveOverlay().catch(e => console.log('Sleeve overlay fetch failed:', e));
@@ -6124,14 +6133,14 @@ async function loadPnlAttribution() {
                 const sellTotal = sells.reduce((s, t) => s + (Number(t.total_value) || 0), 0);
 
                 // Time-of-day phrasing: use "today/this morning" if current date, otherwise "On Dec 31" etc.
+                // IMPORTANT: format the entire date in ET timezone so visitors in any timezone see the correct date.
                 const latestDateObj = new Date(latestTradeKey + 'T12:00:00-05:00');
-                const monthShort = latestDateObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/New_York' });
-                const dayNum = latestDateObj.getDate();
+                const etDateStr = latestDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
                 const earliest = todayTrades.map(t => new Date(t.timestamp)).sort((a, b) => a - b)[0];
                 const etHour = Number(earliest.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
                 const timeOfDay = isToday
                     ? (etHour < 12 ? 'this morning' : etHour < 16 ? 'this afternoon' : 'after hours')
-                    : 'on ' + monthShort + ' ' + dayNum;
+                    : 'on ' + etDateStr;
 
                 let cashPct = 0;
                 const heldSet = new Set();
@@ -11010,6 +11019,10 @@ function updateDashboard(data, marketStatus) {
         function substituteHowItsDoing(text, symbol, sessionPctOverride) {
             if (!text || typeof text !== 'string') return text;
             let o = sleeveOverlayCache[symbol] || {};
+            // Fallback for held names not in sleeve overlay (e.g., DD): use aiWatchlistPrices.
+            if (!o.rank && typeof aiWatchlistPrices !== 'undefined' && aiWatchlistPrices[symbol]?.rank != null) {
+                o = { ...o, rank: aiWatchlistPrices[symbol].rank, today_pct: aiWatchlistPrices[symbol].change_pct };
+            }
             // Fallback for defensive holdings not in sleeve overlay (e.g., SHY): derive session move from history bars.
             if (o.today_pct == null && historyBarCache[symbol]) {
                 const bars = historyBarCache[symbol];
@@ -11025,11 +11038,15 @@ function updateDashboard(data, marketStatus) {
             }
             const rank = o.rank != null ? String(o.rank) : '—';
             // today_pct in the overlay is already a percent; always render with %.
-            const todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
+            let todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
             const sessionLabel = o.session_label || 'latest session';
             const price = o.price != null ? o.price.toFixed(2) : '—';
             // session_pct from popup_content.json (abs value since surrounding text carries direction)
             const sessionPct = sessionPctOverride != null ? Math.abs(sessionPctOverride).toFixed(2) + '%' : todayPct;
+            // Fallback: if overlay has no today_pct but caller provided session_change_pct, use that signed value.
+            if (todayPct === '—' && sessionPctOverride != null) {
+                todayPct = sessionPctOverride.toFixed(2) + '%';
+            }
             // Dedup guard: drop a stale hardcoded percent right after the placeholder
             // ("Today's {today_pct} gain of 1.23%" -> "Today's {today_pct} gain").
             let result = text
@@ -11057,6 +11074,13 @@ function updateDashboard(data, marketStatus) {
                     const verb = val >= 0 ? 'rose' : 'fell';
                     const absVal = Math.abs(val).toFixed(2) + '%';
                     return prefix + verb + ' ' + absVal;
+                }
+            );
+            // 3. Direction words followed by negative pct: "fell -1.01%" -> "fell 1.01%"
+            result = result.replace(
+                /\b(fell|slipped|eased|declined|dropped|lost|down|off)\s+([+-]?)(\d+\.?\d*)(%)/gi,
+                function(match, word, sign, num, pct) {
+                    return word + ' ' + num + pct;
                 }
             );
             return result;
@@ -11413,9 +11437,11 @@ function updateDashboard(data, marketStatus) {
             const factorChipsHtml = buildFactorChips(conf, count, preGenerated.momentumScore);
 
             // Bot status chip
-            const statusLabel = isHeld ? 'HELD' : 'WATCHLIST';
-            const statusColor = isHeld ? '#06b6d4' : '#9ca3af';
-            const statusBg = isHeld ? 'rgba(6,182,212,0.15)' : 'rgba(156,163,175,0.08)';
+            const outgoingSet = window._sleeveSignalCache && window._sleeveSignalCache.outgoing ? new Set(window._sleeveSignalCache.outgoing) : new Set();
+            const isExiting = isHeld && outgoingSet.has(symbol);
+            const statusLabel = isExiting ? 'EXITING' : (isHeld ? 'HELD' : 'WATCHLIST');
+            const statusColor = isExiting ? '#ef4444' : (isHeld ? '#06b6d4' : '#9ca3af');
+            const statusBg = isExiting ? 'rgba(239,68,68,0.15)' : (isHeld ? 'rgba(6,182,212,0.15)' : 'rgba(156,163,175,0.08)');
 
                         const content = `
                 <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
@@ -11433,7 +11459,7 @@ function updateDashboard(data, marketStatus) {
                     <!-- Context badges -->
                     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                         <span class="popup-badge ${isHeld ? 'popup-badge-status' : 'popup-badge-watch'}">${statusLabel}</span>
-                        <span class="popup-badge">Rank #${(sleeveOverlayCache[symbol]?.rank) || preGenerated.rank || '—'}</span>
+                        <span class="popup-badge">${isExiting ? 'Scheduled exit' : ('Rank #' + ((sleeveOverlayCache[symbol]?.rank) || preGenerated.rank || (typeof aiWatchlistPrices !== 'undefined' && aiWatchlistPrices[symbol]?.rank) || '—'))}</span>
                         <span class="popup-badge">Weight ${(BotWeight * 100).toFixed(1)}%</span>
                         ${preGenerated.fmp && preGenerated.fmp.industry && preGenerated.fmp.industry !== '—' ? `<span class="popup-badge" style="font-weight: 500; text-transform: none;">${preGenerated.fmp.industry}</span>` : ''}
                     </div>
@@ -12490,9 +12516,17 @@ function updateDashboard(data, marketStatus) {
                     await loadCompanyNameMap();
                     companyNameMapLoaded = true;
                 }
-                const resp = await fetch('./dm_paper/sleeve_watchlist.json?t=' + Date.now());
-                if (!resp.ok) throw new Error('sleeve_watchlist.json not available');
-                const data = await resp.json();
+                const [watchResp, holidayResp] = await Promise.all([
+                    fetch('./dm_paper/sleeve_watchlist.json?t=' + Date.now()),
+                    fetch('./market_holidays.json?t=' + Date.now()).catch(() => null)
+                ]);
+                if (!watchResp.ok) throw new Error('sleeve_watchlist.json not available');
+                const data = await watchResp.json();
+                let holidaySet = new Set();
+                if (holidayResp && holidayResp.ok) {
+                    const hdata = await holidayResp.json();
+                    (hdata.holidays || []).forEach(d => holidaySet.add(d));
+                }
                 const list = data.watchlist || [];
                 const prices = {};
                 for (const c of list) {
@@ -12514,9 +12548,13 @@ function updateDashboard(data, marketStatus) {
                     const isMarketClosed = (() => {
                         const now = new Date();
                         const et = new Date(now.toLocaleString('en-US', {timeZone: 'America/New_York'}));
-                        const day = et.getDay();
+                        const year = et.getFullYear();
+                        const month = String(et.getMonth() + 1).padStart(2, '0');
+                        const day = String(et.getDate()).padStart(2, '0');
+                        const etDateStr = year + '-' + month + '-' + day;
+                        const dayOfWeek = et.getDay();
                         const hours = et.getHours() + et.getMinutes() / 60;
-                        return day === 0 || day === 6 || hours < 9.5 || hours >= 16;
+                        return dayOfWeek === 0 || dayOfWeek === 6 || hours < 9.5 || hours >= 16 || holidaySet.has(etDateStr);
                     })();
                     const sessionClose = (isMarketClosed && c.indicators && c.indicators.price) ? c.indicators.price : c.price;
                     const rawChange = (isMarketClosed && sessionClose && c.prev_close)

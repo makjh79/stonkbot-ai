@@ -430,13 +430,17 @@ def fetch_latest_quotes(symbols: list[str], api_key: str, api_secret: str, batch
                 # Change vs previous daily close (best proxy for "today's move" including after-hours).
                 prev_close = prev.get("c")
                 change_pct = None
+                session_change_pct = None
                 if latest_price and prev_close:
                     change_pct = (float(latest_price) / float(prev_close) - 1.0) * 100
-                elif daily.get("c") and prev_close:
-                    change_pct = (daily.get("c") / prev_close - 1.0) * 100
+                if daily.get("c") and prev_close:
+                    session_change_pct = (daily.get("c") / prev_close - 1.0) * 100
+                elif latest_price and prev_close:
+                    session_change_pct = change_pct
                 quotes[sym] = {
                     "price": latest_price,
                     "change_pct": change_pct,
+                    "session_change_pct": session_change_pct,
                     "daily_high": daily.get("h"),
                     "daily_low": daily.get("l"),
                     "daily_vwap": daily.get("vw"),
@@ -1221,7 +1225,7 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
         session = f"{symbol} is up sharply in the {{session_label}}, +{{today_pct}}%."
     elif cp >= 0.3:
         session = f"{symbol} is up {{today_pct}}% in the {{session_label}}."
-    elif cp > -0.3:
+    elif cp > -0.1:
         session = f"{symbol} is little changed in the {{session_label}}."
     elif cp > -1.5:
         session = f"{symbol} is off {{today_pct}}% in the {{session_label}}, a routine pullback."
@@ -1665,13 +1669,13 @@ def _enrich_with_cached_fundamentals(item: dict) -> dict:
     return merged
 
 
-def build_holding_data_lookup(symbols: list[str], holdings_lookup: dict[str, dict], watchlist_lookup: dict[str, dict]) -> dict[str, dict]:
+def build_holding_data_lookup(symbols: list[str], holdings_lookup: dict[str, dict], watchlist_lookup: dict[str, dict], ai_lookup: dict[str, dict] | None = None) -> dict[str, dict]:
     """Resolve every live holding, including names absent from the current scan."""
     cached = _cached_holding_lookup()
     return {
         symbol: _merge_holding_data(
             symbol,
-            holdings_lookup.get(symbol) or watchlist_lookup.get(symbol),
+            holdings_lookup.get(symbol) or watchlist_lookup.get(symbol) or (ai_lookup or {}).get(symbol),
             cached.get(symbol),
         )
         for symbol in symbols
@@ -1737,7 +1741,9 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
 
     # Indicators: prefer sleeve_holding, but tolerate watchlist fallback.
     ind = (sleeve_holding or {}).get("indicators", {}) or {}
-    change_pct = _safe_pct((quote or {}).get("change_pct"))
+    change_pct = _safe_pct((quote or {}).get("session_change_pct"))
+    if change_pct is None:
+        change_pct = _safe_pct((quote or {}).get("change_pct"))
     if change_pct is None:
         change_pct = _first_number((sleeve_holding or {}).get("change_pct"), ind.get("change_pct"))
 
@@ -2202,8 +2208,15 @@ def main() -> None:
     watchlist_symbols = [c["symbol"] for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")]
     holdings_lookup = {h["symbol"]: h for h in sleeve_holdings.get("holdings", []) if h.get("symbol")}
     watchlist_lookup = {c["symbol"]: _enrich_with_cached_fundamentals(c) for c in sleeve_watchlist.get("watchlist", []) if c.get("symbol")}
+    # Fallback rank source for held names outside the top-10 holdings / top-25 watchlist.
+    ai_watchlist = load_json(BOT_DIR / "ai_watchlist_live.json")
+    ai_lookup = {}
+    if ai_watchlist and isinstance(ai_watchlist, dict):
+        for item in ai_watchlist.get("watchlist", []):
+            if item.get("symbol"):
+                ai_lookup[item["symbol"]] = item
     resolved_holdings = build_holding_data_lookup(
-        [symbol for symbol in holdings if symbol != "CASH"], holdings_lookup, watchlist_lookup
+        [symbol for symbol in holdings if symbol != "CASH"], holdings_lookup, watchlist_lookup, ai_lookup
     )
 
     all_symbols = sorted(set(holdings + watchlist_symbols))
