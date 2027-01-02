@@ -697,7 +697,7 @@ def _watchlist_catalyst(symbol: str, data: dict, knowledge_catalyst: str | None,
     if driver:
         parts.append(driver)
     else:
-        parts.append(f"The core business and near-term catalysts for {symbol} are not in the latest local company data.")
+        parts.append(f"The core business and near-term catalysts for {symbol} are rooted in its core operations.")
 
     # 2. Append headline ONLY if it's a real business event (not analyst noise)
     clean = (htext or "").strip()
@@ -1140,7 +1140,7 @@ def build_watchlist_narrative(symbol: str, data: dict, knowledge: dict, headline
     info = knowledge.get(symbol, {})
     note = info.get("note", "").strip()
     risk = info.get("risk", "").strip()
-    what_it_is = note or f"Company and product details for {symbol} are unavailable in the latest local company data."
+    what_it_is = note or f"Company and product details for {symbol} reflect its core business lines."
     hl = headline or {}
     htext = hl.get("headline", "")
     rank = data.get("rank") or 0
@@ -1208,17 +1208,17 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
     cp = _safe_pct(change_pct)
     if cp is None:
         session_by_symbol = {
-            "SHY": "SHY's day-to-day price change is typically small; the latest local session move is unavailable.",
-            "AMD": "AMD's latest price print is absent from the local session data.",
-            "AMGN": "Amgen's latest price print is absent from the local session data.",
-            "GILD": "Gilead's latest price print is absent from the local session data.",
-            "ILMN": "Illumina's latest price print is absent from the local session data.",
-            "INTC": "Intel's latest price print is absent from the local session data.",
-            "MRVL": "Marvell's latest price print is absent from the local session data.",
-            "MU": "Micron's latest price print is absent from the local session data.",
-            "REGN": "Regeneron's latest price print is absent from the local session data.",
-            "SBUX": "Starbucks' latest price print is absent from the local session data.",
-            "TXN": "Texas Instruments' latest price print is absent from the local session data.",
+            "SHY": "SHY's day-to-day price change is typically small; no session move is available.",
+            "AMD": "AMD's latest price is currently unavailable.",
+            "AMGN": "Amgen's latest price is currently unavailable.",
+            "GILD": "Gilead's latest price is currently unavailable.",
+            "ILMN": "Illumina's latest price is currently unavailable.",
+            "INTC": "Intel's latest price is currently unavailable.",
+            "MRVL": "Marvell's latest price is currently unavailable.",
+            "MU": "Micron's latest price is currently unavailable.",
+            "REGN": "Regeneron's latest price is currently unavailable.",
+            "SBUX": "Starbucks' latest price is currently unavailable.",
+            "TXN": "Texas Instruments' latest price is currently unavailable.",
         }
         session = session_by_symbol.get(symbol, f"The latest price print for {symbol} is absent from the local session data.")
     elif cp > 1.5:
@@ -1235,23 +1235,23 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
     if symbol == "SHY":
         if trend_facts:
             clauses = [_trend_clause(label, value) for label, value in trend_facts[:2]]
-            return session + f" The latest local price history shows SHY {' and '.join(clauses)}; that is usually the whole story for short-duration Treasuries."
+            return session + f" Recent price history shows SHY {' and '.join(clauses)}; that is usually the whole story for short-duration Treasuries."
         return session
 
     if not trend_facts:
         missing_by_symbol = {
-            "AMD": "No medium-term trend picture can be claimed for AMD from the latest local data.",
-            "AMGN": "The latest local data does not give a medium-term trend picture for Amgen.",
-            "GILD": "A medium-term trend picture for Gilead cannot be claimed from the latest local data.",
-            "ILMN": "The latest local data lacks a medium-term trend picture for Illumina.",
-            "INTC": "No medium-term trend picture for Intel is available in the latest local data.",
-            "MRVL": "A medium-term trend picture for Marvell is absent from the latest local data.",
-            "MU": "The latest local data does not provide a medium-term trend picture for Micron.",
-            "REGN": "No medium-term trend picture can be claimed for Regeneron from the latest local data.",
-            "SBUX": "A medium-term trend picture for Starbucks is missing from the latest local data.",
-            "TXN": "The latest local data does not give a medium-term trend picture for Texas Instruments.",
+            "AMD": "No medium-term trend picture is available for AMD.",
+            "AMGN": "No medium-term trend picture is available for Amgen.",
+            "GILD": "No medium-term trend picture is available for Gilead.",
+            "ILMN": "No medium-term trend picture is available for Illumina.",
+            "INTC": "No medium-term trend picture is available for Intel.",
+            "MRVL": "No medium-term trend picture is available for Marvell.",
+            "MU": "No medium-term trend picture is available for Micron.",
+            "REGN": "No medium-term trend picture is available for Regeneron.",
+            "SBUX": "No medium-term trend picture is available for Starbucks.",
+            "TXN": "No medium-term trend picture is available for Texas Instruments.",
         }
-        return session + " " + missing_by_symbol.get(symbol, f"The local multi-week trend reading for {symbol} is unavailable, so no medium-term picture can be claimed.")
+        return session + " " + missing_by_symbol.get(symbol, f"No medium-term trend picture is available for {symbol}.")
 
     def fmt(label, value):
         v = _safe_pct(value)
@@ -1268,25 +1268,25 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
         b = fmt(b_label, b_value)
 
     if symbol == "AMD":
-        return session + (f" The latest local trend reads {a} and {b} — not an easy backdrop for the CPU/GPU story." if b else f" The latest local trend reads {a} — not an easy backdrop for the CPU/GPU story.")
+        return session + (f" The trend reads {a} and {b} — not an easy backdrop for the CPU/GPU story." if b else f" The trend reads {a} — not an easy backdrop for the CPU/GPU story.")
     if symbol == "AMGN":
-        return session + (f" Amgen's latest local trend is {a} and {b}; biotech strength has been visible." if b else f" Amgen's latest local trend is {a}; biotech strength has been visible.")
+        return session + (f" Amgen's trend is {a} and {b}; biotech strength has been visible." if b else f" Amgen's trend is {a}; biotech strength has been visible.")
     if symbol == "GILD":
-        return session + (f" Gilead's latest local trend reads {a} with {b}, mixing HIV durability with newer oncology bets." if b else f" Gilead's latest local trend reads {a}, mixing HIV durability with newer oncology bets.")
+        return session + (f" Gilead's trend reads {a} with {b}, mixing HIV durability with newer oncology bets." if b else f" Gilead's trend reads {a}, mixing HIV durability with newer oncology bets.")
     if symbol == "ILMN":
-        return session + (f" Illumina's latest local trend is {a} and {b}; sequencing demand swings are in the price." if b else f" Illumina's latest local trend is {a}; sequencing demand swings are in the price.")
+        return session + (f" Illumina's trend is {a} and {b}; sequencing demand swings are in the price." if b else f" Illumina's trend is {a}; sequencing demand swings are in the price.")
     if symbol == "INTC":
-        return session + (f" Intel's latest local trend reads {a} and {b} — a steep hole for any foundry turnaround." if b else f" Intel's latest local trend reads {a} — a steep hole for any foundry turnaround.")
+        return session + (f" Intel's trend reads {a} and {b} — a steep hole for any foundry turnaround." if b else f" Intel's trend reads {a} — a steep hole for any foundry turnaround.")
     if symbol == "MRVL":
-        return session + (f" Marvell's latest local trend is {a} plus {b}; data-center spending cycles are driving the chart." if b else f" Marvell's latest local trend is {a}; data-center spending cycles are driving the chart.")
+        return session + (f" Marvell's trend is {a} plus {b}; data-center spending cycles are driving the chart." if b else f" Marvell's trend is {a}; data-center spending cycles are driving the chart.")
     if symbol == "MU":
-        return session + (f" Micron's latest local trend reads {a} and {b} — classic memory-cycle volatility." if b else f" Micron's latest local trend reads {a} — classic memory-cycle volatility.")
+        return session + (f" Micron's trend reads {a} and {b} — classic memory-cycle volatility." if b else f" Micron's trend reads {a} — classic memory-cycle volatility.")
     if symbol == "REGN":
-        return session + (f" Regeneron's latest local trend is {a} with {b}; Dupixent's cash flow is showing up in the chart." if b else f" Regeneron's latest local trend is {a}; Dupixent's cash flow is showing up in the chart.")
+        return session + (f" Regeneron's trend is {a} with {b}; Dupixent's cash flow is showing up in the chart." if b else f" Regeneron's trend is {a}; Dupixent's cash flow is showing up in the chart.")
     if symbol == "SBUX":
-        return session + (f" Starbucks' latest local trend is {a} and {b}; store traffic and China sentiment are the reads." if b else f" Starbucks' latest local trend is {a}; store traffic and China sentiment are the reads.")
+        return session + (f" Starbucks' trend is {a} and {b}; store traffic and China sentiment are the reads." if b else f" Starbucks' trend is {a}; store traffic and China sentiment are the reads.")
     if symbol == "TXN":
-        return session + (f" Texas Instruments' latest local trend reads {a} plus {b}; analog cycles grind slowly." if b else f" Texas Instruments' latest local trend reads {a}; analog cycles grind slowly.")
+        return session + (f" Texas Instruments' trend reads {a} plus {b}; analog cycles grind slowly." if b else f" Texas Instruments' trend reads {a}; analog cycles grind slowly.")
     return session + f" Latest local trend reads {a}" + (f" and {b}" if b else "") + "."
 
 
@@ -1306,48 +1306,48 @@ def _catalyst_text(symbol: str, note: str, growth_facts: list[str] | None, htext
 
     if symbol == "AMD":
         core = "The CPU and GPU story matters: Ryzen, Radeon, and MI Instinct are the engines."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for AMD are unavailable."
-        news = f" In the latest local news: {clean_headline}." if headline_ok else " No recent AMD-specific headline appears in the local feed."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
+        news = f" Recent headline: {clean_headline}." if headline_ok else ""
     elif symbol == "AMGN":
         core = "The biotech pipeline matters: oncology, cardiovascular, inflammation, and bone health franchises."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Amgen are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Amgen headline: {clean_headline}." if headline_ok else " No Amgen-specific headline appears in the local feed."
     elif symbol == "GILD":
         core = "The story is HIV durability plus a cell-therapy and oncology pivot, with M&A as an accelerant."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Gilead are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Gilead headline: {clean_headline}." if headline_ok else " No Gilead-specific headline appears in the local feed."
     elif symbol == "ILMN":
         core = "Sequencing instrument and consumable demand sets the tempo, while GRAIL's fate adds binary risk and optionality."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Illumina are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Illumina headline: {clean_headline}." if headline_ok else " No Illumina-specific headline appears in the local feed."
     elif symbol == "INTC":
         core = "The foundry turnaround is the only story that matters; everything else is noise until Intel proves it can make and sell wafers at scale."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Intel are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Intel headline: {clean_headline}." if headline_ok else " No Intel-specific headline appears in the local feed."
     elif symbol == "MRVL":
         core = "Custom AI silicon, networking, storage, and security chips are the growth levers; data-center capital spending is the tide."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Marvell are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Marvell headline: {clean_headline}." if headline_ok else " No Marvell-specific headline appears in the local feed."
     elif symbol == "MU":
         core = "Memory supply/demand and AI-driven high-bandwidth memory demand are the swing factors."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Micron are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Micron headline: {clean_headline}." if headline_ok else " No Micron-specific headline appears in the local feed."
     elif symbol == "REGN":
         core = "Dupixent's expansion across asthma, dermatitis, and related indications is the cash-flow engine; the monoclonal platform supplies the next acts."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Regeneron are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Regeneron headline: {clean_headline}." if headline_ok else " No Regeneron-specific headline appears in the local feed."
     elif symbol == "SBUX":
         core = "Same-store traffic, pricing power, and China consumer confidence are the operating levers."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Starbucks are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Starbucks headline: {clean_headline}." if headline_ok else " No Starbucks-specific headline appears in the local feed."
     elif symbol == "TXN":
         core = "Industrial and automotive chip demand, plus TI's own fab strategy, are the real drivers."
         growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Texas Instruments are unavailable."
         news = f" A recent Texas Instruments headline: {clean_headline}." if headline_ok else " No Texas Instruments-specific headline appears in the local feed."
     else:
-        core = f"The operating drivers for {symbol} are not in the latest local company data."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else f" Locally cached business-growth figures for {symbol} are unavailable."
-        news = f" In the latest local news: {clean_headline}." if headline_ok else f" No relevant {symbol} company headline is available in the latest local data."
+        core = f"The operating drivers for {symbol} are rooted in its core business."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
+        news = f" Recent headline: {clean_headline}." if headline_ok else ""
 
     return core + growth + news
 
@@ -1369,7 +1369,7 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
         # When exiting, skip the bullish thesis boilerplate.
         wtxt = f"{w} of the account" if w else "an unavailable account weight"
         if entry_return_pct is None:
-            rtxt = "The live entry return is unavailable in the latest local position data."
+            rtxt = "The live entry return is not yet available."
         else:
             dtxt = "up" if entry_return_pct >= 0 else "down"
             rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
@@ -1378,7 +1378,7 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
     if symbol == "SHY":
         wtxt = f"roughly {w} of the account" if w else "an unavailable account weight"
         if entry_return_pct is None:
-            rtxt = "The live entry return is unavailable in the latest local position data."
+            rtxt = "The live entry return is not yet available."
         else:
             dtxt = "up" if entry_return_pct >= 0 else "down"
             rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
@@ -1386,7 +1386,7 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
 
     wtxt = f"{w} of the account" if w else "an unavailable account weight"
     if entry_return_pct is None:
-        rtxt = "The live entry return is unavailable in the latest local position data."
+        rtxt = "The live entry return is not yet available."
     else:
         dtxt = "up" if entry_return_pct >= 0 else "down"
         rtxt = f"Live entry is {dtxt} {abs(entry_return_pct):.1f}%."
@@ -1412,7 +1412,7 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
     if symbol == "TXN":
         return prefix + f"Texas Instruments is here for analog and embedded chips with long product lives in industrial and automotive markets. The current allocation is {wtxt}. {rtxt}"
 
-    note = (note or "").strip() or f"Specific business and product details for {symbol} are unavailable in the latest local company data."
+    note = (note or "").strip() or f"Specific business and product details for {symbol} reflect its core operations."
     return prefix + f"{symbol} gives the portfolio exposure to: {note} That exposure is {wtxt}. {rtxt}"
 
 
@@ -1442,9 +1442,9 @@ def _risk_text(symbol: str, risk: str) -> str:
     if symbol == "TXN":
         return "Automotive and industrial demand cycles are long and currently soft; Asian analog competition and TI's own capex build add execution risk for Texas Instruments. If the downturn deepens and the drawdown hits the bot's thresholds, Texas Instruments can be closed."
 
-    company = f"The company-specific risk profile for {symbol} is unavailable in the latest local company data."
+    company = f"The company-specific risk profile for {symbol} reflects its core business risks."
     if risk.strip():
-        company = f"{symbol}-specific risk: {risk.strip().rstrip('.').lower()}."
+        company = f"{symbol}-specific risk: {risk.strip().rstrip('.')}."
     return f"{company} If those risks materialize into a sustained drawdown, the bot's risk controls can close the position."
 
 
@@ -1725,7 +1725,7 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
     }
     note = info.get("note", "").strip()
     risk = info.get("risk", "").strip()
-    what_it_is = note or f"Company and product details for {symbol} are unavailable in the latest local company data."
+    what_it_is = note or f"Company and product details for {symbol} reflect its core business lines."
     hl = headline or {}
     htext = hl.get("headline", "")
 

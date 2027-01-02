@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20270101-fix-batch-v1" content="20270101-fix-batch-v1">
-    <script>(function(){var v='20270101-fix-batch-v3';var k='stonkbot_v241';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20270102-popup-fix-v1" content="20270102-popup-fix-v1">
+    <script>(function(){var v='20270102-popup-fix-v1';var k='stonkbot_v242';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -11039,7 +11039,14 @@ function updateDashboard(data, marketStatus) {
             const rank = o.rank != null ? String(o.rank) : '—';
             // today_pct in the overlay is already a percent; always render with %.
             let todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
-            const sessionLabel = o.session_label || 'latest session';
+            let sessionLabel = o.session_label || 'latest session';
+            // Format raw ISO dates like "2026-12-31" to "Dec 31 session"
+            if (/^\d{4}-\d{2}-\d{2}$/.test(sessionLabel)) {
+                const d = new Date(sessionLabel + 'T00:00:00');
+                const month = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+                const day = d.getUTCDate();
+                sessionLabel = `${month} ${day} session`;
+            }
             const price = o.price != null ? o.price.toFixed(2) : '—';
             // session_pct from popup_content.json (abs value since surrounding text carries direction)
             const sessionPct = sessionPctOverride != null ? Math.abs(sessionPctOverride).toFixed(2) + '%' : todayPct;
