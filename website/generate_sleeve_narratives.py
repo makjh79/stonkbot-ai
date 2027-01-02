@@ -69,6 +69,86 @@ def _is_generic_fallback(text: str) -> bool:
     return any(p.lower() in t for p in _GENERIC_PHRASES)
 
 
+# Additional patterns that indicate a pasted business description or shared template.
+_GENERIC_PATTERNS = [
+    # "X is held for: [company description]"
+    (r"^.+\s+is\s+held\s+for:\s*.{50,}", "pasted_description"),
+    # "The operating drivers for X reflect its core products and markets."
+    (r"the operating drivers for .+ reflect its core products and markets", "shared_catalyst"),
+    # "Trend reads ..." (generic trend fallback)
+    (r"trend reads", "generic_trend"),
+    # Just the company name + description with no ownership thesis
+    (r"^.+\s+is\s+a\s+(publicly traded|company|enterprise)", "pasted_description"),
+]
+
+
+def _is_generic_pattern(text: str) -> tuple[bool, str]:
+    """Return (is_generic, reason) for broader pattern detection."""
+    if not text:
+        return True, "empty"
+    t = text.lower()
+    for pattern, reason in _GENERIC_PATTERNS:
+        if re.search(pattern, t):
+            return True, reason
+    if _is_generic_fallback(text):
+        return True, "generic_phrase"
+    return False, ""
+
+
+_ACCEPTED_COMMENTARY_PATH = BOT_DIR / "website" / "accepted_commentary.json"
+_ACCEPTED_COMMENTARY_CACHE: dict | None = None
+
+
+def _load_accepted_commentary() -> dict:
+    """Load the accepted-commentary store. Cached after first read."""
+    global _ACCEPTED_COMMENTARY_CACHE
+    if _ACCEPTED_COMMENTARY_CACHE is not None:
+        return _ACCEPTED_COMMENTARY_CACHE
+    data = load_json(_ACCEPTED_COMMENTARY_PATH)
+    _ACCEPTED_COMMENTARY_CACHE = data.get("holdings", {})
+    return _ACCEPTED_COMMENTARY_CACHE
+
+
+_COMMENTARY_FIELDS = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk"]
+
+
+def _apply_accepted_commentary(symbol: str, base: dict, change_pct: float | None, rank: int | None) -> dict:
+    """Replace generated prose with accepted commentary.  For symbols that
+    have a curated accepted store we ALWAYS use it — the rule-based and LLM
+    generators both produce repetitive templates ("X is held for:",
+    "Trend reads ...", "The operating drivers ...") and detecting every
+    variant is fragile.  Session-level data (change_pct, rank) is still
+    updated so the frontend gets fresh numbers even when prose comes from
+    the store.
+    """
+    accepted = _load_accepted_commentary()
+    saved = accepted.get(symbol, {})
+    if not saved:
+        return base
+
+    replaced = 0
+    for field in _COMMENTARY_FIELDS:
+        saved_text = saved.get(field, "")
+        if not saved_text:
+            continue
+        generated = base.get(field, "")
+        if generated != saved_text:
+            base[field] = saved_text
+            replaced += 1
+            is_gen, reason = _is_generic_pattern(generated)
+            if is_gen:
+                print(f"[COMMENTARY] {symbol}.{field}: rejected ({reason}) -> accepted", file=sys.stderr)
+            else:
+                print(f"[COMMENTARY] {symbol}.{field}: using accepted store", file=sys.stderr)
+
+    if replaced:
+        base["session_change_pct"] = change_pct
+        base["rank"] = rank
+        base.setdefault("sources", {})["_commentary_source"] = "accepted_commentary.json"
+
+    return base
+
+
 def load_json(path: Path) -> dict:
     if not path.exists():
         return {}
@@ -1838,6 +1918,10 @@ def build_holdings_narrative(symbol: str, knowledge: dict, headline: dict | None
             "rsi": sleeve_holding.get("indicators", {}).get("rsi_14") if sleeve_holding.get("indicators") else None,
             "momentum_score": sleeve_holding.get("indicators", {}).get("momentum_score") if sleeve_holding.get("indicators") else None,
         })
+
+    # Reject generic text and fall back to accepted commentary.
+    base = _apply_accepted_commentary(symbol, base, change_pct, rank)
+
     return base
 
 _ENTRY_PRICES: dict | None = None

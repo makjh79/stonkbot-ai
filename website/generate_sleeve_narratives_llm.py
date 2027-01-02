@@ -17,9 +17,9 @@ from pathlib import Path
 import requests
 
 try:
-    from .generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
+    from .generate_sleeve_narratives import (_apply_accepted_commentary, _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence)
 except ImportError:
-    from generate_sleeve_narratives import _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence
+    from generate_sleeve_narratives import (_apply_accepted_commentary, _enrich_with_cached_fundamentals, _pick_trend_facts, _plausible_margin, _position_snapshot, _rank8_gap, _safe_pct, _sleeve_posture, build_holding_data_lookup, build_holdings_narrative, holdings_strength_sentence)
 
 BOT_DIR = Path(os.environ.get("STONKBOT_BOT_DIR", "/opt/stonk-ai"))
 DATA_DIR = Path(os.environ.get("STONKBOT_DATA_DIR", "/opt/stonk-ai"))
@@ -939,6 +939,12 @@ def main() -> int:
 
     # Merge-preserve: if LLM produced generic text, keep the previous good prose.
     holdings_map = _merge_preserve(_orig_holdings, holdings_map)
+
+    # Also apply accepted-commentary fallback (curated store wins over
+    # rule-based or LLM output that slipped through validation).
+    for sym, entry in holdings_map.items():
+        if isinstance(entry, dict):
+            holdings_map[sym] = _apply_accepted_commentary(sym, entry, entry.get("session_change_pct"), entry.get("rank"))
 
     if holdings_only:
         output = Path(os.environ.get("STONKBOT_NARRATIVE_LLM_OUTPUT", "/tmp/popup_content_llm.json"))
