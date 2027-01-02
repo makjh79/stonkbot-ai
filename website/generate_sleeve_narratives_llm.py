@@ -73,6 +73,29 @@ def _is_generic_fallback(text: str) -> bool:
         return True
     t = text.lower()
     return any(p.lower() in t for p in _GENERIC_PHRASES)
+
+
+PROSE_FIELDS = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk", "todays_trade"]
+
+
+def _merge_preserve(old_map: dict, new_map: dict) -> dict:
+    """Keep last-good prose when new generation produces generic fallback text."""
+    merged: dict[str, dict] = {}
+    for sym, new_entry in new_map.items():
+        if not isinstance(new_entry, dict):
+            merged[sym] = new_entry
+            continue
+        old_entry = old_map.get(sym, {}) if isinstance(old_map.get(sym), dict) else {}
+        merged[sym] = dict(new_entry)
+        for f in PROSE_FIELDS:
+            new_text = new_entry.get(f, "")
+            old_text = old_entry.get(f, "") if isinstance(old_entry, dict) else ""
+            if _is_generic_fallback(new_text) and old_text and not _is_generic_fallback(old_text):
+                merged[sym][f] = old_text
+                merged[sym].setdefault("_preserved_fields", []).append(f)
+    return merged
+
+
 # Sentinel value meaning "rank unavailable / stale"; used by holdings fact pack
 # so the LLM cannot invent a rank when sleeve_holding data is missing.
 NO_RANK_SENTINEL = None
@@ -874,6 +897,10 @@ def main() -> int:
         tmp.write_text(json.dumps(payload, indent=2) + "\n")
         os.replace(tmp, path)
 
+    # Snapshot existing prose before LLM pass so we can restore on generic fallback.
+    _orig_holdings = {sym: dict(entry) for sym, entry in holdings_map.items() if isinstance(entry, dict)}
+    _orig_watch = {sym: dict(entry) for sym, entry in watch_map.items() if isinstance(entry, dict)}
+
     n1 = run_pass("holdings", h_syms, HOLDING_FIELDS, holding_packs, holdings_map)
     # The holdings validator strips rank language from LLM prose by design, so
     # re-append the verified strength-rank line after polishing.
@@ -910,6 +937,9 @@ def main() -> int:
         if isinstance(entry, dict) and entry.get("howItsDoing"):
             entry["howItsDoing"] = _fix_session_sentence_grammar(entry["howItsDoing"])
 
+    # Merge-preserve: if LLM produced generic text, keep the previous good prose.
+    holdings_map = _merge_preserve(_orig_holdings, holdings_map)
+
     if holdings_only:
         output = Path(os.environ.get("STONKBOT_NARRATIVE_LLM_OUTPUT", "/tmp/popup_content_llm.json"))
         popup["holdings"] = holdings_map
@@ -917,11 +947,15 @@ def main() -> int:
         print(f"[DONE] holdings-only candidate written to {output}")
         return 0
     if n1["updated"]:
+        popup["holdings"] = holdings_map
         _atomic_write(POPUP_OUT, popup)
         print("[DONE] holdings narratives written")
 
     n2 = run_pass("watchlist", w_syms, WATCHLIST_FIELDS, watchlist_packs, watch_map)
+    # Merge-preserve for watchlist too.
+    watch_map = _merge_preserve(_orig_watch, watch_map)
     if n2["updated"]:
+        wl_narr["narratives"] = watch_map
         _atomic_write(WATCHLIST_OUT, wl_narr)
         print("[DONE] watchlist narratives written")
 

@@ -56,6 +56,12 @@ def resolve_symbol(text: str, overlay: dict, symbol: str) -> str:
     rank = o.get("rank")
     today_pct = o.get("today_pct")
     session_label = o.get("session_label") or "latest session"
+    # Direct part parsing for ISO dates — never use datetime, which shifts
+    # east-of-UTC visitors back one day when the time is after midnight UTC.
+    if isinstance(session_label, str) and re.match(r'^\d{4}-\d{2}-\d{2}$', session_label):
+        month_names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+        y, m, d = session_label.split('-')
+        session_label = f"{month_names[int(m) - 1]} {int(d)} session"
     price = o.get("price")
 
     text = _DUP_PCT_RE.sub(lambda m: "{today_pct}" + (m.group(1) or ""), text)
