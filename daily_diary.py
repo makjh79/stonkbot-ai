@@ -84,7 +84,8 @@ def _collect_facts(session):
 
     pv = day_check.get("portfolio_value", 0)
     cash = day_check.get("cash", 0)
-    cash_pct = (cash / pv * 100) if pv else 0
+    cash_pct_raw = (cash / pv * 100) if pv else 0
+    cash_pct = round(cash_pct_raw, 1)
     day_pp = None
     if prev_check and prev_check.get("portfolio_value"):
         day_pp = (pv / prev_check["portfolio_value"] - 1) * 100
@@ -146,14 +147,14 @@ def _collect_facts(session):
     pl = f"PORTFOLIO: value ${pv:,.0f}"
     if day_pp is not None:
         pl += f" ({day_pp:+.1f}% vs prior day)"
-    pl += f", cash ${cash:,.0f} ({cash_pct:.0f}%)"
+    pl += f", cash ${cash:,.0f} ({cash_pct:.1f}%)"
     lines.append(pl)
     lines.append("POSITIONS: " + (", ".join(pos_lines) if pos_lines else "none"))
     lines.append("WINDOW: " + window_line)
     facts_text = "\n".join(lines)
 
     stats = {"trades": len(day_trades), "buys": len(buys), "sells": len(sells),
-             "blocks": len(blocks), "pv": round(pv), "cash_pct": round(cash_pct, 1)}
+             "blocks": len(blocks), "pv": round(pv), "cash_pct": cash_pct}
     if day_pp is not None:
         stats["day_pp"] = round(day_pp, 2)
     return facts_text, stats, weekday, session

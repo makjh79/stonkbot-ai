@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
-<meta name="cache-buster-20261231-holdings-v8" content="20261231-holdings-v8">
-<script>(function(){var v='20261231-holdings-v8';var k='stonkbot_holdings_v5';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+<meta name="cache-buster-20270102-holdings-v9" content="20270102-holdings-v9">
+<script>(function(){var v='20270102-holdings-v9';var k='stonkbot_holdings_v6';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
 <title>StonkBOT.AI | Holdings Performance</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -241,7 +241,7 @@ return iso;
 
 async function fetchJSON(url){const r=await fetch(url+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return r.json();}
 
-let portfolioData=null,tradesLog=null,companyNames={},marketStatus=null,historyCache={},overlayCache={},pnlAttr=null;
+let portfolioData=null,tradesLog=null,companyNames={},marketStatus=null,historyCache={},overlayCache={},pnlAttr=null,aiWatchlistCache={};
 
 async function loadAll(){
 try{
@@ -256,6 +256,8 @@ portfolioData=pd;tradesLog=tl;companyNames=cn;marketStatus=ms;pnlAttr=pa;
 
 // Try overlay
 try{overlayCache=await fetchJSON(DATA_BASE+'/sleeve_live_overlay.json');}catch(e){overlayCache={};}
+// Try watchlist live prices (fallback for ranks of held stocks outside overlay, e.g. DD)
+try{const wl=await fetchJSON('/ai_watchlist_live.json');aiWatchlistCache=(wl&&wl.prices)||wl||{};}catch(e){aiWatchlistCache={};}
 
 // Try history for each position
 const syms=(portfolioData.positions||[]).map(p=>p.symbol);
@@ -314,6 +316,10 @@ if(sym==='SHY')return null;
 const ov=overlayCache||{};
 const p=ov[sym];
 if(p&&p.rank!=null)return p.rank;
+// Fallback: ai_watchlist_live.json rankings for held stocks outside overlay (e.g. DD)
+const wl=aiWatchlistCache||{};
+const w=(wl.prices||wl)[sym];
+if(w&&w.rank!=null)return w.rank;
 return null;
 }
 
