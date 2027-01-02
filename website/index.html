@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
-    <meta name="cache-buster-20270102-popup-fix-v1" content="20270102-popup-fix-v1">
-    <script>(function(){var v='20270102-popup-fix-v1';var k='stonkbot_v242';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
+    <meta name="cache-buster-20270102-popup-fix-v2" content="20270102-popup-fix-v1">
+    <script>(function(){var v='20270102-popup-fix-v2';var k='stonkbot_v243';try{var s=localStorage.getItem(k);if(s!==v){localStorage.setItem(k,v);var base=window.location.href.split('?')[0].split('#')[0];var hash=window.location.hash||'';var u=base+'?v='+v+'&_'+Date.now()+hash;if(window.location.href!==u){window.location.replace(u);}}}catch(e){}})();</script>
     <script>(function(){try{var h=window.location.hash.replace('#','');if(h){window.__initialHash=h;history.replaceState(null,'',window.location.pathname+window.location.search);}}catch(e){}})();</script>
     <script>
     // Nuclear cache bust - unregister service workers and clear caches
@@ -11036,16 +11036,26 @@ function updateDashboard(data, marketStatus) {
                     };
                 }
             }
-            const rank = o.rank != null ? String(o.rank) : '—';
+            // Shared rank lookup: overlay → popup_content.json → ai_watchlist_live.json
+            let resolvedRank = o.rank;
+            if (resolvedRank == null || resolvedRank === 0) {
+                const pcRank = (typeof popupContentCache !== 'undefined' && popupContentCache[symbol]?.rank);
+                if (pcRank != null && pcRank !== 0) resolvedRank = pcRank;
+            }
+            if ((resolvedRank == null || resolvedRank === 0) && typeof aiWatchlistPrices !== 'undefined' && aiWatchlistPrices[symbol]?.rank != null) {
+                resolvedRank = aiWatchlistPrices[symbol].rank;
+            }
+            const rank = resolvedRank != null ? String(resolvedRank) : '—';
             // today_pct in the overlay is already a percent; always render with %.
             let todayPct = o.today_pct != null ? o.today_pct.toFixed(2) + '%' : '—';
             let sessionLabel = o.session_label || 'latest session';
             // Format raw ISO dates like "2026-12-31" to "Dec 31 session"
+            // Use direct part parsing — never construct a Date object, which
+            // shifts across timezones (e.g. HKT visitors saw Dec 30 for Dec 31).
             if (/^\d{4}-\d{2}-\d{2}$/.test(sessionLabel)) {
-                const d = new Date(sessionLabel + 'T00:00:00');
-                const month = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-                const day = d.getUTCDate();
-                sessionLabel = `${month} ${day} session`;
+                const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                const [y, m, d] = sessionLabel.split('-');
+                sessionLabel = `${monthNames[parseInt(m, 10) - 1]} ${parseInt(d, 10)} session`;
             }
             const price = o.price != null ? o.price.toFixed(2) : '—';
             // session_pct from popup_content.json (abs value since surrounding text carries direction)

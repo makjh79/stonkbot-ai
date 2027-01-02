@@ -786,7 +786,7 @@ def main() -> None:
         stance = "the strategy stays defensive until conditions improve"
     parts.append(
         f"The book holds {n_held} names: about {stk_pct:.0f}% in stocks, "
-        f"{shy_pct:.0f}% in short-term Treasuries (SHY), and {cash_pct:.0f}% in cash. "
+        f"{shy_pct:.0f}% in short-term Treasuries (SHY), and {cash_pct:.1f}% in cash. "
         f"{stance[0].upper() + stance[1:]}."
     )
 
@@ -840,9 +840,17 @@ def main() -> None:
         if old_gate is not None and old_gate != gate:
             digest_stale = True
             print(f"[thinking-sleeve] digest gate changed {old_gate} -> {gate}; regenerating")
-        if old_cash_pct is not None and abs(float(old_cash_pct) - cash_pct) > 3:
-            digest_stale = True
-            print(f"[thinking-sleeve] digest cash_pct changed {float(old_cash_pct):.1f} -> {cash_pct:.1f}; regenerating")
+        # Text-stat consistency: if the existing text doesn't contain the
+    # current cash_pct (to 1 decimal), it is stale regardless of the raw
+    # numeric delta. This prevents a 39.5% text from persisting when the
+    # live figure has moved to 39.7%.
+    cash_str = f"{cash_pct:.1f}%"
+    if old_cash_pct is not None and abs(float(old_cash_pct) - cash_pct) > 3:
+        digest_stale = True
+        print(f"[thinking-sleeve] digest cash_pct changed {float(old_cash_pct):.1f} -> {cash_pct:.1f}; regenerating")
+    elif existing_digest and cash_str not in existing_digest.get("text", ""):
+        digest_stale = True
+        print(f"[thinking-sleeve] digest text missing current cash {cash_str}; regenerating")
         if existing_digest.get("note_version") != NOTE_VERSION:
             digest_stale = True
             print(f"[thinking-sleeve] digest note_version {existing_digest.get('note_version')} != {NOTE_VERSION}; regenerating")

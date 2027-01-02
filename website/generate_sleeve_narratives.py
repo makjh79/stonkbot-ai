@@ -53,6 +53,22 @@ def _company_name(symbol: str) -> str:
     return _load_company_names().get(symbol) or symbol
 
 
+_GENERIC_PHRASES = [
+    "gives the portfolio exposure to:", "rooted in its core business",
+    "rooted in its core operations", "Latest local trend", "latest local",
+    "locally cached", "local company data", "local position data",
+    "not in the latest", "not available in the latest",
+]
+
+
+def _is_generic_fallback(text: str) -> bool:
+    """Return True if text contains internal/generic fallback phrases."""
+    if not text:
+        return True
+    t = text.lower()
+    return any(p.lower() in t for p in _GENERIC_PHRASES)
+
+
 def load_json(path: Path) -> dict:
     if not path.exists():
         return {}
@@ -1287,7 +1303,7 @@ def _trend_text(symbol: str, change_pct: float | None, trend_facts: list[tuple[s
         return session + (f" Starbucks' trend is {a} and {b}; store traffic and China sentiment are the reads." if b else f" Starbucks' trend is {a}; store traffic and China sentiment are the reads.")
     if symbol == "TXN":
         return session + (f" Texas Instruments' trend reads {a} plus {b}; analog cycles grind slowly." if b else f" Texas Instruments' trend reads {a}; analog cycles grind slowly.")
-    return session + f" Latest local trend reads {a}" + (f" and {b}" if b else "") + "."
+    return session + f" Trend reads {a}" + (f" and {b}" if b else "") + "."
 
 
 def _catalyst_text(symbol: str, note: str, growth_facts: list[str] | None, htext: str) -> str:
@@ -1342,10 +1358,10 @@ def _catalyst_text(symbol: str, note: str, growth_facts: list[str] | None, htext
         news = f" A recent Starbucks headline: {clean_headline}." if headline_ok else " No Starbucks-specific headline appears in the local feed."
     elif symbol == "TXN":
         core = "Industrial and automotive chip demand, plus TI's own fab strategy, are the real drivers."
-        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else " Locally cached business-growth figures for Texas Instruments are unavailable."
+        growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" A recent Texas Instruments headline: {clean_headline}." if headline_ok else " No Texas Instruments-specific headline appears in the local feed."
     else:
-        core = f"The operating drivers for {symbol} are rooted in its core business."
+        core = f"The operating drivers for {symbol} reflect its core products and markets."
         growth = f" {' '.join(x for x in (gf1, gf2) if x)}" if gf1 else ""
         news = f" Recent headline: {clean_headline}." if headline_ok else ""
 
@@ -1413,7 +1429,7 @@ def _why_text(symbol: str, note: str, weight: float, entry_return_pct: float | N
         return prefix + f"Texas Instruments is here for analog and embedded chips with long product lives in industrial and automotive markets. The current allocation is {wtxt}. {rtxt}"
 
     note = (note or "").strip() or f"Specific business and product details for {symbol} reflect its core operations."
-    return prefix + f"{symbol} gives the portfolio exposure to: {note} That exposure is {wtxt}. {rtxt}"
+    return prefix + f"{symbol} is held for: {note} That exposure is {wtxt}. {rtxt}"
 
 
 def _risk_text(symbol: str, risk: str) -> str:
@@ -2257,6 +2273,12 @@ def main() -> None:
         atomic_write_json(KNOWLEDGE_FILE, knowledge)
         print(f"[sleeve-narratives] Refreshed catalyst for {refreshed} ticker(s)", file=sys.stderr)
 
+    # Load existing narratives so we can preserve last-good commentary.
+    existing_popup = load_json(POPUP_OUT)
+    existing_holdings = existing_popup.get("holdings", {}) if existing_popup else {}
+    existing_watchlist = load_json(WATCHLIST_OUT)
+    existing_watch_narr = existing_watchlist.get("narratives", {}) if existing_watchlist else {}
+
     # Portfolio data with real entry prices/returns from Alpaca.
     portfolio_data = load_json(WEB_DIR / "portfolio_data.json")
 
@@ -2293,10 +2315,26 @@ def main() -> None:
 
     ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
-    # Use only current sleeve watchlist symbols so stale legacy entries are
-    # flushed, and use only current holdings for popup content.
-    merged_watchlist = watchlist_narratives
-    merged_holdings = holdings_narratives
+    # Merge: keep last-good commentary when new generation produces generic
+    # fallback text. This prevents polished LLM text from regressing to
+    # rule-based boilerplate on every pipeline run.
+    prose_fields = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk", "todays_trade"]
+
+    def _merge_preserve(old_map: dict, new_map: dict) -> dict:
+        merged: dict[str, dict] = {}
+        for sym, new_entry in new_map.items():
+            old_entry = old_map.get(sym, {}) if isinstance(old_map.get(sym), dict) else {}
+            merged[sym] = dict(new_entry)
+            for f in prose_fields:
+                new_text = new_entry.get(f, "") if isinstance(new_entry, dict) else ""
+                old_text = old_entry.get(f, "") if isinstance(old_entry, dict) else ""
+                if _is_generic_fallback(new_text) and old_text and not _is_generic_fallback(old_text):
+                    merged[sym][f] = old_text
+                    merged[sym].setdefault("_preserved", []).append(f)
+        return merged
+
+    merged_watchlist = _merge_preserve(existing_watch_narr, watchlist_narratives)
+    merged_holdings = _merge_preserve(existing_holdings, holdings_narratives)
 
     todays_summary = _summarize_todays_trades(
         trades_by_symbol, rebalance_signal, holdings, watchlist_symbols, gate=sleeve_state.get("gate", "QQQ")

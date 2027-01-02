@@ -60,6 +60,19 @@ BANNED_TOKENS = [
 
 HOLDING_FIELDS = ["whyWeOwnIt", "howItsDoing", "catalyst", "risk", "todays_trade"]
 WATCHLIST_FIELDS = ["whyOnWatchlist", "whatTriggersBuy", "catalyst", "risk", "todays_trade"]
+_GENERIC_PHRASES = [
+    "gives the portfolio exposure to:", "rooted in its core business",
+    "rooted in its core operations", "Latest local trend", "latest local",
+    "locally cached", "local company data", "local position data",
+    "not in the latest", "not available in the latest",
+]
+
+
+def _is_generic_fallback(text: str) -> bool:
+    if not text:
+        return True
+    t = text.lower()
+    return any(p.lower() in t for p in _GENERIC_PHRASES)
 # Sentinel value meaning "rank unavailable / stale"; used by holdings fact pack
 # so the LLM cannot invent a rank when sleeve_holding data is missing.
 NO_RANK_SENTINEL = None
